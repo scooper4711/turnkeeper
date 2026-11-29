@@ -63,8 +63,22 @@ struct PointGaugeTests {
         track.start = 6
         track.thresholds = [Threshold(points: 3)]
         run.add(4, at: .track(track.id))
-        #expect(run.gauge(for: track) == PointGauge(left: 4, total: 6, marks: [3]))
+        #expect(run.gauge(for: track) == PointGauge(left: 4, total: 6, marks: [3], warnsWhenLow: true))
         track.start = 0
         #expect(run.gauge(for: track) == nil)
+    }
+
+    @Test("A bar turns red with a quarter left, only where running out is bad")
+    func low() {
+        #expect(PointGauge(left: 2, total: 8, warnsWhenLow: true).isLow)
+        #expect(!PointGauge(left: 3, total: 8, warnsWhenLow: true).isLow)
+        #expect(!PointGauge(left: 0, total: 3).isLow)
+    }
+
+    @Test("The opposition's and Awareness totals warn as they near their end; the party's doesn't",
+          arguments: [(TrackRole.party, false), (.opposition, true), (.awareness, true)])
+    func warning(role: TrackRole, warns: Bool) {
+        let track = PointTrack(role: role, name: "Points", endPoint: 5)
+        #expect(run.gauge(for: track)?.warnsWhenLow == warns)
     }
 }

@@ -436,7 +436,9 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 - R10.5 A turn is recorded with one tap: a degree of success, or 1 or 2 points for help without a check. Each button
   says what it will change. No roll is entered.
 - R10.6 Whatever has a number of points to reach shows what is left as a bar that drains, as hit points do, with its
-  thresholds marked. A total without an end shows its number. The GM can correct any of these by hand.
+  thresholds marked. A total without an end shows its number. The GM can correct any of these by hand. A bar
+  turns red when a quarter or less is left of something the party doesn't want to run out of: a total that counts
+  down, Awareness or the opposition's points.
 - R10.7 The GM begins round 1 and moves to each next round. Ending a round that someone hasn't acted in asks first,
   naming them; ending it anyway records that each of them passed.
 - R10.8 Reaching a threshold, and each planned round event, is shown to the GM and must be dismissed before the next

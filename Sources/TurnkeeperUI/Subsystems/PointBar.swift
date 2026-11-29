@@ -14,7 +14,7 @@ struct PointBar: View {
                 .lineLimit(1)
                 .fixedSize()
             ProgressView(value: Double(gauge.left), total: Double(gauge.total))
-                .tint(gauge.left * 4 <= gauge.total ? .red : .green)
+                .tint(gauge.isLow ? .red : .green)
                 .overlay { ticks }
         }
         .frame(width: width)

@@ -7,12 +7,18 @@ public struct PointGauge: Codable, Sendable, Hashable {
     public var total: Int
     /// Where the thresholds fall on the bar, as points left; empty where there are none.
     public var marks: [Int]
+    /// Running out is bad news for the party, as with a total that counts down; false for a goal to reach.
+    public var warnsWhenLow: Bool
 
-    public init(left: Int, total: Int, marks: [Int] = []) {
+    public init(left: Int, total: Int, marks: [Int] = [], warnsWhenLow: Bool = false) {
         self.left = left
         self.total = total
         self.marks = marks
+        self.warnsWhenLow = warnsWhenLow
     }
+
+    /// Whether the bar turns red, as hit points do: a quarter or less is left of something that warns.
+    public var isLow: Bool { warnsWhenLow && left * 4 <= total }
 }
 
 public extension SubsystemRun {
@@ -34,11 +40,12 @@ public extension SubsystemRun {
         if track.countsDown {
             guard track.start > 0 else { return nil }
             return PointGauge(left: min(max(value, 0), track.start), total: track.start,
-                              marks: track.thresholds.map(\.points))
+                              marks: track.thresholds.map(\.points), warnsWhenLow: true)
         }
         guard let end = track.endPoint, end - track.start > 0 else { return nil }
         let total = end - track.start
+        // Awareness and the opposition's points end badly for the party.
         return PointGauge(left: min(max(end - value, 0), total), total: total,
-                          marks: track.thresholds.map { end - $0.points })
+                          marks: track.thresholds.map { end - $0.points }, warnsWhenLow: track.role != .party)
     }
 }
