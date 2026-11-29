@@ -395,8 +395,9 @@ Ported from the pf2e system, with tests.
 - **Missing fields.** Every stored subsystem type with a defaulted field decodes it with
   `KeyedDecodingContainer.decode(_:or:)`, so a record saved before a field existed reads it as its default instead
   of failing (and the session being dropped). A field added later does the same.
-- **Formats.** `CampaignRecordCoder.format` is 3, so a version from before the subsystems holds such records rather
-  than saving them without their plans. `LibraryPackage` writes format 2 only when the file holds a subsystem
+- **Formats.** `CampaignRecordCoder.format(for:)` sends an encounter that is a subsystem (or holds a plan of one) and
+  a session that runs one in format 3, so a version from before the subsystems holds them rather than saving them
+  without their plans; every other record goes in 2, so that version keeps syncing the rest. `LibraryPackage` writes format 2 only when the file holds a subsystem
   encounter (`format(for:)`), and 1 otherwise, so older versions still open other files.
 
 ## Testing on devices

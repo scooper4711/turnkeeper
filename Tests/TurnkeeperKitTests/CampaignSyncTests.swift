@@ -189,11 +189,11 @@ struct CampaignSyncTests {
         #expect(relaunched.needsUpdateToSync)
     }
 
-    @Test("Records go up in the format that holds them back on versions from before the subsystems")
+    @Test("Records without a subsystem go up in format 2, so versions from before the subsystems keep syncing them")
     func sendsFormat() throws {
         let (mac, _) = SyncDevice.pair()
         mac.editNotes("From this app")
-        #expect(try #require(mac.upload().first)["format"] as? Int64 == 3)
+        #expect(try #require(mac.upload().first)["format"] as? Int64 == 2)
     }
 
     @Test("An encounter's plan and a session's run reach the other device unchanged")
@@ -212,7 +212,9 @@ struct CampaignSyncTests {
         run.add(2, at: .track(run.plan.tracks[0].id))
         session.subsystem = run
         mac.host.library.save(session)
-        ipad.download(mac.upload())
+        let records = mac.upload()
+        #expect(records.map { $0["format"] as? Int64 } == [3, 3])
+        ipad.download(records)
         #expect(ipad.host.library.encounters[0].variant("Base").subsystem == variant.subsystem)
         #expect(ipad.host.library.encounters[0].subsystemKind == .victoryPoints)
         #expect(ipad.host.library.sessions.first?.subsystem == run)
