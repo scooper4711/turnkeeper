@@ -10,6 +10,8 @@ public struct Encounter: LibraryRecord, Hashable {
     /// The map or room, such as "A3. Docks".
     public var location = ""
     public var sortIndex = 0
+    /// The Victory Point subsystem this encounter is; nil for a fight.
+    public var subsystemKind: SubsystemKind?
     public var variants: [EncounterVariant] = []
     public var modifiedAt = Date()
     public var deletedAt: Date?
@@ -24,6 +26,12 @@ public struct Encounter: LibraryRecord, Hashable {
     /// The variant for a label, empty if it hasn't been planned yet.
     public func variant(_ label: String) -> EncounterVariant {
         variants.first { $0.label == label } ?? EncounterVariant(label: label)
+    }
+
+    /// The subsystem planned for a label, or a new plan of the encounter's kind; nil for a fight.
+    public func plan(_ label: String) -> SubsystemPlan? {
+        guard let kind = subsystemKind else { return nil }
+        return variant(label).subsystem ?? SubsystemPlan.starting(kind)
     }
 
     public mutating func setVariant(_ variant: EncounterVariant) {
@@ -57,6 +65,8 @@ public struct EncounterVariant: Codable, Sendable, Hashable {
     public var label: String
     public var slots: [EncounterSlot] = []
     public var events: [EncounterEvent] = []
+    /// The subsystem planned at this difficulty; nil for a fight, or before the GM has planned it.
+    public var subsystem: SubsystemPlan?
 
     public init(label: String) {
         self.label = label
@@ -110,6 +120,8 @@ public struct CombatSession: LibraryRecord, Hashable {
     public var variantLabel: String
     public var name: String
     public var state: CombatState
+    /// The subsystem being run, for an encounter that is one; its `state` then stays empty.
+    public var subsystem: SubsystemRun?
     /// The party the fight was started with, so a reset can rebuild it.
     public var partyID: UUID?
     /// When the fight ended. Nil while it can still be resumed.
@@ -131,7 +143,10 @@ public struct CombatSession: LibraryRecord, Hashable {
     public var isFinished: Bool { finishedAt != nil }
 
     /// Unfinished, and either begun or with someone's initiative entered: closing it would lose real state.
-    public var isInProgress: Bool { !isFinished && state.hasStarted }
+    public var isInProgress: Bool { !isFinished && (subsystem?.hasStarted ?? state.hasStarted) }
+
+    /// The round the fight or the subsystem is in.
+    public var round: Int { subsystem?.round ?? state.round }
 }
 
 /// Where a combat session comes from.
