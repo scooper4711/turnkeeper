@@ -95,9 +95,10 @@ final class SubsystemController {
         }
     }
 
+    /// Ends the round. Whoever hasn't acted passes, as the GM chose when asked.
     func nextRound() {
         guard canAdvance else { return }
-        apply(SubsystemAdvancer.nextRound(run))
+        apply(SubsystemAdvancer.nextRound(run, passingFor: run.unacted.map(\.id)))
         selection = .next
     }
 

@@ -438,7 +438,7 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 - R10.6 Whatever has a number of points to reach shows what is left as a bar that drains, as hit points do, with its
   thresholds marked. A total without an end shows its number. The GM can correct any of these by hand.
 - R10.7 The GM begins round 1 and moves to each next round. Ending a round that someone hasn't acted in asks first,
-  naming them.
+  naming them; ending it anyway records that each of them passed.
 - R10.8 Reaching a threshold, and each planned round event, is shown to the GM and must be dismissed before the next
   turn. When the subsystem ends, the GM chooses to end it or to keep going. Once the rounds are up, there is no next
   round.
