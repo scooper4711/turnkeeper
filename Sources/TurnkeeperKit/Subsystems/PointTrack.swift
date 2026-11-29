@@ -84,11 +84,21 @@ public struct OutcomeTable: Codable, Sendable, Hashable {
         failure: PointChange(party: -1), criticalFailure: PointChange(party: -2))
 
     public subscript(degree: DegreeOfSuccess) -> PointChange {
-        switch degree {
-        case .criticalSuccess: criticalSuccess
-        case .success: success
-        case .failure: failure
-        case .criticalFailure: criticalFailure
+        get {
+            switch degree {
+            case .criticalSuccess: criticalSuccess
+            case .success: success
+            case .failure: failure
+            case .criticalFailure: criticalFailure
+            }
+        }
+        set {
+            switch degree {
+            case .criticalSuccess: criticalSuccess = newValue
+            case .success: success = newValue
+            case .failure: failure = newValue
+            case .criticalFailure: criticalFailure = newValue
+            }
         }
     }
 }

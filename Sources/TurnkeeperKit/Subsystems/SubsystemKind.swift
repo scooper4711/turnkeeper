@@ -15,5 +15,43 @@ public enum SubsystemKind: String, Codable, Sendable, Hashable, CaseIterable {
 
     /// The kinds this build can plan and run. Each kind is added with its planner, so an unfinished one is never
     /// offered.
-    public static let available: [SubsystemKind] = []
+    public static let available: [SubsystemKind] = [.victoryPoints]
+
+    /// What the subsystem is called.
+    public var title: String {
+        switch self {
+        case .victoryPoints: "Victory Points"
+        case .chase: "Chase"
+        case .influence: "Influence"
+        case .infiltration: "Infiltration"
+        case .research: "Research"
+        }
+    }
+
+    /// What one of its targets is.
+    public var targetTitle: String {
+        switch self {
+        case .victoryPoints, .chase, .infiltration: "Obstacle"
+        case .influence: "NPC"
+        case .research: "Research Check"
+        }
+    }
+
+    /// What several of its targets are called, as a heading.
+    public var targetsTitle: String { "\(targetTitle)s" }
+
+    /// "1 obstacle", "3 research checks" or "2 NPCs".
+    public func targetCount(_ count: Int) -> String {
+        let noun = self == .influence ? targetTitle : targetTitle.lowercased()
+        return "\(count) \(noun)\(count == 1 ? "" : "s")"
+    }
+
+    /// Whether turns earn points on a target itself, which then has a number of them to reach. Victory Points go to
+    /// the totals, and an NPC's goals are its thresholds.
+    public var countsPointsOnTargets: Bool {
+        switch self {
+        case .chase, .infiltration, .research: true
+        case .victoryPoints, .influence: false
+        }
+    }
 }
