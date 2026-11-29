@@ -260,9 +260,9 @@ public final class CampaignSync: SyncZoneHandler {
         let imageFile = imageName.flatMap { name in
             host?.handoutImages.flatMap { $0.contains(name) ? $0.url(for: name) : nil }
         }
-        let outgoing = OutgoingCampaignRecord(reference: reference, payload: payload,
-                                              systemFields: state.entries[reference.recordName]?.systemFields,
-                                              imageName: imageName, imageFile: imageFile)
+        let outgoing = OutgoingCampaignRecord(
+            reference: reference, format: CampaignRecordCoder.format(for: record), payload: payload,
+            systemFields: state.entries[reference.recordName]?.systemFields, imageName: imageName, imageFile: imageFile)
         return try? coder.record(for: outgoing)
     }
 

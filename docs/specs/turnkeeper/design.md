@@ -417,8 +417,10 @@ Ported from the pf2e system, with tests.
   notes never go to the players.
 - **Layout.** `SubsystemArrangement` puts the players beside the cards from 600 points of width, in a column of 30%
   between 220 and 320 points, and above them below that.
-- **Formats.** `CampaignRecordCoder.format` is 3, so a version from before the subsystems holds such records rather
-  than saving them without their plans. `LibraryPackage` writes format 2 only when the file holds a subsystem
+- **Formats.** `CampaignRecordCoder.format(for:)` sends an encounter that is a subsystem (or holds a plan of one) and
+  a session that runs one in format 3, so a version from before the subsystems holds them rather than saving them
+  without their plans; every other record goes in 2, so that version keeps syncing the rest. `LibraryPackage`
+  writes format 2 only when the file holds a subsystem
   encounter (`format(for:)`), and 1 otherwise, so older versions still open other files.
 
 ## Testing on devices

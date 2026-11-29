@@ -58,7 +58,7 @@ public struct LibraryPackage: Codable, Sendable {
 
     /// The oldest format that holds everything in the library.
     static func format(for library: Library) -> Int {
-        library.encounters.contains { $0.subsystemKind != nil } ? currentFormat : formatBeforeSubsystems
+        library.encounters.contains(where: \.hasSubsystem) ? currentFormat : formatBeforeSubsystems
     }
 
     /// Puts art in the package with its image, for art the library doesn't hold as a record (R1.2b).

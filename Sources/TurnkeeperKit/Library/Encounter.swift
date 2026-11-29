@@ -28,6 +28,9 @@ public struct Encounter: LibraryRecord, Hashable {
         variants.first { $0.label == label } ?? EncounterVariant(label: label)
     }
 
+    /// Whether the encounter is a subsystem or holds a plan of one, which versions from before them can't keep.
+    public var hasSubsystem: Bool { subsystemKind != nil || variants.contains { $0.subsystem != nil } }
+
     /// The subsystem planned for a label, or a new plan of the encounter's kind; nil for a fight.
     public func plan(_ label: String) -> SubsystemPlan? {
         guard let kind = subsystemKind else { return nil }
