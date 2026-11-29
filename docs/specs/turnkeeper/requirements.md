@@ -417,3 +417,12 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   Coming back to Turnkeeper reconnects at once; otherwise it tries again after half a second, then less often,
   up to every five seconds, and says it is reconnecting over what it showed last.
 - R9.8 A following device stays awake, and leaves with the button in the corner.
+
+## R10 Victory Point subsystems
+GM Core's Victory Point subsystems (pp. 184–201): Victory Points, chases, influence, infiltration and research.
+Reputation, which belongs to a campaign rather than an encounter, isn't among them yet.
+- R10.1 An encounter is either a fight or one of the five subsystems. A subsystem is planned per difficulty, like a
+  fight's creatures, and is run with rounds in which each player acts once, in any order, rather than by initiative.
+- R10.2 Encounters and runs of subsystems sync and travel in `.turnkeeper` files. A version of Turnkeeper from
+  before them can't drop them: it holds what it receives and asks to be updated, and refuses a file that has one. A
+  file without one still opens in that version.
