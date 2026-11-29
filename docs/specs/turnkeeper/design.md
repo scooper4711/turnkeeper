@@ -397,7 +397,8 @@ Ported from the pf2e system, with tests.
   of failing (and the session being dropped). A field added later does the same.
 - **Formats.** `CampaignRecordCoder.format(for:)` sends an encounter that is a subsystem (or holds a plan of one) and
   a session that runs one in format 3, so a version from before the subsystems holds them rather than saving them
-  without their plans; every other record goes in 2, so that version keeps syncing the rest. `LibraryPackage` writes format 2 only when the file holds a subsystem
+  without their plans; every other record goes in 2, so that version keeps syncing the rest. `LibraryPackage`
+  writes format 2 only when the file holds a subsystem
   encounter (`format(for:)`), and 1 otherwise, so older versions still open other files.
 
 ## Testing on devices
