@@ -57,10 +57,12 @@ public struct Library: Codable, Sendable, Hashable {
             .sorted { ($0.sortIndex, $0.name) < ($1.sortIndex, $1.name) }
     }
 
-    /// The fight for an encounter at a difficulty that hasn't ended, newest first if there are several.
+    /// The fight or subsystem for an encounter at a difficulty that hasn't ended, newest first if there are
+    /// several. One from before the encounter changed its type is passed over.
     public func unfinishedSession(encounterID: UUID, variantLabel: String) -> CombatSession? {
-        sessions.filter { $0.encounterID == encounterID && $0.variantLabel == variantLabel }
-            .filter { !$0.isDeleted && !$0.isFinished }
+        let encounter = encounters.first { $0.id == encounterID }
+        return sessions.filter { $0.encounterID == encounterID && $0.variantLabel == variantLabel }
+            .filter { !$0.isDeleted && !$0.isFinished && encounter?.matches($0) != false }
             .max { $0.modifiedAt < $1.modifiedAt }
     }
 

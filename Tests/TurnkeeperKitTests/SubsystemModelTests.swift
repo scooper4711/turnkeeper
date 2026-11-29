@@ -55,7 +55,9 @@ struct SubsystemModelTests {
         #expect(plan?.track(.awareness)?.endPoint == 20)
         #expect(plan?.track(.awareness)?.thresholds.map(\.points) == [5, 10, 15])
         var variant = EncounterVariant(label: "Base")
-        variant.subsystem = victoryPointPlan()
+        var planned = SubsystemPlan.starting(.infiltration)
+        planned.targets = victoryPointPlan().targets
+        variant.subsystem = planned
         encounter.setVariant(variant)
         #expect(encounter.plan("Base")?.targets.map(\.name) == ["Ledger", "Guards"])
     }

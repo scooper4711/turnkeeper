@@ -17,11 +17,13 @@ extension AppModel {
             activeSessionID = existing.id
             return
         }
+        guard confirmPlayers(for: encounter, in: party) else { return }
         startNewCombat(encounter: encounter, variantLabel: variantLabel, party: party)
     }
 
     /// Ends any unfinished fight for the encounter at that difficulty and starts a new one.
     func startOver(encounter: Encounter, variantLabel: String, party: Party?) {
+        guard confirmPlayers(for: encounter, in: party) else { return }
         if let existing = library.unfinishedSession(encounterID: encounter.id, variantLabel: variantLabel) {
             finishSession(existing.id)
         }
@@ -65,6 +67,15 @@ extension AppModel {
         }
     }
 
+    /// The opening run of a session's subsystem as its encounter is planned now, for Reset. An encounter that has
+    /// since become a fight gives the session's own type.
+    func freshRun(for session: CombatSession) -> SubsystemRun? {
+        guard let encounter = encounter(session.encounterID),
+              let kind = encounter.subsystemKind ?? session.subsystem?.plan.kind else { return nil }
+        return SubsystemSetup.run(for: encounter.variant(session.variantLabel), kind: kind,
+                                  party: party(session.partyID))
+    }
+
     // MARK: Planning edits during a fight
 
     /// Applies a change to an encounter difficulty's creatures or events, first asking when a fight in
@@ -84,14 +95,28 @@ extension AppModel {
         pending.apply()
     }
 
+    /// Whether the encounter has the players it needs, telling the GM when it doesn't.
+    private func confirmPlayers(for encounter: Encounter, in party: Party?) -> Bool {
+        guard encounter.canRun(with: party) else {
+            errorMessage = "Pick a party with players to run \(encounter.name). Its turns are theirs."
+            return false
+        }
+        return true
+    }
+
     private func startNewCombat(encounter: Encounter, variantLabel: String, party: Party?) {
         guard let scenario = scenario(encounter.scenarioID) else { return }
         let party = party.map { settleTableBuddies($0, in: scenario) }
-        let state = CombatSetup.state(for: encounter.variant(variantLabel), party: party) { entry($0) }
         var context = SessionContext(campaignID: scenario.campaignID, encounterID: encounter.id,
                                      variantLabel: variantLabel, name: "\(encounter.name) · \(variantLabel)")
         context.partyID = party?.id
-        let session = CombatSession(context: context, state: state)
+        var session = CombatSession(context: context, state: CombatState())
+        let variant = encounter.variant(variantLabel)
+        if let kind = encounter.subsystemKind {
+            session.subsystem = SubsystemSetup.run(for: variant, kind: kind, party: party)
+        } else {
+            session.state = CombatSetup.state(for: variant, party: party) { entry($0) }
+        }
         library.save(session)
         activeSessionID = session.id
     }

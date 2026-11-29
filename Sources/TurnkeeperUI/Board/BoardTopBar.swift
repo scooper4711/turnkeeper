@@ -111,24 +111,13 @@ struct DurationArrows: View {
 struct FightMenu<Additions: View>: View {
     let controller: BoardController
     @ViewBuilder let additions: () -> Additions
-    @Environment(AppModel.self) private var model
-    @State private var sharing = TableSharing.shared
     @State private var isConfirmingReset = false
-
-    /// Says how many devices follow while the player screen is shared.
-    private var shareTitle: String {
-        guard sharing.isOn else { return "Share with Players…" }
-        let count = sharing.followers.count
-        return "Sharing with \(count) Device\(count == 1 ? "" : "s")…"
-    }
 
     var body: some View {
         Menu("Fight", systemImage: "ellipsis.circle") {
             additions()
             PlayerNamesToggle()
-            Button(shareTitle, systemImage: "dot.radiowaves.left.and.right") {
-                model.librarySheet = .shareWithPlayers
-            }
+            ShareWithPlayersButton()
             Divider()
             Button("Reset Combat…", systemImage: "arrow.counterclockwise") { isConfirmingReset = true }
             Button("End Combat", systemImage: "flag.checkered") { controller.endCombat() }
@@ -144,6 +133,22 @@ struct FightMenu<Additions: View>: View {
 extension FightMenu where Additions == EmptyView {
     init(controller: BoardController) {
         self.init(controller: controller) { EmptyView() }
+    }
+}
+
+/// Opens table sharing from a board's menu, saying how many devices follow while the player screen is shared.
+struct ShareWithPlayersButton: View {
+    @Environment(AppModel.self) private var model
+    @State private var sharing = TableSharing.shared
+
+    var body: some View {
+        Button(title, systemImage: "dot.radiowaves.left.and.right") { model.librarySheet = .shareWithPlayers }
+    }
+
+    private var title: String {
+        guard sharing.isOn else { return "Share with Players…" }
+        let count = sharing.followers.count
+        return "Sharing with \(count) Device\(count == 1 ? "" : "s")…"
     }
 }
 

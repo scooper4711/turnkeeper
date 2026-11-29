@@ -25,7 +25,7 @@ struct SubsystemPlayerScreenTests {
         let total = try #require(run.playerScreen.totals.first)
         #expect(run.playerScreen.totals.count == 1)
         #expect(total.name == "Victory Points" && total.value == 2)
-        #expect(total.gauge == PointGauge(left: 3, total: 5))
+        #expect(total.gauge == PointGauge(points: 2, total: 5))
     }
 
     @Test("Only revealed obstacles, with their checks; DCs only when the GM shows them")
@@ -62,7 +62,7 @@ struct SubsystemPlayerScreenTests {
         run.plan.targets[0].goal = 3
         run.add(1, at: .target(run.plan.targets[0].id))
         run.resolved = [run.plan.targets[1].id]
-        #expect(run.playerScreen.items.map(\.gauge) == [PointGauge(left: 2, total: 3), nil])
+        #expect(run.playerScreen.items.map(\.gauge) == [PointGauge(points: 1, total: 3), nil])
         #expect(run.playerScreen.items.map(\.isDone) == [false, true])
         run.plan.showsPointsToPlayers = false
         #expect(run.playerScreen.items.allSatisfy { $0.gauge == nil })

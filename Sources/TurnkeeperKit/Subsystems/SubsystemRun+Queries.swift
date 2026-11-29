@@ -39,7 +39,7 @@ public extension SubsystemRun {
         let after = max(before + amount, 0)
         if let index = tallies.firstIndex(where: { $0.place == place }) {
             tallies[index].amount = after
-        } else {
+        } else if after > 0 {
             tallies.append(PointTally(place: place, amount: after))
         }
         return PointDelta(place: place, amount: after - before)

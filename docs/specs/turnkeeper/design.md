@@ -382,8 +382,9 @@ Ported from the pf2e system, with tests.
   or research checks, with their `CheckOption`s and goals), its `PointTrack`s (a party's, an opposition's or
   Awareness, each with an end point and thresholds), the round limit and length, the Victory Point `OutcomeTable`,
   and what one kind needs (`ChaseSettings`, `Objective`s, `EdgePoint`s, an NPC's `NPCDetails`, an infiltration
-  target's `InfiltrationDetails`). `Encounter.plan(_:)` gives a variant's plan, or `SubsystemPlan.starting(kind)`.
-  The whole model for all five kinds came at once, so the later kinds add rules and screens but no stored fields.
+  target's `InfiltrationDetails`). `Encounter.plan(_:)` gives a variant's plan, or `SubsystemPlan.starting(kind)` when
+  it has none of the encounter's type. The whole model for all five kinds came at once, so the later kinds add rules
+  and screens but no stored fields.
 - **Runs.** `CombatSession.subsystem` is a `SubsystemRun`, a value like `CombatState` (whose `state` then stays
   empty): its own copy of the plan, the round (0 until begun), `Participant`s, a log of `TurnRecord`s from which
   "has acted this round" is worked out, `PointTally`s by `PointPlace` (a track, a target, or a target for one
@@ -408,15 +409,27 @@ Ported from the pf2e system, with tests.
   " to " or " (", without "check" or "save", and the rest is the note. A line without a DC is one option. A line
   with skills before its first DC ("Thievery DC 20, Athletics (DC 15) to climb") is split at commas and semicolons
   instead, one DC per piece; a line that can't be split that way is kept whole, with no DC.
-- **Gauges.** `PointGauge` is what is left of something with an end, drawn like hit points: an obstacle's or a
-  research check's goal (a player's own on an individual obstacle), an NPC's highest threshold, a total's end point,
-  or the start of a total that counts down, with its thresholds as marks.
+- **Gauges.** `PointGauge` is how far along something with an end is, its points out of a total: toward an
+  obstacle's or a research check's goal (a player's own on an individual obstacle), an NPC's highest threshold or a
+  total's end point, with its thresholds as marks. A total that counts down is out of its start, so its bar drains.
+  Its `warning` says which end turns the bar red.
 - **Player screen.** `SubsystemRun.playerScreen` builds `PlayerScreenSubsystem`: the round, the players at the table
   and who has acted (no player names), the totals shown, and the revealed targets with their checks (DCs only when
   shown; an NPC's only once discovered) and gauges (only when points are shown). Marks, GM notes and thresholds'
   notes never go to the players.
 - **Layout.** `SubsystemArrangement` puts the players beside the cards from 600 points of width, in a column of 30%
   between 220 and 320 points, and above them below that.
+- **Board.** `RootView` shows `SubsystemBoardView` for a session with a run, else the fight's `BoardView`.
+  `SubsystemController` mirrors `BoardController`: every change goes through it, to be saved and kept for undo
+  (100 runs). It holds the notices, shown one at a time in one sheet, then the ending. What the board says that
+  needs no view is in the Kit (`SubsystemRun+Board`): whose turn a `TurnSelection` stands for, the round's title,
+  the order the players are listed in and the warning before ending a round early. `PointBar` is the one view that
+  draws a `PointGauge`; tapping it shows − and +.
+  The board has no player-screen or sharing controls until the player screen has a view of a subsystem.
+- **Sessions.** `Library.unfinishedSession` passes over a session that no longer `matches` its encounter's type, so
+  Run starts a new one. Reset on an old one's board uses the encounter's plan, or the run's own type when the
+  encounter has become a fight. `Encounter.canRun(with:)` keeps a subsystem from starting without players.
+- **Demo.** `--demo victory-points` opens a Victory Points encounter in round 1.
 - **Formats.** `CampaignRecordCoder.format(for:)` sends an encounter that is a subsystem (or holds a plan of one) and
   a session that runs one in format 3, so a version from before the subsystems holds them rather than saving them
   without their plans; every other record goes in 2, so that version keeps syncing the rest. `LibraryPackage`

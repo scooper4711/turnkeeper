@@ -179,7 +179,7 @@ private struct SavedFightsSection: View {
         let finished = sessions.filter(\.isFinished).prefix(10)
         if !unfinished.isEmpty {
             Section("Fights in progress") {
-                ForEach(unfinished) { session in row(session, detail: "round \(max(session.state.round, 1))") }
+                ForEach(unfinished) { session in row(session, detail: "round \(max(session.round, 1))") }
             }
         }
         if !finished.isEmpty {
