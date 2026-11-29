@@ -21,13 +21,26 @@ struct PlannerView: View {
         } detail: {
             PlannerDetail()
         }
-        .alert("A fight is in progress for this encounter.", isPresented: pendingBinding,
-               presenting: model.pendingPlanChange) { pending in
+        .alert(pendingTitle, isPresented: pendingBinding, presenting: model.pendingPlanChange) { pending in
             Button("Change and Reset", role: .destructive) { model.confirm(pending) }
             Button.cancel()
         } message: { _ in
-            Text("Changing its creatures or events will reset that fight.")
+            Text(pendingMessage)
         }
+    }
+
+    private var isPendingRun: Bool {
+        let sessionID = model.pendingPlanChange?.sessionID
+        return model.library.sessions.first { $0.id == sessionID }?.subsystem != nil
+    }
+
+    private var pendingTitle: String {
+        isPendingRun ? "This encounter is being run." : "A fight is in progress for this encounter."
+    }
+
+    private var pendingMessage: String {
+        isPendingRun ? "Changing its plan will end that run."
+            : "Changing its creatures or events will reset that fight."
     }
 
     private var pendingBinding: Binding<Bool> {
@@ -44,13 +57,22 @@ private struct PlannerDetail: View {
         case let .scenario(id):
             if let scenario = model.scenario(id) { ScenarioView(scenario: scenario) } else { empty }
         case let .encounter(id):
-            if let encounter = model.encounter(id) { EncounterEditorView(encounter: encounter) } else { empty }
+            if let encounter = model.encounter(id) { editor(for: encounter) } else { empty }
         case let .handout(id):
             if let handout = model.handout(id) { HandoutView(handout: handout) } else { empty }
         case let .party(id):
             if let party = model.party(id) { PartyEditorView(party: party) } else { empty }
         case nil:
             empty
+        }
+    }
+
+    @ViewBuilder
+    private func editor(for encounter: Encounter) -> some View {
+        if let kind = encounter.subsystemKind {
+            SubsystemEditorView(encounter: encounter, kind: kind)
+        } else {
+            EncounterEditorView(encounter: encounter)
         }
     }
 

@@ -113,7 +113,7 @@ private struct ScenarioRows: View {
         }
         .tag(PlannerSelection.scenario(scenario.id))
         .contextMenu {
-            Button("Add Encounter", systemImage: "plus") { model.addEncounter(to: scenario.id) }
+            AddEncounterMenu(scenarioID: scenario.id)
             Button("Add Handout", systemImage: "doc.richtext") { model.addHandout(to: scenario.id) }
             PawnSheetItem(scenario: scenario, encounters: model.library.encounters(in: scenario.id),
                           title: scenario.name)
@@ -128,21 +128,29 @@ private struct ScenarioRows: View {
     @ViewBuilder
     private var contents: some View {
         ForEach(model.library.encounters(in: scenario.id)) { encounter in
-            Label(encounter.name, systemImage: "flame")
+            Label(encounter.name, systemImage: encounter.subsystemKind?.symbolName ?? "flame")
                 .padding(.leading, 28)
                 .tag(PlannerSelection.encounter(encounter.id))
                 .contextMenu {
-                    PawnSheetItem(scenario: scenario, encounters: [encounter],
-                                  title: "\(scenario.name): \(encounter.name)")
+                    // A subsystem has no creatures to make pawns of.
+                    if encounter.subsystemKind == nil {
+                        PawnSheetItem(scenario: scenario, encounters: [encounter],
+                                      title: "\(scenario.name): \(encounter.name)")
+                    }
                     ExportButton(item: .encounter(encounter.id), campaignID: scenario.campaignID)
                     Button("Delete Encounter", systemImage: "trash", role: .destructive) {
                         model.library.deleteEncounter(encounter.id)
                     }
                 }
         }
-        Button("Add Encounter", systemImage: "plus") { model.addEncounter(to: scenario.id) }
-            .padding(.leading, 28)
-            .foregroundStyle(.secondary)
+        AddEncounterMenu(scenarioID: scenario.id) {
+            Label("Add Encounter", systemImage: "plus").fillingRow()
+        }
+        // The look of the plain button beside it.
+        .menuStyle(.button)
+        .menuIndicator(.hidden)
+        .padding(.leading, 28)
+        .foregroundStyle(.secondary)
         ForEach(model.library.handouts(in: scenario.id)) { handout in
             Label(handout.name, systemImage: "doc.richtext")
                 .padding(.leading, 28)

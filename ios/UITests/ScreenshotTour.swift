@@ -73,6 +73,29 @@ final class ScreenshotTour: XCTestCase {
         save("setup-landscape")
     }
 
+    func testSubsystemPlanner() {
+        launch("planner")
+        if TestDevice.isPhone { back() }
+        tap(app.buttons["Add Encounter"].firstMatch)
+        save("subsystem-add-menu")
+        tap(app.buttons["Victory Points"])
+        save("subsystem-editor")
+        tap(app.buttons["Presets"])
+        tap(app.buttons["Long encounter: 10"])
+        let add = app.buttons["Add Obstacle…"]
+        scroll(to: add)
+        save("subsystem-editor-obstacles")
+        tap(add)
+        save("subsystem-target-editor")
+        tap(app.buttons["Cancel"])
+        XCUIDevice.shared.orientation = .landscapeLeft
+        save("subsystem-editor-landscape")
+        XCUIDevice.shared.orientation = .portrait
+        if TestDevice.isPhone { back() }
+        tap(app.staticTexts["#7-99: The Goblin Docks"])
+        save("subsystem-scenario")
+    }
+
     func testVictoryPoints() {
         launch("victory-points")
         save("victory-points")

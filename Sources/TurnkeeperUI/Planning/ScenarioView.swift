@@ -28,7 +28,7 @@ struct ScenarioView: View {
         .formStyle(.grouped)
         .navigationTitle(scenario.name)
         .toolbar {
-            Button("Add Encounter", systemImage: "plus") { model.addEncounter(to: scenario.id) }
+            AddEncounterMenu(scenarioID: scenario.id)
         }
         .onAppear { partyID = partyID ?? model.defaultParty(for: scenario.campaignID)?.id }
     }
@@ -84,7 +84,8 @@ struct PartyPicker: View {
     }
 }
 
-/// Rows are encounters, columns are difficulty variants; each cell shows XP and threat and can start the fight.
+/// Rows are encounters, columns are difficulty variants; each cell shows a fight's XP and threat, or a subsystem's
+/// kind, and can start it.
 private struct ScenarioGrid: View {
     let scenario: Scenario
     let party: Party?
@@ -103,7 +104,11 @@ private struct ScenarioGrid: View {
                     Button(encounter.name) { model.selection = .encounter(encounter.id) }
                         .buttonStyle(.borderless)
                     ForEach(labels, id: \.self) { label in
-                        cell(encounter, label)
+                        if let kind = encounter.subsystemKind {
+                            SubsystemCell(encounter: encounter, kind: kind, label: label, party: party)
+                        } else {
+                            cell(encounter, label)
+                        }
                     }
                 }
             }
@@ -126,9 +131,7 @@ private struct ScenarioGrid: View {
                     Text("\(experience) XP").monospacedDigit()
                     Text(budget.threat(forExperience: experience).rawValue.capitalized).font(.caption)
                     if model.inProgressSession(encounterID: encounter.id, variantLabel: label) != nil {
-                        Label("In progress", systemImage: "circle.fill")
-                            .font(.caption2)
-                            .foregroundStyle(.orange)
+                        InProgressLabel()
                     }
                 }
             }
@@ -138,6 +141,52 @@ private struct ScenarioGrid: View {
             Text(variant.slots.isEmpty ? "—" : "\(variant.slots.reduce(0) { $0 + $1.count }) creatures")
                 .foregroundStyle(.secondary)
         }
+    }
+}
+
+/// A subsystem at one difficulty: its kind and how many targets it has. A tap runs it.
+private struct SubsystemCell: View {
+    let encounter: Encounter
+    let kind: SubsystemKind
+    let label: String
+    let party: Party?
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let targets = encounter.variant(label).plan(of: kind).targets.count
+        Button {
+            model.startCombat(encounter: encounter, variantLabel: label, party: party)
+        } label: {
+            VStack(alignment: .leading) {
+                Text(kind.title)
+                if targets > 0 { Text(kind.targetCount(targets)).font(.caption) }
+                if isInProgress { InProgressLabel() }
+            }
+        }
+        .buttonStyle(.borderless)
+        .disabled(!canRun)
+        .help(help)
+    }
+
+    private var isInProgress: Bool {
+        model.inProgressSession(encounterID: encounter.id, variantLabel: label) != nil
+    }
+
+    private var isAvailable: Bool { SubsystemKind.available.contains(kind) }
+
+    private var canRun: Bool { isAvailable && (isInProgress || encounter.canRun(with: party)) }
+
+    private var help: String {
+        guard isAvailable else { return SubsystemEditorView.newerVersionMessage }
+        return canRun ? "Run \(encounter.name) at \(label)" : encounter.needsPlayersMessage
+    }
+}
+
+private struct InProgressLabel: View {
+    var body: some View {
+        Label("In progress", systemImage: "circle.fill")
+            .font(.caption2)
+            .foregroundStyle(.orange)
     }
 }
 

@@ -41,11 +41,9 @@ extension AppModel {
         selection = .scenario(scenario.id)
     }
 
-    func addEncounter(to scenarioID: UUID) {
-        let existing = library.encounters(in: scenarioID)
-        let letter = existing.count < 26 ? String(UnicodeScalar(UInt8(65 + existing.count))) : "\(existing.count + 1)"
-        var encounter = Encounter(scenarioID: scenarioID, name: "Encounter \(letter)")
-        encounter.sortIndex = (existing.map(\.sortIndex).max() ?? 0) + 1
+    /// Adds a fight to a scenario, or a subsystem of a kind, and selects it.
+    func addEncounter(to scenarioID: UUID, kind: SubsystemKind? = nil) {
+        let encounter = Encounter.new(in: scenarioID, after: library.encounters(in: scenarioID), kind: kind)
         library.save(encounter)
         selection = .encounter(encounter.id)
     }
