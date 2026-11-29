@@ -43,6 +43,19 @@ struct SubsystemPlayerScreenTests {
         #expect(run.playerScreen.items.first?.lines == ["Diplomacy", "Intimidation"])
     }
 
+    @Test("An NPC's Influence skills show only once discovered")
+    func influenceSkills() {
+        var run = subsystemRun(SubsystemPlan.starting(.influence))
+        var landlord = SubsystemTarget(name: "Landlord")
+        landlord.npc = NPCDetails()
+        landlord.checks = [CheckOption(skills: "Diplomacy", dc: 18), CheckOption(skills: "Society", dc: 16)]
+        run.plan.targets = [landlord]
+        run.revealed = [landlord.id]
+        #expect(run.playerScreen.items.first?.lines == [])
+        run.revealed.append(landlord.checks[1].id)
+        #expect(run.playerScreen.items.first?.lines == ["DC 16 Society"])
+    }
+
     @Test("An obstacle's gauge shows only when the GM shows points, and never its marks")
     func itemGauges() {
         var run = subsystemRun()

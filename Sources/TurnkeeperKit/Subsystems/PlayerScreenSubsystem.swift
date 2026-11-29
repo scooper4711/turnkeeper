@@ -74,9 +74,16 @@ public extension SubsystemRun {
     private func playerItem(_ target: SubsystemTarget) -> PlayerScreenSubsystem.Item {
         PlayerScreenSubsystem.Item(
             id: target.id, name: target.name, label: target.level.map { "Level \($0)" } ?? "", text: target.text,
-            lines: target.checks.map(playerLine),
+            lines: shownChecks(of: target).map(playerLine),
             gauge: plan.showsPointsToPlayers ? gauge(for: target).map(Self.withoutMarks) : nil,
             isDone: resolved.contains(target.id))
+    }
+
+    /// An obstacle's checks are printed for all to see; an NPC's Influence skills only once the players discover
+    /// them.
+    private func shownChecks(of target: SubsystemTarget) -> [CheckOption] {
+        guard target.npc != nil else { return target.checks }
+        return target.checks.filter { revealed.contains($0.id) }
     }
 
     /// "DC 15 Acrobatics or Athletics to weave or push through", without the DC unless the GM shows DCs.
