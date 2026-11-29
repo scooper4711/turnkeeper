@@ -29,6 +29,8 @@ public struct SubsystemRun: Codable, Sendable, Hashable {
     public var roundsAtPosition = 0
     /// Round events planned for the encounter.
     public var events: [EncounterEvent] = []
+    /// The GM tried to end the last round the plan allows. Raising the limit lets the run go on.
+    public var hasReachedRoundLimit = false
 
     public init(plan: SubsystemPlan, participants: [Participant]) {
         self.plan = plan
@@ -55,5 +57,6 @@ public extension SubsystemRun {
         opponentRoundsHere = try container.decode(.opponentRoundsHere, or: opponentRoundsHere)
         roundsAtPosition = try container.decode(.roundsAtPosition, or: roundsAtPosition)
         events = try container.decode(.events, or: events)
+        hasReachedRoundLimit = try container.decode(.hasReachedRoundLimit, or: hasReachedRoundLimit)
     }
 }

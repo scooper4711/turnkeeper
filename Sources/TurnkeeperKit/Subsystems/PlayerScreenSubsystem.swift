@@ -1,0 +1,100 @@
+import Foundation
+
+/// What the players are shown of a subsystem: the round, who has acted, the totals the GM shows and what the GM has
+/// revealed. Never a player's name, a GM note or a threshold's note.
+public struct PlayerScreenSubsystem: Codable, Sendable, Hashable {
+    public struct Player: Codable, Sendable, Hashable, Identifiable {
+        public var id: UUID
+        public var name: String
+        public var hasActed: Bool
+        /// Where the player is, such as an infiltration's objective; empty when there is nothing to say.
+        public var note = ""
+    }
+
+    public struct Total: Codable, Sendable, Hashable, Identifiable {
+        public var id: UUID
+        public var name: String
+        public var value: Int
+        public var gauge: PointGauge?
+    }
+
+    /// A player on an individual obstacle, and whether they have overcome it.
+    public struct Mark: Codable, Sendable, Hashable, Identifiable {
+        public var id: UUID
+        public var name: String
+        public var isDone: Bool
+    }
+
+    public struct Item: Codable, Sendable, Hashable, Identifiable {
+        public var id: UUID
+        public var name: String
+        /// Such as "Level 1".
+        public var label: String
+        public var text: String
+        /// The checks and facts to show, ready to read.
+        public var lines: [String]
+        public var gauge: PointGauge?
+        public var marks: [Mark] = []
+        public var isCurrent = false
+        public var isDone = false
+    }
+
+    /// A chase's obstacles and where each side is.
+    public struct Path: Codable, Sendable, Hashable {
+        public var length: Int
+        public var party: Int
+        public var opponent: Int?
+        public var opponentName: String
+    }
+
+    public var kind: SubsystemKind
+    public var round: Int
+    public var roundLimit: Int?
+    public var roundLength: String
+    public var players: [Player]
+    public var totals: [Total]
+    public var items: [Item]
+    public var path: Path?
+}
+
+public extension SubsystemRun {
+    /// The subsystem for the player screen.
+    var playerScreen: PlayerScreenSubsystem {
+        PlayerScreenSubsystem(
+            kind: plan.kind, round: round, roundLimit: plan.roundLimit, roundLength: plan.roundLength,
+            players: present.map { .init(id: $0.id, name: $0.name, hasActed: hasActed($0.id)) },
+            totals: plan.tracks.filter(\.isShownToPlayers).map { track in
+                .init(id: track.id, name: track.name, value: points(at: .track(track.id)),
+                      gauge: gauge(for: track).map(Self.withoutMarks))
+            },
+            items: plan.targets.filter { revealed.contains($0.id) }.map(playerItem),
+            path: nil)
+    }
+
+    private func playerItem(_ target: SubsystemTarget) -> PlayerScreenSubsystem.Item {
+        PlayerScreenSubsystem.Item(
+            id: target.id, name: target.name, label: target.level.map { "Level \($0)" } ?? "", text: target.text,
+            lines: shownChecks(of: target).map(playerLine),
+            gauge: plan.showsPointsToPlayers ? gauge(for: target).map(Self.withoutMarks) : nil,
+            isDone: resolved.contains(target.id))
+    }
+
+    /// An obstacle's checks are printed for all to see; an NPC's Influence skills only once the players discover
+    /// them.
+    private func shownChecks(of target: SubsystemTarget) -> [CheckOption] {
+        guard target.npc != nil else { return target.checks }
+        return target.checks.filter { revealed.contains($0.id) }
+    }
+
+    /// "DC 15 Acrobatics or Athletics to weave or push through", without the DC unless the GM shows DCs.
+    private func playerLine(_ check: CheckOption) -> String {
+        var shown = check
+        if !plan.showsDCsToPlayers { shown.dc = nil }
+        return CheckOptionParser.text(for: [shown])
+    }
+
+    /// Thresholds stay the GM's.
+    private static func withoutMarks(_ gauge: PointGauge) -> PointGauge {
+        PointGauge(left: gauge.left, total: gauge.total)
+    }
+}
