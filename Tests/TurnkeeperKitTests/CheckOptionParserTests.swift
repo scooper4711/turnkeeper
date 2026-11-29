@@ -31,7 +31,13 @@ struct CheckOptionParserTests {
                  options: [dc(15, "Fortitude", "to endure poisonous spore"), dc(13, "Survival")]),
         Expected(text: "hard or very hard Athletics or Thievery",
                  options: [dc(nil, "hard or very hard Athletics or Thievery")]),
-        Expected(text: "dc18 Diplomacy; DC 20 Intimidation.", options: [dc(18, "Diplomacy"), dc(20, "Intimidation")])
+        Expected(text: "dc18 Diplomacy; DC 20 Intimidation.", options: [dc(18, "Diplomacy"), dc(20, "Intimidation")]),
+        Expected(text: "Thievery DC 20, Crafting DC 18", options: [dc(20, "Thievery"), dc(18, "Crafting")]),
+        Expected(text: "Athletics (DC 15) to climb; Stealth DC 18 (in the dark)",
+                 options: [dc(15, "Athletics", "to climb"), dc(18, "Stealth", "in the dark")]),
+        Expected(text: "(DC 15) Athletics", options: [dc(15, "Athletics")]),
+        Expected(text: "Athletics DC 15 to climb, swim or jump",
+                 options: [dc(nil, "Athletics DC 15 to climb, swim or jump")])
     ]
 
     @Test("Each DC starts an option, with its skills and what it is for", arguments: lines)

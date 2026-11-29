@@ -393,20 +393,23 @@ Ported from the pf2e system, with tests.
 - **No sets.** Stored subsystem types hold arrays, never a `Set` or a `Dictionary` keyed by anything but strings,
   whose JSON order varies between runs and would change a record's content digest.
 - **Rules.** `SubsystemAdvancer` (pure, like `TurnAdvancer`) begins a run, records a `TurnRequest`, starts the next
-  round (passing first for players the GM chose; at the round limit the round stays and the rounds are up) and applies
-  the GM's adjustments. Each kind's `SubsystemRules` says what a turn changes, what the edges of a round do and when
+  round (passing first for players the GM chose; at the round limit the round stays, the run stores
+  `hasReachedRoundLimit`, and Next Round then changes nothing until the GM raises the limit) and applies the GM's
+  adjustments. `SubsystemRun.ending` is the kind's ending or, failing that, `.outOfRounds`. Each kind's `SubsystemRules` says what a turn changes, what the edges of a round do and when
   its state has ended it; `VictoryPointRules` applies the plan's `OutcomeTable` to the party's total and the
   opposition's. After every change the advancer settles: each threshold of a total or an NPC is announced once when
   met and forgotten when no longer met, and a run that has just ended gets one `.ended` notice. `preview` labels the
   outcome buttons ("+2", "+1 Rival").
 - **Overcome lines.** `CheckOptionParser` splits a printed line at each "DC <number>": the skills run to the first
-  " to " or " (", without "check" or "save", and the rest is the note. A line without a DC is one option.
+  " to " or " (", without "check" or "save", and the rest is the note. A line without a DC is one option. A line
+  with skills before its first DC ("Thievery DC 20, Athletics (DC 15) to climb") is split at commas and semicolons
+  instead, one DC per piece; a line that can't be split that way is kept whole, with no DC.
 - **Gauges.** `PointGauge` is what is left of something with an end, drawn like hit points: an obstacle's or a
   research check's goal (a player's own on an individual obstacle), an NPC's highest threshold, a total's end point,
   or the start of a total that counts down, with its thresholds as marks.
 - **Player screen.** `SubsystemRun.playerScreen` builds `PlayerScreenSubsystem`: the round, the players at the table
   and who has acted (no player names), the totals shown, and the revealed targets with their checks (DCs only when
-  shown) and gauges (only when points are shown). Marks, GM notes and thresholds' notes never go to the players.
+  shown; an NPC's only once discovered) and gauges (only when points are shown). Marks, GM notes and thresholds' notes never go to the players.
 - **Layout.** `SubsystemArrangement` puts the players beside the cards from 600 points of width, in a column of 30%
   between 220 and 320 points, and above them below that.
 - **Formats.** `CampaignRecordCoder.format` is 3, so a version from before the subsystems holds such records rather
