@@ -1,0 +1,112 @@
+import TurnkeeperKit
+import SwiftUI
+
+/// Closing, the encounter's name and round, the player screen, a menu, then Undo and Begin or Next Round. Where the
+/// board is stacked, as on a phone, it keeps to icons and the turn buttons sit at the bottom. A phone on its side has
+/// no height to spare, so there too the name keeps to one line, beside icons.
+struct SubsystemTopBar: View {
+    let controller: SubsystemController
+    @Environment(AppModel.self) private var model
+    @Environment(\.isCompactBoard) private var isCompact
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+
+    private var isShort: Bool { verticalSizeClass == .compact }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Button("Close", systemImage: "xmark") { model.closeBoard() }
+                .labelStyle(.iconOnly)
+                .help("Close the board. The run is kept; Run or Resume brings it back.")
+            VStack(alignment: .leading, spacing: 0) {
+                Text(controller.session?.name ?? "").font(.headline)
+                Text(controller.run.roundTitle).font(.caption).foregroundStyle(.secondary)
+            }
+            .lineLimit(isCompact || isShort ? 1 : 2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if isCompact || isShort {
+                options.labelStyle(.iconOnly)
+            } else {
+                options
+            }
+            if !isCompact {
+                UndoButton(controller: controller)
+                AdvanceButton(controller: controller)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(.bar)
+    }
+
+    @ViewBuilder
+    private var options: some View {
+        PlayerScreenToggle().fixedSize()
+        SubsystemMenu(controller: controller)
+    }
+}
+
+/// The turn buttons where the board is stacked: Undo and a wide Begin or Next Round, in reach of a thumb.
+struct SubsystemTurnButtons: View {
+    let controller: SubsystemController
+
+    var body: some View {
+        HStack(spacing: 12) {
+            UndoButton(controller: controller).labelStyle(.iconOnly)
+            AdvanceButton(controller: controller)
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.large)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(.bar)
+    }
+}
+
+private struct UndoButton: View {
+    let controller: SubsystemController
+
+    var body: some View {
+        Button("Undo", systemImage: "arrow.uturn.backward") { controller.undo() }
+            .disabled(!controller.canUndo)
+    }
+}
+
+/// Begin before round 1, Next Round after.
+private struct AdvanceButton: View {
+    let controller: SubsystemController
+    @Environment(\.isCompactBoard) private var isCompact
+
+    var body: some View {
+        Button {
+            controller.advance()
+        } label: {
+            Label(title, systemImage: symbol).frame(maxWidth: isCompact ? .infinity : nil)
+        }
+        .buttonStyle(.borderedProminent)
+        .disabled(!controller.canAdvance)
+    }
+
+    private var title: String { controller.run.hasStarted ? "Next Round" : "Begin" }
+    private var symbol: String { controller.run.hasStarted ? "forward.end.fill" : "flag.checkered" }
+}
+
+/// Player names, sharing, and resetting or ending the whole run.
+private struct SubsystemMenu: View {
+    let controller: SubsystemController
+    @State private var isConfirmingReset = false
+
+    var body: some View {
+        Menu("More", systemImage: "ellipsis.circle") {
+            PlayerNamesToggle()
+            ShareWithPlayersButton()
+            Divider()
+            Button("Reset…", systemImage: "arrow.counterclockwise") { isConfirmingReset = true }
+            Button("End", systemImage: "flag.checkered") { controller.end() }
+        }
+        .confirmationDialog("Reset this encounter?", isPresented: $isConfirmingReset, titleVisibility: .visible) {
+            Button("Reset", role: .destructive) { controller.reset() }
+        } message: {
+            Text("The points, turns and round go back to the start. Undo brings it all back.")
+        }
+    }
+}

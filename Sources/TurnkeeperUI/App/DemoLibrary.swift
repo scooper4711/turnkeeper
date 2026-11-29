@@ -3,9 +3,9 @@ import TurnkeeperKit
 import Foundation
 
 /// A sample campaign for trying the app and for screenshots, used with the `--demo` launch argument:
-/// `--demo planner` opens the planner, `--demo setup` a fight in setup, `--demo board` a fight in round 1, and
-/// `--demo starfinder` a Starfinder fight in round 1. `--demo-art` gives the Pathfinder demo's creatures drawn
-/// stand-in art.
+/// `--demo planner` opens the planner, `--demo setup` a fight in setup, `--demo board` a fight in round 1,
+/// `--demo starfinder` a Starfinder fight in round 1, and `--demo victory-points` a Victory Points encounter in
+/// round 1. `--demo-art` gives the Pathfinder demo's creatures drawn stand-in art.
 enum DemoLibrary {
     @MainActor
     static func model(mode: String, bestiary: BestiaryStore) -> AppModel {
@@ -27,16 +27,23 @@ enum DemoLibrary {
         let encounter = encounter(in: scenario, bestiary: bestiary)
         model.library.save(encounter)
         if DemoArt.isWanted { DemoArt.add(to: model) }
-        guard mode != "planner" else {
+        switch mode {
+        case "planner":
             model.selection = .encounter(encounter.id)
-            return model
-        }
-        model.startCombat(encounter: encounter, variantLabel: "16–18 CP", party: party)
-        if mode == "board", var session = model.activeSession {
-            session.state = startedFight(session.state)
-            model.library.save(session)
+        case DemoSubsystems.victoryPointsMode:
+            DemoSubsystems.openVictoryPoints(in: scenario, party: party, model: model)
+        default:
+            model.startCombat(encounter: encounter, variantLabel: "16–18 CP", party: party)
+            if mode == "board" { beginFight(in: model) }
         }
         return model
+    }
+
+    @MainActor
+    private static func beginFight(in model: AppModel) {
+        guard var session = model.activeSession else { return }
+        session.state = startedFight(session.state)
+        model.library.save(session)
     }
 
     @MainActor
@@ -56,10 +63,7 @@ enum DemoLibrary {
         encounter.setVariant(base)
         model.library.save(encounter)
         model.startCombat(encounter: encounter, variantLabel: "Base", party: party)
-        if var session = model.activeSession {
-            session.state = startedFight(session.state)
-            model.library.save(session)
-        }
+        beginFight(in: model)
         return model
     }
 

@@ -2,7 +2,7 @@ import BattleCards
 import TurnkeeperKit
 import SwiftUI
 
-/// The planner, or the combat board while a fight is open.
+/// The planner, or a board while a fight or a subsystem is open.
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openURL) private var openURL
@@ -16,7 +16,11 @@ struct RootView: View {
                 // `--demo back <key>`: one creature's player view, for checking card backs.
                 if let entry = model.entry(key) { CardBackView(entry: entry) }
             } else if let session = model.activeSession {
-                BoardView(sessionID: session.id)
+                if session.subsystem == nil {
+                    BoardView(sessionID: session.id)
+                } else {
+                    SubsystemBoardView(sessionID: session.id)
+                }
             } else {
                 PlannerView()
             }
