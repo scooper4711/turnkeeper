@@ -96,3 +96,43 @@ public struct SubsystemPlan: Codable, Sendable, Hashable {
         tracks.first { $0.role == role }
     }
 }
+
+// A missing field reads as its default (see `KeyedDecodingContainer.decode(_:or:)`).
+
+public extension ChaseSettings {
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        style = try container.decode(.style, or: style)
+        opponentName = try container.decode(.opponentName, or: opponentName)
+        opponentStart = try container.decode(.opponentStart, or: opponentStart)
+        escapeLead = try container.decode(.escapeLead, or: escapeLead)
+    }
+}
+
+public extension EdgePoint {
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        try self.init(label: container.decode(String.self, forKey: .label))
+        id = try container.decode(UUID.self, forKey: .id)
+        restriction = try container.decode(.restriction, or: restriction)
+        gmNote = try container.decode(.gmNote, or: gmNote)
+    }
+}
+
+public extension SubsystemPlan {
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        try self.init(kind: container.decode(SubsystemKind.self, forKey: .kind))
+        roundLimit = try container.decodeIfPresent(Int.self, forKey: .roundLimit)
+        roundLength = try container.decode(.roundLength, or: roundLength)
+        showsDCsToPlayers = try container.decode(.showsDCsToPlayers, or: showsDCsToPlayers)
+        showsPointsToPlayers = try container.decode(.showsPointsToPlayers, or: showsPointsToPlayers)
+        targets = try container.decode(.targets, or: targets)
+        tracks = try container.decode(.tracks, or: tracks)
+        outcomes = try container.decode(.outcomes, or: outcomes)
+        chase = try container.decodeIfPresent(ChaseSettings.self, forKey: .chase)
+        objectives = try container.decode(.objectives, or: objectives)
+        edges = try container.decode(.edges, or: edges)
+    }
+}

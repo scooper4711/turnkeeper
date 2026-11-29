@@ -110,3 +110,61 @@ public struct SubsystemTarget: Codable, Sendable, Hashable, Identifiable {
         self.goal = goal
     }
 }
+
+// A missing field reads as its default (see `KeyedDecodingContainer.decode(_:or:)`).
+
+public extension CheckOption {
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        try self.init(skills: container.decode(String.self, forKey: .skills),
+                      dc: container.decodeIfPresent(Int.self, forKey: .dc), note: container.decode(.note, or: ""))
+        id = try container.decode(UUID.self, forKey: .id)
+    }
+}
+
+public extension Threshold {
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        try self.init(points: container.decode(Int.self, forKey: .points), note: container.decode(.note, or: ""))
+        id = try container.decode(UUID.self, forKey: .id)
+    }
+}
+
+public extension NPCDetails {
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        statistics = try container.decode(.statistics, or: statistics)
+        discovery = try container.decode(.discovery, or: discovery)
+        thresholds = try container.decode(.thresholds, or: thresholds)
+        facts = try container.decode(.facts, or: facts)
+    }
+}
+
+public extension InfiltrationDetails {
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        role = try container.decode(.role, or: role)
+        scope = try container.decode(.scope, or: scope)
+        objectiveID = try container.decodeIfPresent(UUID.self, forKey: .objectiveID)
+        trigger = try container.decode(.trigger, or: trigger)
+        isRepeatable = try container.decode(.isRepeatable, or: isRepeatable)
+    }
+}
+
+public extension SubsystemTarget {
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        try self.init(name: container.decode(String.self, forKey: .name),
+                      goal: container.decodeIfPresent(Int.self, forKey: .goal))
+        id = try container.decode(UUID.self, forKey: .id)
+        level = try container.decodeIfPresent(Int.self, forKey: .level)
+        text = try container.decode(.text, or: text)
+        gmNotes = try container.decode(.gmNotes, or: gmNotes)
+        checks = try container.decode(.checks, or: checks)
+        opponentRounds = try container.decodeIfPresent(Int.self, forKey: .opponentRounds)
+        npc = try container.decodeIfPresent(NPCDetails.self, forKey: .npc)
+        infiltration = try container.decodeIfPresent(InfiltrationDetails.self, forKey: .infiltration)
+    }
+}

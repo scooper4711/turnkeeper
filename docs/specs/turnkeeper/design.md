@@ -392,11 +392,15 @@ Ported from the pf2e system, with tests.
   total at its start, every target revealed except a chase's.
 - **No sets.** Stored subsystem types hold arrays, never a `Set` or a `Dictionary` keyed by anything but strings,
   whose JSON order varies between runs and would change a record's content digest.
+- **Missing fields.** Every stored subsystem type with a defaulted field decodes it with
+  `KeyedDecodingContainer.decode(_:or:)`, so a record saved before a field existed reads it as its default instead
+  of failing (and the session being dropped). A field added later does the same.
 - **Rules.** `SubsystemAdvancer` (pure, like `TurnAdvancer`) begins a run, records a `TurnRequest`, starts the next
   round (passing first for players the GM chose; at the round limit the round stays, the run stores
   `hasReachedRoundLimit`, and Next Round then changes nothing until the GM raises the limit) and applies the GM's
-  adjustments. `SubsystemRun.ending` is the kind's ending or, failing that, `.outOfRounds`. Each kind's `SubsystemRules` says what a turn changes, what the edges of a round do and when
-  its state has ended it; `VictoryPointRules` applies the plan's `OutcomeTable` to the party's total and the
+  adjustments. `SubsystemRun.ending` is the kind's ending or, failing that, `.outOfRounds`. Each kind's
+  `SubsystemRules` says what a turn changes, what the edges of a round do and when its state has ended it;
+  `VictoryPointRules` applies the plan's `OutcomeTable` to the party's total and the
   opposition's. After every change the advancer settles: each threshold of a total or an NPC is announced once when
   met and forgotten when no longer met, and a run that has just ended gets one `.ended` notice. `preview` labels the
   outcome buttons ("+2", "+1 Rival").
@@ -409,7 +413,8 @@ Ported from the pf2e system, with tests.
   or the start of a total that counts down, with its thresholds as marks.
 - **Player screen.** `SubsystemRun.playerScreen` builds `PlayerScreenSubsystem`: the round, the players at the table
   and who has acted (no player names), the totals shown, and the revealed targets with their checks (DCs only when
-  shown; an NPC's only once discovered) and gauges (only when points are shown). Marks, GM notes and thresholds' notes never go to the players.
+  shown; an NPC's only once discovered) and gauges (only when points are shown). Marks, GM notes and thresholds'
+  notes never go to the players.
 - **Layout.** `SubsystemArrangement` puts the players beside the cards from 600 points of width, in a column of 30%
   between 220 and 320 points, and above them below that.
 - **Formats.** `CampaignRecordCoder.format` is 3, so a version from before the subsystems holds such records rather
