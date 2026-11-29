@@ -1,9 +1,10 @@
 import TurnkeeperKit
 import SwiftUI
 
-/// Closing, the encounter's name and round, the player screen, a menu, then Undo and Begin or Next Round. Where the
-/// board is stacked, as on a phone, it keeps to icons and the turn buttons sit at the bottom. A phone on its side has
-/// no height to spare, so there too the name keeps to one line, beside icons.
+/// Closing, the encounter's name and round, a menu, then Undo and Begin or Next Round. Where the board is stacked, as
+/// on a phone, it keeps to icons and the turn buttons sit at the bottom. A phone on its side has no height to spare,
+/// so there too the name keeps to one line, beside icons. The players' screen has no view of a subsystem yet, so
+/// nothing here opens or shares it.
 struct SubsystemTopBar: View {
     let controller: SubsystemController
     @Environment(AppModel.self) private var model
@@ -24,9 +25,9 @@ struct SubsystemTopBar: View {
             .lineLimit(isCompact || isShort ? 1 : 2)
             .frame(maxWidth: .infinity, alignment: .leading)
             if isCompact || isShort {
-                options.labelStyle(.iconOnly)
+                SubsystemMenu(controller: controller).labelStyle(.iconOnly)
             } else {
-                options
+                SubsystemMenu(controller: controller)
             }
             if !isCompact {
                 UndoButton(controller: controller)
@@ -36,12 +37,6 @@ struct SubsystemTopBar: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .background(.bar)
-    }
-
-    @ViewBuilder
-    private var options: some View {
-        PlayerScreenToggle().fixedSize()
-        SubsystemMenu(controller: controller)
     }
 }
 
@@ -90,7 +85,7 @@ private struct AdvanceButton: View {
     private var symbol: String { controller.run.hasStarted ? "forward.end.fill" : "flag.checkered" }
 }
 
-/// Player names, sharing, and resetting or ending the whole run.
+/// Player names, and resetting or ending the whole run.
 private struct SubsystemMenu: View {
     let controller: SubsystemController
     @State private var isConfirmingReset = false
@@ -98,7 +93,6 @@ private struct SubsystemMenu: View {
     var body: some View {
         Menu("More", systemImage: "ellipsis.circle") {
             PlayerNamesToggle()
-            ShareWithPlayersButton()
             Divider()
             Button("Reset…", systemImage: "arrow.counterclockwise") { isConfirmingReset = true }
             Button("End", systemImage: "flag.checkered") { controller.end() }
