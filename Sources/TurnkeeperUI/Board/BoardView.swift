@@ -34,7 +34,9 @@ private struct BoardContent: View {
             let height = geometry.size.height - 60
             let arrangement = BoardArrangement(width: geometry.size.width, height: height)
             VStack(spacing: 0) {
-                if controller.isFinished { FinishedBanner(controller: controller) }
+                if controller.isFinished {
+                    FinishedBanner(message: "This fight is over.", reopenTitle: "Reopen Fight") { controller.reopen() }
+                }
                 switch arrangement {
                 case .sideBySide: sideBySide(ladderWidth: arrangement.ladderWidth(in: geometry.size.width))
                 case .ladderOnly: ladderOnly(hasTurnBar: BoardArrangement.hasTurnBar(height: height))
@@ -198,15 +200,17 @@ private struct EndOfCombatSheet: View {
     }
 }
 
-/// Shown on a finished fight, which can be looked at or taken up again.
-private struct FinishedBanner: View {
-    let controller: BoardController
+/// Shown on a finished fight or subsystem, which can be looked at or taken up again.
+struct FinishedBanner: View {
+    let message: String
+    let reopenTitle: String
+    let reopen: () -> Void
 
     var body: some View {
         HStack {
-            Label("This fight is over.", systemImage: "flag.checkered")
+            Label(message, systemImage: "flag.checkered")
             Spacer()
-            Button("Reopen Fight") { controller.reopen() }
+            Button(reopenTitle, action: reopen)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
