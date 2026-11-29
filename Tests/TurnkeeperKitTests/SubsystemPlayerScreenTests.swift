@@ -1,0 +1,57 @@
+import Foundation
+import Testing
+@testable import TurnkeeperKit
+
+@Suite("What the players see of a subsystem")
+struct SubsystemPlayerScreenTests {
+    @Test("The round, and the players at the table with who has acted, without player names")
+    func players() {
+        var run = subsystemRun()
+        run.participants[3].isAway = true
+        run = SubsystemAdvancer.record(TurnRequest(.check(.success), by: run.participants[0].id), in: run).run
+        let screen = run.playerScreen
+        #expect(screen.round == 1 && screen.roundLimit == 3 && screen.kind == .victoryPoints)
+        #expect(screen.players.map(\.name) == ["Valeros", "Kyra", "Ezren"])
+        #expect(screen.players.map(\.hasActed) == [true, false, false])
+        #expect(!String(describing: screen).contains("Sam"))
+    }
+
+    @Test("Totals the GM shows, with their gauges but not their thresholds")
+    func totals() throws {
+        var run = subsystemRun()
+        run.plan.tracks.append(PointTrack(role: .opposition, name: "Rival", endPoint: 5))
+        run.plan.tracks[1].isShownToPlayers = false
+        run.add(2, at: .track(run.plan.tracks[0].id))
+        let total = try #require(run.playerScreen.totals.first)
+        #expect(run.playerScreen.totals.count == 1)
+        #expect(total.name == "Victory Points" && total.value == 2)
+        #expect(total.gauge == PointGauge(left: 3, total: 5))
+    }
+
+    @Test("Only revealed obstacles, with their checks; DCs only when the GM shows them")
+    func items() throws {
+        var run = subsystemRun()
+        run.revealed = [run.plan.targets[1].id]
+        run.plan.targets[1].gmNotes = "The sergeant takes bribes"
+        run.plan.targets[1].level = 2
+        let item = try #require(run.playerScreen.items.first)
+        #expect(run.playerScreen.items.count == 1)
+        #expect(item.name == "Guards" && item.label == "Level 2")
+        #expect(item.lines == ["DC 18 Diplomacy", "DC 20 Intimidation"])
+        #expect(!String(describing: run.playerScreen).contains("bribes"))
+        run.plan.showsDCsToPlayers = false
+        #expect(run.playerScreen.items.first?.lines == ["Diplomacy", "Intimidation"])
+    }
+
+    @Test("An obstacle's gauge shows only when the GM shows points, and never its marks")
+    func itemGauges() {
+        var run = subsystemRun()
+        run.plan.targets[0].goal = 3
+        run.add(1, at: .target(run.plan.targets[0].id))
+        run.resolved = [run.plan.targets[1].id]
+        #expect(run.playerScreen.items.map(\.gauge) == [PointGauge(left: 2, total: 3), nil])
+        #expect(run.playerScreen.items.map(\.isDone) == [false, true])
+        run.plan.showsPointsToPlayers = false
+        #expect(run.playerScreen.items.allSatisfy { $0.gauge == nil })
+    }
+}
