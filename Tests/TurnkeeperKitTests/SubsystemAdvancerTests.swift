@@ -196,6 +196,13 @@ struct SubsystemAdvancerTests {
         #expect(advance.run.tallies.isEmpty && advance.run.turns.count == 1 && advance.notices.isEmpty)
     }
 
+    @Test("Taking a point from a total at 0 changes nothing, so there is nothing to undo")
+    func nothingToTake() {
+        let run = subsystemRun()
+        let place = PointPlace.track(run.plan.tracks[0].id)
+        #expect(SubsystemAdvancer.adjust(place, by: -1, in: run).run == run)
+    }
+
     @Test("Every ending has a title", arguments: Ending.allCases)
     func titles(ending: Ending) {
         #expect(!ending.title.isEmpty)

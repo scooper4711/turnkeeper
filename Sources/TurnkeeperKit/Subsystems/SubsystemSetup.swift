@@ -8,7 +8,6 @@ public enum SubsystemSetup {
         let plan = variant.subsystem ?? SubsystemPlan.starting(kind)
         var run = SubsystemRun(plan: plan, participants: participants(of: party))
         for track in plan.tracks { run.add(track.start, at: .track(track.id)) }
-        run.tallies.removeAll { $0.amount == 0 }
         run.events = variant.events.filter(\.isEnabled)
         run.revealed = revealedAtStart(plan)
         run.opponentPosition = plan.chase?.opponentStart ?? 0
