@@ -32,6 +32,21 @@ public struct PointTrack: Codable, Sendable, Hashable, Identifiable {
     }
 }
 
+public extension PointTrack {
+    /// A missing field reads as its default (see `KeyedDecodingContainer.decode(_:or:)`).
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        try self.init(role: container.decode(TrackRole.self, forKey: .role),
+                      name: container.decode(String.self, forKey: .name),
+                      endPoint: container.decodeIfPresent(Int.self, forKey: .endPoint))
+        id = try container.decode(UUID.self, forKey: .id)
+        start = try container.decode(.start, or: start)
+        countsDown = try container.decode(.countsDown, or: countsDown)
+        thresholds = try container.decode(.thresholds, or: thresholds)
+        isShownToPlayers = try container.decode(.isShownToPlayers, or: isShownToPlayers)
+    }
+}
+
 /// What one check's result does to the party's total and the opposition's.
 public struct PointChange: Codable, Sendable, Hashable {
     public var party: Int

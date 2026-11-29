@@ -392,6 +392,9 @@ Ported from the pf2e system, with tests.
   total at its start, every target revealed except a chase's.
 - **No sets.** Stored subsystem types hold arrays, never a `Set` or a `Dictionary` keyed by anything but strings,
   whose JSON order varies between runs and would change a record's content digest.
+- **Missing fields.** Every stored subsystem type with a defaulted field decodes it with
+  `KeyedDecodingContainer.decode(_:or:)`, so a record saved before a field existed reads it as its default instead
+  of failing (and the session being dropped). A field added later does the same.
 - **Formats.** `CampaignRecordCoder.format` is 3, so a version from before the subsystems holds such records rather
   than saving them without their plans. `LibraryPackage` writes format 2 only when the file holds a subsystem
   encounter (`format(for:)`), and 1 otherwise, so older versions still open other files.

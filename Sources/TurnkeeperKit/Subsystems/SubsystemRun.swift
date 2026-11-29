@@ -35,3 +35,25 @@ public struct SubsystemRun: Codable, Sendable, Hashable {
         self.participants = participants
     }
 }
+
+public extension SubsystemRun {
+    /// A missing field reads as its default (see `KeyedDecodingContainer.decode(_:or:)`).
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        try self.init(plan: container.decode(SubsystemPlan.self, forKey: .plan),
+                      participants: container.decode([Participant].self, forKey: .participants))
+        round = try container.decode(.round, or: round)
+        turns = try container.decode(.turns, or: turns)
+        tallies = try container.decode(.tallies, or: tallies)
+        revealed = try container.decode(.revealed, or: revealed)
+        reached = try container.decode(.reached, or: reached)
+        resolved = try container.decode(.resolved, or: resolved)
+        active = try container.decode(.active, or: active)
+        spentEdges = try container.decode(.spentEdges, or: spentEdges)
+        partyPosition = try container.decode(.partyPosition, or: partyPosition)
+        opponentPosition = try container.decode(.opponentPosition, or: opponentPosition)
+        opponentRoundsHere = try container.decode(.opponentRoundsHere, or: opponentRoundsHere)
+        roundsAtPosition = try container.decode(.roundsAtPosition, or: roundsAtPosition)
+        events = try container.decode(.events, or: events)
+    }
+}

@@ -14,6 +14,18 @@ public struct Participant: Codable, Sendable, Hashable, Identifiable {
     }
 }
 
+public extension Participant {
+    /// A missing field reads as its default (see `KeyedDecodingContainer.decode(_:or:)`).
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        try self.init(name: container.decode(String.self, forKey: .name))
+        id = try container.decode(UUID.self, forKey: .id)
+        playerName = try container.decode(.playerName, or: playerName)
+        memberID = try container.decodeIfPresent(UUID.self, forKey: .memberID)
+        isAway = try container.decode(.isAway, or: isAway)
+    }
+}
+
 /// What a player did on their turn.
 public enum TurnAction: Codable, Sendable, Hashable {
     case check(DegreeOfSuccess)
