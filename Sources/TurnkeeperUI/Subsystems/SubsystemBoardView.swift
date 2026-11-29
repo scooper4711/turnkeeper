@@ -109,7 +109,9 @@ private extension View {
     func unactedWarning(controller: SubsystemController) -> some View {
         @Bindable var controller = controller
         return alert(controller.run.unactedWarning, isPresented: $controller.isAskingAboutUnacted) {
-            Button("Go Back", role: .cancel) {}
+            Button("Go Back", role: .cancel) {
+                // Closing the alert is all it takes: the round goes on.
+            }
             Button("Next Round Anyway") { controller.nextRound() }
         }
     }
