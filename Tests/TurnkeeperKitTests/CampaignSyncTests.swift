@@ -189,11 +189,34 @@ struct CampaignSyncTests {
         #expect(relaunched.needsUpdateToSync)
     }
 
-    @Test("Records go up in the format that holds them back on versions from before the Society setting")
+    @Test("Records go up in the format that holds them back on versions from before the subsystems")
     func sendsFormat() throws {
         let (mac, _) = SyncDevice.pair()
         mac.editNotes("From this app")
-        #expect(try #require(mac.upload().first)["format"] as? Int64 == 2)
+        #expect(try #require(mac.upload().first)["format"] as? Int64 == 3)
+    }
+
+    @Test("An encounter's plan and a session's run reach the other device unchanged")
+    func subsystems() throws {
+        let (mac, ipad) = SyncDevice.pair()
+        var encounter = mac.host.library.encounters[0]
+        encounter.subsystemKind = .victoryPoints
+        var variant = EncounterVariant(label: "Base")
+        variant.subsystem = victoryPointPlan()
+        encounter.setVariant(variant)
+        mac.host.library.save(encounter)
+        let context = SessionContext(campaignID: UUID(), encounterID: encounter.id, variantLabel: "Base",
+                                     name: "Talk")
+        var session = CombatSession(context: context, state: CombatState())
+        var run = subsystemRun()
+        run.add(2, at: .track(run.plan.tracks[0].id))
+        session.subsystem = run
+        mac.host.library.save(session)
+        ipad.download(mac.upload())
+        #expect(ipad.host.library.encounters[0].variant("Base").subsystem == variant.subsystem)
+        #expect(ipad.host.library.encounters[0].subsystemKind == .victoryPoints)
+        #expect(ipad.host.library.sessions.first?.subsystem == run)
+        #expect(ipad.pendingCount == 0)
     }
 
     @Test("The sync state survives a relaunch")

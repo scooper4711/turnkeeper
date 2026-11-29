@@ -59,6 +59,28 @@ struct ConflictCopyTests {
         #expect(original?.notes == "Mac notes" && copy?.notes == "iPad notes")
     }
 
+    @Test("A conflict copy of a subsystem keeps its kind and its plan")
+    func subsystemCopy() throws {
+        var (mac, ipad) = synced()
+        planVictoryPoints(&ipad, roundLimit: 3)
+        planVictoryPoints(&mac, roundLimit: 5)
+        sync(&mac, &ipad)
+        let copy = try #require(mac.encounters.first { $0.name.hasSuffix("(conflict copy)") })
+        let original = try #require(mac.encounters.first { $0.name == "A. Signal Jammer" })
+        #expect(copy.subsystemKind == .victoryPoints && copy.plan("Base")?.roundLimit == 3)
+        #expect(original.plan("Base")?.roundLimit == 5)
+    }
+
+    private func planVictoryPoints(_ library: inout Library, roundLimit: Int) {
+        var encounter = library.encounters[0]
+        encounter.subsystemKind = .victoryPoints
+        var variant = EncounterVariant(label: "Base")
+        variant.subsystem = SubsystemPlan.starting(.victoryPoints)
+        variant.subsystem?.roundLimit = roundLimit
+        encounter.setVariant(variant)
+        library.save(encounter)
+    }
+
     @Test("A one-way file keeps working: the version sent back unchanged is known")
     func files() throws {
         var mac = Library(), ipad = Library()

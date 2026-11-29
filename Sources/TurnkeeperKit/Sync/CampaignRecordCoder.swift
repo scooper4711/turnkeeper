@@ -28,8 +28,9 @@ struct CampaignRecordCoder {
     static let zone = CKRecordZone.ID(zoneName: zoneName, ownerName: CKCurrentUserDefaultName)
     /// The layout of a record's fields. A record in a later layout is held, and its record here isn't sent over it.
     /// 2 came with the Society setting and Society numbers: a version from before them would save a record
-    /// without them, and so undo them on every device.
-    static let format: Int64 = 2
+    /// without them, and so undo them on every device. 3 came with the Victory Point subsystems, for the same reason:
+    /// a version from before them would save an encounter or a session without its plan or its run.
+    static let format: Int64 = 3
     /// Larger payloads go up as an asset: a CloudKit record holds 1 MB, and a party's sheets can pass that.
     static let inlinePayloadLimit = 512 * 1024
 
