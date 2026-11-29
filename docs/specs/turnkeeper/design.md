@@ -423,6 +423,9 @@ Ported from the pf2e system, with tests.
   needs no view is in the Kit (`SubsystemRun+Board`): whose turn a `TurnSelection` stands for, the round's title,
   the order the players are listed in and the warning before ending a round early. `PointBar` is the one view that
   draws a `PointGauge`; tapping it shows − and +.
+- **Sessions.** `Library.unfinishedSession` passes over a session that no longer `matches` its encounter's type, so
+  Run starts a new one. Reset on an old one's board uses the encounter's plan, or the run's own type when the
+  encounter has become a fight. `Encounter.canRun(with:)` keeps a subsystem from starting without players.
 - **Demo.** `--demo victory-points` opens a Victory Points encounter in round 1.
 - **Formats.** `CampaignRecordCoder.format(for:)` sends an encounter that is a subsystem (or holds a plan of one) and
   a session that runs one in format 3, so a version from before the subsystems holds them rather than saving them

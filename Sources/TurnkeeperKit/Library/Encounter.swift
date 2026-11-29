@@ -37,6 +37,16 @@ public struct Encounter: LibraryRecord, Hashable {
         return variant(label).subsystem ?? SubsystemPlan.starting(kind)
     }
 
+    /// A subsystem's turns are the party's players', so it can't run without any; a fight can.
+    public func canRun(with party: Party?) -> Bool {
+        subsystemKind == nil || party?.members.isEmpty == false
+    }
+
+    /// Whether a session runs what the encounter is now: a fight, or a subsystem of its type at that difficulty.
+    public func matches(_ session: CombatSession) -> Bool {
+        session.subsystem?.plan.kind == plan(session.variantLabel)?.kind
+    }
+
     public mutating func setVariant(_ variant: EncounterVariant) {
         if let index = variants.firstIndex(where: { $0.label == variant.label }) {
             variants[index] = variant

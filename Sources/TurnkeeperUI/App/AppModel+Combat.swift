@@ -17,11 +17,13 @@ extension AppModel {
             activeSessionID = existing.id
             return
         }
+        guard confirmPlayers(for: encounter, in: party) else { return }
         startNewCombat(encounter: encounter, variantLabel: variantLabel, party: party)
     }
 
     /// Ends any unfinished fight for the encounter at that difficulty and starts a new one.
     func startOver(encounter: Encounter, variantLabel: String, party: Party?) {
+        guard confirmPlayers(for: encounter, in: party) else { return }
         if let existing = library.unfinishedSession(encounterID: encounter.id, variantLabel: variantLabel) {
             finishSession(existing.id)
         }
@@ -65,9 +67,11 @@ extension AppModel {
         }
     }
 
-    /// The opening run of a session's subsystem as its encounter is planned now, for Reset.
+    /// The opening run of a session's subsystem as its encounter is planned now, for Reset. An encounter that has
+    /// since become a fight gives the session's own type.
     func freshRun(for session: CombatSession) -> SubsystemRun? {
-        guard let encounter = encounter(session.encounterID), let kind = encounter.subsystemKind else { return nil }
+        guard let encounter = encounter(session.encounterID),
+              let kind = encounter.subsystemKind ?? session.subsystem?.plan.kind else { return nil }
         return SubsystemSetup.run(for: encounter.variant(session.variantLabel), kind: kind,
                                   party: party(session.partyID))
     }
@@ -89,6 +93,15 @@ extension AppModel {
         pendingPlanChange = nil
         finishSession(pending.sessionID)
         pending.apply()
+    }
+
+    /// Whether the encounter has the players it needs, telling the GM when it doesn't.
+    private func confirmPlayers(for encounter: Encounter, in party: Party?) -> Bool {
+        guard encounter.canRun(with: party) else {
+            errorMessage = "Pick a party with players to run \(encounter.name). Its turns are theirs."
+            return false
+        }
+        return true
     }
 
     private func startNewCombat(encounter: Encounter, variantLabel: String, party: Party?) {

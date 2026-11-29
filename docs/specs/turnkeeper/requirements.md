@@ -428,7 +428,8 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   file without one still opens in that version.
 - R10.3 A running subsystem has a board of its own: the totals at the top, the players on the left and the obstacles
   on the right, or on a narrow screen the players in a row above the obstacles. It has no battle cards and no
-  initiative order.
+  initiative order. Running one takes a party with players, and Turnkeeper says so when there is none. An encounter
+  that changes its type starts a new run; the old one stays among the saved fights.
 - R10.4 Each player takes one turn a round, in any order. The board selects the next player who hasn't acted; the GM
   can tap another. A player who has acted can be given one more turn, and one who is away is left out until brought
   back.
