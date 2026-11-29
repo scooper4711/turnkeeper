@@ -79,7 +79,7 @@ final class ScreenshotTour: XCTestCase {
         let success = app.buttons["outcome.The Missing Ledger Page.success"]
         tap(success)
         tap(success)
-        tap(app.buttons["Victory Points 3/5"])
+        tap(app.buttons["Victory Points 2/5"])
         save("victory-points-turns")
         tap(app.buttons["Next Round"])
         save("victory-points-unacted")

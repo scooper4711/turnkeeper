@@ -40,7 +40,7 @@ struct TargetCard: View {
         }
     }
 
-    /// What is left of an obstacle that needs points; nothing for one that only says what a turn was against.
+    /// The points on an obstacle that needs them; nothing for one that only says what a turn was against.
     @ViewBuilder
     private var points: some View {
         if let gauge = controller.run.gauge(for: target) {
@@ -49,7 +49,7 @@ struct TargetCard: View {
                                  gauge: gauge) { amount in
                     controller.adjust(.target(target.id), by: amount)
                 }
-                if gauge.left == 0 { Text(doneText).font(.headline) }
+                if gauge.isFull { Text(doneText).font(.headline) }
             }
         }
     }

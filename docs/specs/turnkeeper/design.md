@@ -409,9 +409,10 @@ Ported from the pf2e system, with tests.
   " to " or " (", without "check" or "save", and the rest is the note. A line without a DC is one option. A line
   with skills before its first DC ("Thievery DC 20, Athletics (DC 15) to climb") is split at commas and semicolons
   instead, one DC per piece; a line that can't be split that way is kept whole, with no DC.
-- **Gauges.** `PointGauge` is what is left of something with an end, drawn like hit points: an obstacle's or a
-  research check's goal (a player's own on an individual obstacle), an NPC's highest threshold, a total's end point,
-  or the start of a total that counts down, with its thresholds as marks.
+- **Gauges.** `PointGauge` is how far along something with an end is, its points out of a total: toward an
+  obstacle's or a research check's goal (a player's own on an individual obstacle), an NPC's highest threshold or a
+  total's end point, with its thresholds as marks. A total that counts down is out of its start, so its bar drains.
+  Its `warning` says which end turns the bar red.
 - **Player screen.** `SubsystemRun.playerScreen` builds `PlayerScreenSubsystem`: the round, the players at the table
   and who has acted (no player names), the totals shown, and the revealed targets with their checks (DCs only when
   shown; an NPC's only once discovered) and gauges (only when points are shown). Marks, GM notes and thresholds'

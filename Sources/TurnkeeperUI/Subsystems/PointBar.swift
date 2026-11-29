@@ -1,20 +1,20 @@
 import TurnkeeperKit
 import SwiftUI
 
-/// What is left of something with an end, drawn like a strip's hit points: "2/3" over a bar that drains, with a tick
-/// at each threshold. The GM's screen and the players' use this one view.
+/// How far along something with an end is: "1/3" over a bar that fills, with a tick at each threshold. A total that
+/// counts down drains instead. The GM's screen and the players' use this one view.
 struct PointBar: View {
     let gauge: PointGauge
     var width: CGFloat = 120
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 3) {
-            Text("\(gauge.left)/\(gauge.total)")
+            Text("\(gauge.points)/\(gauge.total)")
                 .font(.callout.monospacedDigit().bold())
                 .lineLimit(1)
                 .fixedSize()
-            ProgressView(value: Double(gauge.left), total: Double(gauge.total))
-                .tint(gauge.isLow ? .red : .green)
+            ProgressView(value: Double(gauge.points), total: Double(gauge.total))
+                .tint(gauge.isAlarming ? .red : .green)
                 .overlay { ticks }
         }
         .frame(width: width)
@@ -66,7 +66,7 @@ struct AdjustablePoints: View {
     }
 
     private var spoken: String {
-        gauge.map { "\($0.left)/\($0.total)" } ?? "\(value)"
+        gauge.map { "\($0.points)/\($0.total)" } ?? "\(value)"
     }
 
     private func stepButton(_ title: String, symbol: String, amount: Int) -> some View {

@@ -13,7 +13,7 @@ final class SubsystemUITests: XCTestCase {
 
     func testTurnsRoundsAndUndo() {
         succeed(times: 2)
-        XCTAssertTrue(app.buttons["Victory Points 3/5"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Victory Points 2/5"].waitForExistence(timeout: 5))
         XCTAssertEqual(participant("Valeros").value as? String, "Has acted")
         XCTAssertEqual(participant("Ezren").value as? String, "Has acted")
         XCTAssertEqual(participant("Kyra").value as? String, "Selected")

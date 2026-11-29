@@ -95,6 +95,6 @@ public extension SubsystemRun {
 
     /// Thresholds stay the GM's.
     private static func withoutMarks(_ gauge: PointGauge) -> PointGauge {
-        PointGauge(left: gauge.left, total: gauge.total, warnsWhenLow: gauge.warnsWhenLow)
+        PointGauge(points: gauge.points, total: gauge.total, warning: gauge.warning)
     }
 }
