@@ -12,7 +12,9 @@ struct SubsystemNoticeSheet: View {
                     Image(systemName: symbol(for: notice.kind)).font(.title).foregroundStyle(.orange)
                     Text(notice.title).font(.title.bold())
                     Spacer()
-                    Text("\(controller.notices.count) to go").font(.caption).foregroundStyle(.secondary)
+                    if controller.notices.count > 1 {
+                        Text("\(controller.notices.count - 1) to go").font(.caption).foregroundStyle(.secondary)
+                    }
                 }
                 if !notice.text.isEmpty { Text(notice.text).font(.title3) }
                 Button {
