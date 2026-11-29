@@ -426,3 +426,20 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 - R10.2 Encounters and runs of subsystems sync and travel in `.turnkeeper` files. A version of Turnkeeper from
   before them can't drop them: it holds what it receives and asks to be updated, and refuses a file that has one. A
   file without one still opens in that version.
+- R10.3 A running subsystem has a board of its own: the totals at the top, the players on the left and the obstacles
+  on the right, or on a narrow screen the players in a row above the obstacles. It has no battle cards and no
+  initiative order.
+- R10.4 Each player takes one turn a round, in any order. The board selects the next player who hasn't acted; the GM
+  can tap another. A player who has acted can be given one more turn, and one who is away is left out until brought
+  back.
+- R10.5 A turn is recorded with one tap: a degree of success, or 1 or 2 points for help without a check. Each button
+  says what it will change. No roll is entered.
+- R10.6 Whatever has a number of points to reach shows what is left as a bar that drains, as hit points do, with its
+  thresholds marked. A total without an end shows its number. The GM can correct any of these by hand.
+- R10.7 The GM begins round 1 and moves to each next round. Ending a round that someone hasn't acted in asks first,
+  naming them.
+- R10.8 Reaching a threshold, and each planned round event, is shown to the GM and must be dismissed before the next
+  turn. When the subsystem ends, the GM chooses to end it or to keep going. Once the rounds are up, there is no next
+  round.
+- R10.9 Every change on the board can be undone and redone, and the whole run reset. A closed run resumes as it was,
+  and a finished one can be reopened.

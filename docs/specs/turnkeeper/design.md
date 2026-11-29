@@ -417,6 +417,13 @@ Ported from the pf2e system, with tests.
   notes never go to the players.
 - **Layout.** `SubsystemArrangement` puts the players beside the cards from 600 points of width, in a column of 30%
   between 220 and 320 points, and above them below that.
+- **Board.** `RootView` shows `SubsystemBoardView` for a session with a run, else the fight's `BoardView`.
+  `SubsystemController` mirrors `BoardController`: every change goes through it, to be saved and kept for undo
+  (100 runs). It holds the notices, shown one at a time in one sheet, then the ending. What the board says that
+  needs no view is in the Kit (`SubsystemRun+Board`): whose turn a `TurnSelection` stands for, the round's title,
+  the order the players are listed in and the warning before ending a round early. `PointBar` is the one view that
+  draws a `PointGauge`; tapping it shows − and +.
+- **Demo.** `--demo victory-points` opens a Victory Points encounter in round 1.
 - **Formats.** `CampaignRecordCoder.format(for:)` sends an encounter that is a subsystem (or holds a plan of one) and
   a session that runs one in format 3, so a version from before the subsystems holds them rather than saving them
   without their plans; every other record goes in 2, so that version keeps syncing the rest. `LibraryPackage`
