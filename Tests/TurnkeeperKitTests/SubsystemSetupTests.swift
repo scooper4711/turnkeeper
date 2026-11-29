@@ -47,6 +47,18 @@ struct SubsystemSetupTests {
         #expect(result.plan.kind == .research && result.plan.track(.party)?.name == "Research Points")
     }
 
+    @Test("A plan left from before the encounter changed its type isn't run")
+    func stalePlan() {
+        let result = run(victoryPointPlan(), kind: .research)
+        #expect(result.plan.kind == .research && result.plan.targets.isEmpty)
+        var encounter = Encounter(scenarioID: UUID(), name: "A")
+        encounter.subsystemKind = .research
+        var variant = EncounterVariant(label: "Base")
+        variant.subsystem = victoryPointPlan()
+        encounter.setVariant(variant)
+        #expect(encounter.plan("Base")?.kind == .research)
+    }
+
     @Test("Only enabled events come along")
     func events() {
         let arrives = EncounterEvent(label: "The watch arrives", trigger: .startOfRound, occurrence: .onlyRound(3))

@@ -5,7 +5,7 @@ public enum SubsystemSetup {
     /// The plan (or a new one of the kind), the party's members as participants in seating order, every total at
     /// its start and the variant's enabled events. Round 0: the GM begins it.
     public static func run(for variant: EncounterVariant, kind: SubsystemKind, party: Party?) -> SubsystemRun {
-        let plan = variant.subsystem ?? SubsystemPlan.starting(kind)
+        let plan = variant.plan(of: kind)
         var run = SubsystemRun(plan: plan, participants: participants(of: party))
         for track in plan.tracks { run.add(track.start, at: .track(track.id)) }
         run.events = variant.events.filter(\.isEnabled)

@@ -20,6 +20,9 @@ struct SubsystemSessionTests {
     func changedType(before: SubsystemKind?, after: SubsystemKind?) {
         var encounter = Encounter(scenarioID: UUID(), name: "A")
         encounter.subsystemKind = before
+        var variant = EncounterVariant(label: "Base")
+        variant.subsystem = encounter.plan("Base")
+        encounter.setVariant(variant)
         var library = Library()
         library.save(encounter)
         let session = session(of: encounter)

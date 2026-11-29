@@ -382,8 +382,9 @@ Ported from the pf2e system, with tests.
   or research checks, with their `CheckOption`s and goals), its `PointTrack`s (a party's, an opposition's or
   Awareness, each with an end point and thresholds), the round limit and length, the Victory Point `OutcomeTable`,
   and what one kind needs (`ChaseSettings`, `Objective`s, `EdgePoint`s, an NPC's `NPCDetails`, an infiltration
-  target's `InfiltrationDetails`). `Encounter.plan(_:)` gives a variant's plan, or `SubsystemPlan.starting(kind)`.
-  The whole model for all five kinds came at once, so the later kinds add rules and screens but no stored fields.
+  target's `InfiltrationDetails`). `Encounter.plan(_:)` gives a variant's plan, or `SubsystemPlan.starting(kind)` when
+  it has none of the encounter's type. The whole model for all five kinds came at once, so the later kinds add rules
+  and screens but no stored fields.
 - **Runs.** `CombatSession.subsystem` is a `SubsystemRun`, a value like `CombatState` (whose `state` then stays
   empty): its own copy of the plan, the round (0 until begun), `Participant`s, a log of `TurnRecord`s from which
   "has acted this round" is worked out, `PointTally`s by `PointPlace` (a track, a target, or a target for one

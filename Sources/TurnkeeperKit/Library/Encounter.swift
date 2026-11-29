@@ -33,8 +33,7 @@ public struct Encounter: LibraryRecord, Hashable {
 
     /// The subsystem planned for a label, or a new plan of the encounter's kind; nil for a fight.
     public func plan(_ label: String) -> SubsystemPlan? {
-        guard let kind = subsystemKind else { return nil }
-        return variant(label).subsystem ?? SubsystemPlan.starting(kind)
+        subsystemKind.map { variant(label).plan(of: $0) }
     }
 
     /// A subsystem's turns are the party's players', so it can't run without any; a fight can.
@@ -42,9 +41,9 @@ public struct Encounter: LibraryRecord, Hashable {
         subsystemKind == nil || party?.members.isEmpty == false
     }
 
-    /// Whether a session runs what the encounter is now: a fight, or a subsystem of its type at that difficulty.
+    /// Whether a session runs what the encounter is now: a fight, or a subsystem of its type.
     public func matches(_ session: CombatSession) -> Bool {
-        session.subsystem?.plan.kind == plan(session.variantLabel)?.kind
+        session.subsystem?.plan.kind == subsystemKind
     }
 
     public mutating func setVariant(_ variant: EncounterVariant) {
@@ -83,6 +82,12 @@ public struct EncounterVariant: Codable, Sendable, Hashable {
 
     public init(label: String) {
         self.label = label
+    }
+
+    /// The plan of a kind: the one planned here, or a new one when there is none or it is of another kind, left
+    /// from before the encounter changed its type.
+    public func plan(of kind: SubsystemKind) -> SubsystemPlan {
+        subsystem.flatMap { $0.kind == kind ? $0 : nil } ?? SubsystemPlan.starting(kind)
     }
 }
 
