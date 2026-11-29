@@ -43,13 +43,7 @@ struct EventsSection: View {
 
     /// Removes events from the variant, asking first if that would reset a fight in progress.
     private func removeEvents(where matches: @escaping (EncounterEvent) -> Bool) {
-        model.changeVariant(encounterID: encounter.id, variantLabel: label) { [model, encounter, label] in
-            var edited = model.encounter(encounter.id) ?? encounter
-            var variant = edited.variant(label)
-            variant.events.removeAll(where: matches)
-            edited.setVariant(variant)
-            model.library.save(edited)
-        }
+        model.editVariant(encounterID: encounter.id, variantLabel: label) { $0.events.removeAll(where: matches) }
     }
 }
 

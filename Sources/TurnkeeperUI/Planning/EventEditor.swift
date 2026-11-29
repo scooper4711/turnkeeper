@@ -6,6 +6,8 @@ import SwiftUI
 struct EventEditor: View {
     @State var event: EncounterEvent
     let slots: [EncounterSlot]
+    /// The triggers to offer: a subsystem has rounds, but no initiative or creatures' turns.
+    var allowedTriggers = TriggerKind.allCases
     let save: (EncounterEvent) -> Void
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -39,7 +41,7 @@ struct EventEditor: View {
                 triggerSection
                 if kind != .endOfCombat {
                     timingSection
-                    benchSection
+                    if !slots.isEmpty { benchSection }
                 }
             }
             .formStyle(.grouped)
@@ -56,7 +58,7 @@ struct EventEditor: View {
     private var triggerSection: some View {
         Section("When") {
             Picker("Trigger", selection: $kind) {
-                ForEach(TriggerKind.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                ForEach(allowedTriggers, id: \.self) { Text($0.rawValue).tag($0) }
             }
             if kind == .initiative {
                 Stepper("Initiative \(count)", value: $count, in: 0...50)
