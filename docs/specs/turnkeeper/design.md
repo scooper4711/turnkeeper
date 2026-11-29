@@ -376,6 +376,31 @@ Ported from the pf2e system, with tests.
   and an iPhone following in two simulators and saves pictures of both, through a turn and through a change
   made while the iPhone had another app in front.
 
+## Victory Point subsystems (R10)
+- **Stored model** (`TurnkeeperKit/Subsystems`). `Encounter.subsystemKind` says which subsystem an encounter is (nil
+  for a fight). `EncounterVariant.subsystem` is the `SubsystemPlan` at that difficulty: its targets (obstacles, NPCs
+  or research checks, with their `CheckOption`s and goals), its `PointTrack`s (a party's, an opposition's or
+  Awareness, each with an end point and thresholds), the round limit and length, the Victory Point `OutcomeTable`,
+  and what one kind needs (`ChaseSettings`, `Objective`s, `EdgePoint`s, an NPC's `NPCDetails`, an infiltration
+  target's `InfiltrationDetails`). `Encounter.plan(_:)` gives a variant's plan, or `SubsystemPlan.starting(kind)`.
+  The whole model for all five kinds came at once, so the later kinds add rules and screens but no stored fields.
+- **Runs.** `CombatSession.subsystem` is a `SubsystemRun`, a value like `CombatState` (whose `state` then stays
+  empty): its own copy of the plan, the round (0 until begun), `Participant`s, a log of `TurnRecord`s from which
+  "has acted this round" is worked out, `PointTally`s by `PointPlace` (a track, a target, or a target for one
+  player), and what is revealed, reached, resolved and active. `add(_:at:)` never takes points below 0 and returns
+  what it really added. `SubsystemSetup.run(for:kind:party:)` builds the opening run: seated members first, every
+  total at its start, every target revealed except a chase's.
+- **No sets.** Stored subsystem types hold arrays, never a `Set` or a `Dictionary` keyed by anything but strings,
+  whose JSON order varies between runs and would change a record's content digest.
+- **Missing fields.** Every stored subsystem type with a defaulted field decodes it with
+  `KeyedDecodingContainer.decode(_:or:)`, so a record saved before a field existed reads it as its default instead
+  of failing (and the session being dropped). A field added later does the same.
+- **Formats.** `CampaignRecordCoder.format(for:)` sends an encounter that is a subsystem (or holds a plan of one) and
+  a session that runs one in format 3, so a version from before the subsystems holds them rather than saving them
+  without their plans; every other record goes in 2, so that version keeps syncing the rest. `LibraryPackage`
+  writes format 2 only when the file holds a subsystem
+  encounter (`format(for:)`), and 1 otherwise, so older versions still open other files.
+
 ## Testing on devices
 - `scripts/run-ipad-uitests.sh` runs the UI tests on an iPad, or with `DEVICE_KIND=iPhone` on an iPhone
   (`make iphone-uitest`). `TestDevice.isPhone` and the `XCUIApplication` helpers in `ios/UITests/DeviceSupport.swift`

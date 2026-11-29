@@ -138,6 +138,23 @@ struct LibraryTests {
         #expect(throws: LibraryError.newerFormat(99)) { try LibraryPackage.decode(data) }
     }
 
+    @Test("A file is written in the old format unless it holds a subsystem, which older versions refuse")
+    func packageFormat() throws {
+        var library = Library()
+        var encounter = Encounter(scenarioID: UUID(), name: "A. Docks")
+        library.save(encounter)
+        #expect(LibraryPackage(library: library, bestiaryRevision: "").format == 1)
+        encounter.subsystemKind = .chase
+        library.save(encounter)
+        let package = LibraryPackage(library: library, bestiaryRevision: "")
+        #expect(package.format == 2)
+        let read = try LibraryPackage.decode(try package.encoded())
+        #expect(read.library.encounters[0].subsystemKind == .chase)
+        var newer = package
+        newer.format = LibraryPackage.currentFormat + 1
+        #expect(throws: LibraryError.newerFormat(3)) { try LibraryPackage.decode(try newer.encoded()) }
+    }
+
     @Test("Custom creatures are found by key and outlive the campaign they were made in")
     func customCreatures() throws {
         var (library, _) = plannedLibrary()

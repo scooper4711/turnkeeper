@@ -33,7 +33,7 @@ public enum ReminderAction: Sendable, Hashable {
     case bringIn(slotIDs: [UUID])
 }
 
-public enum DegreeOfSuccess: String, Sendable, Hashable, CaseIterable {
+public enum DegreeOfSuccess: String, Codable, Sendable, Hashable, CaseIterable {
     case criticalSuccess
     case success
     case failure

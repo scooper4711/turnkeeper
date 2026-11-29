@@ -1,0 +1,59 @@
+import Foundation
+
+/// A subsystem being run. A value, so every change can be undone by keeping the one before.
+public struct SubsystemRun: Codable, Sendable, Hashable {
+    /// The run's own copy of the plan, so the GM can change it mid-run without changing the encounter.
+    public var plan: SubsystemPlan
+    /// 0 until the GM begins.
+    public var round = 0
+    public var participants: [Participant]
+    public var turns: [TurnRecord] = []
+    /// The points of every total and every target that has any.
+    public var tallies: [PointTally] = []
+    /// The targets, check options and facts the players may see.
+    public var revealed: [UUID] = []
+    /// The thresholds already announced.
+    public var reached: [UUID] = []
+    /// Chase obstacles overcome, and complications and one-time opportunities dealt with.
+    public var resolved: [UUID] = []
+    /// Complications triggered and opportunities opened.
+    public var active: [UUID] = []
+    public var spentEdges: [UUID] = []
+    /// In a chase, the obstacle the party is at.
+    public var partyPosition = 0
+    /// In a chase, the obstacle the NPC side is at.
+    public var opponentPosition = 0
+    /// In a chase, the rounds the NPC side has spent at its obstacle.
+    public var opponentRoundsHere = 0
+    /// In a chase, the rounds the party has spent at its obstacle.
+    public var roundsAtPosition = 0
+    /// Round events planned for the encounter.
+    public var events: [EncounterEvent] = []
+
+    public init(plan: SubsystemPlan, participants: [Participant]) {
+        self.plan = plan
+        self.participants = participants
+    }
+}
+
+public extension SubsystemRun {
+    /// A missing field reads as its default (see `KeyedDecodingContainer.decode(_:or:)`).
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        try self.init(plan: container.decode(SubsystemPlan.self, forKey: .plan),
+                      participants: container.decode([Participant].self, forKey: .participants))
+        round = try container.decode(.round, or: round)
+        turns = try container.decode(.turns, or: turns)
+        tallies = try container.decode(.tallies, or: tallies)
+        revealed = try container.decode(.revealed, or: revealed)
+        reached = try container.decode(.reached, or: reached)
+        resolved = try container.decode(.resolved, or: resolved)
+        active = try container.decode(.active, or: active)
+        spentEdges = try container.decode(.spentEdges, or: spentEdges)
+        partyPosition = try container.decode(.partyPosition, or: partyPosition)
+        opponentPosition = try container.decode(.opponentPosition, or: opponentPosition)
+        opponentRoundsHere = try container.decode(.opponentRoundsHere, or: opponentRoundsHere)
+        roundsAtPosition = try container.decode(.roundsAtPosition, or: roundsAtPosition)
+        events = try container.decode(.events, or: events)
+    }
+}
