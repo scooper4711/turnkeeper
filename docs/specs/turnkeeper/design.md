@@ -429,6 +429,13 @@ Ported from the pf2e system, with tests.
 - **Sessions.** `Library.unfinishedSession` passes over a session that no longer `matches` its encounter's type, so
   Run starts a new one. Reset on an old one's board uses the encounter's plan, or the run's own type when the
   encounter has become a fight. `Encounter.canRun(with:)` keeps a subsystem from starting without players.
+- **Planner.** `AddEncounterMenu` adds a fight or one of `SubsystemKind.available`; a kind joins that list with its
+  planner. `PlannerDetail` picks `SubsystemEditorView` for an encounter with a type. Both editors share
+  `EncounterRunControls`: the details, the difficulty and party (`RunSelection`) and Run or Resume. Every plan edit
+  goes through `AppModel.editPlan`, which drops one that changes nothing and otherwise, like a fight's edits, asks
+  before ending a run in progress. The views get the plan and that one way to change it as a `PlanEditing`, and
+  find totals by role, since a plan not yet saved gets new IDs each time it is read. The rules of editing are in the
+  Kit (`SubsystemPlan+Editing`, `SubsystemPlan+VictoryPoints`, `Encounter+Planning`).
 - **Demo.** `--demo victory-points` opens a Victory Points encounter in round 1.
 - **Formats.** `CampaignRecordCoder.format(for:)` sends an encounter that is a subsystem (or holds a plan of one) and
   a session that runs one in format 3, so a version from before the subsystems holds them rather than saving them
