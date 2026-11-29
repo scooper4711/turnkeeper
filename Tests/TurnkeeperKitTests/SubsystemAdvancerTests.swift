@@ -139,6 +139,23 @@ struct SubsystemAdvancerTests {
         #expect(SubsystemAdvancer.nextRound(run).run.round == 4)
     }
 
+    @Test("Once the rounds are up, Next Round changes nothing until the GM raises the limit")
+    func roundsUp() {
+        var run = subsystemRun()
+        run.round = 3
+        run.events = [EncounterEvent(label: "Bells", trigger: .endOfRound)]
+        let up = SubsystemAdvancer.nextRound(run, passingFor: [run.participants[0].id]).run
+        #expect(up.isOutOfRounds && up.ending == .outOfRounds)
+        let again = SubsystemAdvancer.nextRound(up, passingFor: [run.participants[1].id])
+        #expect(again.run == up && again.notices.isEmpty)
+        #expect(check(.success, in: up).notices.isEmpty)
+        var raised = up
+        raised.plan.roundLimit = 4
+        #expect(!raised.isOutOfRounds && raised.ending == nil)
+        let next = SubsystemAdvancer.nextRound(raised).run
+        #expect(next.round == 4 && !next.hasReachedRoundLimit)
+    }
+
     @Test("Players the GM passes for have a turn in the round that ended")
     func passing() {
         let run = subsystemRun()

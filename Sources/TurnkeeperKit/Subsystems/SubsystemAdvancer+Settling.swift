@@ -14,7 +14,7 @@ extension SubsystemAdvancer {
                 run.reached.removeAll { $0 == state.threshold.id }
             }
         }
-        if !wasEnded, let ending = run.plan.kind.rules.ending(of: run) { notices.append(.ended(ending)) }
+        if !wasEnded, let ending = run.ending { notices.append(.ended(ending)) }
         return notices
     }
 

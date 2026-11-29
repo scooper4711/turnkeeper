@@ -24,6 +24,19 @@ extension SubsystemRules {
 /// The kinds whose rules haven't been written yet: turns are logged and change nothing.
 enum NoRules: SubsystemRules {}
 
+public extension SubsystemRun {
+    /// The rounds are up: the GM tried to end the last round, and the limit hasn't been raised since.
+    var isOutOfRounds: Bool {
+        guard hasReachedRoundLimit, let limit = plan.roundLimit else { return false }
+        return round >= limit
+    }
+
+    /// How the run has ended, by its kind's rules or by running out of rounds; nil while it goes on.
+    var ending: Ending? {
+        plan.kind.rules.ending(of: self) ?? (isOutOfRounds ? .outOfRounds : nil)
+    }
+}
+
 extension SubsystemKind {
     var rules: any SubsystemRules.Type {
         switch self {

@@ -17,15 +17,19 @@ public enum SubsystemAdvancer {
     }
 
     /// Ends the round and begins the next. Those in `passingFor` pass first, as the GM chose for players who hadn't
-    /// acted. At the round limit the round stays, and the GM is told the rounds are up.
+    /// acted. At the round limit the round stays, and the GM is told the rounds are up. Once they are, it changes
+    /// nothing until the GM raises the limit.
     public static func nextRound(_ run: SubsystemRun, passingFor: [UUID] = []) -> SubsystemAdvance {
-        changing(run) { run in
+        guard !run.isOutOfRounds else { return SubsystemAdvance(run: run, notices: []) }
+        return changing(run) { run in
             var notices = passingFor.flatMap { recordTurn(TurnRequest(.pass, by: $0), in: &run) }
             notices += run.plan.kind.rules.endOfRound(&run) + events(.endOfRound, in: run)
             if let limit = run.plan.roundLimit, run.round >= limit {
-                return notices + [.ended(.outOfRounds)]
+                run.hasReachedRoundLimit = true
+                return notices
             }
             run.round += 1
+            run.hasReachedRoundLimit = false
             return notices + startOfRound(&run)
         }
     }
@@ -58,7 +62,7 @@ public enum SubsystemAdvancer {
     private static func changing(_ run: SubsystemRun,
                                  _ change: (inout SubsystemRun) -> [SubsystemNotice]) -> SubsystemAdvance {
         var run = run
-        let wasEnded = run.plan.kind.rules.ending(of: run) != nil
+        let wasEnded = run.ending != nil
         var notices = change(&run)
         notices += settle(&run, wasEnded: wasEnded)
         return SubsystemAdvance(run: run, notices: notices)
