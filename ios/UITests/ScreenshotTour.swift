@@ -73,6 +73,27 @@ final class ScreenshotTour: XCTestCase {
         save("setup-landscape")
     }
 
+    func testVictoryPoints() {
+        launch("victory-points")
+        save("victory-points")
+        let success = app.buttons["outcome.The Missing Ledger Page.success"]
+        tap(success)
+        tap(success)
+        tap(app.buttons["Victory Points 3/5"])
+        save("victory-points-turns")
+        tap(app.buttons["Next Round"])
+        save("victory-points-unacted")
+        tap(app.buttons["Next Round Anyway"])
+        tap(success)
+        save("victory-points-threshold")
+        tap(app.buttons["Got It"])
+        XCUIDevice.shared.orientation = .landscapeLeft
+        save("victory-points-landscape")
+        tap(success)
+        tap(success)
+        save("victory-points-end")
+    }
+
     func testStarfinder() {
         launch("starfinder")
         save("starfinder-board")
