@@ -65,6 +65,13 @@ extension AppModel {
         }
     }
 
+    /// The opening run of a session's subsystem as its encounter is planned now, for Reset.
+    func freshRun(for session: CombatSession) -> SubsystemRun? {
+        guard let encounter = encounter(session.encounterID), let kind = encounter.subsystemKind else { return nil }
+        return SubsystemSetup.run(for: encounter.variant(session.variantLabel), kind: kind,
+                                  party: party(session.partyID))
+    }
+
     // MARK: Planning edits during a fight
 
     /// Applies a change to an encounter difficulty's creatures or events, first asking when a fight in
@@ -87,11 +94,16 @@ extension AppModel {
     private func startNewCombat(encounter: Encounter, variantLabel: String, party: Party?) {
         guard let scenario = scenario(encounter.scenarioID) else { return }
         let party = party.map { settleTableBuddies($0, in: scenario) }
-        let state = CombatSetup.state(for: encounter.variant(variantLabel), party: party) { entry($0) }
         var context = SessionContext(campaignID: scenario.campaignID, encounterID: encounter.id,
                                      variantLabel: variantLabel, name: "\(encounter.name) · \(variantLabel)")
         context.partyID = party?.id
-        let session = CombatSession(context: context, state: state)
+        var session = CombatSession(context: context, state: CombatState())
+        let variant = encounter.variant(variantLabel)
+        if let kind = encounter.subsystemKind {
+            session.subsystem = SubsystemSetup.run(for: variant, kind: kind, party: party)
+        } else {
+            session.state = CombatSetup.state(for: variant, party: party) { entry($0) }
+        }
         library.save(session)
         activeSessionID = session.id
     }
