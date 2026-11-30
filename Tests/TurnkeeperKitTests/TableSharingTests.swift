@@ -21,27 +21,6 @@ struct TableSharingTests {
         return lines.map(\.name)
     }
 
-    private func host(code: String = "4321", art: [String: Data] = [:], names: Names = Names()) throws -> TableHost {
-        try TableHost(name: nil, code: code, art: { art[$0] }, followersChanged: { names.set($0) })
-    }
-
-    private func follower(_ port: NWEndpoint.Port, code: String = "4321", name: String = "Phone") -> TableFollower {
-        TableFollower(endpoint: .hostPort(host: "127.0.0.1", port: port), code: code, name: name)
-    }
-
-    /// Follows in the background and collects what arrives.
-    private func start(_ follower: TableFollower) -> (Events, Task<TableError?, Never>) {
-        let events = Events()
-        let task = Task { () -> TableError? in
-            do {
-                try await follower.follow { await events.add($0) }
-            } catch {
-                return error as? TableError
-            }
-        }
-        return (events, task)
-    }
-
     @Test("A strip is sent with what the player screen shows, and comes back the same")
     func lineRoundTrip() throws {
         let original = line("Goblin Warrior 1", key: "goblin-warrior", isActive: true)
@@ -81,13 +60,13 @@ struct TableSharingTests {
 
     @Test("A follower gets the current snapshot on joining, then each one published")
     func follows() async throws {
-        let names = Names()
-        let host = try host(names: names)
+        let names = FollowerNames()
+        let host = try tableHost(names: names)
         let port = try await host.start()
         defer { host.stop() }
         await host.publish(fight("Wolf"))
-        let follower = follower(port)
-        let (events, task) = start(follower)
+        let follower = tableFollower(port)
+        let (events, task) = startFollowing(follower)
         #expect(stripNames(await events.waitForSnapshots(1).last) == ["Wolf"])
         await host.publish(fight("Wolf", "Kyra"))
         #expect(stripNames(await events.waitForSnapshots(2).last) == ["Wolf", "Kyra"])
@@ -98,13 +77,13 @@ struct TableSharingTests {
 
     @Test("Several devices follow at once, and one that comes back gets the current snapshot")
     func severalFollowersAndReturning() async throws {
-        let host = try host()
+        let host = try tableHost()
         let port = try await host.start()
         defer { host.stop() }
-        let first = follower(port, name: "One")
-        let second = follower(port, name: "Two")
-        let (firstEvents, _) = start(first)
-        let (secondEvents, _) = start(second)
+        let first = tableFollower(port, name: "One")
+        let second = tableFollower(port, name: "Two")
+        let (firstEvents, _) = startFollowing(first)
+        let (secondEvents, _) = startFollowing(second)
         await host.publish(fight("Wolf"))
         #expect(await firstEvents.waitForSnapshots(1).count == 1)
         #expect(await secondEvents.waitForSnapshots(1).count == 1)
@@ -112,8 +91,8 @@ struct TableSharingTests {
         // The first device goes to another app, missing a turn, and comes back with a new connection.
         first.stop()
         await host.publish(fight("Kyra"))
-        let back = follower(port, name: "One")
-        let (backEvents, _) = start(back)
+        let back = tableFollower(port, name: "One")
+        let (backEvents, _) = startFollowing(back)
         #expect(stripNames(await backEvents.waitForSnapshots(1).last) == ["Kyra"])
         #expect(stripNames(await secondEvents.waitForSnapshots(2).last) == ["Kyra"])
         back.stop()
@@ -122,11 +101,11 @@ struct TableSharingTests {
 
     @Test("Art on show is sent when a follower asks for it; anything else comes back empty")
     func art() async throws {
-        let host = try host(art: ["library:7": Data([1, 2, 3]), "../library.json": Data([9])])
+        let host = try tableHost(art: ["library:7": Data([1, 2, 3]), "../library.json": Data([9])])
         let port = try await host.start()
         defer { host.stop() }
-        let follower = follower(port)
-        let (events, _) = start(follower)
+        let follower = tableFollower(port)
+        let (events, _) = startFollowing(follower)
         let card = TableCard(name: "Wolf", game: .pathfinder, traits: [], artID: "library:7")
         let noArt = TableCard(name: "Bat", game: .pathfinder, traits: [], artID: "library:8")
         await host.publish(.fight([TableLine(line("Wolf"), card: card), TableLine(line("Bat"), card: noArt)]))
@@ -157,11 +136,11 @@ struct TableSharingTests {
 
     @Test("A wrong code is refused, and the device isn't counted as following")
     func wrongCode() async throws {
-        let names = Names()
-        let host = try host(names: names)
+        let names = FollowerNames()
+        let host = try tableHost(names: names)
         let port = try await host.start()
         defer { host.stop() }
-        let (_, task) = start(follower(port, code: "0000"))
+        let (_, task) = startFollowing(tableFollower(port, code: "0000"))
         guard case .refused = await task.value else {
             Issue.record("Expected a refusal")
             return
@@ -171,9 +150,9 @@ struct TableSharingTests {
 
     @Test("Stopping the sharing device ends the follower's connection as lost, not refused")
     func hostStops() async throws {
-        let host = try host()
+        let host = try tableHost()
         let port = try await host.start()
-        let (events, task) = start(follower(port))
+        let (events, task) = startFollowing(tableFollower(port))
         await host.publish(.waiting)
         _ = await events.waitForSnapshots(1)
         host.stop()
@@ -225,45 +204,5 @@ struct TableSharingTests {
         #expect(TableError.refused("the code doesn't match.").errorDescription?.hasPrefix("Joining failed") == true)
         #expect(TableError.connectionLost("reset").errorDescription?.contains("reset") == true)
         #expect(TablePeer(name: "GM's iPad").id == "GM's iPad")
-    }
-}
-
-/// What a follower was sent, in order.
-private actor Events {
-    private var events: [TableFollower.Event] = []
-
-    func add(_ event: TableFollower.Event) {
-        events.append(event)
-    }
-
-    private var snapshots: [TableSnapshot] {
-        events.compactMap { if case let .snapshot(snapshot) = $0 { snapshot } else { nil } }
-    }
-
-    private var art: [TableFollower.Event] {
-        events.filter { if case .art = $0 { true } else { false } }
-    }
-
-    /// The snapshots so far, once there are `count` of them (or after five seconds).
-    func waitForSnapshots(_ count: Int) async -> [TableSnapshot] {
-        for _ in 0..<250 where snapshots.count < count { try? await Task.sleep(for: .milliseconds(20)) }
-        return snapshots
-    }
-
-    func waitForArt(_ count: Int) async -> [TableFollower.Event] {
-        for _ in 0..<250 where art.count < count { try? await Task.sleep(for: .milliseconds(20)) }
-        return art
-    }
-}
-
-/// The followers' names, as the sharing device last reported them.
-private final class Names: @unchecked Sendable {
-    private let lock = NSLock()
-    private var names: [String] = []
-
-    var value: [String] { lock.withLock { names } }
-
-    func set(_ names: [String]) {
-        lock.withLock { self.names = names }
     }
 }
