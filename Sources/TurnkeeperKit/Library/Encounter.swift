@@ -84,6 +84,9 @@ public struct EncounterVariant: Codable, Sendable, Hashable {
         self.label = label
     }
 
+    /// Whether anything is planned at this difficulty.
+    public var isPlanned: Bool { !slots.isEmpty || !events.isEmpty || subsystem != nil }
+
     /// The plan of a kind: the one planned here, or a new one when there is none or it is of another kind, left
     /// from before the encounter changed its type.
     public func plan(of kind: SubsystemKind) -> SubsystemPlan {

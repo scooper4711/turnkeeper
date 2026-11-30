@@ -65,10 +65,14 @@ public extension SubsystemPlan {
         }
     }
 
-    /// Takes a preset's number of points and thresholds, replacing the thresholds there are.
+    /// Takes a preset's number of points and thresholds, replacing the thresholds there are. Those that are
+    /// already at the preset's points stay, with their notes.
     mutating func apply(_ preset: VictoryPointPreset) {
         setVictoryPointGoal(preset.points)
-        editTrack(.party) { $0.thresholds = preset.thresholds.map { Threshold(points: $0) } }
+        editTrack(.party) { track in
+            guard track.thresholds.map(\.points).sorted() != preset.thresholds else { return }
+            track.thresholds = preset.thresholds.map { Threshold(points: $0) }
+        }
     }
 
     /// Adds the other side's total, with the party's number as its end point; nothing when there is one.

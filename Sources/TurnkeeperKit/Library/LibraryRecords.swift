@@ -201,8 +201,9 @@ public struct Scenario: LibraryRecord, Hashable {
     /// The difficulty an encounter opens at, when the party's challenge points pick none: Base for a new
     /// encounter (nothing planned yet), else `lastRun`, else Base, else the first.
     public func startingVariantLabel(for encounter: Encounter, lastRun: String) -> String {
-        let isNew = encounter.variants.allSatisfy { $0.slots.isEmpty && $0.events.isEmpty }
-        guard !isNew, variantLabels.contains(lastRun) else { return baseVariantLabel }
+        guard encounter.variants.contains(where: \.isPlanned), variantLabels.contains(lastRun) else {
+            return baseVariantLabel
+        }
         return lastRun
     }
 
