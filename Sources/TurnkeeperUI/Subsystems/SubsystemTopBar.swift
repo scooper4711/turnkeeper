@@ -1,9 +1,9 @@
 import TurnkeeperKit
 import SwiftUI
 
-/// Closing, the encounter's name and round, the player screen, a menu, then Undo and Begin or Next Round. Where the
-/// board is stacked, as on a phone, it keeps to icons and the turn buttons sit at the bottom. A phone on its side has
-/// no height to spare, so there too the name keeps to one line, beside icons.
+/// Closing, the encounter's name and round, the rules, the player screen, a menu, then Undo and Begin or Next Round.
+/// Where the board is stacked, as on a phone, it keeps to icons and the turn buttons sit at the bottom. A phone on its
+/// side has no height to spare, so there too the name keeps to one line, beside icons.
 struct SubsystemTopBar: View {
     let controller: SubsystemController
     @Environment(AppModel.self) private var model
@@ -36,6 +36,7 @@ struct SubsystemTopBar: View {
 
     @ViewBuilder
     private var options: some View {
+        SubsystemRulesButton(kind: controller.run.plan.kind).fixedSize()
         PlayerScreenToggle().fixedSize()
         SubsystemMenu(controller: controller)
     }
