@@ -381,8 +381,8 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   the notice Paizo's Community Use Policy requires, the Paizo Compatibility License's trademark line, credits for
   the creature text, the Rexard art, the action icon font and the condition icons, and a link for reaching the
   author. It also lists the full texts of the licenses the bundled content requires: the Open Game License and the
-  ORC License (the creature and rules text), the Apache License for the Roboto fonts, and the condition icons'
-  credits. The README carries the same notices.
+  ORC License (the creature and rules text), the ORC notice for GM Core's subsystems, the Apache License for the
+  Roboto fonts, and the condition icons' credits. The README carries the same notices.
 
 ## R8 App Sandbox
 - R8.1 The Mac app runs in the App Sandbox. On its first sandboxed launch the library, the art and the settings
@@ -474,3 +474,7 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   the GM shows, as on the board; and each obstacle the GM has revealed, with its level, what the players are told,
   its checks (with DCs only when the plan shows them) and, when the plan shows points, how far along it is. The two
   halves are side by side on a wide screen, else one above the other.
+- R10.16 A Rules button, on a subsystem's board and in its planner, opens its rules for the campaign's game: how to
+  run it, what Turnkeeper decides where the rules leave it open, then GM Core's section in full, with its tables and
+  sidebars and the book and pages it is from. It is always in the board's bar, as an icon where the bar is compact.
+  Opening it changes nothing in the run, and none of it goes to the player screen or to followers.
