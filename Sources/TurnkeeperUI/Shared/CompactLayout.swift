@@ -21,6 +21,24 @@ extension View {
     }
 }
 
+/// Done for a long list's sheet. An iPhone Duo keeps a toolbar button with a symbol in the bar along its side, and
+/// lets one with only text scroll away with the content.
+struct LastingDoneButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        #if os(iOS)
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            Button("Done", systemImage: "checkmark", action: action)
+        } else {
+            Button("Done", action: action)
+        }
+        #else
+        Button("Done", action: action)
+        #endif
+    }
+}
+
 private struct SheetFrame: ViewModifier {
     let minWidth: CGFloat?
     let minHeight: CGFloat?

@@ -64,7 +64,7 @@ struct BestiaryBrowser: View {
                 }
             }
             .navigationTitle("Bestiary")
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { LastingDoneButton { dismiss() } } }
             .sheet(item: Binding(get: { previewKey.map(PreviewKey.init) }, set: { previewKey = $0?.id })) { key in
                 CreaturePreview(key: key.id)
             }

@@ -29,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A device joining a table just as something changes is no longer dropped and made to reconnect
 - Devices following a table no longer stay a step behind after two quick changes
 - Saving a fight's event without changing it no longer asks to reset the fight
+- On the iPhone Duo, the players of a Victory Point encounter no longer run under the clock, and the bestiary's Done
+  stays on screen
 
 ## [2.3.0] - 2026-11-24
 

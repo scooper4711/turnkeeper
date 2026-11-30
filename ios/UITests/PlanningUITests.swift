@@ -23,9 +23,10 @@ final class PlanningUITests: XCTestCase {
         addCreature.tap()
         XCTAssertTrue(app.navigationBars["Bestiary"].waitForExistence(timeout: 5))
         searchNarrowsTheResults()
-        // On an iPhone Duo Done is beside the large title and scrolls away with it.
+        // Done stays in the bar however far the list is scrolled, on an iPhone Duo too.
         let done = app.buttons["Done"]
-        for _ in 0..<6 where !(done.exists && done.isHittable) { app.swipeDown() }
+        app.swipeUp()
+        XCTAssertTrue(done.isHittable)
         done.tap()
         XCTAssertFalse(app.navigationBars["New Creature"].waitForExistence(timeout: 3))
         XCTAssertFalse(app.navigationBars["Bestiary"].exists)
