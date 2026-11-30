@@ -6,7 +6,8 @@ import UIKit
 #endif
 
 /// Another device's player screen, followed live (R9): the initiative order and the acting combatant's card
-/// back, or a handout. A tap on a strip shows that combatant's card back large; a tap there puts it away.
+/// back, a subsystem, or a handout. A tap on a strip shows that combatant's card back large; a tap there puts it
+/// away.
 struct TableViewer: View {
     @State private var following = TableFollowing.shared
     @State private var shown: TableLine?
@@ -52,6 +53,8 @@ struct TableViewer: View {
             }
             .padding()
             .padding(.top, 28)
+        case let .subsystem(screen):
+            SubsystemPlayerScreen(screen: screen).padding(.top, 28)
         }
     }
 

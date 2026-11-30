@@ -21,7 +21,15 @@ final class PlayerDisplay {
             if fight != oldValue { TableSharing.shared.refresh() }
         }
     }
-    /// The GM's Player Screen toggle: whether the fight shows on the second screen.
+    /// The subsystem on the board, for the player screen; nil when no such board is open. Setting it replaces any
+    /// handout.
+    var subsystem: PlayerScreenSubsystem? {
+        didSet {
+            if subsystem != nil { handout = nil }
+            if subsystem != oldValue { TableSharing.shared.refresh() }
+        }
+    }
+    /// The GM's Player Screen toggle: whether the board's fight or subsystem shows on the second screen.
     var isPlayerScreenOn = false
     /// The handout on show, as its name and image path.
     private(set) var handout: (name: String, imagePath: String)?
@@ -35,7 +43,7 @@ final class PlayerDisplay {
     }
 }
 
-/// The second screen's content: a handout, the fight while the player screen is on, or a dark screen.
+/// The second screen's content: a handout, the fight or subsystem while the player screen is on, or a dark screen.
 struct PlayerScreen: View {
     @State private var display = PlayerDisplay.shared
 
@@ -55,6 +63,8 @@ struct PlayerScreen: View {
             HandoutPlayerView(name: handout.name, imagePath: handout.imagePath).transition(.opacity)
         } else if display.isPlayerScreenOn, let fight = display.fight {
             LocalPlayerScreen(fight: fight)
+        } else if display.isPlayerScreenOn, let subsystem = display.subsystem {
+            SubsystemPlayerScreen(screen: subsystem)
         }
     }
 }
@@ -95,8 +105,8 @@ final class ExternalDisplaySceneDelegate: NSObject, UIWindowSceneDelegate {
 }
 #endif
 
-/// The board's Player Screen toggle. On the Mac it opens and closes the Players window; on the iPad the fight goes
-/// to an external display, or covers this screen, to be held up to the table, until tapped.
+/// A board's Player Screen toggle. On the Mac it opens and closes the Players window; on the iPad the board's player
+/// screen goes to an external display, or covers this screen, to be held up to the table, until tapped.
 struct PlayerScreenToggle: View {
     @State private var display = PlayerDisplay.shared
     #if os(macOS)
@@ -107,7 +117,7 @@ struct PlayerScreenToggle: View {
     var body: some View {
         Toggle("Player Screen", systemImage: "tv", isOn: isOn)
             .toggleStyle(.button)
-            .help("Show the players the initiative order, how hurt each enemy looks, and whoever is acting.")
+            .help("Show the players what is happening on this board, without what is only for the GM.")
             #if os(iOS)
             .fullScreenCover(isPresented: isCoveringThisScreen) {
                 PlayerScreen()

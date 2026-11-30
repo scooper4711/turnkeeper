@@ -56,13 +56,13 @@ struct SubsystemBoardTests {
     @Test("The round's title gives the limit and the length when the plan has them")
     func roundTitle() {
         var plan = victoryPointPlan()
-        #expect(subsystemRun(plan, begun: false).roundTitle == "Not begun")
-        #expect(subsystemRun(plan).roundTitle == "Round 1 of 3")
+        #expect(subsystemRun(plan, begun: false).roundTitle.full == "Not begun")
+        #expect(subsystemRun(plan).roundTitle.full == "Round 1 of 3")
         plan.roundLength = "15 minutes"
-        #expect(subsystemRun(plan).roundTitle == "Round 1 of 3 · 15 minutes each")
+        #expect(subsystemRun(plan).roundTitle.full == "Round 1 of 3 · 15 minutes each")
         plan.roundLimit = nil
         plan.roundLength = ""
-        #expect(subsystemRun(plan).roundTitle == "Round 1")
+        #expect(subsystemRun(plan).roundTitle.full == "Round 1")
     }
 
     @Test("The warning names those who haven't acted")

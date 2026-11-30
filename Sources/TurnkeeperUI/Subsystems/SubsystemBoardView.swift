@@ -45,6 +45,8 @@ private struct SubsystemBoardContent: View {
         .sheet(isPresented: .readOnly { controller.isBlocked }) { SubsystemSheet(controller: controller) }
         .unactedWarning(controller: controller)
         .subsystemKeyboardShortcuts(controller: controller)
+        .onChange(of: controller.playerScreen, initial: true) { PlayerDisplay.shared.subsystem = $1 }
+        .onDisappear { PlayerDisplay.shared.subsystem = nil }
         .focusable()
         .focusEffectDisabled()
     }

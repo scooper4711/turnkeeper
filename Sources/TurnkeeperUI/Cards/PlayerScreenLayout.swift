@@ -11,14 +11,28 @@ struct PlayerScreenLayout<Art: View>: View {
     @ViewBuilder let art: () -> Art
 
     var body: some View {
+        PlayerScreenHalves {
+            PlayerOrder(lines: lines, select: select)
+        } second: {
+            art()
+        }
+    }
+}
+
+/// A player screen's two halves: side by side when it is wider than tall, else one above the other.
+struct PlayerScreenHalves<First: View, Second: View>: View {
+    @ViewBuilder let first: () -> First
+    @ViewBuilder let second: () -> Second
+
+    var body: some View {
         GeometryReader { geometry in
-            // On an iPhone the margins and the gap give way to the strips and the art.
+            // On an iPhone the margins and the gap give way to what the halves show.
             let spacing: CGFloat = min(geometry.size.width, geometry.size.height) < 500 ? 12 : 32
             let layout = geometry.size.width >= geometry.size.height
                 ? AnyLayout(HStackLayout(spacing: spacing)) : AnyLayout(VStackLayout(spacing: spacing))
             layout {
-                PlayerOrder(lines: lines, select: select).frame(maxWidth: .infinity, maxHeight: .infinity)
-                art().frame(maxWidth: .infinity, maxHeight: .infinity)
+                first().frame(maxWidth: .infinity, maxHeight: .infinity)
+                second().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .padding(spacing)
         }
