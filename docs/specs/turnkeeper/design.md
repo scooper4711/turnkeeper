@@ -449,7 +449,8 @@ Ported from the pf2e system, with tests.
   before ending a run in progress. A change to only what the players see doesn't ask: the run takes it over. While a
   run is in progress a `PlanTextField` keeps what is typed until the GM leaves the field, so the question doesn't come
   at the first key. Run builds a run that was never begun again when it `isOutdated`: its encounter or party was saved
-  since, or the party is another. The views get the plan and that one way to change it as a `PlanEditing`, and
+  since, or the party is another. A run the GM changed on the board before Begin (`isAdjusted`) is in progress like a
+  begun one, so it is kept; undoing the change or Reset clears that. The views get the plan and that one way to change it as a `PlanEditing`, and
   find totals by role, since a plan not yet saved gets new IDs each time it is read. The rules of editing are in the
   Kit (`SubsystemPlan+Editing`, `SubsystemPlan+VictoryPoints`, `Encounter+Planning`).
 - **Demo.** `--demo victory-points` opens a Victory Points encounter in round 1.

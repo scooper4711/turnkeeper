@@ -164,7 +164,7 @@ public struct CombatSession: LibraryRecord, Hashable {
     public var isFinished: Bool { finishedAt != nil }
 
     /// Unfinished, and either begun or with someone's initiative entered: closing it would lose real state.
-    public var isInProgress: Bool { !isFinished && (subsystem?.hasStarted ?? state.hasStarted) }
+    public var isInProgress: Bool { !isFinished && (subsystem?.isInProgress ?? state.hasStarted) }
 
     /// The round the fight or the subsystem is in.
     public var round: Int { subsystem?.round ?? state.round }

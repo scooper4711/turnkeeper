@@ -52,6 +52,11 @@ final class SubsystemController {
         var newRun = run
         edit(&newRun)
         guard newRun != run else { return }
+        newRun.isAdjusted = true
+        replace(with: newRun)
+    }
+
+    private func replace(with newRun: SubsystemRun) {
         undoStack.append(run)
         if undoStack.count > 100 { undoStack.removeFirst() }
         redoStack.removeAll()
@@ -121,7 +126,7 @@ final class SubsystemController {
     func reset() {
         guard let session, let fresh = model.freshRun(for: session) else { return }
         clearQuestions()
-        change { $0 = fresh }
+        replace(with: fresh)
     }
 
     func keepGoing() {

@@ -65,6 +65,29 @@ struct SubsystemReplanningTests {
         #expect(!fight.isOutdated(by: encounter, party: nil))
     }
 
+    @Test("A run the GM has changed before Begin is in progress, so it is never outdated")
+    func changedBeforeBegin() {
+        #expect(!session.isInProgress)
+        var touched = session
+        touched.subsystem?.isAdjusted = true
+        #expect(touched.isInProgress)
+        #expect(!touched.isOutdated(by: encounter, party: nil))
+        touched.finishedAt = Date()
+        #expect(!touched.isInProgress)
+    }
+
+    @Test("Whether the GM has changed a run is saved, and a run saved before that was known is unchanged")
+    func adjustedIsSaved() throws {
+        var run = subsystemRun(begun: false)
+        run.isAdjusted = true
+        let data = try JSONEncoder().encode(run)
+        #expect(try JSONDecoder().decode(SubsystemRun.self, from: data).isAdjusted)
+        var fields = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        fields["isAdjusted"] = nil
+        let older = try JSONSerialization.data(withJSONObject: fields)
+        #expect(try !JSONDecoder().decode(SubsystemRun.self, from: older).isAdjusted)
+    }
+
     @Test("Only what the players see can change without ending a run",
           arguments: [\SubsystemPlan.showsDCsToPlayers, \.showsPointsToPlayers])
     func playerSettings(path: WritableKeyPath<SubsystemPlan, Bool> & Sendable) {

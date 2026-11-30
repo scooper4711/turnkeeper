@@ -458,7 +458,8 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   which can be copied from another; the party that runs it; events at the start or end of a round; what the players
   see (the checks' DCs, and how far along each obstacle is where obstacles count points); and Run or Resume. Changing
   a plan that is being run asks first, and ends that run; changing what the players see doesn't ask, and the run
-  follows. A run that was closed before Begin follows its plan and its party.
+  follows. A run that was closed before Begin follows its plan and its party, unless the GM has changed it on the
+  board: then it is being run.
 - R10.12 Obstacles are optional, and can be added, edited, reordered and removed. Each has a name, an optional
   level, what the players are told, the GM's notes and the checks that overcome it, typed or pasted as one printed
   line such as "DC 15 Acrobatics or Athletics to weave through, DC 13 Society".

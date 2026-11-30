@@ -18,10 +18,10 @@ public extension SubsystemPlan {
 }
 
 public extension CombatSession {
-    /// Whether this is a subsystem the GM hasn't begun whose encounter or party has changed since, or which another
-    /// party is to run. Nothing is lost by building it again from the plan.
+    /// Whether this is a subsystem the GM hasn't begun or changed on its board, and whose encounter or party has
+    /// changed since, or which another party is to run. Nothing is lost by building it again from the plan.
     func isOutdated(by encounter: Encounter, party: Party?) -> Bool {
-        guard let subsystem, !subsystem.hasStarted, !isFinished else { return false }
+        guard let subsystem, !subsystem.isInProgress, !isFinished else { return false }
         return party?.id != partyID || encounter.modifiedAt > modifiedAt
             || party.map { $0.modifiedAt > modifiedAt } == true
     }

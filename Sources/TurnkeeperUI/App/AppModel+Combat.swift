@@ -12,7 +12,7 @@ struct PendingPlanChange: Identifiable {
 extension AppModel {
     /// Opens the fight for an encounter at a difficulty: the unfinished one if there is one, otherwise a new
     /// one in setup. Closing the board never loses a fight, because pressing Run again comes back to it. A subsystem
-    /// that was never begun follows its plan and its party.
+    /// that was never begun, nor changed on its board, follows its plan and its party.
     func startCombat(encounter: Encounter, variantLabel: String, party: Party?) {
         if let existing = library.unfinishedSession(encounterID: encounter.id, variantLabel: variantLabel) {
             open(existing, party: party)
