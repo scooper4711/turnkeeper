@@ -394,22 +394,26 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   move have to be picked once more, or, for Scrollkeeper's own, imported again from the shared folder.
 
 ## R9 Sharing the player screen
-- R9.1 Share with Players (the board's Fight menu, the campaign list's More menu and the File menu) shares this
-  device's player screen with other devices on the same network. A Mac, an iPad or an iPhone can share, and
-  each can follow any of the others (Follow a Table, in the same menus).
+- R9.1 Share with Players (the board's Fight menu, a subsystem board's More menu, the campaign list's More menu and
+  the File menu) shares this device's player screen with other devices on the same network. A Mac, an iPad or an
+  iPhone can share, and each can follow any of the others (Follow a Table, in the same menus).
 - R9.2 The sharing device shows a 4-digit code, kept for that device, and the names of the devices following;
-  the Fight menu's item counts them. A follower picks the sharing device from those nearby (the only one is
+  a board menu's item counts them. A follower picks the sharing device from those nearby (the only one is
   picked for it) and enters the code once; the table and its code are filled in the next time. A wrong code is
   refused, and says so.
 - R9.3 Any number of devices (up to 24) follow at once, each on its own.
-- R9.4 Followers see what a second screen would (R4.14, R3.5d): the initiative order with the acting strip
-  outlined and delaying strips shifted, how hurt each enemy looks, the acting combatant's card back, and a
-  handout while one is on show. They see it whenever a fight is open on the sharing device's board, whether or
-  not its own Player Screen is on; with no fight and no handout they are told the GM hasn't started one.
-- R9.5 Only that is sent: names, strip colors, health descriptions, and for a card back the creature's name,
-  game, traits (which pick its landscape) and art. Never a stat block, an HP number, an initiative count, a
-  note or anything else of the GM's plan. Art is sent when a follower asks for a picture in what is on show,
-  and no other file can be asked for. A follower keeps the art in memory while it follows and never saves it.
+- R9.4 Followers see what a second screen would (R4.14, R3.5d, R10.15): for a fight, the initiative order with the
+  acting strip outlined and delaying strips shifted, how hurt each enemy looks and the acting combatant's card back;
+  for a subsystem, its player screen; and a handout while one is on show. They see it whenever a fight or a subsystem
+  is open on the sharing device's board, whether or not its own Player Screen is on; with neither and no handout
+  they are told the GM hasn't started a fight. A follower from before the subsystems is told the same while one is
+  open.
+- R9.5 Only that is sent: names, strip colors, health descriptions, and for a card back the creature's name, game,
+  traits (which pick its landscape) and art. Never a stat block, an HP number, an initiative count, a note or
+  anything else of the GM's plan. Of a subsystem, only what its player screen shows is sent (R10.15): never a
+  player's own name, a GM note, a threshold or anything the GM hasn't revealed. Art is sent when a follower asks for
+  a picture in what is on show, and no other file can be asked for. A follower keeps the art in memory while it
+  follows and never saves it.
 - R9.6 A tap on a strip shows that combatant's card back large, whoever's turn it is; a tap there goes back to
   the fight. Combatants without a creature (quick PCs) have none.
 - R9.7 A follower that loses the sharing device (another app was in front, the phone slept, the network dropped,
@@ -463,3 +467,8 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   success gives each side; and an optional round limit and the length of a round.
 - R10.14 Run is unavailable, and says why, until a party with players is picked. A fight still needs creatures
   instead. A scenario's page shows each subsystem's type and how many obstacles it has at each difficulty.
+- R10.15 A subsystem board has the Player Screen toggle of a fight's board. The player screen shows the round, with
+  its limit and length; the players at the table, by character, those who have acted dimmed and checked; the totals
+  the GM shows, as on the board; and each obstacle the GM has revealed, with its level, what the players are told,
+  its checks (with DCs only when the plan shows them) and, when the plan shows points, how far along it is. The two
+  halves are side by side on a wide screen, else one above the other.

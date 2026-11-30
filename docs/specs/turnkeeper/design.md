@@ -343,23 +343,28 @@ Ported from the pf2e system, with tests.
 ## Sharing the player screen (R9)
 - **Protocol** (TurnkeeperKit, tested over real loopback connections). Network.framework TCP, found by Bonjour
   (`_turnkeeper-table._tcp`), each message a 4-byte length and JSON (`MessageFraming`), on a `MessageChannel`, with
-  a 4-digit `PairingCode`. It is a stream from one device to many: `TableMessage` is `join(code, name)`,
+  a 4-digit `PairingCode`. It is a stream from one device to many: `TableMessage` is `join(code, name, version)`,
   `welcome` or `refused`, then `snapshot` from the sharing device whenever the player screen changes, and
   `needArt(id)` answered by `art(id, image)`.
 - **What is sent.** A `TableSnapshot` is whole, never a change: `waiting`, a `handout` (name and art ID) or a
   `fight` of `TableLine`s, each a `PlayerScreenLine` without its creature key plus a `TableCard` (name, game,
-  traits, art ID), which is all Tabletop Kit's `CardBack` needs. Snapshots are numbered, and a follower drops
-  one older than it has, since a newcomer's first snapshot can cross one being published.
+  traits, art ID), which is all Tabletop Kit's `CardBack` needs, or a `subsystem`, its `PlayerScreenSubsystem`.
+  Snapshots are numbered, and a follower drops one older than it has, since a newcomer's first snapshot can cross
+  one being published.
+- **Versions.** A follower can't decode content newer than itself, so `join` names its `TableProtocolVersion` (2;
+  a join without one is 1) and `TableHost` sends each follower every snapshot as `Content.downgraded(for:)` its
+  version: below 2, a `subsystem` goes as `waiting`, under the same number.
 - **`TableHost`** keeps a channel per follower (the `Followers` actor), sends each newcomer the latest
   snapshot, refuses a wrong code after a second's wait and a 25th follower, accepts messages of at most 64 KB,
   and answers `needArt` only for art IDs in the latest snapshot (`Content.artIDs`): an ID is an art path on the
   sharing device, so anything else could name another file. `TableFollower` is one connection; it throws
   `TableError.refused` or `connectionLost` when it ends.
 - **Sharing device.** `TableSharing` (a singleton, like `PlayerDisplay`) owns the host. `PlayerDisplay` calls
-  `refresh()` when its fight or handout changes, which publishes the content built from them: the fight
-  whether or not this device's own Player Screen is on. Art is the file itself for pasted art and handouts,
-  else `artPicture` at 1024 px as a PNG, which keeps a pawn's cut-out edges. iOS closes a listener in the
-  background, so the app restarts it on becoming active again. The code is made once and kept in user defaults.
+  `refresh()` when its fight, subsystem or handout changes, which publishes the content built from them: the
+  handout, else the fight, else the subsystem, whether or not this device's own Player Screen is on. Art is the file
+  itself for pasted art and handouts, else `artPicture` at 1024 px as a PNG, which keeps a pawn's cut-out edges. iOS
+  closes a listener in the background, so the app restarts it on becoming active again. The code is made once and
+  kept in user defaults.
 - **Following device.** `TableFollowing` runs a loop: connect to the table's Bonjour service by name
   (`TablePeer.endpoint`, so no browsing is needed to go back), follow until the connection ends, then wait
   `ReconnectDelay` (0.5 s doubling to 5 s) and try again; a refusal stops it. Becoming active again
@@ -369,7 +374,8 @@ Ported from the pf2e system, with tests.
 - **Views.** `TableShareSheet` and `FollowTableSheet` are library sheets. `TableViewer` is an overlay on
   `RootView`, so nothing under it is closed. It draws `PlayerScreenLayout`, now generic over where its art
   comes from and able to report a tapped strip (`LocalPlayerScreen` is this device's own), with card backs
-  whose `ArtPicture`s load through a loader that asks `TableFollowing`. It keeps the screen awake.
+  whose `ArtPicture`s load through a loader that asks `TableFollowing`; a subsystem it draws with
+  `SubsystemPlayerScreen`. It keeps the screen awake.
 - **For tests.** `--share-table <code>` shares from launch and `--follow-table <name|self> <code>` follows from
   launch; `--demo-art` gives the demo's creatures drawn stand-in art (`DemoArt`), kept as pasted art.
   `SharingUITests` follow the app's own table on one device; `scripts/sharing-check.sh` runs an iPad sharing
@@ -416,7 +422,8 @@ Ported from the pf2e system, with tests.
 - **Player screen.** `SubsystemRun.playerScreen` builds `PlayerScreenSubsystem`: the round, the players at the table
   and who has acted (no player names), the totals shown, and the revealed targets with their checks (DCs only when
   shown; an NPC's only once discovered) and gauges (only when points are shown). Marks, GM notes and thresholds'
-  notes never go to the players.
+  notes never go to the players. `SubsystemPlayerScreen` draws it in the same two halves as the fight's
+  (`PlayerScreenHalves`), with the GM's `PointBar`; `RoundTitle` words the round for both screens.
 - **Layout.** `SubsystemArrangement` puts the players beside the cards from 600 points of width, in a column of 30%
   between 220 and 320 points, and above them below that.
 - **Board.** `RootView` shows `SubsystemBoardView` for a session with a run, else the fight's `BoardView`.
@@ -425,7 +432,8 @@ Ported from the pf2e system, with tests.
   needs no view is in the Kit (`SubsystemRun+Board`): whose turn a `TurnSelection` stands for, the round's title,
   the order the players are listed in and the warning before ending a round early. `PointBar` is the one view that
   draws a `PointGauge`; tapping it shows − and +.
-  The board has no player-screen or sharing controls until the player screen has a view of a subsystem.
+  The board sets `PlayerDisplay.subsystem` as it changes and clears it on closing, and has the fight board's Player
+  Screen toggle and Share with Players.
 - **Sessions.** `Library.unfinishedSession` passes over a session that no longer `matches` its encounter's type, so
   Run starts a new one. Reset on an old one's board uses the encounter's plan, or the run's own type when the
   encounter has become a fight. `Encounter.canRun(with:)` keeps a subsystem from starting without players.
