@@ -64,6 +64,18 @@ final class SubsystemUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Next Round"].waitForNonExistence(timeout: 5))
     }
 
+    func testPlayerScreen() {
+        launch("victory-points")
+        succeed(times: 1)
+        tap(app.switches["Player Screen"])
+        let valeros = app.descendants(matching: .any)["playerScreen.player.Valeros"]
+        XCTAssertTrue(valeros.waitForExistence(timeout: 5))
+        XCTAssertEqual(valeros.value as? String, "Has acted")
+        // A tap on the screen held up to the table puts it away.
+        valeros.tap()
+        XCTAssertTrue(valeros.waitForNonExistence(timeout: 5))
+    }
+
     /// Changing the plan would end the run, so the planner asks first, and Cancel keeps both as they were.
     private func changeThePlanDuringTheRun() {
         tap(app.buttons["Close"])

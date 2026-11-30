@@ -3,7 +3,7 @@ import XCTest
 /// Walks the demo library and saves a picture of each screen, for checking layouts on a device size by eye:
 /// `scripts/screenshot-tour.sh`. Skipped unless `SCREENSHOT_DIR` names the folder to save into.
 final class ScreenshotTour: XCTestCase {
-    private var app: XCUIApplication!
+    var app: XCUIApplication!
     private var folder: URL!
 
     override func setUpWithError() throws {
@@ -71,50 +71,6 @@ final class ScreenshotTour: XCTestCase {
         tap(app.buttons["Go Back"])
         XCUIDevice.shared.orientation = .landscapeLeft
         save("setup-landscape")
-    }
-
-    func testSubsystemPlanner() {
-        launch("planner")
-        if TestDevice.isPhone { back() }
-        tap(app.buttons["Add Encounter"].firstMatch)
-        save("subsystem-add-menu")
-        tap(app.buttons["Victory Points"])
-        save("subsystem-editor")
-        tap(app.buttons["Presets"])
-        tap(app.buttons["Long encounter: 10"])
-        let add = app.buttons["Add Obstacle…"]
-        scroll(to: add)
-        save("subsystem-editor-obstacles")
-        tap(add)
-        save("subsystem-target-editor")
-        tap(app.buttons["Cancel"])
-        XCUIDevice.shared.orientation = .landscapeLeft
-        save("subsystem-editor-landscape")
-        XCUIDevice.shared.orientation = .portrait
-        if TestDevice.isPhone { back() }
-        tap(app.staticTexts["#7-99: The Goblin Docks"])
-        save("subsystem-scenario")
-    }
-
-    func testVictoryPoints() {
-        launch("victory-points")
-        save("victory-points")
-        let success = app.buttons["outcome.The Missing Ledger Page.success"]
-        tap(success)
-        tap(success)
-        tap(app.buttons["Victory Points 2/5"])
-        save("victory-points-turns")
-        tap(app.buttons["Next Round"])
-        save("victory-points-unacted")
-        tap(app.buttons["Next Round Anyway"])
-        tap(success)
-        save("victory-points-threshold")
-        tap(app.buttons["Got It"])
-        XCUIDevice.shared.orientation = .landscapeLeft
-        save("victory-points-landscape")
-        tap(success)
-        tap(success)
-        save("victory-points-end")
     }
 
     func testStarfinder() {
@@ -216,20 +172,20 @@ final class ScreenshotTour: XCTestCase {
         }
     }
 
-    private func launch(_ demo: String, _ more: String...) {
+    func launch(_ demo: String, _ more: String...) {
         app.launchArguments = ["--demo", demo, "--fake-voice", "17,nineteen"] + more
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20))
         sleep(2)
     }
 
-    private func save(_ name: String) {
+    func save(_ name: String) {
         sleep(1)
         let file = folder.appendingPathComponent("\(name).png")
         XCTAssertNoThrow(try XCUIScreen.main.screenshot().pngRepresentation.write(to: file))
     }
 
-    private func tap(_ element: XCUIElement) {
+    func tap(_ element: XCUIElement) {
         guard element.waitForExistence(timeout: 4) else {
             XCTFail("Nothing to tap: \(element)")
             return
@@ -251,13 +207,13 @@ final class ScreenshotTour: XCTestCase {
         if strip.waitForExistence(timeout: 4) { strip.press(forDuration: 1.2) }
     }
 
-    private func scroll(to element: XCUIElement) {
+    func scroll(to element: XCUIElement) {
         for _ in 0..<10 where !(element.exists && element.isHittable) {
             app.swipeUp()
         }
     }
 
-    private func back() {
+    func back() {
         let button = app.navigationBars.buttons.element(boundBy: 0)
         if button.waitForExistence(timeout: 3) { button.tap() }
     }
