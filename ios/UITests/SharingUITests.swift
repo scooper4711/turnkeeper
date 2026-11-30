@@ -79,7 +79,7 @@ final class SharingUITests: XCTestCase {
         let more = app.buttons["More"]
         // The campaign list is behind the encounter on an iPhone, and may be hidden on an upright iPad.
         for _ in 0..<3 where !(more.exists && more.isHittable) {
-            app.navigationBars.buttons.element(boundBy: 0).tap()
+            app.goBack()
         }
         XCTAssertTrue(more.waitForExistence(timeout: 5))
         more.tap()

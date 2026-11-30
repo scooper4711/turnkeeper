@@ -10,16 +10,7 @@ final class SubsystemUITests: XCTestCase {
     }
 
     func testPlanAndRun() {
-        launch("planner")
-        app.showCampaignList()
-        tap(app.buttons["Add Encounter"].firstMatch)
-        tap(app.buttons["Victory Points"])
-        XCTAssertTrue(app.navigationBars["Victory Points B"].waitForExistence(timeout: 5))
-
-        let goal = app.steppers["victoryPointGoal"]
-        scroll(to: goal)
-        tap(goal.buttons.element(boundBy: 1))
-        XCTAssertTrue(app.staticTexts["End point: 6"].waitForExistence(timeout: 5))
+        planVictoryPoints()
         addObstacle(named: "Locked Gate", overcome: "DC 15 Athletics to climb over, DC 17 Thievery")
 
         tap(app.buttons["Run"])
@@ -27,6 +18,42 @@ final class SubsystemUITests: XCTestCase {
         tap(app.buttons["outcome.Locked Gate.success"])
         XCTAssertTrue(app.buttons["Victory Points 1/6"].waitForExistence(timeout: 5))
         changeThePlanDuringTheRun()
+        changeWhatPlayersSeeDuringTheRun()
+        tap(app.buttons["Resume"])
+        XCTAssertTrue(app.buttons["Victory Points 1/6"].waitForExistence(timeout: 5))
+    }
+
+    /// A board closed before Begin is built again from the plan as it is by then.
+    func testPlanChangedBeforeBegin() {
+        planVictoryPoints()
+        tap(app.buttons["Run"])
+        XCTAssertTrue(app.buttons["Victory Points 0/6"].waitForExistence(timeout: 5))
+        tap(app.buttons["Close"])
+        raiseGoal(to: 7)
+        tap(app.buttons["Run"])
+        XCTAssertTrue(app.buttons["Victory Points 0/7"].waitForExistence(timeout: 5))
+    }
+
+    /// While a run is in progress a field asks once the GM is done typing, not on the first key, and Cancel puts back
+    /// what was there.
+    func testTypingDuringTheRun() {
+        planVictoryPoints()
+        tap(app.buttons["Run"])
+        tap(app.buttons["Begin"])
+        tap(app.buttons["Close"])
+        let field = app.textFields["Points' name"]
+        scroll(to: field)
+        tap(field)
+        let alert = app.alerts["This encounter is being run."]
+        field.typeText("XYZ")
+        XCTAssertFalse(alert.waitForExistence(timeout: 2))
+        field.typeText("\n")
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        alert.buttons["Cancel"].tap()
+        XCTAssertTrue(alert.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(field.value as? String, "Victory Points")
+        tap(app.buttons["Resume"])
+        XCTAssertTrue(app.buttons["Victory Points 0/6"].waitForExistence(timeout: 5))
     }
 
     func testTurnsRoundsAndUndo() {
@@ -89,6 +116,35 @@ final class SubsystemUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["End point: 6"].waitForExistence(timeout: 5))
     }
 
+    /// What the players see changes in the run too, without a question.
+    private func changeWhatPlayersSeeDuringTheRun() {
+        let toggle = app.switches["The checks' DCs"]
+        scroll(to: toggle)
+        XCTAssertEqual(toggle.value as? String, "1")
+        // The row's own center doesn't switch it; its control is at the end.
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        XCTAssertFalse(app.alerts["This encounter is being run."].waitForExistence(timeout: 2))
+        XCTAssertEqual(toggle.value as? String, "0")
+        XCTAssertFalse(app.switches["How far along each obstacle is"].exists)
+    }
+
+    /// A new Victory Points encounter that needs 6 points, open in the planner.
+    private func planVictoryPoints() {
+        launch("planner")
+        app.showCampaignList()
+        tap(app.buttons["Add Encounter"].firstMatch)
+        tap(app.buttons["Victory Points"])
+        raiseGoal(to: 6)
+    }
+
+    private func raiseGoal(to points: Int) {
+        XCTAssertTrue(app.navigationBars["Victory Points B"].waitForExistence(timeout: 5))
+        let goal = app.steppers["victoryPointGoal"]
+        scroll(to: goal)
+        tap(goal.buttons.element(boundBy: 1))
+        XCTAssertTrue(app.staticTexts["End point: \(points)"].waitForExistence(timeout: 5))
+    }
+
     private func launch(_ demo: String) {
         app.launchArguments = ["--demo", demo]
         app.launch()
@@ -102,6 +158,7 @@ final class SubsystemUITests: XCTestCase {
         type(overcome, into: "DC 15 Athletics to climb over, DC 17 Society")
         XCTAssertTrue(app.staticTexts["DC 17 Thievery"].waitForExistence(timeout: 5))
         tap(app.buttons["Save"])
+        scroll(to: add)
         XCTAssertTrue(add.waitForExistence(timeout: 5))
     }
 
@@ -119,9 +176,7 @@ final class SubsystemUITests: XCTestCase {
     }
 
     private func scroll(to element: XCUIElement) {
-        for _ in 0..<8 where !(element.exists && element.isHittable) {
-            app.swipeUp()
-        }
+        app.scroll(to: element)
     }
 
     /// Successes against the first obstacle, each by the next player.

@@ -214,8 +214,7 @@ final class ScreenshotTour: XCTestCase {
     }
 
     func back() {
-        let button = app.navigationBars.buttons.element(boundBy: 0)
-        if button.waitForExistence(timeout: 3) { button.tap() }
+        app.goBack()
     }
 
     private func dismissMenu() {
@@ -224,9 +223,14 @@ final class ScreenshotTour: XCTestCase {
 
     /// Closes a sheet by its Done, Cancel or Close button, else by swiping it down.
     private func closeSheet() {
-        for title in ["Done", "Cancel", "Close"] where app.buttons[title].exists {
-            app.buttons[title].firstMatch.tap()
-            return
+        for title in ["Done", "Cancel", "Close"] {
+            // The board behind the sheet has a Close of its own.
+            let buttons = app.buttons.matching(identifier: title).allElementsBoundByIndex
+                + app.buttons.matching(NSPredicate(format: "label == %@", title)).allElementsBoundByIndex
+            if let button = buttons.last(where: { $0.isHittable }) {
+                button.tap()
+                return
+            }
         }
         app.swipeDown(velocity: .fast)
         if app.buttons["Set"].exists || app.buttons["Damage"].exists {

@@ -93,7 +93,9 @@ final class DelayUITests: XCTestCase {
     /// The first of `names` on the ladder that isn't taking its turn, so knocking it out moves it.
     private func firstStrip(among names: [String]) -> String {
         let current = currentStrip.label
-        let name = names.first { strip(named: $0).exists && !current.contains($0) }
+        // One that is on screen if there is one: a short display shows only the top of the ladder.
+        let others = names.filter { strip(named: $0).exists && !current.contains($0) }
+        let name = others.first { strip(named: $0).isHittable } ?? others.first
         XCTAssertNotNil(name, "None of \(names) is on the ladder: \(app.debugDescription)")
         return name ?? ""
     }

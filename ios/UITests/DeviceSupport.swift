@@ -33,8 +33,25 @@ extension XCUIApplication {
     /// From the planner's detail page to the campaign's list: on an iPhone they are one behind the other.
     func showCampaignList() {
         guard TestDevice.isPhone else { return }
-        let back = navigationBars.buttons.element(boundBy: 0)
-        XCTAssertTrue(back.waitForExistence(timeout: 10))
-        back.tap()
+        goBack()
+    }
+
+    /// Swipes up until the element is on screen; a form makes its rows as they come into view.
+    func scroll(to element: XCUIElement) {
+        for _ in 0..<8 where !(element.exists && element.isHittable) { swipeUp() }
+    }
+
+    /// Back to the page before, or on an iPad to its hidden sidebar. The navigation bar's first button, except on an
+    /// iPhone Duo, which puts the bar's buttons in a bar of its own along the side of the display.
+    func goBack() {
+        let back = buttons["BackButton"].firstMatch
+        let first = navigationBars.buttons.element(boundBy: 0)
+        let deadline = Date().addingTimeInterval(10)
+        while !back.exists, !first.exists, Date() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        }
+        let button = back.exists && back.isHittable ? back : first
+        XCTAssertTrue(button.exists, "Nothing to go back with")
+        button.tap()
     }
 }
