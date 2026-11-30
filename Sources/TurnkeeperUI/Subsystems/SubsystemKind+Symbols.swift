@@ -12,3 +12,10 @@ extension SubsystemKind {
         }
     }
 }
+
+extension Encounter {
+    static let fightSymbolName = "flame"
+
+    /// The symbol of its subsystem, or of a fight.
+    var symbolName: String { subsystemKind?.symbolName ?? Self.fightSymbolName }
+}
