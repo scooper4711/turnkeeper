@@ -132,6 +132,32 @@ final class SubsystemUITests: XCTestCase {
         XCTAssertTrue(valeros.waitForNonExistence(timeout: 5))
     }
 
+    /// The rules open over the board and close without changing the run.
+    func testRulesOnTheBoard() {
+        launch("victory-points")
+        succeed(times: 1)
+        openAndCloseRules()
+        XCTAssertTrue(app.buttons["Victory Points 1/5"].waitForExistence(timeout: 5))
+        XCTAssertTrue(round(1).exists)
+        XCTAssertEqual(participant("Valeros").value as? String, "Has acted")
+    }
+
+    func testRulesInThePlanner() {
+        planVictoryPoints()
+        openAndCloseRules()
+        XCTAssertTrue(app.navigationBars["Victory Points B"].waitForExistence(timeout: 5))
+    }
+
+    private func openAndCloseRules() {
+        tap(app.buttons["Rules"].firstMatch)
+        let title = app.staticTexts["How to run it"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["What Turnkeeper decides"].exists)
+        XCTAssertTrue(app.staticTexts["Naming Your Victory Points"].exists)
+        tap(app.buttons["Done"].firstMatch)
+        XCTAssertTrue(title.waitForNonExistence(timeout: 5))
+    }
+
     /// Changing the plan would end the run, so the planner asks first, and Cancel keeps both as they were.
     private func changeThePlanDuringTheRun() {
         tap(app.buttons["Close"])

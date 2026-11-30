@@ -9,6 +9,9 @@ extension ScreenshotTour {
         save("subsystem-add-menu")
         tap(app.buttons["Victory Points"])
         save("subsystem-editor")
+        tap(app.buttons["Rules"].firstMatch)
+        save("subsystem-editor-rules")
+        tap(app.buttons["Done"].firstMatch)
         tap(app.buttons["Presets"])
         tap(app.buttons["Long encounter: 10"])
         let add = app.buttons["Add Obstacle…"]
@@ -28,6 +31,15 @@ extension ScreenshotTour {
     func testVictoryPoints() {
         launch("victory-points")
         save("victory-points")
+        tap(app.buttons["Rules"].firstMatch)
+        save("victory-points-rules")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        save("victory-points-rules-landscape")
+        XCUIDevice.shared.orientation = .portrait
+        let table = app.staticTexts["Adventure-wide, forefront"]
+        for _ in 0..<40 where !table.isHittable { app.swipeUp() }
+        save("victory-points-rules-table")
+        tap(app.buttons["Done"].firstMatch)
         tap(app.switches["Player Screen"])
         save("victory-points-player-screen")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()

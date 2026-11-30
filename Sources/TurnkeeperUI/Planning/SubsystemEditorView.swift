@@ -44,6 +44,7 @@ private struct SubsystemForm: View {
         }
         .formStyle(.grouped)
         .navigationTitle(current.name)
+        .toolbar { ToolbarItem { SubsystemRulesButton(kind: kind) } }
         .runsEncounter(current, selection: $selection)
         .sheet(item: $editedTarget) { target in
             SubsystemTargetEditor(kind: kind, target: target) { saved in

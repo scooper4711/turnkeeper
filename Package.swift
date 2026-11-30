@@ -29,7 +29,8 @@ let package = Package(
             .product(name: "SharedLibraries", package: "tabletop-kit"),
             .product(name: "TablesideShared", package: "tabletop-kit"),
             .product(name: "TablesideSync", package: "tabletop-kit")
-        ]),
+            // The apps bundle Resources/Rules themselves: scripts/build-app.sh and the Xcode project.
+        ], exclude: ["Resources"]),
         .target(name: "CharacterImport", dependencies: ["TurnkeeperKit"]),
         .executableTarget(name: "Turnkeeper", dependencies: ["TurnkeeperUI"]),
         .executableTarget(name: "BestiaryImport", dependencies: [

@@ -42,6 +42,8 @@ cp "$BINARY" "$APP/Contents/MacOS/$EXECUTABLE"
 [ -f Resources/AppIcon.icns ] && cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp Resources/DocumentIcon.icns "$APP/Contents/Resources/DocumentIcon.icns"
 cp Resources/container-migration.plist "$APP/Contents/Resources/container-migration.plist"
+# The rulebooks' sections on the subsystems (checked in), a folder like on the iPad.
+ditto Sources/TurnkeeperUI/Resources/Rules "$APP/Contents/Resources/Rules"
 # The imported bestiary and art (see "make bestiary"), bundled as a folder like on the iPad.
 if [ -d Generated ]; then
     ditto Generated "$APP/Contents/Resources/Generated"

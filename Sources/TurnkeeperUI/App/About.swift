@@ -16,6 +16,7 @@ extension AboutInfo {
         credits: [
             "Creature and rules text comes from the pf2e system for Foundry VTT and is used under the ORC License "
                 + "and the Open Game License 1.0a.",
+            "The subsystems' rules are from Pathfinder GM Core and Starfinder GM Core, used under the ORC License.",
             "The battle cards' parchment, frames and panels are Rexard game dev assets, used under license.",
             "The action icons are Paizo's Pathfinder-Icons font, used unaltered under the Paizo Compatibility "
                 + "License.",

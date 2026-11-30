@@ -125,7 +125,9 @@ Paizo. For more information about Paizo Inc. and Paizo products, visit [paizo.co
 Pathfinder and Starfinder are registered trademarks and copyrights of Paizo Inc.
 
 The creature and rules text comes from the [pf2e system for Foundry VTT](https://github.com/foundryvtt/pf2e) and is
-used under the ORC License and the Open Game License 1.0a. The condition icons are from
+used under the ORC License and the Open Game License 1.0a. The subsystems' rules are from Pathfinder GM Core and
+Starfinder GM Core, under the ORC License
+([the notice](Resources/Licenses/GM%20Core%20Rules.md)). The condition icons are from
 [game-icons.net](https://game-icons.net), by DarkZaitzev, Delapouite, Lorc, Sbed, Skoll and Zeromancer, used under
 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/);
 [Resources/ConditionIcons/CREDITS.md](Resources/ConditionIcons/CREDITS.md) credits each one. The Roboto and Roboto

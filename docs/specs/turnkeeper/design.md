@@ -453,6 +453,13 @@ Ported from the pf2e system, with tests.
   begun one, so it is kept; undoing the change or Reset clears that. The views get the plan and that one way to change it as a `PlanEditing`, and
   find totals by role, since a plan not yet saved gets new IDs each time it is read. The rules of editing are in the
   Kit (`SubsystemPlan+Editing`, `SubsystemPlan+VictoryPoints`, `Encounter+Planning`).
+- **Rules help.** `SubsystemKind.help` (Kit) holds the steps and what Turnkeeper decides. The book's text is checked
+  in as `TurnkeeperUI/Resources/Rules/<game>/<kind>.md`, extracted from Pathfinder's and Starfinder's GM Core under the
+  ORC License (`Resources/Licenses/GM Core Rules.md` is the notice) and ending with its source line. It is a small part
+  of Markdown, since the glossary's `RulesText` has no headings, tables or sidebars; `RulesPage` (Kit) parses it and
+  `RulesPageView` draws it. The apps bundle the folder as `Rules` (`scripts/build-app.sh`, the Xcode project), and
+  `RulesLibrary` reads it. `scripts/check-rules-text.py` lists the sentences of pf2e's GM Screen pages, from Field
+  Guide's catalog, that a file lacks. `SubsystemRulesButton` presents the sheet itself, apart from the board's own.
 - **Demo.** `--demo victory-points` opens a Victory Points encounter in round 1.
 - **Formats.** `CampaignRecordCoder.format(for:)` sends an encounter that is a subsystem (or holds a plan of one) and
   a session that runs one in format 3, so a version from before the subsystems holds them rather than saving them

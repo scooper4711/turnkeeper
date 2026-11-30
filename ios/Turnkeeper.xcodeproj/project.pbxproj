@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		A10000000000000000000017 /* Generated in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000016 /* Generated */; };
 		A1000000000000000000000A /* TurnkeeperUI in Frameworks */ = {isa = PBXBuildFile; productRef = A1000000000000000000000B /* TurnkeeperUI */; };
+		A1000000000000000000001A /* Rules in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000019 /* Rules */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -17,6 +18,7 @@
 		A20000000000000000000001 /* TurnkeeperUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TurnkeeperUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000016 /* Generated */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Generated; path = ../Generated; sourceTree = "<group>"; };
 		A10000000000000000000018 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A10000000000000000000019 /* Rules */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Rules; path = ../Sources/TurnkeeperUI/Resources/Rules; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXContainerItemProxy section */
@@ -77,6 +79,7 @@
 				A10000000000000000000015 /* Signing.xcconfig */,
 				A10000000000000000000018 /* Info.plist */,
 				A10000000000000000000016 /* Generated */,
+				A10000000000000000000019 /* Rules */,
 				A10000000000000000000005 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -185,6 +188,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000000000000000000017 /* Generated in Resources */,
+				A1000000000000000000001A /* Rules in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
