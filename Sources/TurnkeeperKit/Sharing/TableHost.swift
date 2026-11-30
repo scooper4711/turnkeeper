@@ -15,6 +15,8 @@ public final class TableHost: @unchecked Sendable {
     private let followers = Followers()
     private let art: @Sendable (String) async -> Data?
     private let followersChanged: @Sendable ([String]) -> Void
+    /// What `show` was given and hasn't been sent yet. Each snapshot is whole, so only the newest needs sending.
+    private let changes = AsyncStream.makeStream(of: TableSnapshot.Content.self, bufferingPolicy: .bufferingNewest(1))
 
     /// - Parameters:
     ///   - name: The name other devices see, or nil to listen without advertising (for tests).
@@ -30,6 +32,14 @@ public final class TableHost: @unchecked Sendable {
         self.code = code
         self.art = art
         self.followersChanged = followersChanged
+        let changes = changes.stream
+        Task { [weak self] in
+            for await content in changes { await self?.publish(content) }
+        }
+    }
+
+    deinit {
+        changes.continuation.finish()
     }
 
     /// Starts listening and returns the port once ready.
@@ -57,11 +67,18 @@ public final class TableHost: @unchecked Sendable {
     /// Stops sharing and drops every follower.
     public func stop() {
         listener.cancel()
+        changes.continuation.finish()
         Task { await followers.removeAll() }
     }
 
+    /// Sends what the players are shown now, without waiting. Changes given one after the other are sent in that
+    /// order, which a task per change wouldn't keep.
+    public func show(_ content: TableSnapshot.Content) {
+        changes.continuation.yield(content)
+    }
+
     /// Sends what the players are shown now to every follower, and to those who join later.
-    public func publish(_ content: TableSnapshot.Content) async {
+    func publish(_ content: TableSnapshot.Content) async {
         let (snapshot, listeners) = await followers.publish(content)
         for follower in listeners {
             try? await follower.send(snapshot)
@@ -79,9 +96,11 @@ public final class TableHost: @unchecked Sendable {
             }
             let follower = Follower(id: id, name: name, version: version ?? TableProtocolVersion.first,
                                     channel: channel)
+            // Before it is added, since a snapshot published from then on is sent to it at once, and a follower takes
+            // anything but a welcome for a broken connection.
+            try await channel.send(.welcome)
             let snapshot = await followers.add(follower)
             followersChanged(await followers.names)
-            try await channel.send(.welcome)
             if let snapshot { try await follower.send(snapshot) }
             while true { try await answer(try await channel.receive(), on: channel) }
         } catch {
