@@ -34,6 +34,18 @@ final class SubsystemUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Victory Points 0/7"].waitForExistence(timeout: 5))
     }
 
+    /// Points changed by hand before Begin are the GM's, so a plan edit asks first and Resume keeps them.
+    func testBoardChangedBeforeBegin() {
+        planVictoryPoints()
+        tap(app.buttons["Run"])
+        tap(app.buttons["Victory Points 0/6"])
+        tap(app.buttons["Add Point"])
+        XCTAssertTrue(app.buttons["Victory Points 1/6"].waitForExistence(timeout: 5))
+        changeThePlanDuringTheRun()
+        tap(app.buttons["Resume"])
+        XCTAssertTrue(app.buttons["Victory Points 1/6"].waitForExistence(timeout: 5))
+    }
+
     /// While a run is in progress a field asks once the GM is done typing, not on the first key, and Cancel puts back
     /// what was there.
     func testTypingDuringTheRun() {
@@ -54,6 +66,23 @@ final class SubsystemUITests: XCTestCase {
         XCTAssertEqual(field.value as? String, "Victory Points")
         tap(app.buttons["Resume"])
         XCTAssertTrue(app.buttons["Victory Points 0/6"].waitForExistence(timeout: 5))
+    }
+
+    /// Confirming ends the run and keeps what was typed.
+    func testConfirmingWhatWasTyped() {
+        planVictoryPoints()
+        tap(app.buttons["Run"])
+        tap(app.buttons["Begin"])
+        tap(app.buttons["Close"])
+        let field = app.textFields["Points' name"]
+        scroll(to: field)
+        tap(field)
+        field.typeText("XYZ\n")
+        let alert = app.alerts["This encounter is being run."]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        alert.buttons.matching(NSPredicate(format: "label != %@", "Cancel")).firstMatch.tap()
+        XCTAssertTrue(app.buttons["Run"].waitForExistence(timeout: 5))
+        XCTAssertTrue((field.value as? String)?.contains("XYZ") == true)
     }
 
     func testTurnsRoundsAndUndo() {
