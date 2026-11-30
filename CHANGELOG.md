@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Victory Point encounters: track a subsystem's rounds, each player's turn and the party's points beside your fights
 - Choose what to export: Export… asks which scenarios, encounters, handouts and parties go in the file
 - An exported file carries its creatures' art, so another GM can run it on a device without your PDFs
 - `.turnkeeper` files have an icon of their own on the Mac
@@ -16,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Art pasted onto a bestiary creature prints as a pawn in Pawn Shop
 - On the iPad and iPhone, Share Pawn Sheet in a scenario's or an encounter's context menu sends its pawns to Pawn
   Shop, or to another device, as a sheet
+
+### Changed
+- Other devices need this version to keep syncing
 
 ### Fixed
 - Typing the fourth digit of a table's code follows it; on an iPad without a keyboard, Follow took two taps

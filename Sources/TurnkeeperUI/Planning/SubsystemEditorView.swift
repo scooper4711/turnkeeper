@@ -1,0 +1,93 @@
+import TurnkeeperKit
+import SwiftUI
+
+/// Plans an encounter that is a subsystem: per difficulty, its totals, targets, rounds and events.
+struct SubsystemEditorView: View {
+    static let newerVersionMessage = "This encounter needs a newer Turnkeeper."
+
+    let encounter: Encounter
+    let kind: SubsystemKind
+
+    var body: some View {
+        if SubsystemKind.available.contains(kind) {
+            SubsystemForm(encounter: encounter, kind: kind)
+        } else {
+            ContentUnavailableView(Self.newerVersionMessage, systemImage: kind.symbolName)
+                .navigationTitle(encounter.name)
+        }
+    }
+}
+
+private struct SubsystemForm: View {
+    let encounter: Encounter
+    let kind: SubsystemKind
+    @Environment(AppModel.self) private var model
+    @State private var selection = RunSelection()
+    @State private var editingEvent: EncounterEvent?
+    @State private var editedTarget: SubsystemTarget?
+
+    var body: some View {
+        let current = model.encounter(encounter.id) ?? encounter
+        let editing = editing(current)
+        Form {
+            EncounterDetailsSection(encounter: current)
+            Section {
+                DifficultyControls(encounter: current, selection: $selection)
+            }
+            if kind == .victoryPoints { VictoryPointSections(editing: editing) }
+            SubsystemTargetsSection(editing: editing, editedTarget: $editedTarget)
+            EventsSection(encounter: current, label: selection.label, editingEvent: $editingEvent)
+            PlayersSeeSection(editing: editing)
+        }
+        .formStyle(.grouped)
+        .navigationTitle(current.name)
+        .runsEncounter(current, selection: $selection)
+        .sheet(item: $editedTarget) { target in
+            SubsystemTargetEditor(kind: kind, target: target) { saved in
+                editing.change { $0.setTarget(saved) }
+            }
+        }
+        .sheet(item: $editingEvent) { event in
+            EventEditor(event: event, slots: [], allowedTriggers: [.startOfRound, .endOfRound]) { saved in
+                model.editVariant(encounterID: encounter.id, variantLabel: selection.label) { $0.setEvent(saved) }
+            }
+        }
+    }
+
+    private func editing(_ current: Encounter) -> PlanEditing {
+        let label = selection.label
+        return PlanEditing(plan: current.variant(label).plan(of: kind)) { [model] edit in
+            model.editPlan(encounterID: current.id, variantLabel: label, edit: edit)
+        }
+    }
+}
+
+/// The plan a subsystem's editor shows, and the one way to change it.
+@MainActor
+struct PlanEditing {
+    let plan: SubsystemPlan
+    let change: (@escaping (inout SubsystemPlan) -> Void) -> Void
+
+    /// A control's value in the plan.
+    func binding<Value>(_ path: WritableKeyPath<SubsystemPlan, Value>) -> Binding<Value> {
+        binding { $0[keyPath: path] } set: { $0[keyPath: path] = $1 }
+    }
+
+    /// A control's value that takes more than a property to read or write.
+    func binding<Value>(get: @escaping (SubsystemPlan) -> Value,
+                        set: @escaping (inout SubsystemPlan, Value) -> Void) -> Binding<Value> {
+        Binding { get(plan) } set: { value in change { set(&$0, value) } }
+    }
+}
+
+private struct PlayersSeeSection: View {
+    let editing: PlanEditing
+
+    var body: some View {
+        Section("Players see") {
+            Toggle("The checks' DCs", isOn: editing.binding(\.showsDCsToPlayers))
+            Toggle("How far along each \(editing.plan.kind.targetTitle.lowercased()) is",
+                   isOn: editing.binding(\.showsPointsToPlayers))
+        }
+    }
+}

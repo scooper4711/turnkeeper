@@ -447,3 +447,19 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   round.
 - R10.9 Every change on the board can be undone and redone, and the whole run reset. A closed run resumes as it was,
   and a finished one can be reopened.
+- R10.10 Add Encounter, in a scenario's toolbar, menu and list, offers a fight or a subsystem this version can run,
+  which for now is Victory Points. A new one is named by its type and its place in the scenario, such as "Victory
+  Points B". One of a type this version can't run says that it needs a newer Turnkeeper, and shows nothing to edit.
+- R10.11 A subsystem's planner has the encounter's name, location and notes; for each difficulty its own plan,
+  which can be copied from another; the party that runs it; events at the start or end of a round; what the players
+  see (the checks' DCs, and how far along each obstacle is); and Run or Resume. Changing a plan that is being run
+  asks first, and ends that run.
+- R10.12 Obstacles are optional, and can be added, edited, reordered and removed. Each has a name, an optional
+  level, what the players are told, the GM's notes and the checks that overcome it, typed or pasted as one printed
+  line such as "DC 15 Acrobatics or Athletics to weave through, DC 13 Society".
+- R10.13 A Victory Points plan sets what the points are called; whether the party earns them toward an end point
+  or starts with them and loses at 0, which takes GM Core's results for that way; thresholds, each with a note; the
+  scales of GM Core's table as presets; an optional opposition with its own name and end point; what each degree of
+  success gives each side; and an optional round limit and the length of a round.
+- R10.14 Run is unavailable, and says why, until a party with players is picked. A fight still needs creatures
+  instead. A scenario's page shows each subsystem's type and how many obstacles it has at each difficulty.

@@ -1,17 +1,36 @@
 import XCTest
 
-/// Running a Victory Points encounter on its board, against the demo.
+/// Planning a Victory Points encounter and running it on its board, against the demo.
 final class SubsystemUITests: XCTestCase {
     private var app: XCUIApplication!
 
     override func setUp() {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["--demo", "victory-points"]
-        app.launch()
+    }
+
+    func testPlanAndRun() {
+        launch("planner")
+        app.showCampaignList()
+        tap(app.buttons["Add Encounter"].firstMatch)
+        tap(app.buttons["Victory Points"])
+        XCTAssertTrue(app.navigationBars["Victory Points B"].waitForExistence(timeout: 5))
+
+        let goal = app.steppers["victoryPointGoal"]
+        scroll(to: goal)
+        tap(goal.buttons.element(boundBy: 1))
+        XCTAssertTrue(app.staticTexts["End point: 6"].waitForExistence(timeout: 5))
+        addObstacle(named: "Locked Gate", overcome: "DC 15 Athletics to climb over, DC 17 Thievery")
+
+        tap(app.buttons["Run"])
+        tap(app.buttons["Begin"])
+        tap(app.buttons["outcome.Locked Gate.success"])
+        XCTAssertTrue(app.buttons["Victory Points 1/6"].waitForExistence(timeout: 5))
+        changeThePlanDuringTheRun()
     }
 
     func testTurnsRoundsAndUndo() {
+        launch("victory-points")
         succeed(times: 2)
         XCTAssertTrue(app.buttons["Victory Points 2/5"].waitForExistence(timeout: 5))
         XCTAssertEqual(participant("Valeros").value as? String, "Has acted")
@@ -26,6 +45,7 @@ final class SubsystemUITests: XCTestCase {
     }
 
     func testThresholdAndEnding() {
+        launch("victory-points")
         succeed(times: 2)
         endRoundEarly(expecting: "Kyra and Merisiel haven't acted yet.")
         XCTAssertTrue(round(2).waitForExistence(timeout: 5))
@@ -42,6 +62,54 @@ final class SubsystemUITests: XCTestCase {
             .matching(NSPredicate(format: "label CONTAINS 'Harbormaster Round'")).firstMatch
         XCTAssertTrue(encounter.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Next Round"].waitForNonExistence(timeout: 5))
+    }
+
+    /// Changing the plan would end the run, so the planner asks first, and Cancel keeps both as they were.
+    private func changeThePlanDuringTheRun() {
+        tap(app.buttons["Close"])
+        let goal = app.steppers["victoryPointGoal"]
+        XCTAssertTrue(app.navigationBars["Victory Points B"].waitForExistence(timeout: 5))
+        scroll(to: goal)
+        tap(goal.buttons.element(boundBy: 1))
+        let alert = app.alerts["This encounter is being run."]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        alert.buttons["Cancel"].tap()
+        XCTAssertTrue(app.staticTexts["End point: 6"].waitForExistence(timeout: 5))
+    }
+
+    private func launch(_ demo: String) {
+        app.launchArguments = ["--demo", demo]
+        app.launch()
+    }
+
+    private func addObstacle(named name: String, overcome: String) {
+        let add = app.buttons["Add Obstacle…"]
+        scroll(to: add)
+        tap(add)
+        type(name, into: "Crowded Pier")
+        type(overcome, into: "DC 15 Athletics to climb over, DC 17 Society")
+        XCTAssertTrue(app.staticTexts["DC 17 Thievery"].waitForExistence(timeout: 5))
+        tap(app.buttons["Save"])
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+    }
+
+    /// Types into the field that shows a prompt while it is empty.
+    private func type(_ text: String, into prompt: String) {
+        let field = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "placeholderValue == %@", prompt)).firstMatch
+        tap(field)
+        field.typeText(text)
+    }
+
+    private func tap(_ element: XCUIElement) {
+        XCTAssertTrue(element.waitForExistence(timeout: 10), "Nothing to tap: \(element)")
+        element.tap()
+    }
+
+    private func scroll(to element: XCUIElement) {
+        for _ in 0..<8 where !(element.exists && element.isHittable) {
+            app.swipeUp()
+        }
     }
 
     /// Successes against the first obstacle, each by the next player.

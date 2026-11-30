@@ -35,8 +35,11 @@ and attacks change with it, tinted so you can see what moved, with the breakdown
 Plan ahead, too. Build a scenario's encounters once, with a version for each difficulty (Pathfinder Society's
 challenge-point brackets, or Starfinder Society's easier, base and harder), and run them again and again for
 different tables. Turnkeeper adds up the challenge points of the players in front of you and picks the matching
-difficulty, and the encounter budget updates as you add creatures. See `docs/specs/turnkeeper/` for the
-requirements and design.
+difficulty, and the encounter budget updates as you add creatures.
+
+Not every encounter is a fight. For a Victory Point subsystem, plan the points, thresholds and obstacles beside
+your fights, then tap each player's degree of success while Turnkeeper keeps the rounds, who has acted and the
+total. See `docs/specs/turnkeeper/` for the requirements and design.
 
 ## Build
 - `make bestiary` imports creatures, conditions and the glossary into `Generated/` (needed before the first app

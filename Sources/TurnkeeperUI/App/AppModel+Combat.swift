@@ -88,6 +88,27 @@ extension AppModel {
         pendingPlanChange = PendingPlanChange(sessionID: session.id, apply: apply)
     }
 
+    /// Changes one difficulty of an encounter, asking first when that would reset a fight in progress.
+    func editVariant(encounterID: UUID, variantLabel: String, edit: @escaping (inout EncounterVariant) -> Void) {
+        changeVariant(encounterID: encounterID, variantLabel: variantLabel) { [self] in
+            guard var edited = encounter(encounterID) else { return }
+            var variant = edited.variant(variantLabel)
+            edit(&variant)
+            edited.setVariant(variant)
+            library.save(edited)
+        }
+    }
+
+    /// Changes the subsystem planned at one difficulty, asking first when that would reset a run in progress. A
+    /// field that sets the value it already has changes nothing, so it doesn't ask.
+    func editPlan(encounterID: UUID, variantLabel: String, edit: @escaping (inout SubsystemPlan) -> Void) {
+        guard let plan = encounter(encounterID)?.plan(variantLabel) else { return }
+        var edited = plan
+        edit(&edited)
+        guard edited != plan else { return }
+        editVariant(encounterID: encounterID, variantLabel: variantLabel) { $0.editPlan(of: plan.kind, edit) }
+    }
+
     /// The GM confirmed: end the fight the edit would have reset, then apply the edit.
     func confirm(_ pending: PendingPlanChange) {
         pendingPlanChange = nil
@@ -98,7 +119,7 @@ extension AppModel {
     /// Whether the encounter has the players it needs, telling the GM when it doesn't.
     private func confirmPlayers(for encounter: Encounter, in party: Party?) -> Bool {
         guard encounter.canRun(with: party) else {
-            errorMessage = "Pick a party with players to run \(encounter.name). Its turns are theirs."
+            errorMessage = encounter.needsPlayersMessage
             return false
         }
         return true

@@ -40,7 +40,7 @@ struct OutcomeButtons: View {
     }
 }
 
-private extension DegreeOfSuccess {
+extension DegreeOfSuccess {
     var title: String {
         switch self {
         case .criticalSuccess: "Critical Success"
@@ -49,7 +49,9 @@ private extension DegreeOfSuccess {
         case .criticalFailure: "Critical Failure"
         }
     }
+}
 
+private extension DegreeOfSuccess {
     var tint: Color {
         switch self {
         case .criticalSuccess: .green

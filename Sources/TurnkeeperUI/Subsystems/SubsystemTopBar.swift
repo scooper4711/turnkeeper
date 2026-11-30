@@ -97,6 +97,8 @@ private struct SubsystemMenu: View {
             Button("Reset…", systemImage: "arrow.counterclockwise") { isConfirmingReset = true }
             Button("End", systemImage: "flag.checkered") { controller.end() }
         }
+        // A Mac's menu would otherwise take all the room the bar has left.
+        .fixedSize()
         .confirmationDialog("Reset this encounter?", isPresented: $isConfirmingReset, titleVisibility: .visible) {
             Button("Reset", role: .destructive) { controller.reset() }
         } message: {

@@ -30,15 +30,7 @@ struct SlotsSection: View {
 
     /// Changes the difficulty's creatures, asking first if that would reset a fight in progress.
     private func updateVariant(_ change: @escaping (inout EncounterVariant) -> Void) {
-        let encounterID = encounter.id
-        let label = label
-        model.changeVariant(encounterID: encounterID, variantLabel: label) { [model, encounter] in
-            var edited = model.encounter(encounterID) ?? encounter
-            var variant = edited.variant(label)
-            change(&variant)
-            edited.setVariant(variant)
-            model.library.save(edited)
-        }
+        model.editVariant(encounterID: encounter.id, variantLabel: label, edit: change)
     }
 
     private func updateSlot(_ id: UUID, _ change: @escaping (inout EncounterSlot) -> Void) {
@@ -259,23 +251,5 @@ private struct SlotRow: View {
         }
         if let source = entry?.source.title, !source.isEmpty { parts.append(source) }
         return parts.joined(separator: " · ")
-    }
-}
-
-/// A stepper with its label right beside the arrows. In a form a labeled stepper puts the label at one edge of
-/// the row and the arrows at the other.
-private struct AdjacentStepper: View {
-    let label: String
-    @Binding var value: Int
-    let range: ClosedRange<Int>
-    var step = 1
-
-    var body: some View {
-        HStack(spacing: 4) {
-            Text(label).monospacedDigit()
-            Stepper(label, value: $value, in: range, step: step)
-                .labelsHidden()
-        }
-        .fixedSize()
     }
 }
