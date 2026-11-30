@@ -55,6 +55,10 @@ public struct PlayerScreenSubsystem: Codable, Sendable, Hashable {
     public var totals: [Total]
     public var items: [Item]
     public var path: Path?
+
+    public var roundTitle: RoundTitle {
+        RoundTitle(round: round, limit: roundLimit, length: roundLength)
+    }
 }
 
 public extension SubsystemRun {

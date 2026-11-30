@@ -1,0 +1,148 @@
+import TurnkeeperKit
+import SwiftUI
+
+/// A subsystem as the players see it, white on black like the fight: the round and who has acted on one half, the
+/// totals and what the GM has revealed on the other.
+struct SubsystemPlayerScreen: View {
+    let screen: PlayerScreenSubsystem
+
+    var body: some View {
+        PlayerScreenHalves {
+            PlayerRoster(title: screen.roundTitle, players: screen.players)
+        } second: {
+            PlayerProgress(totals: screen.totals, items: screen.items)
+        }
+        .foregroundStyle(.white)
+        // The bars and their quieter text are drawn for the black behind them, whatever the device is set to.
+        .environment(\.colorScheme, .dark)
+    }
+}
+
+/// The round, then the players in order.
+private struct PlayerRoster: View {
+    let title: RoundTitle
+    let players: [PlayerScreenSubsystem.Player]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title.count).font(.largeTitle.bold()).accessibilityIdentifier("playerScreen.round")
+                if !title.length.isEmpty { Text(title.length).font(.headline).foregroundStyle(.secondary) }
+            }
+            ScrollView {
+                VStack(spacing: 8) {
+                    ForEach(players) { PlayerRow(player: $0) }
+                }
+            }
+            .scrollIndicators(.hidden)
+        }
+        .animation(.easeInOut, value: players)
+    }
+}
+
+/// A player, dimmed and checked off once they have acted.
+private struct PlayerRow: View {
+    let player: PlayerScreenSubsystem.Player
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: player.hasActed ? "checkmark.circle.fill" : "circle")
+            VStack(alignment: .leading, spacing: 0) {
+                Text(player.name).font(.title2.bold()).lineLimit(1).minimumScaleFactor(0.6)
+                if !player.note.isEmpty { Text(player.note).font(.callout) }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 10)
+        .padding(.horizontal, 16)
+        .playerPanel()
+        .opacity(player.hasActed ? 0.5 : 1)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(player.note.isEmpty ? player.name : "\(player.name), \(player.note)")
+        .accessibilityValue(player.hasActed ? "Has acted" : "Waiting")
+        .accessibilityIdentifier("playerScreen.player.\(player.name)")
+    }
+}
+
+/// The totals the GM shows, then what has been revealed.
+private struct PlayerProgress: View {
+    let totals: [PlayerScreenSubsystem.Total]
+    let items: [PlayerScreenSubsystem.Item]
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 12) {
+                ForEach(totals) { PlayerTotal(total: $0) }
+                ForEach(items) { PlayerItem(item: $0) }
+            }
+        }
+        .scrollIndicators(.hidden)
+        .animation(.easeInOut, value: items)
+    }
+}
+
+/// A total's name and its bar, or its number where it has no end.
+private struct PlayerTotal: View {
+    let total: PlayerScreenSubsystem.Total
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(total.name).font(.title2.bold())
+            Spacer(minLength: 0)
+            if let gauge = total.gauge {
+                PointBar(gauge: gauge)
+            } else {
+                Text("\(total.value)").font(.title2.monospacedDigit().bold())
+            }
+        }
+        .padding(.horizontal, 14)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(total.name)
+        .accessibilityValue(total.gauge.map { "\($0.points)/\($0.total)" } ?? "\(total.value)")
+        .accessibilityIdentifier("playerScreen.total.\(total.name)")
+    }
+}
+
+/// Something the GM has revealed, such as an obstacle: the current one is outlined, a finished one checked off.
+private struct PlayerItem: View {
+    let item: PlayerScreenSubsystem.Item
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            header
+            if let gauge = item.gauge { PointBar(gauge: gauge) }
+            if !item.text.isEmpty { Text(item.text) }
+            ForEach(Array(item.lines.enumerated()), id: \.offset) { _, line in
+                Text(line).font(.callout.weight(.semibold))
+            }
+            ForEach(item.marks) { mark in
+                Label(mark.name, systemImage: mark.isDone ? "checkmark.circle.fill" : "circle")
+                    .accessibilityValue(mark.isDone ? "Done" : "Not done")
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .playerPanel()
+        .overlay {
+            if item.isCurrent { RoundedRectangle(cornerRadius: 10).stroke(.yellow, lineWidth: 4) }
+        }
+    }
+
+    private var header: some View {
+        HStack(alignment: .firstTextBaseline) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(item.name).font(.title3.bold())
+                if !item.label.isEmpty { Text(item.label).font(.caption).foregroundStyle(.secondary) }
+            }
+            Spacer(minLength: 0)
+            if item.isDone { Image(systemName: "checkmark.seal.fill").accessibilityLabel("Done") }
+        }
+    }
+}
+
+private extension View {
+    /// A panel a shade up from the black.
+    func playerPanel() -> some View {
+        background(.white.opacity(0.15), in: RoundedRectangle(cornerRadius: 10))
+    }
+}

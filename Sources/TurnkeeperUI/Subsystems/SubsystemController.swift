@@ -29,6 +29,8 @@ final class SubsystemController {
     var run: SubsystemRun {
         session?.subsystem ?? SubsystemRun(plan: .starting(.victoryPoints), participants: [])
     }
+    /// What the players are shown of the run; nil when its session is gone.
+    var playerScreen: PlayerScreenSubsystem? { session?.subsystem?.playerScreen }
     var actor: Participant? { run.actor(for: selection) }
     var canUndo: Bool { !undoStack.isEmpty }
     var canRedo: Bool { !redoStack.isEmpty }

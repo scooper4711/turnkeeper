@@ -25,11 +25,8 @@ public extension SubsystemRun {
     /// The players at the table in order, then those who are away.
     var participantsInBoardOrder: [Participant] { present + participants.filter(\.isAway) }
 
-    /// "Round 2 of 5 · 15 minutes each", with as much of that as the plan says.
-    var roundTitle: String {
-        guard hasStarted else { return "Not begun" }
-        let count = plan.roundLimit.map { "Round \(round) of \($0)" } ?? "Round \(round)"
-        return plan.roundLength.isEmpty ? count : "\(count) · \(plan.roundLength) each"
+    var roundTitle: RoundTitle {
+        RoundTitle(round: round, limit: plan.roundLimit, length: plan.roundLength)
     }
 
     /// "Kyra and Ezren haven't acted yet.", for the warning before the round ends; empty when everyone has.

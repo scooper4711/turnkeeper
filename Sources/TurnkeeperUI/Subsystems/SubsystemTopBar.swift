@@ -1,10 +1,9 @@
 import TurnkeeperKit
 import SwiftUI
 
-/// Closing, the encounter's name and round, a menu, then Undo and Begin or Next Round. Where the board is stacked, as
-/// on a phone, it keeps to icons and the turn buttons sit at the bottom. A phone on its side has no height to spare,
-/// so there too the name keeps to one line, beside icons. The players' screen has no view of a subsystem yet, so
-/// nothing here opens or shares it.
+/// Closing, the encounter's name and round, the player screen, a menu, then Undo and Begin or Next Round. Where the
+/// board is stacked, as on a phone, it keeps to icons and the turn buttons sit at the bottom. A phone on its side has
+/// no height to spare, so there too the name keeps to one line, beside icons.
 struct SubsystemTopBar: View {
     let controller: SubsystemController
     @Environment(AppModel.self) private var model
@@ -20,14 +19,14 @@ struct SubsystemTopBar: View {
                 .help("Close the board. The run is kept; Run or Resume brings it back.")
             VStack(alignment: .leading, spacing: 0) {
                 Text(controller.session?.name ?? "").font(.headline)
-                Text(controller.run.roundTitle).font(.caption).foregroundStyle(.secondary)
+                Text(controller.run.roundTitle.full).font(.caption).foregroundStyle(.secondary)
             }
             .lineLimit(isCompact || isShort ? 1 : 2)
             .frame(maxWidth: .infinity, alignment: .leading)
             if isCompact || isShort {
-                SubsystemMenu(controller: controller).labelStyle(.iconOnly)
+                options.labelStyle(.iconOnly)
             } else {
-                SubsystemMenu(controller: controller)
+                options
             }
             if !isCompact {
                 UndoButton(controller: controller)
@@ -37,6 +36,12 @@ struct SubsystemTopBar: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .background(.bar)
+    }
+
+    @ViewBuilder
+    private var options: some View {
+        PlayerScreenToggle().fixedSize()
+        SubsystemMenu(controller: controller)
     }
 }
 

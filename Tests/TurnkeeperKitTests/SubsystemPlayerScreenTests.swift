@@ -16,6 +16,16 @@ struct SubsystemPlayerScreenTests {
         #expect(!String(describing: screen).contains("Sam"))
     }
 
+    @Test("The round's title keeps the count and the length apart, and says when the run has not begun")
+    func roundTitle() {
+        var plan = victoryPointPlan()
+        plan.roundLength = "10 minutes"
+        let begun = subsystemRun(plan).playerScreen.roundTitle
+        #expect(begun.count == "Round 1 of 3" && begun.length == "10 minutes each")
+        let waiting = subsystemRun(plan, begun: false).playerScreen.roundTitle
+        #expect(waiting.count == "Not begun" && waiting.length.isEmpty)
+    }
+
     @Test("Totals the GM shows, with their gauges but not their thresholds")
     func totals() throws {
         var run = subsystemRun()
