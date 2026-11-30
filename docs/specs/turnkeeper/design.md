@@ -350,7 +350,8 @@ Ported from the pf2e system, with tests.
   `fight` of `TableLine`s, each a `PlayerScreenLine` without its creature key plus a `TableCard` (name, game,
   traits, art ID), which is all Tabletop Kit's `CardBack` needs, or a `subsystem`, its `PlayerScreenSubsystem`.
   Snapshots are numbered, and a follower drops one older than it has, since a newcomer's first snapshot can cross
-  one being published.
+  one being published. `TableHost` welcomes a newcomer before adding it to the followers, since a follower takes
+  anything before the `welcome` for a broken connection.
 - **Versions.** A follower can't decode content newer than itself, so `join` names its `TableProtocolVersion` (2;
   a join without one is 1) and `TableHost` sends each follower every snapshot as `Content.downgraded(for:)` its
   version: below 2, a `subsystem` goes as `waiting`, under the same number. Any later change to what is sent that
@@ -362,7 +363,8 @@ Ported from the pf2e system, with tests.
   sharing device, so anything else could name another file. `TableFollower` is one connection; it throws
   `TableError.refused` or `connectionLost` when it ends.
 - **Sharing device.** `TableSharing` (a singleton, like `PlayerDisplay`) owns the host. `PlayerDisplay` calls
-  `refresh()` when its fight, subsystem or handout changes, which publishes the content built from them: the
+  `refresh()` when its fight, subsystem or handout changes, which gives `TableHost.show` the content built from them
+  (one task sends what `show` is given, in order and skipping to the newest; a task per change would race): the
   handout, else the fight, else the subsystem, whether or not this device's own Player Screen is on. Art is the file
   itself for pasted art and handouts, else `artPicture` at 1024 px as a PNG, which keeps a pawn's cut-out edges. iOS
   closes a listener in the background, so the app restarts it on becoming active again. The code is made once and
@@ -444,7 +446,10 @@ Ported from the pf2e system, with tests.
   planner. `PlannerDetail` picks `SubsystemEditorView` for an encounter with a type. Both editors share
   `EncounterRunControls`: the details, the difficulty and party (`RunSelection`) and Run or Resume. Every plan edit
   goes through `AppModel.editPlan`, which drops one that changes nothing and otherwise, like a fight's edits, asks
-  before ending a run in progress. The views get the plan and that one way to change it as a `PlanEditing`, and
+  before ending a run in progress. A change to only what the players see doesn't ask: the run takes it over. While a
+  run is in progress a `PlanTextField` keeps what is typed until the GM leaves the field, so the question doesn't come
+  at the first key. Run builds a run that was never begun again when it `isOutdated`: its encounter or party was saved
+  since, or the party is another. The views get the plan and that one way to change it as a `PlanEditing`, and
   find totals by role, since a plan not yet saved gets new IDs each time it is read. The rules of editing are in the
   Kit (`SubsystemPlan+Editing`, `SubsystemPlan+VictoryPoints`, `Encounter+Planning`).
 - **Demo.** `--demo victory-points` opens a Victory Points encounter in round 1.
@@ -457,7 +462,9 @@ Ported from the pf2e system, with tests.
 ## Testing on devices
 - `scripts/run-ipad-uitests.sh` runs the UI tests on an iPad, or with `DEVICE_KIND=iPhone` on an iPhone
   (`make iphone-uitest`). `TestDevice.isPhone` and the `XCUIApplication` helpers in `ios/UITests/DeviceSupport.swift`
-  cover what differs: the card is opened from Card, and the planner's list is one page back.
+  cover what differs: the card is opened from Card, and the planner's list is one page back. An iPhone Duo (iOS 27.1)
+  has a vertical bar along one side, a safe-area inset, which holds the status bar and the navigation bar's buttons;
+  the tests find Back by its identifier, since it isn't in the navigation bar there.
 - `ScreenshotTour` (`make screenshots`, `scripts/screenshot-tour.sh`) walks the demo library and saves a picture
   of each screen, upright and on its side, to `tmp/screenshots/<simulator>`; it is skipped unless
   `SCREENSHOT_DIR` is set. `scripts/ios-simulator-id.sh` finds the simulator by name or kind.
