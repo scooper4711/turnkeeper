@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Victory Point encounters: track a subsystem's rounds, each player's turn and the party's points beside your fights
+- The player screen and following devices show a Victory Point encounter's round, who has acted and what you reveal
 - Choose what to export: Export… asks which scenarios, encounters, handouts and parties go in the file
 - An exported file carries its creatures' art, so another GM can run it on a device without your PDFs
 - `.turnkeeper` files have an icon of their own on the Mac

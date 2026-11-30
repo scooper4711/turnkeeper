@@ -4,6 +4,16 @@ import Foundation
 /// The Bonjour service type of a device sharing its player screen.
 public let tableServiceType = "_turnkeeper-table._tcp"
 
+/// The version of the protocol a device speaks. A follower names its own on joining, so it is only sent what it
+/// can read.
+public enum TableProtocolVersion {
+    /// What a follower that names no version speaks.
+    public static let first = 1
+    /// Subsystems came with version 2.
+    public static let subsystems = 2
+    public static let current = subsystems
+}
+
 /// What a card back needs to be drawn on another device: never a stat block or a number.
 public struct TableCard: Codable, Sendable, Hashable {
     public var name: String
@@ -57,10 +67,11 @@ public struct TableLine: Codable, Sendable, Hashable, Identifiable {
 /// What the players are shown at one moment, sent whole to every following device.
 public struct TableSnapshot: Codable, Sendable, Equatable {
     public enum Content: Codable, Sendable, Equatable {
-        /// No fight is open and no handout is on show.
+        /// No fight or subsystem is open and no handout is on show.
         case waiting
         case fight([TableLine])
         case handout(name: String, artID: String)
+        case subsystem(PlayerScreenSubsystem)
     }
 
     /// Rises with every snapshot a sharing device sends, so a follower can drop one that arrives late.
@@ -70,6 +81,11 @@ public struct TableSnapshot: Codable, Sendable, Equatable {
     public init(sequence: Int = 0, content: Content) {
         self.sequence = sequence
         self.content = content
+    }
+
+    /// This snapshot as a follower speaking an older version can read it, under the same number.
+    public func downgraded(for version: Int) -> TableSnapshot {
+        TableSnapshot(sequence: sequence, content: content.downgraded(for: version))
     }
 }
 
@@ -84,10 +100,16 @@ public extension TableSnapshot.Content {
     /// The art a follower may ask for: the card backs' and the handout's.
     var artIDs: Set<String> {
         switch self {
-        case .waiting: return []
+        case .waiting, .subsystem: return []
         case let .fight(lines): return Set(lines.compactMap(\.card?.artID)).subtracting([""])
         case let .handout(_, artID): return artID.isEmpty ? [] : [artID]
         }
+    }
+
+    /// What a follower speaking a version is shown: a subsystem is nothing to one from before them.
+    func downgraded(for version: Int) -> Self {
+        guard case .subsystem = self, version < TableProtocolVersion.subsystems else { return self }
+        return .waiting
     }
 
     /// The strip whose turn it is.
@@ -99,11 +121,12 @@ public extension TableSnapshot.Content {
 
 /// Messages between a device sharing its player screen and the devices following it.
 ///
-/// A follower sends `join` with the code shown on the sharing device, which answers `welcome` and the current
-/// snapshot, or `refused`. From then on the sharing device sends a snapshot whenever the player screen changes,
-/// and a follower asks for the art it doesn't have yet with `needArt`.
+/// A follower sends `join` with the code shown on the sharing device and its `TableProtocolVersion`, and the sharing
+/// device answers `welcome` and the current snapshot, or `refused`. From then on the sharing device sends a snapshot
+/// whenever the player screen changes, and a follower asks for the art it doesn't have yet with `needArt`.
 public enum TableMessage: Codable, Sendable, Equatable {
-    case join(code: String, name: String)
+    /// The version is nil from a follower that predates it.
+    case join(code: String, name: String, version: Int?)
     case welcome
     case refused(reason: String)
     case snapshot(TableSnapshot)

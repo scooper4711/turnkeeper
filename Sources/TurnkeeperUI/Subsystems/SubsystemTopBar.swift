@@ -90,7 +90,7 @@ private struct AdvanceButton: View {
     private var symbol: String { controller.run.hasStarted ? "forward.end.fill" : "flag.checkered" }
 }
 
-/// Player names, and resetting or ending the whole run.
+/// Player names, sharing, and resetting or ending the whole run.
 private struct SubsystemMenu: View {
     let controller: SubsystemController
     @State private var isConfirmingReset = false
@@ -98,6 +98,7 @@ private struct SubsystemMenu: View {
     var body: some View {
         Menu("More", systemImage: "ellipsis.circle") {
             PlayerNamesToggle()
+            ShareWithPlayersButton()
             Divider()
             Button("Reset…", systemImage: "arrow.counterclockwise") { isConfirmingReset = true }
             Button("End", systemImage: "flag.checkered") { controller.end() }

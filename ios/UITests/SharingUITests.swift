@@ -37,6 +37,25 @@ final class SharingUITests: XCTestCase {
         XCTAssertTrue(waitUntil { next.isHittable }, "Leaving didn't go back to the board")
     }
 
+    /// A follower of a subsystem sees its round, total and players, and who has acted.
+    func testFollowingShowsASubsystemsRoundAndPlayers() {
+        app.launchArguments = ["--demo", "victory-points", "--share-table", "1234",
+                               "--follow-table", "self", "1234"]
+        app.launch()
+        let round = app.staticTexts["playerScreen.round"]
+        XCTAssertTrue(round.waitForExistence(timeout: 15), "The follower never showed the subsystem")
+        XCTAssertEqual(round.label, "Round 1 of 3")
+        let valeros = app.descendants(matching: .any)["playerScreen.player.Valeros"]
+        XCTAssertTrue(valeros.waitForExistence(timeout: 5))
+        XCTAssertEqual(valeros.value as? String, "Waiting")
+        let total = app.descendants(matching: .any)["playerScreen.total.Victory Points"]
+        XCTAssertEqual(total.value as? String, "0/5")
+
+        app.buttons["Leave Table"].tap()
+        let success = app.buttons["outcome.The Missing Ledger Page.success"]
+        XCTAssertTrue(waitUntil { success.isHittable }, "Leaving didn't go back to the board")
+    }
+
     /// From the More menu: a wrong code is refused, the right one joins, and with no fight open the follower
     /// is told the GM hasn't started one.
     func testJoiningATableWithItsCode() {

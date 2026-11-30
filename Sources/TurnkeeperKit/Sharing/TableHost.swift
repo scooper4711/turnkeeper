@@ -62,9 +62,9 @@ public final class TableHost: @unchecked Sendable {
 
     /// Sends what the players are shown now to every follower, and to those who join later.
     public func publish(_ content: TableSnapshot.Content) async {
-        let (snapshot, channels) = await followers.publish(content)
-        for channel in channels {
-            try? await channel.send(.snapshot(snapshot))
+        let (snapshot, listeners) = await followers.publish(content)
+        for follower in listeners {
+            try? await follower.send(snapshot)
         }
     }
 
@@ -72,15 +72,17 @@ public final class TableHost: @unchecked Sendable {
         let id = UUID()
         do {
             try await channel.open()
-            guard case let .join(entered, name) = try await channel.receive() else { return channel.close() }
+            guard case let .join(entered, name, version) = try await channel.receive() else { return channel.close() }
             if let reason = await refusal(entered) {
                 try await channel.send(.refused(reason: reason))
                 return channel.close()
             }
-            let snapshot = await followers.add(Follower(id: id, name: name, channel: channel))
+            let follower = Follower(id: id, name: name, version: version ?? TableProtocolVersion.first,
+                                    channel: channel)
+            let snapshot = await followers.add(follower)
             followersChanged(await followers.names)
             try await channel.send(.welcome)
-            if let snapshot { try await channel.send(.snapshot(snapshot)) }
+            if let snapshot { try await follower.send(snapshot) }
             while true { try await answer(try await channel.receive(), on: channel) }
         } catch {
             channel.close()
@@ -113,7 +115,14 @@ public final class TableHost: @unchecked Sendable {
 struct Follower: Sendable {
     var id: UUID
     var name: String
+    /// The `TableProtocolVersion` it speaks.
+    var version: Int
     var channel: MessageChannel<TableMessage>
+
+    /// Sends a snapshot as this follower's version can read it.
+    func send(_ snapshot: TableSnapshot) async throws {
+        try await channel.send(.snapshot(snapshot.downgraded(for: version)))
+    }
 }
 
 /// The devices following, and the snapshot a newcomer starts from.
@@ -144,10 +153,10 @@ actor Followers {
         followers = []
     }
 
-    /// Numbers the next snapshot and returns it with the channels to send it on.
-    func publish(_ content: TableSnapshot.Content) -> (TableSnapshot, [MessageChannel<TableMessage>]) {
+    /// Numbers the next snapshot and returns it with the followers to send it to.
+    func publish(_ content: TableSnapshot.Content) -> (TableSnapshot, [Follower]) {
         let snapshot = TableSnapshot(sequence: (latest?.sequence ?? 0) + 1, content: content)
         latest = snapshot
-        return (snapshot, followers.map(\.channel))
+        return (snapshot, followers)
     }
 }

@@ -72,7 +72,7 @@ public final class TableFollower: @unchecked Sendable {
         defer { channel.close() }
         do {
             try await channel.open()
-            try await channel.send(.join(code: code, name: name))
+            try await channel.send(.join(code: code, name: name, version: TableProtocolVersion.current))
             try await expectWelcome()
             await joined()
             var newest = 0

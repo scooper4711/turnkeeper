@@ -9,7 +9,7 @@ import UIKit
 #endif
 
 /// Shares this device's player screen with the players' own devices (R9): whatever `PlayerDisplay` holds, a
-/// handout or the fight on the board, goes to every device following, with the art it asks for.
+/// handout, or the fight or subsystem on the board, goes to every device following, with the art it asks for.
 @Observable
 @MainActor
 final class TableSharing {
@@ -82,13 +82,13 @@ final class TableSharing {
         Task { await host.publish(content) }
     }
 
-    /// What the players are shown: the handout on show, else the fight on the board, whether or not this
-    /// device's own player screen is on.
+    /// What the players are shown: the handout on show, else the fight on the board, else the subsystem on it,
+    /// whether or not this device's own player screen is on.
     private var content: TableSnapshot.Content {
         let display = PlayerDisplay.shared
         if let handout = display.handout { return .handout(name: handout.name, artID: handout.imagePath) }
-        guard let fight = display.fight else { return .waiting }
-        return .fight(fight) { key in card(for: key) }
+        if let fight = display.fight { return .fight(fight) { key in card(for: key) } }
+        return display.subsystem.map(TableSnapshot.Content.subsystem) ?? .waiting
     }
 
     private func card(for key: String) -> TableCard? {
