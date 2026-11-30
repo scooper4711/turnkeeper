@@ -29,6 +29,12 @@ public enum CheckOptionParser {
         .joined(separator: ", ")
     }
 
+    /// A check's text with every "DC <number>" taken out, parentheses and all, for players who aren't shown DCs: a
+    /// line kept whole still has its DCs in its words.
+    public static func withoutDCs(_ text: String) -> String {
+        text.replacing(/\s*\(?[Dd][Cc]\s*\d+\)?/, with: "").trimmingCharacters(in: .whitespaces)
+    }
+
     private static func dcMatches(in text: Substring) -> [Regex<(Substring, Substring)>.Match] {
         text.matches(of: /[Dd][Cc]\s*(\d+)/)
     }

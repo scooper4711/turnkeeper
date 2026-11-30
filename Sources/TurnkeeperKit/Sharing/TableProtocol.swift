@@ -5,7 +5,9 @@ import Foundation
 public let tableServiceType = "_turnkeeper-table._tcp"
 
 /// The version of the protocol a device speaks. A follower names its own on joining, so it is only sent what it
-/// can read.
+/// can read. A follower can't read a snapshot with a kind of content, a required field or an enum case it doesn't
+/// know, and then reconnects without end: any such change to what is sent needs a new version here and a
+/// `downgraded(for:)` for the followers before it.
 public enum TableProtocolVersion {
     /// What a follower that names no version speaks.
     public static let first = 1

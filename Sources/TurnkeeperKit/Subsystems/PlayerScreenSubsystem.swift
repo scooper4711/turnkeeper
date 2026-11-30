@@ -92,8 +92,12 @@ public extension SubsystemRun {
 
     /// "DC 15 Acrobatics or Athletics to weave or push through", without the DC unless the GM shows DCs.
     private func playerLine(_ check: CheckOption) -> String {
+        guard !plan.showsDCsToPlayers else { return CheckOptionParser.text(for: [check]) }
         var shown = check
-        if !plan.showsDCsToPlayers { shown.dc = nil }
+        shown.dc = nil
+        // A line the parser kept whole has its DCs in its words.
+        shown.skills = CheckOptionParser.withoutDCs(check.skills)
+        shown.note = CheckOptionParser.withoutDCs(check.note)
         return CheckOptionParser.text(for: [shown])
     }
 

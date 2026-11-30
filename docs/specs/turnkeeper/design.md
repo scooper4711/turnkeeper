@@ -353,7 +353,9 @@ Ported from the pf2e system, with tests.
   one being published.
 - **Versions.** A follower can't decode content newer than itself, so `join` names its `TableProtocolVersion` (2;
   a join without one is 1) and `TableHost` sends each follower every snapshot as `Content.downgraded(for:)` its
-  version: below 2, a `subsystem` goes as `waiting`, under the same number.
+  version: below 2, a `subsystem` goes as `waiting`, under the same number. Any later change to what is sent that
+  an older follower can't decode (a kind of content, a required field, an enum case) needs a new version and its
+  downgrade.
 - **`TableHost`** keeps a channel per follower (the `Followers` actor), sends each newcomer the latest
   snapshot, refuses a wrong code after a second's wait and a 25th follower, accepts messages of at most 64 KB,
   and answers `needArt` only for art IDs in the latest snapshot (`Content.artIDs`): an ID is an art path on the
@@ -421,9 +423,10 @@ Ported from the pf2e system, with tests.
   Its `warning` says which end turns the bar red.
 - **Player screen.** `SubsystemRun.playerScreen` builds `PlayerScreenSubsystem`: the round, the players at the table
   and who has acted (no player names), the totals shown, and the revealed targets with their checks (DCs only when
-  shown; an NPC's only once discovered) and gauges (only when points are shown). Marks, GM notes and thresholds'
-  notes never go to the players. `SubsystemPlayerScreen` draws it in the same two halves as the fight's
-  (`PlayerScreenHalves`), with the GM's `PointBar`; `RoundTitle` words the round for both screens.
+  shown, taken out of a kept-whole line's words too; an NPC's only once discovered) and gauges (only when points are
+  shown). Marks, GM notes and thresholds' notes never go to the players. `SubsystemPlayerScreen` draws it in the
+  same two halves as the fight's (`PlayerScreenHalves`), with the GM's `PointBar`; `RoundTitle` words the round for
+  both screens.
 - **Layout.** `SubsystemArrangement` puts the players beside the cards from 600 points of width, in a column of 30%
   between 220 and 320 points, and above them below that.
 - **Board.** `RootView` shows `SubsystemBoardView` for a session with a run, else the fight's `BoardView`.

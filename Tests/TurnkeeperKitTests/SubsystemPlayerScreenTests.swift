@@ -53,6 +53,19 @@ struct SubsystemPlayerScreenTests {
         #expect(run.playerScreen.items.first?.lines == ["Diplomacy", "Intimidation"])
     }
 
+    @Test("Hidden DCs stay hidden in a line the parser kept whole", arguments: [
+        ("Thievery DC 20 or Athletics DC 15", "Thievery or Athletics"),
+        ("Athletics (DC 15) to climb; Thievery to pick the lock", "Athletics to climb; Thievery to pick the lock"),
+        ("hard or very hard Athletics", "hard or very hard Athletics")
+    ])
+    func hiddenDCsInAWholeLine(line: String, shown: String) {
+        var run = subsystemRun()
+        run.plan.targets[0].checks = CheckOptionParser.options(from: line)
+        #expect(run.playerScreen.items.first?.lines == [line])
+        run.plan.showsDCsToPlayers = false
+        #expect(run.playerScreen.items.first?.lines == [shown])
+    }
+
     @Test("An NPC's Influence skills show only once discovered")
     func influenceSkills() {
         var run = subsystemRun(SubsystemPlan.starting(.influence))
