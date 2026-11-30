@@ -34,6 +34,8 @@ struct ParticipantsRow: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
             }
+            // A row that scrolls sideways would otherwise draw on under the iPhone Duo's clock.
+            .clipped()
             // The one whose turn it is stays in view.
             .onChange(of: controller.actor?.id) { _, id in
                 if let id { withAnimation { proxy.scrollTo(id) } }

@@ -23,11 +23,7 @@ struct SubsystemTopBar: View {
             }
             .lineLimit(isCompact || isShort ? 1 : 2)
             .frame(maxWidth: .infinity, alignment: .leading)
-            if isCompact || isShort {
-                options.labelStyle(.iconOnly)
-            } else {
-                options
-            }
+            options.labelStyle(OptionLabelStyle(isIconOnly: isCompact || isShort))
             if !isCompact {
                 UndoButton(controller: controller)
                 AdvanceButton(controller: controller)
@@ -42,6 +38,20 @@ struct SubsystemTopBar: View {
     private var options: some View {
         PlayerScreenToggle().fixedSize()
         SubsystemMenu(controller: controller)
+    }
+}
+
+/// One style for both widths, so the toggle stays the same view when a window is resized: it presents the player
+/// screen, which would close with it.
+private struct OptionLabelStyle: LabelStyle {
+    let isIconOnly: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        if isIconOnly {
+            Label(configuration).labelStyle(.iconOnly)
+        } else {
+            Label(configuration)
+        }
     }
 }
 

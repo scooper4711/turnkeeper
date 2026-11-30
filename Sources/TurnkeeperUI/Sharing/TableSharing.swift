@@ -77,9 +77,7 @@ final class TableSharing {
 
     /// Sends what the players are shown now.
     func refresh() {
-        guard let host else { return }
-        let content = content
-        Task { await host.publish(content) }
+        host?.show(content)
     }
 
     /// What the players are shown: the handout on show, else the fight on the board, else the subsystem on it,

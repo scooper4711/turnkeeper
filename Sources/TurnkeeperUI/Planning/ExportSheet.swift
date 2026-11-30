@@ -119,7 +119,7 @@ private struct ScenarioChecks: View {
         CheckRow(title: scenario.name, systemImage: "map", isOn: isChecked(.scenario(scenario)))
             .font(.headline)
         ForEach(model.library.encounters(in: scenario.id)) { encounter in
-            CheckRow(title: encounter.name, systemImage: "flame", isOn: isChecked(.encounter(encounter)))
+            CheckRow(title: encounter.name, systemImage: encounter.symbolName, isOn: isChecked(.encounter(encounter)))
                 .padding(.leading, 28)
         }
         ForEach(model.library.handouts(in: scenario.id)) { handout in

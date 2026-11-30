@@ -84,6 +84,9 @@ public struct EncounterVariant: Codable, Sendable, Hashable {
         self.label = label
     }
 
+    /// Whether anything is planned at this difficulty.
+    public var isPlanned: Bool { !slots.isEmpty || !events.isEmpty || subsystem != nil }
+
     /// The plan of a kind: the one planned here, or a new one when there is none or it is of another kind, left
     /// from before the encounter changed its type.
     public func plan(of kind: SubsystemKind) -> SubsystemPlan {
@@ -161,7 +164,7 @@ public struct CombatSession: LibraryRecord, Hashable {
     public var isFinished: Bool { finishedAt != nil }
 
     /// Unfinished, and either begun or with someone's initiative entered: closing it would lose real state.
-    public var isInProgress: Bool { !isFinished && (subsystem?.hasStarted ?? state.hasStarted) }
+    public var isInProgress: Bool { !isFinished && (subsystem?.isInProgress ?? state.hasStarted) }
 
     /// The round the fight or the subsystem is in.
     public var round: Int { subsystem?.round ?? state.round }

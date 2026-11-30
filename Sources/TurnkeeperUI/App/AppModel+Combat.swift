@@ -11,10 +11,11 @@ struct PendingPlanChange: Identifiable {
 /// Starting, resuming, resetting and ending fights.
 extension AppModel {
     /// Opens the fight for an encounter at a difficulty: the unfinished one if there is one, otherwise a new
-    /// one in setup. Closing the board never loses a fight, because pressing Run again comes back to it.
+    /// one in setup. Closing the board never loses a fight, because pressing Run again comes back to it. A subsystem
+    /// that was never begun, nor changed on its board, follows its plan and its party.
     func startCombat(encounter: Encounter, variantLabel: String, party: Party?) {
         if let existing = library.unfinishedSession(encounterID: encounter.id, variantLabel: variantLabel) {
-            activeSessionID = existing.id
+            open(existing, party: party)
             return
         }
         guard confirmPlayers(for: encounter, in: party) else { return }
@@ -38,7 +39,8 @@ extension AppModel {
     }
 
     func resumeCombat(_ id: UUID) {
-        activeSessionID = id
+        guard let session = library.sessions.first(where: { $0.id == id }) else { return }
+        open(session, party: party(session.partyID))
     }
 
     func closeBoard() {
@@ -76,6 +78,22 @@ extension AppModel {
                                   party: party(session.partyID))
     }
 
+    /// Shows a session's board, first building it again when its plan or party has changed since (see
+    /// `CombatSession.isOutdated`).
+    private func open(_ session: CombatSession, party: Party?) {
+        guard let encounter = encounter(session.encounterID), session.isOutdated(by: encounter, party: party),
+              let scenario = scenario(encounter.scenarioID) else {
+            activeSessionID = session.id
+            return
+        }
+        guard confirmPlayers(for: encounter, in: party) else { return }
+        var rebuilt = session
+        rebuilt.partyID = party.map { settleTableBuddies($0, in: scenario) }?.id
+        rebuilt.subsystem = freshRun(for: rebuilt)
+        library.save(rebuilt)
+        activeSessionID = rebuilt.id
+    }
+
     // MARK: Planning edits during a fight
 
     /// Applies a change to an encounter difficulty's creatures or events, first asking when a fight in
@@ -88,24 +106,31 @@ extension AppModel {
         pendingPlanChange = PendingPlanChange(sessionID: session.id, apply: apply)
     }
 
-    /// Changes one difficulty of an encounter, asking first when that would reset a fight in progress.
+    /// Changes one difficulty of an encounter, asking first when that would reset a fight in progress. An edit that
+    /// changes nothing doesn't ask.
     func editVariant(encounterID: UUID, variantLabel: String, edit: @escaping (inout EncounterVariant) -> Void) {
+        guard let variant = encounter(encounterID)?.variant(variantLabel) else { return }
+        var edited = variant
+        edit(&edited)
+        guard edited != variant else { return }
         changeVariant(encounterID: encounterID, variantLabel: variantLabel) { [self] in
-            guard var edited = encounter(encounterID) else { return }
-            var variant = edited.variant(variantLabel)
-            edit(&variant)
-            edited.setVariant(variant)
-            library.save(edited)
+            saveVariant(encounterID: encounterID, variantLabel: variantLabel, edit: edit)
         }
     }
 
     /// Changes the subsystem planned at one difficulty, asking first when that would reset a run in progress. A
-    /// field that sets the value it already has changes nothing, so it doesn't ask.
+    /// field that sets the value it already has changes nothing, so it doesn't ask. Neither does what the players
+    /// see, which the run in progress takes over.
     func editPlan(encounterID: UUID, variantLabel: String, edit: @escaping (inout SubsystemPlan) -> Void) {
         guard let plan = encounter(encounterID)?.plan(variantLabel) else { return }
         var edited = plan
         edit(&edited)
         guard edited != plan else { return }
+        if edited.differsOnlyInPlayerSettings(from: plan) {
+            saveVariant(encounterID: encounterID, variantLabel: variantLabel) { $0.editPlan(of: plan.kind, edit) }
+            showPlayers(edited, in: inProgressSession(encounterID: encounterID, variantLabel: variantLabel))
+            return
+        }
         editVariant(encounterID: encounterID, variantLabel: variantLabel) { $0.editPlan(of: plan.kind, edit) }
     }
 
@@ -114,6 +139,21 @@ extension AppModel {
         pendingPlanChange = nil
         finishSession(pending.sessionID)
         pending.apply()
+    }
+
+    private func saveVariant(encounterID: UUID, variantLabel: String, edit: (inout EncounterVariant) -> Void) {
+        guard var edited = encounter(encounterID) else { return }
+        var variant = edited.variant(variantLabel)
+        edit(&variant)
+        edited.setVariant(variant)
+        library.save(edited)
+    }
+
+    /// Applies a plan's player settings to a run of it. One that wasn't begun takes the whole plan when it is opened.
+    private func showPlayers(_ plan: SubsystemPlan, in session: CombatSession?) {
+        guard var session else { return }
+        session.subsystem?.plan.takePlayerSettings(from: plan)
+        library.save(session)
     }
 
     /// Whether the encounter has the players it needs, telling the GM when it doesn't.

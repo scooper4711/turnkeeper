@@ -128,7 +128,7 @@ private struct ScenarioRows: View {
     @ViewBuilder
     private var contents: some View {
         ForEach(model.library.encounters(in: scenario.id)) { encounter in
-            Label(encounter.name, systemImage: encounter.subsystemKind?.symbolName ?? "flame")
+            Label(encounter.name, systemImage: encounter.symbolName)
                 .padding(.leading, 28)
                 .tag(PlannerSelection.encounter(encounter.id))
                 .contextMenu {

@@ -42,7 +42,7 @@ public extension Library {
     private func hiddenPlansEffect(_ scenario: Scenario) -> String? {
         let kept = scenario.baseVariantLabel
         let affected = encounters(in: scenario.id).filter { encounter in
-            encounter.variants.contains { $0.label != kept && !($0.slots.isEmpty && $0.events.isEmpty) }
+            encounter.variants.contains { $0.label != kept && $0.isPlanned }
         }
         guard !affected.isEmpty else { return nil }
         let names = Self.list(affected.map { "“\($0.name)”" })

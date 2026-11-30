@@ -23,7 +23,11 @@ final class PlanningUITests: XCTestCase {
         addCreature.tap()
         XCTAssertTrue(app.navigationBars["Bestiary"].waitForExistence(timeout: 5))
         searchNarrowsTheResults()
-        app.buttons["Done"].tap()
+        // Done stays in the bar however far the list is scrolled, on an iPhone Duo too.
+        let done = app.buttons["Done"]
+        app.swipeUp()
+        XCTAssertTrue(done.isHittable)
+        done.tap()
         XCTAssertFalse(app.navigationBars["New Creature"].waitForExistence(timeout: 3))
         XCTAssertFalse(app.navigationBars["Bestiary"].exists)
     }
@@ -81,13 +85,14 @@ final class PlanningUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.navigationBars["A: Ambush on the Docks"].waitForExistence(timeout: 10))
         let card = app.buttons["Card"].firstMatch
+        app.scroll(to: card)
         XCTAssertTrue(card.waitForExistence(timeout: 5))
         card.tap()
         // Paste is under the card: in the toolbar, iOS 27 refuses it the clipboard's contents.
         let paste = app.buttons["Paste"]
         XCTAssertTrue(paste.waitForExistence(timeout: 5))
         paste.tap()
-        let artwork = app.navigationBars.buttons["Artwork"]
+        let artwork = app.buttons["Artwork"].firstMatch
         let remove = app.buttons["Remove Pasted Artwork"]
         XCTAssertTrue(waitUntil {
             artwork.tap()
@@ -160,6 +165,8 @@ final class PlanningUITests: XCTestCase {
         app.launchArguments = ["--demo", "planner"]
         app.launch()
         let warrior = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Goblin Warrior'")).firstMatch
+        XCTAssertTrue(app.navigationBars["A: Ambush on the Docks"].waitForExistence(timeout: 10))
+        app.scroll(to: warrior)
         XCTAssertTrue(warrior.waitForExistence(timeout: 10))
         sleep(1)
         warrior.swipeLeft()
@@ -177,7 +184,8 @@ final class PlanningUITests: XCTestCase {
         let before = found.label
         XCTAssertGreaterThan(search.frame.minY, found.frame.minY, "The search field should follow the filters")
         search.tap()
-        search.typeText("goblin warrior")
+        // Return puts the keyboard away, so the list can be scrolled back.
+        search.typeText("goblin warrior\n")
         XCTAssertTrue(waitUntil { found.label != before }, "Still \(found.label) after searching")
     }
 

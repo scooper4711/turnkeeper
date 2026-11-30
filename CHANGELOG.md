@@ -26,6 +26,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Typing the fourth digit of a table's code follows it; on an iPad without a keyboard, Follow took two taps
 - A followed table's card backs show the card frame and background, as on the GM's device
 - Hit points stay on one line on narrow strips, such as on an iPhone
+- A device joining a table just as something changes is no longer dropped and made to reconnect
+- Devices following a table no longer stay a step behind after two quick changes
+- Saving a fight's event without changing it no longer asks to reset the fight
+- On the iPhone Duo, the players of a Victory Point encounter no longer run under the clock, and the bestiary's Done
+  stays on screen
 
 ## [2.3.0] - 2026-11-24
 

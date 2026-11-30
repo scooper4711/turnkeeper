@@ -47,6 +47,12 @@ actor TableEvents {
         return snapshots
     }
 
+    /// The snapshots so far, once the newest shows this content (or after five seconds).
+    func waitForSnapshot(showing content: TableSnapshot.Content) async -> [TableSnapshot] {
+        for _ in 0..<250 where snapshots.last?.content != content { try? await Task.sleep(for: .milliseconds(20)) }
+        return snapshots
+    }
+
     func waitForArt(_ count: Int) async -> [TableFollower.Event] {
         for _ in 0..<250 where art.count < count { try? await Task.sleep(for: .milliseconds(20)) }
         return art

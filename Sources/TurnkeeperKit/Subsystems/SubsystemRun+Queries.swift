@@ -4,6 +4,9 @@ public extension SubsystemRun {
     /// The GM has begun round 1.
     var hasStarted: Bool { round > 0 }
 
+    /// Whether there is anything of the GM's to lose: the run was begun, or changed on its board before that.
+    var isInProgress: Bool { hasStarted || isAdjusted }
+
     /// The players at the table, in order.
     var present: [Participant] { participants.filter { !$0.isAway } }
 

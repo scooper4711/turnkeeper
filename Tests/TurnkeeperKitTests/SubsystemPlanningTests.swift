@@ -91,6 +91,21 @@ struct SubsystemPlanningTests {
         #expect(plan.targets.map(\.name) == ["Obstacle 2"])
     }
 
+    @Test("A new target's own name is never one another target has")
+    func uniqueNames() {
+        var plan = SubsystemPlan.starting(.victoryPoints)
+        plan.setTarget(SubsystemTarget(name: ""))
+        plan.setTarget(SubsystemTarget(name: ""))
+        plan.removeTargets([plan.targets[0].id])
+        plan.setTarget(SubsystemTarget(name: ""))
+        #expect(plan.targets.map(\.name) == ["Obstacle 2", "Obstacle 3"])
+        // One that is edited may keep the name it has.
+        var edited = plan.targets[1]
+        edited.name = " "
+        plan.setTarget(edited)
+        #expect(plan.targets.map(\.name) == ["Obstacle 2", "Obstacle 3"])
+    }
+
     @Test("A typed line sets the checks, and an unchanged one keeps them")
     func checksLine() {
         var target = SubsystemTarget(name: "Gate")
@@ -119,6 +134,32 @@ struct SubsystemPlanningTests {
         var endless = PointTrack(role: .party, name: "Research Points")
         endless.addThreshold()
         #expect(endless.thresholds.map(\.points) == [1])
+    }
+
+    @Test("A diminishing total's thresholds step down, and never fire at Begin")
+    func addThresholdCountingDown() {
+        var draining = PointTrack(role: .party, name: "Points")
+        draining.countsDown = true
+        draining.start = 5
+        for _ in 0..<4 { draining.addThreshold() }
+        #expect(draining.thresholds.map(\.points) == [2, 1, 3, 4])
+    }
+
+    @Test("A new threshold stays within the end point, and takes the highest one free")
+    func addThresholdWithinEnd() {
+        var track = PointTrack(role: .party, name: "Points", endPoint: 5)
+        track.thresholds = [Threshold(points: 5), Threshold(points: 3)]
+        track.addThreshold()
+        track.addThreshold()
+        #expect(track.thresholds.map(\.points) == [5, 3, 4, 2])
+    }
+
+    @Test("With no number free, a new threshold still stays within the total")
+    func addThresholdWhenFull() {
+        var track = PointTrack(role: .party, name: "Points", endPoint: 1)
+        track.addThreshold()
+        track.addThreshold()
+        #expect(track.thresholds.map(\.points) == [1, 1])
     }
 
     @Test("Changing a track a plan doesn't have changes nothing")
@@ -170,6 +211,19 @@ struct VictoryPointPlanningTests {
         plan.apply(preset)
         #expect(plan.victoryPointGoal == 25)
         #expect(plan.track(.party)?.thresholds.map(\.points) == [5, 10, 15])
+    }
+
+    @Test("Choosing the preset a plan already has keeps its thresholds and their notes")
+    mutating func samePreset() throws {
+        let preset = try #require(VictoryPointPreset.all.first { $0.points == 25 })
+        plan.apply(preset)
+        plan.editTrack(.party) {
+            $0.thresholds[0].note = "The harbormaster listens"
+            $0.thresholds.reverse()
+        }
+        let before = plan
+        plan.apply(preset)
+        #expect(plan == before)
     }
 
     @Test("The presets are the top of each of GM Core's ranges")

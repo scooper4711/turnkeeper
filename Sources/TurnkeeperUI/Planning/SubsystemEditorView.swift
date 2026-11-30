@@ -34,7 +34,10 @@ private struct SubsystemForm: View {
             Section {
                 DifficultyControls(encounter: current, selection: $selection)
             }
-            if kind == .victoryPoints { VictoryPointSections(editing: editing) }
+            if kind == .victoryPoints {
+                // A field's unsaved text belongs to one difficulty of one encounter.
+                VictoryPointSections(editing: editing).id("\(current.id) \(selection.label)")
+            }
             SubsystemTargetsSection(editing: editing, editedTarget: $editedTarget)
             EventsSection(encounter: current, label: selection.label, editingEvent: $editingEvent)
             PlayersSeeSection(editing: editing)
@@ -56,7 +59,8 @@ private struct SubsystemForm: View {
 
     private func editing(_ current: Encounter) -> PlanEditing {
         let label = selection.label
-        return PlanEditing(plan: current.variant(label).plan(of: kind)) { [model] edit in
+        let run = model.inProgressSession(encounterID: current.id, variantLabel: label)
+        return PlanEditing(plan: current.variant(label).plan(of: kind), isBeingRun: run != nil) { [model] edit in
             model.editPlan(encounterID: current.id, variantLabel: label, edit: edit)
         }
     }
@@ -66,6 +70,8 @@ private struct SubsystemForm: View {
 @MainActor
 struct PlanEditing {
     let plan: SubsystemPlan
+    /// Whether a change asks first, because it would end a run in progress.
+    let isBeingRun: Bool
     let change: (@escaping (inout SubsystemPlan) -> Void) -> Void
 
     /// A control's value in the plan.
@@ -86,8 +92,11 @@ private struct PlayersSeeSection: View {
     var body: some View {
         Section("Players see") {
             Toggle("The checks' DCs", isOn: editing.binding(\.showsDCsToPlayers))
-            Toggle("How far along each \(editing.plan.kind.targetTitle.lowercased()) is",
-                   isOn: editing.binding(\.showsPointsToPlayers))
+            // Other kinds' targets have no points of their own to show.
+            if editing.plan.kind.countsPointsOnTargets {
+                Toggle("How far along each \(editing.plan.kind.targetTitle.lowercased()) is",
+                       isOn: editing.binding(\.showsPointsToPlayers))
+            }
         }
     }
 }

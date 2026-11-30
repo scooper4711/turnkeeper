@@ -116,6 +116,31 @@ struct SocietyCampaignTests {
                 == "“Sunken Vault” shows only its “Base” difficulty, hiding other plans for “Docks”.")
     }
 
+    @Test("Leaving Society play names a subsystem's plans at other difficulties too")
+    func leavingHidesSubsystemPlans() {
+        var (library, campaign) = eventLibrary()
+        var encounter = library.encounters[0]
+        encounter.subsystemKind = .victoryPoints
+        var harder = EncounterVariant(label: "Harder")
+        harder.editPlan(of: .victoryPoints) { $0.roundLimit = 4 }
+        encounter.setVariant(harder)
+        library.save(encounter)
+        #expect(library.effectsOfLeavingSociety(campaign.id).last
+                == "“Sunken Vault” shows only its “Base” difficulty, hiding other plans for “Docks”.")
+    }
+
+    @Test("A subsystem with a plan opens at the difficulty last run, like a fight with creatures")
+    func subsystemStartingLabel() {
+        let scenario = Scenario(campaignID: UUID(), name: "x", variantLabels: VariantScheme.easierBaseHarder.labels)
+        var encounter = Encounter(scenarioID: scenario.id, name: "Docks")
+        encounter.subsystemKind = .victoryPoints
+        #expect(scenario.startingVariantLabel(for: encounter, lastRun: "Harder") == "Base")
+        var harder = EncounterVariant(label: "Harder")
+        harder.editPlan(of: .victoryPoints) { $0.roundLimit = 4 }
+        encounter.setVariant(harder)
+        #expect(scenario.startingVariantLabel(for: encounter, lastRun: "Harder") == "Harder")
+    }
+
     @Test("Leaving Society play changes nothing for one party planned at the base difficulty")
     func noEffects() {
         var library = Library()

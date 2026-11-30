@@ -10,7 +10,7 @@ struct TrackNameField: View {
     let role: TrackRole
 
     var body: some View {
-        LabeledTextField(title: "Points' name", prompt: "Victory Points",
+        LabeledTextField(title: "Points' name", prompt: "Victory Points", asksFirst: editing.isBeingRun,
                          text: editing.binding { $0.track(role)?.name ?? "" } set: { plan, name in
                              plan.editTrack(role) { $0.name = name }
                          })
@@ -22,11 +22,12 @@ struct TrackNameField: View {
 struct LabeledTextField: View {
     let title: String
     let prompt: String
+    let asksFirst: Bool
     @Binding var text: String
 
     var body: some View {
         LabeledContent(title) {
-            TextField(title, text: $text, prompt: Text(prompt))
+            PlanTextField(title: title, prompt: prompt, axis: .horizontal, asksFirst: asksFirst, text: $text)
                 .labelsHidden()
                 .multilineTextAlignment(.trailing)
         }
@@ -72,7 +73,8 @@ struct ThresholdRows: View {
                     .labelStyle(.iconOnly)
                     .buttonStyle(.borderless)
             }
-            TextField("What happens", text: field(threshold, \.note), prompt: Text("What happens"), axis: .vertical)
+            PlanTextField(title: "What happens", prompt: "What happens", axis: .vertical,
+                          asksFirst: editing.isBeingRun, text: field(threshold, \.note))
                 .labelsHidden()
         }
         .deleteCommand { remove(threshold.id) }

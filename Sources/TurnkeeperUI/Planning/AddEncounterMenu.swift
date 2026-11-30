@@ -12,7 +12,7 @@ struct AddEncounterMenu<Title: View>: View {
             Button(action: addFight, label: title)
         } else {
             Menu {
-                Button("Fight", systemImage: "flame", action: addFight)
+                Button("Fight", systemImage: Encounter.fightSymbolName, action: addFight)
                 ForEach(SubsystemKind.available, id: \.self) { kind in
                     Button(kind.title, systemImage: kind.symbolName) {
                         model.addEncounter(to: scenarioID, kind: kind)
