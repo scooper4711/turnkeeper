@@ -1,0 +1,82 @@
+import Foundation
+import Testing
+@testable import TurnkeeperKit
+
+@Suite("Changing a subsystem's plan after it was run")
+struct SubsystemReplanningTests {
+    private let encounter: Encounter
+    private let party: Party
+    private let library: Library
+
+    /// A library where the encounter was run once with the party, and the board closed before Begin.
+    init() throws {
+        var library = Library()
+        var encounter = Encounter(scenarioID: UUID(), name: "Docks")
+        encounter.subsystemKind = .victoryPoints
+        library.save(encounter)
+        library.save(subsystemParty())
+        self.encounter = try #require(library.encounters.first)
+        party = try #require(library.parties.first)
+        var context = SessionContext(campaignID: UUID(), encounterID: encounter.id, variantLabel: "Base", name: "Docks")
+        context.partyID = party.id
+        var session = CombatSession(context: context, state: CombatState())
+        session.subsystem = subsystemRun(begun: false)
+        library.save(session)
+        self.library = library
+    }
+
+    private var session: CombatSession { library.sessions[0] }
+
+    @Test("A run nothing has changed for is kept")
+    func unchanged() {
+        #expect(!session.isOutdated(by: encounter, party: party))
+    }
+
+    @Test("A run that wasn't begun is outdated once its encounter changes")
+    func changedEncounter() {
+        var changed = library
+        var edited = encounter
+        edited.notes = "At night"
+        changed.save(edited)
+        #expect(session.isOutdated(by: changed.encounters[0], party: party))
+    }
+
+    @Test("A run that wasn't begun is outdated once its party changes, or with another one or none")
+    func changedParty() {
+        var changed = library
+        var edited = party
+        edited.members.append(PartyMember(name: "Seoni"))
+        changed.save(edited)
+        #expect(session.isOutdated(by: encounter, party: changed.parties[0]))
+        #expect(session.isOutdated(by: encounter, party: subsystemParty()))
+        #expect(session.isOutdated(by: encounter, party: nil))
+    }
+
+    @Test("A begun run, a finished one and a fight are never outdated")
+    func kept() {
+        var begun = session
+        begun.subsystem?.round = 1
+        #expect(!begun.isOutdated(by: encounter, party: nil))
+        var finished = session
+        finished.finishedAt = Date()
+        #expect(!finished.isOutdated(by: encounter, party: nil))
+        var fight = session
+        fight.subsystem = nil
+        #expect(!fight.isOutdated(by: encounter, party: nil))
+    }
+
+    @Test("Only what the players see can change without ending a run",
+          arguments: [\SubsystemPlan.showsDCsToPlayers, \.showsPointsToPlayers])
+    func playerSettings(path: WritableKeyPath<SubsystemPlan, Bool> & Sendable) {
+        let plan = victoryPointPlan()
+        var edited = plan
+        #expect(!edited.differsOnlyInPlayerSettings(from: plan))
+        edited[keyPath: path].toggle()
+        #expect(edited.differsOnlyInPlayerSettings(from: plan))
+        var taken = plan
+        taken.takePlayerSettings(from: edited)
+        #expect(taken == edited)
+        edited.roundLimit = 9
+        #expect(!edited.differsOnlyInPlayerSettings(from: plan))
+    }
+}

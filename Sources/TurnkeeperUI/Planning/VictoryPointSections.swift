@@ -102,7 +102,8 @@ private struct RoundsSection: View {
                                 value: editing.binding { $0.roundLimit ?? limit } set: { $0.roundLimit = $1 },
                                 range: 1...50)
             }
-            LabeledTextField(title: "Round length", prompt: "10 minutes", text: editing.binding(\.roundLength))
+            LabeledTextField(title: "Round length", prompt: "10 minutes", asksFirst: editing.isBeingRun,
+                             text: editing.binding(\.roundLength))
         }
     }
 }
