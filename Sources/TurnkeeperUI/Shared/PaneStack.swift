@@ -13,7 +13,7 @@ struct PaneStack<Card: View, CreatureNotes: View, EncounterNotes: View>: View {
     private let creatureNotes: CreatureNotes
     private let encounterNotes: EncounterNotes
     /// The drag under way. A canceled one is undone by itself, and only letting go changes the layout.
-    @GestureState private var drag: PaneDrag?
+    @GestureState private var dragged: PaneDrag?
 
     init(layout: Binding<SplitLayout>, visible: Set<Int>, titles: [Int: String], @ViewBuilder card: () -> Card,
          @ViewBuilder creatureNotes: () -> CreatureNotes, @ViewBuilder encounterNotes: () -> EncounterNotes) {
@@ -46,6 +46,9 @@ struct PaneStack<Card: View, CreatureNotes: View, EncounterNotes: View>: View {
         }
         .coordinateSpace(.named(Self.space))
     }
+
+    /// None when a pane came or went during the drag: its handle is of panes that aren't all there.
+    private var drag: PaneDrag? { dragged?.handle.visible == visible ? dragged : nil }
 
     private func heights(total: Double) -> [Double] {
         guard let drag else { return layout.heights(total: total, visible: visible) }
@@ -96,8 +99,8 @@ struct PaneStack<Card: View, CreatureNotes: View, EncounterNotes: View>: View {
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 2, coordinateSpace: .named(Self.space))
-                    .updating($drag) { value, drag, _ in
-                        drag = PaneDrag(handle: handle, distance: value.translation.height)
+                    .updating($dragged) { value, dragged, _ in
+                        dragged = PaneDrag(handle: handle, distance: value.translation.height)
                     }
                     .onEnded { settle(handle, by: $0.translation.height, total: total) }
             )
@@ -111,9 +114,12 @@ struct PaneStack<Card: View, CreatureNotes: View, EncounterNotes: View>: View {
 
     /// Keeps the split a drag ended with. A pane that collapses or opens does it here, animated.
     private func settle(_ handle: SplitLayout.Handle, by distance: Double, total: Double) {
+        guard handle.visible == visible else { return }
         var settled = layout
         settled.drag(above: handle.above, below: handle.below, by: distance, total: total, visible: handle.visible)
-        withAnimation(settled.collapsed == layout.collapsed ? nil : .default) { layout = settled }
+        // A pane that ends up collapsed shrinks from where the drag left it, also when it was collapsed before.
+        let collapses = settled.collapsed.contains(handle.above) || settled.collapsed.contains(handle.below)
+        withAnimation(collapses || settled.collapsed != layout.collapsed ? .default : nil) { layout = settled }
     }
 }
 
