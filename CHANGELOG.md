@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Other devices need this version to keep syncing
 
 ### Fixed
+- Dragging the grips between the battle card and the notes is smooth: nothing jumps or snaps until you let go
 - Typing the fourth digit of a table's code follows it; on an iPad without a keyboard, Follow took two taps
 - A followed table's card backs show the card frame and background, as on the GM's device
 - Hit points stay on one line on narrow strips, such as on an iPhone
