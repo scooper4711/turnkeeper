@@ -5,6 +5,8 @@ import SwiftUI
 /// totals and what the GM has revealed on the other.
 struct SubsystemPlayerScreen: View {
     let screen: PlayerScreenSubsystem
+    /// Draws a card's picture from its art path: from the library here, over the table on a following device.
+    var picture: (String) -> AnyView = { AnyView(HandoutImage(path: $0)) }
 
     var body: some View {
         PlayerScreenHalves {
@@ -12,7 +14,7 @@ struct SubsystemPlayerScreen: View {
         } second: {
             VStack(spacing: 12) {
                 if let path = screen.path { PlayerChasePath(path: path) }
-                PlayerProgress(totals: screen.totals, items: screen.items)
+                PlayerProgress(totals: screen.totals, items: screen.items, picture: picture)
             }
         }
         .foregroundStyle(.white)
@@ -71,12 +73,13 @@ private struct PlayerRow: View {
 private struct PlayerProgress: View {
     let totals: [PlayerScreenSubsystem.Total]
     let items: [PlayerScreenSubsystem.Item]
+    let picture: (String) -> AnyView
 
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
                 ForEach(totals) { PlayerTotal(total: $0) }
-                ForEach(items) { PlayerItem(item: $0) }
+                ForEach(items) { PlayerItem(item: $0, picture: picture) }
             }
         }
         .scrollIndicators(.hidden)
@@ -109,9 +112,17 @@ private struct PlayerTotal: View {
 /// Something the GM has revealed, such as an obstacle: the current one is outlined, a finished one checked off.
 private struct PlayerItem: View {
     let item: PlayerScreenSubsystem.Item
+    let picture: (String) -> AnyView
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
+            // A person or a place the players should picture: large, as a handout is.
+            if let path = item.picture {
+                picture(path)
+                    .frame(maxWidth: .infinity, maxHeight: 340)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .accessibilityLabel("Picture of \(item.name)")
+            }
             header
             if let gauge = item.gauge { PointBar(gauge: gauge) }
             if !item.text.isEmpty { Text(item.text) }

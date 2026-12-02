@@ -37,8 +37,9 @@ public struct PlayerScreenSubsystem: Codable, Sendable, Hashable {
         public var marks: [Mark] = []
         public var isCurrent = false
         public var isDone = false
-        /// Its picture's handout, for the screen to show; optional, so a following device's older JSON still reads.
-        public var pictureHandoutID: UUID?
+        /// Its picture's art path (a handout's image), for the screen to show and a follower to ask for; optional,
+        /// so a following device's older JSON still reads.
+        public var picture: String?
     }
 
     /// A chase's obstacles and where each side is.
@@ -64,8 +65,11 @@ public struct PlayerScreenSubsystem: Codable, Sendable, Hashable {
 }
 
 public extension SubsystemRun {
-    /// The subsystem for the player screen.
-    var playerScreen: PlayerScreenSubsystem {
+    /// The subsystem for the player screen, without pictures.
+    var playerScreen: PlayerScreenSubsystem { playerScreen(picturePath: { _ in nil }) }
+
+    /// The subsystem for the player screen, each card's picture found from its handout by `picturePath`.
+    func playerScreen(picturePath: (UUID) -> String?) -> PlayerScreenSubsystem {
         PlayerScreenSubsystem(
             kind: plan.kind, round: round, roundLimit: plan.roundLimit, roundLength: plan.roundLength,
             players: present.map { .init(id: $0.id, name: $0.name, hasActed: hasActed($0.id)) },
@@ -73,7 +77,11 @@ public extension SubsystemRun {
                 .init(id: track.id, name: track.name, value: points(at: .track(track.id)),
                       gauge: gauge(for: track).map(Self.withoutMarks))
             },
-            items: plan.targets.filter { revealed.contains($0.id) && !skipped.contains($0.id) }.map(playerItem),
+            items: plan.targets.filter { revealed.contains($0.id) && !skipped.contains($0.id) }.map { target in
+                var item = playerItem(target)
+                item.picture = target.pictureHandoutID.flatMap(picturePath)
+                return item
+            },
             path: chasePath)
     }
 
@@ -92,7 +100,7 @@ public extension SubsystemRun {
             lines: shownChecks(of: target).map(playerLine) + revealedFacts(of: target),
             gauge: plan.showsPointsToPlayers ? gauge(for: target).map(Self.withoutMarks) : nil,
             isCurrent: plan.kind == .chase && currentObstacle?.id == target.id,
-            isDone: resolved.contains(target.id), pictureHandoutID: target.pictureHandoutID)
+            isDone: resolved.contains(target.id))
     }
 
     /// An obstacle's checks are printed for all to see; an NPC's Influence skills only once the players discover

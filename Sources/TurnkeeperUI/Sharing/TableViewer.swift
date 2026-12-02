@@ -54,7 +54,7 @@ struct TableViewer: View {
             .padding()
             .padding(.top, 28)
         case let .subsystem(screen):
-            SubsystemPlayerScreen(screen: screen).padding(.top, 28)
+            SubsystemPlayerScreen(screen: screen) { AnyView(RemotePicture(id: $0)) }.padding(.top, 28)
         }
     }
 

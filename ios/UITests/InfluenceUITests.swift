@@ -1,0 +1,42 @@
+import XCTest
+
+/// Influence, against the demo dinner: Influence and Discover turns, revealing the best skill, the round limit.
+final class InfluenceUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUp() {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments = ["--demo", "influence"]
+        app.launch()
+    }
+
+    func testInfluenceAndDiscover() {
+        tap(app.buttons["outcome.Guildmistress Avra.success"])
+        XCTAssertTrue(app.buttons["Guildmistress Avra 1/6"].waitForExistence(timeout: 5))
+
+        tap(app.buttons["discover.Brother Tomas.success"])
+        XCTAssertTrue(app.staticTexts["Reveal 1"].waitForExistence(timeout: 5))
+        tap(app.buttons["discover.bestSkill"])
+        let performance = app.buttons["DC 15 Performance"]
+        XCTAssertTrue(performance.waitForExistence(timeout: 5))
+        XCTAssertEqual(performance.value as? String, "Discovered")
+        tap(app.buttons["Done"].firstMatch)
+        XCTAssertTrue(app.staticTexts["Reveal 1"].waitForNonExistence(timeout: 5))
+    }
+
+    func testChangeRoundLimit() {
+        tap(app.buttons["More"].firstMatch)
+        tap(app.buttons["Change Round Limit…"])
+        tap(app.steppers["roundLimit"].buttons.element(boundBy: 1))
+        XCTAssertTrue(app.staticTexts["Rounds: 4"].waitForExistence(timeout: 5))
+        tap(app.buttons["Done"].firstMatch)
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'of 4'")).firstMatch
+            .waitForExistence(timeout: 5))
+    }
+
+    private func tap(_ element: XCUIElement) {
+        XCTAssertTrue(element.waitForExistence(timeout: 10), "Nothing to tap: \(element)")
+        element.tap()
+    }
+}

@@ -165,6 +165,11 @@ final class AppModel {
 
     /// The file behind an art path: pasted art from its store, anything else from the bundled bestiary. Art from
     /// the user's PDFs has no file; `artPicture(for:maxPixels:)` draws it.
+    /// The image path of a live handout with an image, for a card that shows it as its picture.
+    func picturePath(handoutID: UUID) -> String? {
+        library.handouts.first { $0.id == handoutID && !$0.isDeleted && $0.hasImage }?.imagePath
+    }
+
     func artURL(for path: String) -> URL? {
         guard path.hasPrefix(CustomArt.pathPrefix) else { return bestiary.url(for: path) }
         let fileName = String(path.dropFirst(CustomArt.pathPrefix.count))
