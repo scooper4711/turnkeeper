@@ -1,3 +1,4 @@
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -62,10 +63,11 @@ private struct OpponentControl: View {
             Text(standing).font(.headline).accessibilityIdentifier("chase.standing")
             Spacer(minLength: 0)
             Button("Move Back", systemImage: "minus") { controller.moveOpponent(by: -1) }
+                .skinButton(.plain) { $0.buttonStyle(.bordered) }
             Button("Move On", systemImage: "plus") { controller.moveOpponent(by: 1) }
+                .skinButton(.plain) { $0.buttonStyle(.bordered) }
         }
         .labelStyle(.iconOnly)
-        .buttonStyle(.bordered)
         .disabled(controller.isBlocked)
         .subsystemCard()
     }

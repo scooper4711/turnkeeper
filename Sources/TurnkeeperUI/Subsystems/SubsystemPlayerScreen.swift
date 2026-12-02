@@ -154,7 +154,7 @@ private struct PlayerChasePath: View {
                     VStack(spacing: 4) {
                         HStack(spacing: 2) {
                             if path.party == step { Image(systemName: "figure.walk").foregroundStyle(.cyan) }
-                            if path.opponent == step { Image(systemName: "figure.run").foregroundStyle(.red) }
+                            if opponentStep == step { Image(systemName: "figure.run").foregroundStyle(.red) }
                         }
                         .font(.title2)
                         .frame(height: 30)
@@ -172,8 +172,18 @@ private struct PlayerChasePath: View {
         .animation(.easeInOut, value: path)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Chase")
-        .accessibilityValue("Obstacle \(min(path.party + 1, path.length)) of \(path.length)")
+        .accessibilityValue(spokenValue)
         .accessibilityIdentifier("playerScreen.chasePath")
+    }
+
+    /// The NPC side's marker, on the first dot when it is further back than that.
+    private var opponentStep: Int? { path.opponent.map { max($0, -1) } }
+
+    /// The party's place, then the NPC side's, for VoiceOver.
+    private var spokenValue: String {
+        let party = path.party >= path.length ? "Past the last obstacle"
+            : "Obstacle \(max(path.party, 0) + 1) of \(path.length)"
+        return path.opponent.map { "\(party). \(opponentLine($0))" } ?? party
     }
 
     /// The obstacles are bars, done in full; before the first and past the last are dots.

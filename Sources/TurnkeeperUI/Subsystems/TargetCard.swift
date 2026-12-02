@@ -107,8 +107,8 @@ private struct PassButton: View {
                 .font(.callout.weight(.semibold))
                 .frame(maxWidth: .infinity, minHeight: 36)
         }
-        .buttonStyle(.bordered)
-        .skinButton(.plain) { $0 }
+        // Painted like No Check; Flat, bordered like it.
+        .skinButton(.plain) { $0.buttonStyle(.bordered) }
         .disabled(!controller.canRecord)
         .accessibilityIdentifier("outcome.\(target.name).pass")
     }

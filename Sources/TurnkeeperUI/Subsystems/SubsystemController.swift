@@ -95,7 +95,8 @@ final class SubsystemController {
         guard canAdvance else { return }
         if !run.hasStarted {
             apply(SubsystemAdvancer.begin(run))
-        } else if run.unacted.isEmpty {
+        } else if run.unacted.isEmpty || run.hasEndedRound {
+            // A round already ended (Keep Going, or a raised limit) has had its passes: don't ask again.
             nextRound()
         } else {
             isAskingAboutUnacted = true

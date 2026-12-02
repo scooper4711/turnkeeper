@@ -15,7 +15,9 @@ enum DemoLibrary {
         UserDefaults.standard.removeObject(forKey: VoiceInitiativeHelp.hiddenKey)
         let artFolder = FileManager.default.temporaryDirectory.appendingPathComponent("TurnkeeperDemoArt")
         let model = AppModel(bestiary: bestiary, artStore: ArtStore(directory: artFolder))
-        if mode == "starfinder" { return starfinder(model: model, bestiary: bestiary) }
+        if mode == "starfinder" || mode == DemoSubsystems.starfinderChaseMode {
+            return starfinder(model: model, bestiary: bestiary, mode: mode)
+        }
         let campaign = model.addCampaign(Campaign(name: "Demo: PFS Season 7", game: .pathfinder))
         // Valeros is linked to a character sheet; the others are quick PCs.
         let party = Party(campaignID: campaign.id, name: "Friday table", level: 3,
@@ -49,7 +51,7 @@ enum DemoLibrary {
     }
 
     @MainActor
-    private static func starfinder(model: AppModel, bestiary: BestiaryStore) -> AppModel {
+    private static func starfinder(model: AppModel, bestiary: BestiaryStore, mode: String) -> AppModel {
         let campaign = model.addCampaign(Campaign(name: "Demo: SFS Season 1", game: .starfinder))
         let party = Party(campaignID: campaign.id, name: "Crew", level: 7,
                           members: ["Navasi", "Obozaya", "Keskodai", "Iseph"].map(PartyMember.init))
@@ -64,6 +66,10 @@ enum DemoLibrary {
                       EncounterSlot(creatureKey: key("Akata", bestiary))]
         encounter.setVariant(base)
         model.library.save(encounter)
+        if mode == DemoSubsystems.starfinderChaseMode {
+            DemoSubsystems.openChase(in: scenario, party: party, model: model)
+            return model
+        }
         model.startCombat(encounter: encounter, variantLabel: "Base", party: party)
         beginFight(in: model)
         return model

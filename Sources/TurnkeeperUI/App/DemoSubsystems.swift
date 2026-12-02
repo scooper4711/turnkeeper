@@ -1,9 +1,12 @@
 import TurnkeeperKit
 
-/// The demo's subsystem encounters: `--demo victory-points` and `--demo chase` open one in round 1.
+/// The demo's subsystem encounters: `--demo victory-points`, `--demo chase` and `--demo starfinder-chase` open one in
+/// round 1.
 enum DemoSubsystems {
     static let victoryPointsMode = "victory-points"
     static let chaseMode = "chase"
+    /// The same chase in a Starfinder campaign, to see it in that game's look.
+    static let starfinderChaseMode = "starfinder-chase"
 
     /// Adds a Victory Points encounter to a scenario and opens its board in round 1.
     @MainActor
