@@ -14,10 +14,8 @@ struct ChasePath: View {
             }
             ForEach(Array(controller.run.plan.targets.enumerated()), id: \.element.id) { index, target in
                 if index == controller.run.partyPosition {
-                    TargetCard(controller: controller, target: target, number: index + 1, showsPass: true)
-                        .overlay(alignment: .topTrailing) {
-                            HStack { markers(at: index) }.padding(.trailing, 48).padding(.top, 14)
-                        }
+                    TargetCard(controller: controller, target: target, number: index + 1, showsPass: true,
+                               markers: AnyView(markers(at: index)))
                 } else {
                     ChaseStep(controller: controller, target: target, index: index) { markers(at: index) }
                 }

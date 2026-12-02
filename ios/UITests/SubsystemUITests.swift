@@ -151,6 +151,10 @@ final class SubsystemUITests: XCTestCase {
         tap(app.buttons["outcome.Fish Market.pass"])
         XCTAssertTrue(app.buttons["Fish Market 1/3"].waitForExistence(timeout: 5))
 
+        // The smuggler moves on to Warehouse Maze, so moving the party doesn't catch him.
+        tap(app.buttons["Move On"])
+        tap(app.buttons["Move On"])
+        XCTAssertTrue(app.staticTexts["The smuggler: 3 ahead"].waitForExistence(timeout: 5))
         tap(app.buttons["chase.menu.Rope Bridge"])
         tap(app.buttons["Move the Party Here"])
         XCTAssertTrue(app.buttons["outcome.Rope Bridge.success"].waitForExistence(timeout: 5))
