@@ -1,4 +1,5 @@
 import TurnkeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// Opens the rules of a subsystem: how to run it, what Turnkeeper decides, and GM Core's own text. It only reads, so
@@ -10,6 +11,7 @@ struct SubsystemRulesButton: View {
     var body: some View {
         Button("Rules", systemImage: "book") { isShowingRules = true }
             .help("How to run \(kind.title), and GM Core's rules")
+            .skinButton(.plain) { $0 }
             .sheet(isPresented: $isShowingRules) { SubsystemRulesSheet(kind: kind) }
     }
 }

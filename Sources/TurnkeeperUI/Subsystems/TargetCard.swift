@@ -1,4 +1,5 @@
 import TurnkeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// An obstacle: what it says, the ways past it, and the results of a turn against it.
@@ -104,8 +105,10 @@ private struct SubsystemCardStyle: ViewModifier {
         content
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(theme.surface, in: RoundedRectangle(cornerRadius: 12))
-            .foregroundStyle(theme.ink)
-            .environment(\.colorScheme, theme.isDark ? .dark : .light)
+            .skinPanel {
+                $0.background(theme.surface, in: RoundedRectangle(cornerRadius: 12))
+                    .foregroundStyle(theme.ink)
+                    .environment(\.colorScheme, theme.isDark ? .dark : .light)
+            }
     }
 }
