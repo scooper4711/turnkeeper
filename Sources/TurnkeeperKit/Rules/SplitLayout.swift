@@ -39,16 +39,53 @@ public struct SplitLayout: Codable, Sendable, Equatable {
 
     public static let allPanes: Set<Int> = [card, creatureNotes, encounterNotes]
 
+    /// The panes' heights while a handle is dragged: the two beside it follow the pointer, a notes pane down to its
+    /// header, and nothing else moves. Letting go settles them with `drag`.
+    public func heights(whileDragging handle: Handle, by delta: Double, total: Double) -> [Double] {
+        var heights = heights(total: total, visible: handle.visible)
+        guard handle.isValid else { return heights }
+        let pair = heights[handle.above] + heights[handle.below]
+        heights[handle.above] = Self.clamped(heights[handle.above] + delta, handle: handle, pair: pair,
+                                             lowestBelow: Self.headerHeight)
+        heights[handle.below] = pair - heights[handle.above]
+        return heights
+    }
+
+    /// Whole points, so that text doesn't shimmer, which still add up to the same height.
+    public static func rounded(_ heights: [Double]) -> [Double] {
+        var edge = 0.0
+        return heights.map { height in
+            let start = edge.rounded()
+            edge += height
+            return edge.rounded() - start
+        }
+    }
+
+    /// The handle between two visible panes.
+    public struct Handle: Sendable, Equatable {
+        public let above: Int
+        public let below: Int
+        public let visible: Set<Int>
+
+        public init(above: Int, below: Int, visible: Set<Int> = SplitLayout.allPanes) {
+            self.above = above
+            self.below = below
+            self.visible = visible
+        }
+
+        var isValid: Bool { above < below && visible.isSuperset(of: [above, below]) }
+    }
+
     /// Moves the handle between two visible panes, `above` and `below`, by `delta` points. The card keeps its
     /// minimum; a notes pane pushed below its minimum collapses, and one dragged open again expands. Hidden
     /// panes keep their share for when they're shown again.
     public mutating func drag(above: Int, below: Int, by delta: Double, total: Double,
                               visible: Set<Int> = allPanes) {
-        guard above < below, visible.isSuperset(of: [above, below]), total > 0 else { return }
+        let handle = Handle(above: above, below: below, visible: visible)
+        guard handle.isValid, total > 0 else { return }
         var heights = heights(total: total, visible: visible)
         let pair = heights[above] + heights[below]
-        let lowest = above == Self.card ? Self.minimumHeights[Self.card] : Self.headerHeight
-        heights[above] = min(max(heights[above] + delta, lowest), pair)
+        heights[above] = Self.clamped(heights[above] + delta, handle: handle, pair: pair, lowestBelow: 0)
         heights[below] = pair - heights[above]
         updateCollapse(below, heights: &heights, partner: above)
         if above != Self.card { updateCollapse(above, heights: &heights, partner: below) }
@@ -71,6 +108,12 @@ public struct SplitLayout: Codable, Sendable, Equatable {
     public mutating func toggle(_ pane: Int) {
         guard pane != Self.card else { return }
         if collapsed.contains(pane) { collapsed.remove(pane) } else { collapsed.insert(pane) }
+    }
+
+    /// What the pane above a handle can be, given what both have together.
+    private static func clamped(_ height: Double, handle: Handle, pair: Double, lowestBelow: Double) -> Double {
+        let lowest = handle.above == card ? minimumHeights[card] : headerHeight
+        return min(max(height, lowest), pair - lowestBelow)
     }
 
     private mutating func updateCollapse(_ pane: Int, heights: inout [Double], partner: Int) {

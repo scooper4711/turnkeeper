@@ -82,6 +82,49 @@ struct SplitLayoutTests {
         #expect(layout == SplitLayout())
     }
 
+    @Test("While a handle is dragged only its two panes move, with no snap below the minimum")
+    func whileDragging() {
+        let layout = SplitLayout()
+        let handle = SplitLayout.Handle(above: 1, below: 2)
+        for delta in stride(from: -400.0, through: 400, by: 10) {
+            let heights = layout.heights(whileDragging: handle, by: delta, total: 1000)
+            #expect(heights[0] == 600 && abs(heights.reduce(0, +) - 1000) < 0.001)
+            #expect(heights[1] >= SplitLayout.headerHeight && heights[2] >= SplitLayout.headerHeight)
+        }
+        #expect(layout.heights(whileDragging: handle, by: 150, total: 1000)[2] == 50)
+        let card = SplitLayout.Handle(above: 0, below: 1)
+        #expect(layout.heights(whileDragging: card, by: -900, total: 1000) == [200, 600, 200])
+    }
+
+    @Test("Above the minimum, letting go leaves the panes where the drag had them")
+    func settling() {
+        for (above, below, delta) in [(0, 1, 100.0), (0, 1, -150), (1, 2, 90), (1, 2, -60)] {
+            let layout = SplitLayout()
+            let live = layout.heights(whileDragging: .init(above: above, below: below), by: delta, total: 1000)
+            var settled = layout
+            settled.drag(above: above, below: below, by: delta, total: 1000)
+            #expect(settled.heights(total: 1000).map { $0.rounded() } == live.map { $0.rounded() })
+            #expect(settled.collapsed.isEmpty)
+        }
+    }
+
+    @Test("A collapsed pane follows the handle open, and a handle of hidden panes moves nothing")
+    func draggingOpen() {
+        let layout = SplitLayout(collapsed: [2])
+        let before = layout.heights(total: 1000)
+        let live = layout.heights(whileDragging: .init(above: 1, below: 2), by: -50, total: 1000)
+        #expect(abs(live[2] - (before[2] + 50)) < 0.001 && live[0] == before[0])
+        let hidden = SplitLayout.Handle(above: 1, below: 2, visible: [0, 2])
+        #expect(layout.heights(whileDragging: hidden, by: 50, total: 1000)
+            == layout.heights(total: 1000, visible: [0, 2]))
+    }
+
+    @Test("Rounded heights are whole and add up to the same")
+    func rounding() {
+        let rounded = SplitLayout.rounded([333.4, 333.4, 333.2])
+        #expect(rounded.allSatisfy { $0 == $0.rounded() } && rounded.reduce(0, +) == 1000)
+    }
+
     @Test("With creature notes hidden, the card and encounter notes share the space, and its share is kept")
     func hiddenPane() {
         var layout = SplitLayout()

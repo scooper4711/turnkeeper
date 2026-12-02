@@ -289,7 +289,8 @@ Ported from the pf2e system, with tests.
   and conditions; other entries are shown as written.
 - **Card and notes split.** `SplitLayout` (in the Kit, tested) keeps the three panes as fractions of the
   height, with minimums, collapsing and a hidden creature-notes pane whose share is kept. `PaneStack` draws
-  it with drag grips; the layout is saved per device in user defaults, not synced.
+  it with drag grips; the layout is saved per device in user defaults, not synced. A drag is measured in the stack,
+  which doesn't move, and only moves the two panes beside the grip: collapsing, and saving, wait for its end.
 - **Fonts.** Roboto Condensed and Roboto, converted from the pf2e system's woff2 files, plus Paizo's
   Pathfinder-Icons font for the action icons, which `make bestiary` copies unaltered from the private `Artwork`
   submodule (Tabletop Kit's `ActionIcons` maps costs to its code points).
