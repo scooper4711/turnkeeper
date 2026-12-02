@@ -17,7 +17,8 @@ struct OutcomeButtons: View {
         LazyVGrid(columns: columns, spacing: 8) {
             ForEach(DegreeOfSuccess.allCases, id: \.self) { degree in
                 button(degree.title, icon: degree.icon, action: .check(degree), key: degree.rawValue)
-                    .skinButton(.tinted(degree.hex)) { $0.tint(degree.tint) }
+                    // Flat, filled: a bordered button's pale tint read as disabled beside No Check's gray.
+                    .skinButton(.tinted(degree.hex)) { $0.buttonStyle(.borderedProminent).tint(degree.tint) }
             }
             ForEach([1, 2], id: \.self) { points in
                 button("No Check", icon: .noCheck, action: .automatic(points: points), key: "automatic\(points)")
