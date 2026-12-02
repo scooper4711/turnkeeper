@@ -14,7 +14,8 @@ public extension SubsystemKind {
         switch self {
         case .victoryPoints: .victoryPoints
         case .chase: .chase
-        case .influence, .infiltration, .research: SubsystemHelp(steps: [], decisions: [])
+        case .influence: .influence
+        case .infiltration, .research: SubsystemHelp(steps: [], decisions: [])
         }
     }
 }
@@ -82,6 +83,35 @@ private extension SubsystemHelp {
             "Chase Points can follow the players at the table, as some scenarios ask.",
             "When the chase ends, you choose whether to end it or keep going, such as while the party catches up "
                 + "after the quarry got away."
+        ]
+    )
+
+    static let influence = SubsystemHelp(
+        steps: [
+            "Divide the social event into rounds; their number is the length of the event, and 15 minutes to an hour "
+                + "a round is typical.",
+            "For each prominent NPC, note Perception and Will, the Discovery DCs, the Influence skills from lowest DC "
+                + "to highest, the thresholds and what each gives, and their resistances and weaknesses.",
+            "Each round, each PC acts once: Influence or Discover.",
+            "Influence: a critical success gains 2 Influence Points with the chosen NPC, a success 1, a failure none "
+                + "and a critical failure loses 1.",
+            "Discover is secret. A critical success learns two things, a success one: the Influence skill with the "
+                + "lowest DC not yet known, a bias, a resistance or a weakness. A critical failure learns one that "
+                + "is false.",
+            "A resistance typically raises the DC by 2 (5 for a stronger one); a weakness typically lowers it by 2 "
+                + "(5 for a stronger one), or can have farther-ranging effects.",
+            "Let the PCs be creative, keep each NPC distinct, and tie the rounds to the event, such as a round per "
+                + "course of a banquet.",
+            "An influence encounter is typically worth the XP of a moderate combat encounter of its level."
+        ],
+        decisions: [
+            "Influence Points never fall below 0. The book doesn't say whether they can go below it.",
+            "After a Discover, the card says how many things to reveal, or that it was a false lead; you choose what, "
+                + "and tap an Influence skill or a fact to show it. On a success it offers the lowest DC left.",
+            "The players see each NPC's discovered skills and facts, and the NPC's points only if you show them.",
+            "A new influence encounter has 3 rounds, as in the book's sample; the planner warns when there is no "
+                + "limit, and More › Change Round Limit… changes it during the encounter, such as for a penalty.",
+            "When the rounds are up, you choose whether to end it or keep going."
         ]
     )
 }
