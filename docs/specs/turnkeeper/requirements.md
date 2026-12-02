@@ -453,7 +453,7 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 - R10.9 Every change on the board can be undone and redone, and the whole run reset. A closed run resumes as it was,
   and a finished one can be reopened.
 - R10.10 Add Encounter, in a scenario's toolbar, menu and list, offers a fight or a subsystem this version can run,
-  which for now is Victory Points. A new one is named by its type and its place in the scenario, such as "Victory
+  which for now is Victory Points or a chase. A new one is named by its type and its place in the scenario, such as "Victory
   Points B". One of a type this version can't run says that it needs a newer Turnkeeper, and shows nothing to edit.
 - R10.11 A subsystem's planner has the encounter's name, location and notes; for each difficulty its own plan,
   which can be copied from another; the party that runs it; events at the start or end of a round; what the players
@@ -479,6 +479,25 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   run it, what Turnkeeper decides where the rules leave it open, then GM Core's section in full, with its tables and
   sidebars and the book and pages it is from. It is always in the board's bar, as an icon where the bar is compact.
   Opening it changes nothing in the run, and none of it goes to the player screen or to followers.
+
+- R10.17 A chase is planned as Chase Down (the party pursues), Run Away (the party is pursued) or Beat the Clock
+  (the party races a round limit, one round per obstacle to start). It names the other side, sets where it starts
+  (one ahead or one behind to start), and whether a lead, three obstacles to start, ends it. A start that ends the
+  chase at once, or can at the end of round 1, is warned of. Its obstacles are in order, each with its Chase Points
+  and the rounds the other side takes there; every obstacle's Chase Points can be set at once, or follow the players
+  at the table when it is run and when the GM asks on the board.
+- R10.18 On a chase's board the party's obstacle is a full card with the results and Pass (−1); the others are a line
+  each, overcome, skipped or with a small bar, and the GM can move the party to any of them, show one to the players
+  or skip it. The other side's standing ("The smuggler: 2 ahead") heads the path, with − and +. Chase Points never
+  fall below 0; enough of them move the party on and show the next obstacle, and extra points stay behind.
+- R10.19 The other side moves on by itself, as a round starts when it is pursued and as it ends when it pursues,
+  taking the rounds each obstacle sets. The chase ends when the pursuers reach the pursued, when the pursued pass the
+  last obstacle, at a lead at the end of a round, or when the rounds run out. The end sheet says it in the party's
+  words, and the GM can keep going. Three rounds at one obstacle suggest letting the party around it. Ending a round
+  early offers to pass for those who haven't acted (−1 each) or to go on without.
+- R10.20 A skipped obstacle, such as the other of two ways around, is passed over by both sides, takes the other side
+  no round, isn't counted in how far apart they are and isn't on the player screen. The player screen shows the path
+  as a row of steps with both sides on it.
 
 ## R11 Painted boards (#152)
 - R11.1 The fight board and the subsystem board can be painted from the user's Rexard packs: carved stone and

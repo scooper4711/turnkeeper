@@ -38,6 +38,9 @@ private struct SubsystemForm: View {
                 // A field's unsaved text belongs to one difficulty of one encounter.
                 VictoryPointSections(editing: editing).id("\(current.id) \(selection.label)")
             }
+            if kind == .chase {
+                ChaseSections(editing: editing).id("\(current.id) \(selection.label)")
+            }
             SubsystemTargetsSection(editing: editing, editedTarget: $editedTarget)
             EventsSection(encounter: current, label: selection.label, editingEvent: $editingEvent)
             PlayersSeeSection(editing: editing)
