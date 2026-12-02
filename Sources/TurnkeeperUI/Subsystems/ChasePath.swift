@@ -1,3 +1,4 @@
+import ArtPieces
 import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
@@ -60,14 +61,46 @@ private struct OpponentControl: View {
             Image(systemName: "figure.run").foregroundStyle(.red)
             Text(standing).font(.headline).accessibilityIdentifier("chase.standing")
             Spacer(minLength: 0)
-            Button("Move Back", systemImage: "minus") { controller.moveOpponent(by: -1) }
-                .skinButton(.plain) { $0.buttonStyle(.bordered) }
-            Button("Move On", systemImage: "plus") { controller.moveOpponent(by: 1) }
-                .skinButton(.plain) { $0.buttonStyle(.bordered) }
+            SignButton(title: "Move Back", isPlus: false) { controller.moveOpponent(by: -1) }
+            SignButton(title: "Move On", isPlus: true) { controller.moveOpponent(by: 1) }
         }
-        .labelStyle(.iconOnly)
         .disabled(controller.isBlocked)
         .subsystemCard()
+    }
+}
+
+/// A − or + of the same size. Painted, it is Rexard's cross from No Check, and the − is that cross's own arm, so the
+/// two match; Flat, the system's signs.
+private struct SignButton: View {
+    let title: String
+    let isPlus: Bool
+    let action: () -> Void
+    @Environment(\.skin) private var skin
+
+    /// The cross's arm is a third of the glyph, which fills about three fifths of the image.
+    private static let armHeight: CGFloat = 0.21
+
+    var body: some View {
+        Button(action: action) {
+            sign.frame(width: 22, height: 22).frame(width: 40, height: 30)
+        }
+        .accessibilityLabel(title)
+        .help(title)
+        .skinButton(.plain) { $0.buttonStyle(.bordered) }
+    }
+
+    @ViewBuilder
+    private var sign: some View {
+        if skin.id != .flat, let cross = skin.art.image(OutcomeIcon.noCheck.rawValue) {
+            let glyph = cross.renderingMode(.template).resizable().scaledToFit()
+            if isPlus {
+                glyph
+            } else {
+                glyph.mask { Rectangle().frame(height: 22 * Self.armHeight) }
+            }
+        } else {
+            Image(systemName: isPlus ? "plus" : "minus").font(.body.weight(.semibold))
+        }
     }
 }
 
