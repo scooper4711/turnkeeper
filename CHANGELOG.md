@@ -24,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - A fight's planner has Add Creature, Add Custom, Paste and Add Event in one row under the XP budget
+- In Flat, the result buttons of a Victory Point encounter are filled, so they no longer look disabled
+- The star field behind Starfinder boards is now part of the Painted style; Flat is a plain dark console
 - Other devices need this version to keep syncing
 
 ### Fixed

@@ -17,7 +17,10 @@ struct OutcomeButtons: View {
         LazyVGrid(columns: columns, spacing: 8) {
             ForEach(DegreeOfSuccess.allCases, id: \.self) { degree in
                 button(degree.title, icon: degree.icon, action: .check(degree), key: degree.rawValue)
-                    .skinButton(.tinted(degree.hex)) { $0.tint(degree.tint) }
+                    // Flat, filled: a bordered button's pale tint read as disabled beside No Check's gray.
+                    .skinButton(.tinted(degree.hex)) {
+                        $0.buttonStyle(.borderedProminent).tint(degree.hex.color).modifier(WhiteWhileEnabled())
+                    }
             }
             ForEach([1, 2], id: \.self) { points in
                 button("No Check", icon: .noCheck, action: .automatic(points: points), key: "automatic\(points)")
@@ -49,6 +52,16 @@ struct OutcomeButtons: View {
     }
 }
 
+/// White text on a filled button, which the board's ink would otherwise reach. A disabled one keeps the board's ink,
+/// which reads on its gray.
+private struct WhiteWhileEnabled: ViewModifier {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func body(content: Content) -> some View {
+        content.foregroundStyle(isEnabled ? AnyShapeStyle(.white) : AnyShapeStyle(.foreground))
+    }
+}
+
 extension DegreeOfSuccess {
     var title: String {
         switch self {
@@ -61,6 +74,7 @@ extension DegreeOfSuccess {
 }
 
 private extension DegreeOfSuccess {
+    /// Each degree's color, in which white text reads at 5 to 1 or more, painted and flat.
     var hex: HexColor {
         switch self {
         case .criticalSuccess: 0x1F7D36
@@ -76,15 +90,6 @@ private extension DegreeOfSuccess {
         case .success: .success
         case .failure: .failure
         case .criticalFailure: .criticalFailure
-        }
-    }
-
-    var tint: Color {
-        switch self {
-        case .criticalSuccess: .green
-        case .success: .teal
-        case .failure: .orange
-        case .criticalFailure: .red
         }
     }
 }
