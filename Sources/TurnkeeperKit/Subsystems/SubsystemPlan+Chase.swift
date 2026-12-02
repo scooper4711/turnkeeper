@@ -8,11 +8,27 @@ public extension SubsystemPlan {
     /// Beat the Clock gets a round for each obstacle.
     mutating func setChaseStyle(_ style: ChaseSettings.Style) {
         var settings = chaseSettings
+        let wasClock = settings.style == .beatTheClock
         settings.style = style
         settings.opponentStart = Self.standardStart(for: style)
         chase = settings
-        if style == .beatTheClock { roundLimit = max(targets.count, 1) }
+        if style == .beatTheClock {
+            roundLimit = clockRounds(for: targets.count)
+        } else if wasClock, roundLimit == clockRounds(for: targets.count) {
+            roundLimit = nil
+        }
     }
+
+    /// Beat the Clock's round limit follows the obstacles as they are added and removed, while it is the one the
+    /// style set; a limit the GM chose stays.
+    mutating func keepClockInStep(from previousCount: Int) {
+        guard kind == .chase, chase?.style == .beatTheClock, roundLimit == clockRounds(for: previousCount) else {
+            return
+        }
+        roundLimit = clockRounds(for: targets.count)
+    }
+
+    private func clockRounds(for obstacles: Int) -> Int { max(obstacles, 1) }
 
     /// A new target for the planner: in a chase, needing the Chase Points of the last obstacle, or 3.
     var newTarget: SubsystemTarget {
@@ -28,16 +44,18 @@ public extension SubsystemPlan {
     /// Why the chase would end as soon as it starts, or could at the end of round 1; nil when it wouldn't.
     var chaseStartWarning: String? {
         guard kind == .chase, let settings = chase else { return nil }
+        guard !targets.isEmpty else { return "Add obstacles: without any, the chase ends as soon as it begins." }
         let start = settings.opponentStart
+        let movesAtOnce = targets.indices.contains(start) ? (targets[start].opponentRounds ?? 1) <= 1 : true
         switch settings.style {
         case .chaseDown:
             if start <= 0 { return "The quarry starts with the party, so they catch it at once." }
             if start >= targets.count { return "The quarry starts past the last obstacle, so it gets away at once." }
-            if start + 1 >= targets.count, (targets[start].opponentRounds ?? 1) <= 1 {
+            if start + 1 >= targets.count, movesAtOnce {
                 return "The quarry moves on as round 1 starts, past the last obstacle, so it gets away at once. Add "
                     + "obstacles, or start it closer."
             }
-            if settings.escapeLead > 0, start + 1 >= settings.escapeLead {
+            if settings.escapeLead > 0, movesAtOnce, start + 1 >= settings.escapeLead {
                 return "The quarry moves on as round 1 starts: \(start + 1) ahead, it gets away at the end of the "
                     + "round unless the party moves on. Turn off the lead that ends it, or start the quarry closer."
             }
@@ -79,7 +97,7 @@ public extension SubsystemAdvancer {
     static func matchChasePointsToTable(in run: SubsystemRun) -> SubsystemAdvance {
         changing(run) { run in
             run.matchChasePointsToTable()
-            return ChaseRules.afterAdjust(&run, .target(run.currentObstacle?.id ?? UUID()))
+            return ChaseRules.overcomeIfReached(&run)
         }
     }
 }

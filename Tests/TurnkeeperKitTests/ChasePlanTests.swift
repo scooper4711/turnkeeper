@@ -99,4 +99,48 @@ struct ChasePlanTests {
     func available() {
         #expect(SubsystemKind.available.contains(.chase))
     }
+
+    @Test("Beat the Clock's round limit follows the obstacles while it is the style's, and leaves with the style")
+    func clockInStep() {
+        var plan = SubsystemPlan.starting(.chase)
+        plan.setChaseStyle(.beatTheClock)
+        #expect(plan.roundLimit == 1)
+        for name in ["Gate", "Roof", "Canal"] { plan.setTarget(SubsystemTarget(name: name, goal: 3)) }
+        #expect(plan.roundLimit == 3)
+        plan.removeTargets([plan.targets[0].id])
+        #expect(plan.roundLimit == 2)
+        plan.setChaseStyle(.chaseDown)
+        #expect(plan.roundLimit == nil)
+    }
+
+    @Test("A round limit set by hand stays, through obstacles and styles")
+    func handSetLimit() {
+        var plan = chasePlan()
+        plan.setChaseStyle(.beatTheClock)
+        plan.roundLimit = 6
+        plan.setTarget(SubsystemTarget(name: "Extra", goal: 3))
+        #expect(plan.roundLimit == 6)
+        plan.setChaseStyle(.runAway)
+        #expect(plan.roundLimit == 6)
+        var points = victoryPointPlan()
+        points.setTarget(SubsystemTarget(name: "Extra"))
+        #expect(points.roundLimit == 3)
+    }
+
+    @Test("A chase without obstacles is warned of in every style")
+    func noObstacles() {
+        for style in ChaseSettings.Style.allCases {
+            var plan = chasePlan(style)
+            plan.targets = []
+            #expect(plan.chaseStartWarning?.hasPrefix("Add obstacles") == true)
+        }
+    }
+
+    @Test("A quarry that needs two rounds at its start isn't warned of as moving at once")
+    func slowStart() {
+        var plan = chasePlan(.chaseDown)
+        plan.chase?.opponentStart = 2
+        plan.targets[2].opponentRounds = 2
+        #expect(plan.chaseStartWarning == nil)
+    }
 }

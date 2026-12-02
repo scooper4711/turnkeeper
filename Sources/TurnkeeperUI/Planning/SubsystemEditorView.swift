@@ -50,7 +50,8 @@ private struct SubsystemForm: View {
         .toolbar { ToolbarItem { SubsystemRulesButton(kind: kind) } }
         .runsEncounter(current, selection: $selection)
         .sheet(item: $editedTarget) { target in
-            SubsystemTargetEditor(kind: kind, target: target) { saved in
+            SubsystemTargetEditor(kind: kind, target: target,
+                                  pointsFollowTable: editing.plan.chase?.pointsMatchTable == true) { saved in
                 editing.change { $0.setTarget(saved) }
             }
         }

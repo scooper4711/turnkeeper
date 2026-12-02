@@ -5,6 +5,8 @@ import SwiftUI
 struct SubsystemTargetEditor: View {
     let kind: SubsystemKind
     @State var target: SubsystemTarget
+    /// In a chase whose Chase Points follow the players at the table, the obstacle's own aren't edited.
+    var pointsFollowTable = false
     let save: (SubsystemTarget) -> Void
     @Environment(\.dismiss) private var dismiss
     /// The Overcome line as typed; the target's checks are read from it.
@@ -62,7 +64,12 @@ struct SubsystemTargetEditor: View {
     private var pointsSection: some View {
         Section {
             if kind == .chase {
-                AdjacentStepper(label: "Chase Points: \(target.goal ?? 1)", value: number(\.goal, or: 1), range: 1...99)
+                if pointsFollowTable {
+                    LabeledContent("Chase Points", value: "The players at the table")
+                } else {
+                    AdjacentStepper(label: "Chase Points: \(target.goal ?? 1)", value: number(\.goal, or: 1),
+                                    range: 1...99)
+                }
                 AdjacentStepper(label: opponentRoundsTitle, value: number(\.opponentRounds, or: 1), range: 1...10)
             } else {
                 Toggle("Needs points", isOn: presence(\.goal, startingAt: 1))
