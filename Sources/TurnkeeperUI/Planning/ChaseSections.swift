@@ -10,7 +10,7 @@ struct ChaseSections: View {
 
     var body: some View {
         chaseSection
-        pointsSection
+        ChasePointsSection(editing: editing)
         RoundsSection(editing: editing)
     }
 
@@ -20,6 +20,9 @@ struct ChaseSections: View {
                 ForEach(ChaseSettings.Style.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
+            // Right under the choice it explains.
+            Text(settings.style.explanation).font(.callout).foregroundStyle(.secondary)
+                .accessibilityIdentifier("chaseStyleExplanation")
             if settings.style != .beatTheClock {
                 LabeledTextField(title: "The other side", prompt: settings.style.opponentTitle,
                                  asksFirst: editing.isBeingRun, text: setting(\.opponentName))
@@ -39,30 +42,6 @@ struct ChaseSections: View {
             }
         } header: {
             Text("Chase")
-        } footer: {
-            Text(settings.style.explanation)
-        }
-    }
-
-    private var pointsSection: some View {
-        Section {
-            Toggle("The players at the table", isOn: setting(\.pointsMatchTable))
-            if !settings.pointsMatchTable {
-                Menu {
-                    ForEach(1...8, id: \.self) { points in
-                        Button("\(points)") { editing.change { $0.setChasePoints(points) } }
-                    }
-                } label: {
-                    Text("Set Every Obstacle To…").fillingRow()
-                }
-                .disabled(editing.plan.targets.isEmpty)
-            }
-        } header: {
-            Text("Chase Points")
-        } footer: {
-            Text(settings.pointsMatchTable
-                 ? "Every obstacle needs as many Chase Points as there are players at the table when you run it."
-                 : "GM Core: usually the number of players minus 1 or 2, at least 1. Each obstacle can have its own.")
         }
     }
 
@@ -72,6 +51,60 @@ struct ChaseSections: View {
             plan.chase = plan.chaseSettings
             plan.chase?[keyPath: path] = value
         }
+    }
+}
+
+/// Every obstacle's Chase Points at once, with an Undo for that until the next time.
+private struct ChasePointsSection: View {
+    let editing: PlanEditing
+    @State private var lastSet: LastSet?
+
+    /// What the last Set Every Obstacle replaced.
+    private struct LastSet {
+        let previous: [ChasePointsOfObstacle]
+        let points: ChasePoints
+    }
+
+    var body: some View {
+        Section {
+            Menu {
+                Section("Players at the table") { choices(ChasePoints.tableChoices) }
+                Section("A number") { choices(ChasePoints.fixedChoices) }
+            } label: {
+                Text("Set Every Obstacle To…").fillingRow()
+            }
+            .disabled(editing.plan.targets.isEmpty)
+            if let lastSet {
+                HStack {
+                    Text("Every obstacle: \(lastSet.points.title)").foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Undo", systemImage: "arrow.uturn.backward") { undo(lastSet) }
+                        .accessibilityIdentifier("chasePoints.undo")
+                }
+            }
+        } header: {
+            Text("Chase Points")
+        } footer: {
+            Text("“Party” is the players at the table when you run it. GM Core: usually half the obstacles need "
+                + "Party − 1 and half Party − 2, at least 1. Each obstacle can have its own.")
+        }
+    }
+
+    private func choices(_ points: [ChasePoints]) -> some View {
+        ForEach(points, id: \.self) { choice in
+            Button(choice.title) { set(choice) }
+        }
+    }
+
+    private func set(_ points: ChasePoints) {
+        let previous = editing.plan.chasePointsByObstacle
+        editing.change { $0.setChasePoints(points) }
+        lastSet = LastSet(previous: previous, points: points)
+    }
+
+    private func undo(_ last: LastSet) {
+        editing.change { $0.restoreChasePoints(last.previous) }
+        lastSet = nil
     }
 }
 
@@ -86,8 +119,8 @@ extension ChaseSettings.Style {
 
     var explanation: String {
         switch self {
-        case .chaseDown: "The party pursues. The quarry moves on at the start of each round."
-        case .runAway: "The party is pursued. The pursuers move on at the end of each round."
+        case .chaseDown: "The party pursues. The quarry moves at the start of each round."
+        case .runAway: "The party is pursued. The pursuers move at the end of each round."
         case .beatTheClock: "The party races the round limit."
         }
     }
