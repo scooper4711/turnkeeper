@@ -9,6 +9,17 @@ import TurnkeeperKit
 enum BoardStyle {
     static let key = "boardStyle"
     static let standard = SkinStyle.painted
+
+    /// The battle cards' UI art in a style. Chosen Flat, the cards use no Rexard art either; without the skins' art
+    /// they keep theirs.
+    static func cardArt(_ style: SkinStyle, bestiary: BestiaryStore) -> CardArtPieces {
+        CardArtPieces(folder: style == .flat ? nil : bestiary.cardArtFolder)
+    }
+
+    /// The style this device keeps.
+    static var current: SkinStyle {
+        UserDefaults.standard.string(forKey: key).flatMap(SkinStyle.init(rawValue:)) ?? standard
+    }
 }
 
 extension SkinSlot {
@@ -147,8 +158,7 @@ private struct BoardSkinModifier: ViewModifier {
         content
             .environment(\.skin, skin)
             .environment(\.boardTheme, BoardTheme.forGame(game).painted(by: skin))
-            // Chosen Flat, the battle cards use no Rexard art either. Without the skins' art they keep theirs.
-            .environment(\.cardArt, CardArtPieces(folder: style == .flat ? nil : model.bestiary.cardArtFolder))
+            .environment(\.cardArt, BoardStyle.cardArt(style, bestiary: model.bestiary))
     }
 }
 

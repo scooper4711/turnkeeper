@@ -33,15 +33,15 @@ struct OutcomeButtons: View {
             controller.record(action, on: targetID)
         } label: {
             HStack(spacing: 6) {
-            if skin.id != .flat, let image = skin.art.image(icon.rawValue) {
-                image.renderingMode(.template).resizable().scaledToFit().frame(width: 30, height: 30)
-            }
-            VStack(spacing: 0) {
-                Text(title).font(.callout.weight(.semibold))
-                Text(controller.preview(action, on: targetID)).font(.caption.monospacedDigit())
-            }
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
+                if skin.id != .flat, let image = skin.art.image(icon.rawValue) {
+                    image.renderingMode(.template).resizable().scaledToFit().frame(width: 30, height: 30)
+                }
+                VStack(spacing: 0) {
+                    Text(title).font(.callout.weight(.semibold))
+                    Text(controller.preview(action, on: targetID)).font(.caption.monospacedDigit())
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity, minHeight: 36)
         }

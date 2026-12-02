@@ -23,7 +23,8 @@ struct RootView: View {
                     SubsystemBoardView(sessionID: session.id)
                 }
             } else {
-                PlannerView()
+                // The planner isn't painted (R11.1), though its cards follow the style.
+                PlannerView().environment(\.skin, .flat)
             }
         }
         .battleCardEnvironment(model)
@@ -55,7 +56,7 @@ struct RootView: View {
         .overlay {
             if following.isViewerOpen {
                 TableViewer()
-                    .environment(\.cardArt, CardArtPieces(folder: model.bestiary.cardArtFolder))
+                    .environment(\.cardArt, BoardStyle.cardArt(BoardStyle.current, bestiary: model.bestiary))
                     .transition(.opacity)
             }
         }

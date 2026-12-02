@@ -52,7 +52,7 @@ struct PlayerScreen: View {
         ZStack {
             Color.black.ignoresSafeArea()
             if let model = display.model {
-                content.environment(model).battleCardEnvironment(model)
+                content.battleCardEnvironment(model).boardSkin(for: model.game).environment(model)
             }
         }
         .animation(.easeInOut, value: display.fight?.activeKey)
