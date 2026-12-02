@@ -11,7 +11,7 @@ public enum SubsystemSetup {
         run.events = variant.events.filter(\.isEnabled)
         run.revealed = revealedAtStart(plan)
         run.opponentPosition = plan.chase?.opponentStart ?? 0
-        if plan.chase?.pointsMatchTable == true { run.matchChasePointsToTable() }
+        run.matchChasePointsToTable()
         return run
     }
 

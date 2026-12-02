@@ -73,8 +73,8 @@ private extension SubsystemHelp {
             "After 3 rounds of the PCs struggling with an obstacle, consider saying they found another way around."
         ],
         decisions: [
-            "The other side moves on by itself at the pace each obstacle sets: as a round starts when it is pursued, "
-                + "as it ends when it pursues. − and + move it by hand.",
+            "The other side moves by itself at the pace each obstacle sets: at the start of each round when it is "
+                + "pursued, at the end of each round when it pursues. − and + move it by hand.",
             "Chase Points never fall below 0, as the book says.",
             "A lead ends the chase only at the end of a round, and the planner can turn that off.",
             "Where the path splits, plan both obstacles and skip the one the party doesn't take on the board. Both "
