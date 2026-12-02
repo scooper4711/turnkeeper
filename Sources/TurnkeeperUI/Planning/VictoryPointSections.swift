@@ -89,7 +89,7 @@ private struct ResultsGroup: View {
 }
 
 /// An optional limit on the rounds, and how long each one is in the story.
-private struct RoundsSection: View {
+struct RoundsSection: View {
     let editing: PlanEditing
 
     var body: some View {

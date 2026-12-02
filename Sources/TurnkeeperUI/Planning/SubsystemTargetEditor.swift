@@ -5,6 +5,8 @@ import SwiftUI
 struct SubsystemTargetEditor: View {
     let kind: SubsystemKind
     @State var target: SubsystemTarget
+    /// In a chase whose Chase Points follow the players at the table, the obstacle's own aren't edited.
+    var pointsFollowTable = false
     let save: (SubsystemTarget) -> Void
     @Environment(\.dismiss) private var dismiss
     /// The Overcome line as typed; the target's checks are read from it.
@@ -61,11 +63,30 @@ struct SubsystemTargetEditor: View {
 
     private var pointsSection: some View {
         Section {
-            Toggle("Needs points", isOn: presence(\.goal, startingAt: 1))
-            if let goal = target.goal {
-                AdjacentStepper(label: "Points needed: \(goal)", value: number(\.goal), range: 1...99)
+            if kind == .chase {
+                if pointsFollowTable {
+                    LabeledContent("Chase Points", value: "The players at the table")
+                } else {
+                    AdjacentStepper(label: "Chase Points: \(target.goal ?? 1)", value: number(\.goal, or: 1),
+                                    range: 1...99)
+                }
+                AdjacentStepper(label: opponentRoundsTitle, value: number(\.opponentRounds, or: 1), range: 1...10)
+            } else {
+                Toggle("Needs points", isOn: presence(\.goal, startingAt: 1))
+                if let goal = target.goal {
+                    AdjacentStepper(label: "Points needed: \(goal)", value: number(\.goal), range: 1...99)
+                }
+            }
+        } footer: {
+            if kind == .chase {
+                Text("The other side's rounds here: how long the NPCs take to get past it.")
             }
         }
+    }
+
+    private var opponentRoundsTitle: String {
+        let rounds = target.opponentRounds ?? 1
+        return "The other side: \(rounds) round\(rounds == 1 ? "" : "s")"
     }
 
     /// Whether the target has an optional number.
@@ -74,9 +95,9 @@ struct SubsystemTargetEditor: View {
                 set: { target[keyPath: path] = $0 ? first : nil })
     }
 
-    /// An optional number the target has.
-    private func number(_ path: WritableKeyPath<SubsystemTarget, Int?>) -> Binding<Int> {
-        Binding(get: { target[keyPath: path] ?? 0 }, set: { target[keyPath: path] = $0 })
+    /// An optional number the target has, read as `missing` when it has none.
+    private func number(_ path: WritableKeyPath<SubsystemTarget, Int?>, or missing: Int = 0) -> Binding<Int> {
+        Binding(get: { target[keyPath: path] ?? missing }, set: { target[keyPath: path] = $0 })
     }
 
     private func commit() {

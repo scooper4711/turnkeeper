@@ -5,6 +5,8 @@ public extension SubsystemPlan {
     /// Replaces the target with the same ID, or adds it at the end. One without a name is named by its place, such
     /// as "Obstacle 2", or the next number no other target's name has.
     mutating func setTarget(_ target: SubsystemTarget) {
+        let count = targets.count
+        defer { keepClockInStep(from: count) }
         var named = target
         let index = targets.firstIndex { $0.id == target.id }
         if named.name.trimmingCharacters(in: .whitespaces).isEmpty {
@@ -25,7 +27,9 @@ public extension SubsystemPlan {
     }
 
     mutating func removeTargets(_ ids: Set<UUID>) {
+        let count = targets.count
         targets.removeAll { ids.contains($0.id) }
+        keepClockInStep(from: count)
     }
 
     /// Changes the total with a role; nothing when the plan has none.

@@ -17,12 +17,15 @@ struct SubsystemTargetsSection: View {
             .onMove { source, destination in
                 editing.change { $0.targets.move(fromOffsets: source, toOffset: destination) }
             }
-            Button("Add \(kind.targetTitle)…", systemImage: "plus") { editedTarget = SubsystemTarget(name: "") }
+            Button("Add \(kind.targetTitle)…", systemImage: "plus") { editedTarget = editing.plan.newTarget }
         } header: {
             Text(kind.targetsTitle)
         } footer: {
             if kind == .victoryPoints {
                 Text("Optional. Each turn's points go to the totals, whichever obstacle it was against.")
+            } else if kind == .chase {
+                Text("In order. GM Core: 6 obstacles for a short chase, 8 for medium, 10 for long. Where the path "
+                    + "splits, add both ways; on the board, skip the one the party doesn't take.")
             }
         }
     }

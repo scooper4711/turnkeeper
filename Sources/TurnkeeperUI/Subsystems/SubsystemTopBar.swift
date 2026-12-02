@@ -115,6 +115,10 @@ private struct SubsystemMenu: View {
             BoardStylePicker()
             ShareWithPlayersButton()
             Divider()
+            if controller.run.plan.chase?.pointsMatchTable == true {
+                Button("Chase Points: Players at the Table (\(controller.run.present.count))",
+                       systemImage: "person.3") { controller.matchChasePointsToTable() }
+            }
             Button("Reset…", systemImage: "arrow.counterclockwise") { isConfirmingReset = true }
             Button("End", systemImage: "flag.checkered") { controller.end() }
         }

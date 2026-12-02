@@ -129,6 +129,12 @@ final class SubsystemController {
         apply(SubsystemAdvancer.setSkipped(id, isSkipped, in: run))
     }
 
+    /// In a chase, every obstacle needs as many Chase Points as there are players at the table.
+    func matchChasePointsToTable() {
+        guard !isBlocked else { return }
+        apply(SubsystemAdvancer.matchChasePointsToTable(in: run))
+    }
+
     /// In a chase, the GM moves the NPC side forward or back.
     func moveOpponent(by steps: Int) {
         guard !isBlocked else { return }

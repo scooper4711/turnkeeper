@@ -1,10 +1,10 @@
 import Foundation
 
-/// GM Core's chases (pp. 186–189): the party earns Chase Points on the obstacle it is at, and moves on when it has
-/// enough. The NPC side moves at a steady pace: at the start of each round when it is pursued (Chase Down), at the
-/// end when it pursues (Run Away), following "the pursued act first". Positions are indexes into the plan's
-/// obstacles; their count means past the last one. Obstacles the GM skips are passed over by both sides, and
-/// distances count only the others (`chaseStep(at:)`).
+/// GM Core's chases (Pathfinder GM Core pp. 192–195, Starfinder GM Core pp. 214–217): the party earns Chase Points
+/// on the obstacle it is at, and moves on when it has enough. The NPC side moves at a steady pace: at the start of
+/// each round when it is pursued (Chase Down), at the end when it pursues (Run Away), following "the pursued act
+/// first". Positions are indexes into the plan's obstacles; their count means past the last one. Obstacles the GM
+/// skips are passed over by both sides, and distances count only the others (`chaseStep(at:)`).
 enum ChaseRules: SubsystemRules {
     /// The rounds the party may spend at one obstacle before the GM is told to let them around it.
     static let roundsBeforeHint = 3
@@ -34,7 +34,8 @@ enum ChaseRules: SubsystemRules {
         overcomeIfReached(&run)
     }
 
-    private static func overcomeIfReached(_ run: inout SubsystemRun) -> [SubsystemNotice] {
+    /// The party's obstacle, when it has enough Chase Points, is overcome and the party moves on.
+    static func overcomeIfReached(_ run: inout SubsystemRun) -> [SubsystemNotice] {
         guard let obstacle = run.currentObstacle,
               run.points(at: .target(obstacle.id)) >= (obstacle.goal ?? 1) else { return [] }
         if !run.resolved.contains(obstacle.id) { run.resolved.append(obstacle.id) }

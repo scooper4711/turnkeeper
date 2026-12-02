@@ -6,7 +6,7 @@ import Testing
 struct SubsystemPlanningTests {
     @Test("This version offers Victory Points")
     func availableKinds() {
-        #expect(SubsystemKind.available == [.victoryPoints])
+        #expect(SubsystemKind.available == [.victoryPoints, .chase])
     }
 
     @Test("A new encounter is named by its type and place, and sorts last")
