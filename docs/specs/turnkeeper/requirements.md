@@ -453,7 +453,7 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 - R10.9 Every change on the board can be undone and redone, and the whole run reset. A closed run resumes as it was,
   and a finished one can be reopened.
 - R10.10 Add Encounter, in a scenario's toolbar, menu and list, offers a fight or a subsystem this version can run,
-  which for now is Victory Points or a chase. A new one is named by its type and its place in the scenario, such as "Victory
+  which for now is Victory Points, a chase or influence. A new one is named by its type and its place in the scenario, such as "Victory
   Points B". One of a type this version can't run says that it needs a newer Turnkeeper, and shows nothing to edit.
 - R10.11 A subsystem's planner has the encounter's name, location and notes; for each difficulty its own plan,
   which can be copied from another; the party that runs it; events at the start or end of a round; what the players
@@ -500,6 +500,19 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 - R10.20 A skipped obstacle, such as the other of two ways around, is passed over by both sides, takes the other side
   no round, isn't counted in how far apart they are and isn't on the player screen. The player screen shows the path
   as a row of steps with both sides on it.
+
+- R10.21 An influence encounter's NPCs follow GM Core's influence stat block: name, level, description, picture,
+  Perception and Will, Discovery and Influence skills (each a line as printed, previewed as the checks read from
+  it), thresholds with what each gives, resistances, weaknesses and biases, and the GM's notes. It starts with 3
+  rounds and warns without a limit.
+- R10.22 A turn Influences an NPC (+2, +1, 0, −1 with it) or Discovers (no points); after a Discover the card says how
+  many things to reveal, or that it was a false lead, and on a success offers the lowest DC not yet known. The GM shows
+  or hides each Influence skill and fact by tapping it. Each NPC's thresholds are announced once reached. The round
+  limit can be changed during any subsystem from its board.
+- R10.23 Any subsystem's card can have a picture: one of its scenario's handouts, chosen or made from a pasted or
+  chosen image and named after the card. The board shows it on the card, the player screen large above it, and
+  followers fetch it as they do a handout's. Exporting an encounter brings its cards' pictures. Deleting a handout a
+  card uses asks first, naming the cards.
 
 ## R11 Painted boards (#152)
 - R11.1 The fight board and the subsystem board can be painted from the user's Rexard packs: carved stone and

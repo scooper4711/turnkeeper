@@ -1,0 +1,18 @@
+import TurnkeeperKit
+import SwiftUI
+
+/// What an influence plan sets beyond its NPCs: the rounds the social event lasts and how long each one is.
+struct InfluenceSections: View {
+    let editing: PlanEditing
+
+    var body: some View {
+        RoundsSection(editing: editing)
+        if editing.plan.roundLimit == nil {
+            Section {
+                Label("An influence encounter ends when its rounds are up. Limit the rounds to say how long the "
+                      + "event lasts.", systemImage: "exclamationmark.triangle")
+                    .foregroundStyle(.orange)
+            }
+        }
+    }
+}

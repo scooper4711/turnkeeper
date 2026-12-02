@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Victory Point encounters: track a subsystem's rounds, each player's turn and the party's points beside your fights
 - The player screen and following devices show a Victory Point encounter's round, who has acted and what you reveal
 - Rules, on a Victory Point encounter's planner and board, shows how to run it and GM Core's rules in full
+- Influence: NPCs with their stat blocks and pictures, Influence and Discover turns, and each NPC's thresholds. The
+  players see what they have discovered, and the NPC's picture large
 - Chases: obstacles with Chase Points, the other side moving on each round, and who caught whom worked out for you.
   Skip the way the party didn't take where the path splits
 - Choose what to export: Export… asks which scenarios, encounters, handouts and parties go in the file

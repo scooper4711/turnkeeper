@@ -41,6 +41,9 @@ private struct SubsystemForm: View {
             if kind == .chase {
                 ChaseSections(editing: editing).id("\(current.id) \(selection.label)")
             }
+            if kind == .influence {
+                InfluenceSections(editing: editing)
+            }
             SubsystemTargetsSection(editing: editing, editedTarget: $editedTarget)
             EventsSection(encounter: current, label: selection.label, editingEvent: $editingEvent)
             PlayersSeeSection(editing: editing)
@@ -50,14 +53,22 @@ private struct SubsystemForm: View {
         .toolbar { ToolbarItem { SubsystemRulesButton(kind: kind) } }
         .runsEncounter(current, selection: $selection)
         .sheet(item: $editedTarget) { target in
-            SubsystemTargetEditor(kind: kind, target: target) { saved in
-                editing.change { $0.setTarget(saved) }
-            }
+            targetEditor(target, in: current.scenarioID, editing: editing)
         }
         .sheet(item: $editingEvent) { event in
             EventEditor(event: event, slots: [], allowedTriggers: [.startOfRound, .endOfRound]) { saved in
                 model.editVariant(encounterID: encounter.id, variantLabel: selection.label) { $0.setEvent(saved) }
             }
+        }
+    }
+
+    /// An NPC's editor follows the influence stat block; other kinds edit an obstacle or a check.
+    @ViewBuilder
+    private func targetEditor(_ target: SubsystemTarget, in scenarioID: UUID, editing: PlanEditing) -> some View {
+        if kind == .influence {
+            NPCEditor(scenarioID: scenarioID, target: target) { saved in editing.change { $0.setTarget(saved) } }
+        } else {
+            SubsystemTargetEditor(kind: kind, target: target) { saved in editing.change { $0.setTarget(saved) } }
         }
     }
 
