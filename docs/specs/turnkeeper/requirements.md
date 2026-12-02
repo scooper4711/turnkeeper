@@ -130,7 +130,8 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   Challenge Points low tier (8–9 … 16–18 CP), high tier (16–18 … 33–42 CP), Easier/Base/Harder, or one
   version. Scenarios can be collapsed in the list; the choice is remembered on each device.
 - R3.4 Each encounter has one variant per scheme label. Each variant has its own creatures, bench and
-  events. A variant can be copied from another one.
+  events. A variant can be copied from another one. Add Creature, Add Custom, Paste (stat blocks from
+  Pluck) and Add Event are one row under a fight's XP budget, wrapping to a second line where it is narrow.
 - R3.5 A slot has a creature, count, template (elite, normal or weak), side, whether it starts on
   the bench, and the conditions and temporary HP its creatures start the fight with.
   Slots, events and party members are removed by swiping right to left, and on the Mac from the context

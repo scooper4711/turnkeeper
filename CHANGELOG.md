@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Shop, or to another device, as a sheet
 
 ### Changed
+- A fight's planner has Add Creature, Add Custom, Paste and Add Event in one row under the XP budget
 - Other devices need this version to keep syncing
 
 ### Fixed
