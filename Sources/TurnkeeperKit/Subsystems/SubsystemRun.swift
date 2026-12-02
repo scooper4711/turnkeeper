@@ -27,8 +27,14 @@ public struct SubsystemRun: Codable, Sendable, Hashable {
     public var opponentRoundsHere = 0
     /// In a chase, the rounds the party has spent at its obstacle.
     public var roundsAtPosition = 0
+    /// In a chase, one side got away by its lead at the end of a round. Only then is the lead judged, so the run
+    /// keeps it; moving either side clears it.
+    public var hasEscapedByLead = false
     /// Round events planned for the encounter.
     public var events: [EncounterEvent] = []
+    /// The end of this round has been done: passes, the kind's end of round and its events. Cleared as the next round
+    /// begins.
+    public var hasEndedRound = false
     /// The GM tried to end the last round the plan allows. Raising the limit lets the run go on.
     public var hasReachedRoundLimit = false
     /// The GM has changed the run on its board, perhaps before Begin: points, who is away or what the players see.
@@ -58,7 +64,9 @@ public extension SubsystemRun {
         opponentPosition = try container.decode(.opponentPosition, or: opponentPosition)
         opponentRoundsHere = try container.decode(.opponentRoundsHere, or: opponentRoundsHere)
         roundsAtPosition = try container.decode(.roundsAtPosition, or: roundsAtPosition)
+        hasEscapedByLead = try container.decode(.hasEscapedByLead, or: hasEscapedByLead)
         events = try container.decode(.events, or: events)
+        hasEndedRound = try container.decode(.hasEndedRound, or: hasEndedRound)
         hasReachedRoundLimit = try container.decode(.hasReachedRoundLimit, or: hasReachedRoundLimit)
         isAdjusted = try container.decode(.isAdjusted, or: isAdjusted)
     }

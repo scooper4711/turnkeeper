@@ -7,6 +7,8 @@ protocol SubsystemRules {
     static func changes(for request: TurnRequest, in run: SubsystemRun) -> [PointDelta]
     /// Anything the kind does once a turn's points are in, such as moving a chase on.
     static func afterTurn(_ run: inout SubsystemRun, _ turn: TurnRecord) -> [SubsystemNotice]
+    /// Anything the kind does once the GM has changed points by hand, such as overcoming a chase obstacle.
+    static func afterAdjust(_ run: inout SubsystemRun, _ place: PointPlace) -> [SubsystemNotice]
     static func startOfRound(_ run: inout SubsystemRun) -> [SubsystemNotice]
     static func endOfRound(_ run: inout SubsystemRun) -> [SubsystemNotice]
     /// How the run has ended, judged by its state alone; nil while it goes on.
@@ -16,6 +18,7 @@ protocol SubsystemRules {
 extension SubsystemRules {
     static func changes(for _: TurnRequest, in _: SubsystemRun) -> [PointDelta] { [] }
     static func afterTurn(_: inout SubsystemRun, _: TurnRecord) -> [SubsystemNotice] { [] }
+    static func afterAdjust(_: inout SubsystemRun, _: PointPlace) -> [SubsystemNotice] { [] }
     static func startOfRound(_: inout SubsystemRun) -> [SubsystemNotice] { [] }
     static func endOfRound(_: inout SubsystemRun) -> [SubsystemNotice] { [] }
     static func ending(of _: SubsystemRun) -> Ending? { nil }
@@ -41,7 +44,8 @@ extension SubsystemKind {
     var rules: any SubsystemRules.Type {
         switch self {
         case .victoryPoints: VictoryPointRules.self
-        case .chase, .influence, .infiltration, .research: NoRules.self
+        case .chase: ChaseRules.self
+        case .influence, .infiltration, .research: NoRules.self
         }
     }
 }

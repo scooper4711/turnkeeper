@@ -2,8 +2,8 @@ import Foundation
 
 extension SubsystemAdvancer {
     /// After every change: thresholds newly met are announced once, those no longer met can be announced again,
-    /// and a run that has just ended says how.
-    static func settle(_ run: inout SubsystemRun, wasEnded: Bool) -> [SubsystemNotice] {
+    /// and a run that has just ended, or now ends another way, says how.
+    static func settle(_ run: inout SubsystemRun, endingBefore: Ending?) -> [SubsystemNotice] {
         var notices: [SubsystemNotice] = []
         for state in thresholdStates(of: run) {
             let isReached = run.reached.contains(state.threshold.id)
@@ -14,7 +14,7 @@ extension SubsystemAdvancer {
                 run.reached.removeAll { $0 == state.threshold.id }
             }
         }
-        if !wasEnded, let ending = run.ending { notices.append(.ended(ending)) }
+        if let ending = run.ending, ending != endingBefore { notices.append(.ended(ending)) }
         return notices
     }
 
