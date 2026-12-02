@@ -44,6 +44,17 @@ public struct Fact: Codable, Sendable, Hashable, Identifiable {
     }
 }
 
+public extension Fact.Kind {
+    /// As the influence stat block heads it: "Resistance", "Weakness" or "Bias".
+    var title: String {
+        switch self {
+        case .resistance: "Resistance"
+        case .weakness: "Weakness"
+        case .bias: "Bias"
+        }
+    }
+}
+
 /// An NPC's influence stat block, beyond its name, level, description and Influence skills.
 public struct NPCDetails: Codable, Sendable, Hashable {
     /// "Perception +9, Will +12".
@@ -102,6 +113,9 @@ public struct SubsystemTarget: Codable, Sendable, Hashable, Identifiable {
     public var goal: Int?
     /// In a chase, the rounds the NPC side takes to clear it; nil is one.
     public var opponentRounds: Int?
+    /// Its picture, such as an NPC's portrait or a chase obstacle's scene: a handout of the scenario, so it syncs,
+    /// exports and reaches the players as handouts do.
+    public var pictureHandoutID: UUID?
     public var npc: NPCDetails?
     public var infiltration: InfiltrationDetails?
 
@@ -164,6 +178,7 @@ public extension SubsystemTarget {
         gmNotes = try container.decode(.gmNotes, or: gmNotes)
         checks = try container.decode(.checks, or: checks)
         opponentRounds = try container.decodeIfPresent(Int.self, forKey: .opponentRounds)
+        pictureHandoutID = try container.decodeIfPresent(UUID.self, forKey: .pictureHandoutID)
         npc = try container.decodeIfPresent(NPCDetails.self, forKey: .npc)
         infiltration = try container.decodeIfPresent(InfiltrationDetails.self, forKey: .infiltration)
     }

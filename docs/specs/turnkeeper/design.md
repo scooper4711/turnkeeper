@@ -437,6 +437,12 @@ Ported from the pf2e system, with tests.
   it, the NPC side spends no round on it, and `chaseStep(at:)` counts only the obstacles not skipped for the
   standing, the lead, the endings and the player screen's path, which leaves skipped ones out. The app supports the
   GM rather than playing the scenario: a quarry that reaches the end shows the end sheet, and Keep Going plays on.
+- **Influence.** `InfluenceRules`: Influence gives the chosen NPC +2, +1, 0 or −1 (`.target(npc)`); Discover
+  changes no points but is logged, so the player has acted. `discoveries(for:)` (2, 1, 0, and 1 false on a critical
+  failure, `isFalseLead`) and `bestUndiscoveredCheck` (the lowest DC not yet revealed) give the GM what to reveal; the
+  GM reveals it. Thresholds are each NPC's own; only the round limit ends it. The player screen lists every NPC, with
+  only the Influence skills and facts revealed. Any target can have a picture (`pictureHandoutID`): a handout of the
+  scenario, which already syncs, exports and reaches the players.
 - **Overcome lines.** `CheckOptionParser` splits a printed line at each "DC <number>": the skills run to the first
   " to " or " (", without "check" or "save", and the rest is the note. A line without a DC is one option. A line
   with skills before its first DC ("Thievery DC 20, Athletics (DC 15) to climb") is split at commas and semicolons
