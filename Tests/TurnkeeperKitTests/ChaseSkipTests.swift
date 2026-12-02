@@ -85,4 +85,25 @@ struct ChaseSkipTests {
         let fromOlder = try JSONDecoder().decode(SubsystemRun.self, from: JSONSerialization.data(withJSONObject: older))
         #expect(fromOlder.skipped.isEmpty)
     }
+
+    @Test("Moving the NPC side back passes over skipped obstacles toward the start")
+    func opponentBack() {
+        let middle = skip(1, in: chaseRun(.chaseDown, party: 0, opponent: 2, escapeLead: 0)).run
+        #expect(SubsystemAdvancer.moveOpponent(by: -1, in: middle).run.opponentPosition == 0)
+        let first = skip(0, in: chaseRun(.runAway, party: 3, opponent: 1)).run
+        #expect(SubsystemAdvancer.moveOpponent(by: -1, in: first).run.opponentPosition == -1)
+        let last = skip(3, in: chaseRun(.chaseDown, party: 0, opponent: 4, escapeLead: 0)).run
+        #expect(SubsystemAdvancer.moveOpponent(by: -1, in: last).run.opponentPosition == 2)
+    }
+
+    @Test("Before Begin, skipping or moving the party shows the players nothing")
+    func hiddenBeforeBegin() {
+        let start = chaseRun(.beatTheClock, opponent: 0)
+        var unbegun = start
+        unbegun.round = 0
+        #expect(skip(0, in: unbegun).run.revealed.isEmpty)
+        #expect(SubsystemAdvancer.moveParty(to: 2, in: unbegun).run.revealed.isEmpty)
+        let begun = SubsystemAdvancer.begin(skip(0, in: unbegun).run).run
+        #expect(begun.revealed == [begun.plan.targets[1].id])
+    }
 }

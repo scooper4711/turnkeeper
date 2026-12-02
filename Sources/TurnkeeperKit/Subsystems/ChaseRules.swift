@@ -112,13 +112,18 @@ enum ChaseRules: SubsystemRules {
     private static func place(partyAt position: Int, in run: inout SubsystemRun) {
         run.partyPosition = run.unskipped(from: min(max(position, 0), run.plan.targets.count))
         run.roundsAtPosition = 0
-        if let obstacle = run.currentObstacle { reveal(obstacle.id, in: &run) }
+        // Before Begin the players see nothing; Begin shows the party's obstacle.
+        if run.hasStarted, let obstacle = run.currentObstacle { reveal(obstacle.id, in: &run) }
     }
 
     /// Moves the NPC side by a number of obstacles, never past the last (Run Away's pursuers may start before the
     /// first), and starts its count of rounds again.
     static func moveOpponent(by steps: Int, in run: inout SubsystemRun) {
-        place(opponentAt: run.opponentPosition + steps, in: &run)
+        if steps < 0 {
+            place(opponentBackAt: run.opponentPosition + steps, in: &run)
+        } else {
+            place(opponentAt: run.opponentPosition + steps, in: &run)
+        }
         run.hasEscapedByLead = false
     }
 
@@ -128,6 +133,16 @@ enum ChaseRules: SubsystemRules {
         if run.opponentRoundsHere >= roundsNeeded(at: run.opponentPosition, in: run) {
             place(opponentAt: run.opponentPosition + 1, in: &run)
         }
+    }
+
+    /// Going back, a skipped obstacle is passed over toward the start; off the front is one before the first.
+    private static func place(opponentBackAt position: Int, in run: inout SubsystemRun) {
+        var position = min(position, run.plan.targets.count)
+        while run.plan.targets.indices.contains(position), run.isSkipped(run.plan.targets[position]) {
+            position -= 1
+        }
+        run.opponentPosition = position
+        run.opponentRoundsHere = 0
     }
 
     private static func place(opponentAt position: Int, in run: inout SubsystemRun) {
