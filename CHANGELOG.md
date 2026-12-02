@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Painted boards: carved stone and parchment for Pathfinder, a starship console for Starfinder. Style, in the board's
+  menu, switches back to Flat
 - Victory Point encounters: track a subsystem's rounds, each player's turn and the party's points beside your fights
 - The player screen and following devices show a Victory Point encounter's round, who has acted and what you reveal
 - Rules, on a Victory Point encounter's planner and board, shows how to run it and GM Core's rules in full

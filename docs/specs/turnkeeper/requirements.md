@@ -478,3 +478,15 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   run it, what Turnkeeper decides where the rules leave it open, then GM Core's section in full, with its tables and
   sidebars and the book and pages it is from. It is always in the board's bar, as an icon where the bar is compact.
   Opening it changes nothing in the run, and none of it goes to the player screen or to followers.
+
+## R11 Painted boards (#152)
+- R11.1 The fight board, the subsystem board and the player screen can be painted from the user's Rexard packs: carved
+  stone and parchment for Pathfinder, a starship console for Starfinder (tabletop-kit's painted skins). The planner is
+  not painted.
+- R11.2 Style, Painted or Flat, is in the board's menu and kept on each device; Painted is the default. Without the
+  art a game's boards are Flat and the choice isn't offered.
+- R11.3 A combatant's strip is colored by side: enemies red, PCs blue, allies green, hazards gray. Whoever is up has a
+  brighter strip with a gold frame in Pathfinder, and a filled hexagon in Starfinder, where names are in the battle
+  card's type.
+- R11.4 Chosen Flat, battle cards are drawn without the Rexard art.
+- R11.5 Painting changes no size, text or identifier, and every text on paint is readable (4.5 to 1).

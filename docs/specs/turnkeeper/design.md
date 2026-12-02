@@ -468,6 +468,17 @@ Ported from the pf2e system, with tests.
   writes format 2 only when the file holds a subsystem
   encounter (`format(for:)`), and 1 otherwise, so older versions still open other files.
 
+
+## Painted boards (R11)
+- `Skins/BoardSkin.swift` holds Turnkeeper's catalog: the kit's Parchment and Starship tables with its own `strip` and
+  `stripCurrent` faces, the result buttons' icons as extra pieces, and `boardSkin(for:)`, which sets `\.skin`, the
+  board theme's ink and the card art from the style in user defaults (`boardStyle`).
+- A strip's tint comes from its magnet through `Skin.stripTint`, and its ink from the face for that tint, so text and
+  symbols agree with the paint. `StripShape` repeats the kit's plate geometry for the template border and the lifted
+  preview; `plateInset` pads content clear of a hexagon's points.
+- `scripts/import-bestiary.sh` copies the skins' art with the kit's `SkinArtImport` and `skin-pieces.json` into
+  `Generated/SkinArt`. CI reads the packs from the `Artwork` submodule.
+
 ## Testing on devices
 - `scripts/run-ipad-uitests.sh` runs the UI tests on an iPad, or with `DEVICE_KIND=iPhone` on an iPhone
   (`make iphone-uitest`). `TestDevice.isPhone` and the `XCUIApplication` helpers in `ios/UITests/DeviceSupport.swift`
