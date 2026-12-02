@@ -18,7 +18,8 @@ jobs:
     # The Mac mini runs our own builds; pull requests from forks stay on GitHub's machines, since this is a public
     # repository and a self-hosted runner would run a stranger's code on the mini.
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'macos-26' || 'mac-mini' }}
-    timeout-minutes: 30
+    # The unit tests take about 7 minutes and the iPad UI tests about 23, so 30 left no room (Stephen, 2026-12-02).
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
