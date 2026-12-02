@@ -421,9 +421,11 @@ Ported from the pf2e system, with tests.
   the obstacle's goal (none counts as 1) marks it resolved, moves the party on and reveals the next; extra points
   stay behind. The NPC side moves one obstacle after spending that obstacle's `opponentRounds` there: at the start
   of each round when it is pursued (Chase Down, round 1 included), at the end when it pursues (Run Away), following
-  "the pursued act first". `ending(of:)` judges caught and escaped by the positions; a lead of `escapeLead` is
-  judged only at the end of a round, so `endOfRound` announces it, and the advancer then adds no second `.ended`.
-  Three rounds at one obstacle give a `.hint`. `SubsystemAdvancer.moveParty(to:in:)` and `moveOpponent(by:in:)` are
+  "the pursued act first", never past the last obstacle. `ending(of:)` judges caught and escaped by the positions,
+  and by `hasEscapedByLead`: a lead of `escapeLead` is judged only at the end of a round, so `endOfRound` stores it
+  and the GM's moves of either side clear it. A run that the end of a round has just ended stays in that round.
+  Points the GM adds by hand overcome an obstacle as a turn does (`SubsystemRules.afterAdjust`). Three rounds at one
+  obstacle give a `.hint`. `SubsystemAdvancer.moveParty(to:in:)` and `moveOpponent(by:in:)` are
   the GM's moves; `playerScreen.path` shows where both sides are.
 - **Overcome lines.** `CheckOptionParser` splits a printed line at each "DC <number>": the skills run to the first
   " to " or " (", without "check" or "save", and the rest is the note. A line without a DC is one option. A line

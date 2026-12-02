@@ -25,6 +25,15 @@ enum ChaseRules: SubsystemRules {
 
     /// An obstacle with enough points is overcome, and the party moves to the next. Extra points aren't carried.
     static func afterTurn(_ run: inout SubsystemRun, _: TurnRecord) -> [SubsystemNotice] {
+        overcomeIfReached(&run)
+    }
+
+    /// Points the GM adds by hand overcome the obstacle the same way.
+    static func afterAdjust(_ run: inout SubsystemRun, _: PointPlace) -> [SubsystemNotice] {
+        overcomeIfReached(&run)
+    }
+
+    private static func overcomeIfReached(_ run: inout SubsystemRun) -> [SubsystemNotice] {
         guard let obstacle = run.currentObstacle,
               run.points(at: .target(obstacle.id)) >= (obstacle.goal ?? 1) else { return [] }
         if !run.resolved.contains(obstacle.id) { run.resolved.append(obstacle.id) }
@@ -50,12 +59,12 @@ enum ChaseRules: SubsystemRules {
                 text: "GM Core suggests letting them find another way around."))
         }
         if run.plan.chase?.style == .runAway { stepOpponent(in: &run) }
-        if run.ending == nil, let lead = leadEnding(of: run) { notices.append(.ended(lead)) }
+        run.hasEscapedByLead = false
+        run.hasEscapedByLead = run.ending == nil && hasLead(in: run)
         return notices
     }
 
-    /// Who got away or was caught, judged by the positions alone. A lead that ends the chase is judged only at the
-    /// end of a round, by `endOfRound`.
+    /// Who got away or was caught, by the positions, or by a lead that `endOfRound` found.
     static func ending(of run: SubsystemRun) -> Ending? {
         guard let settings = run.plan.chase else { return nil }
         let end = run.plan.targets.count
@@ -69,7 +78,7 @@ enum ChaseRules: SubsystemRules {
         case .beatTheClock:
             if run.partyPosition >= end { return .escaped }
         }
-        return nil
+        return run.hasEscapedByLead ? .escaped : nil
     }
 
     // MARK: Moving
@@ -78,21 +87,28 @@ enum ChaseRules: SubsystemRules {
     static func moveParty(to position: Int, in run: inout SubsystemRun) {
         run.partyPosition = min(max(position, 0), run.plan.targets.count)
         run.roundsAtPosition = 0
+        run.hasEscapedByLead = false
         if let obstacle = run.currentObstacle { reveal(obstacle.id, in: &run) }
     }
 
-    /// Moves the NPC side by a number of obstacles, and starts its count of rounds again.
+    /// Moves the NPC side by a number of obstacles, never past the last (Run Away's pursuers may start before the
+    /// first), and starts its count of rounds again.
     static func moveOpponent(by steps: Int, in run: inout SubsystemRun) {
-        run.opponentPosition += steps
-        run.opponentRoundsHere = 0
+        place(opponentAt: run.opponentPosition + steps, in: &run)
+        run.hasEscapedByLead = false
     }
 
     /// One round of the NPC side's pace: it moves on once it has spent its obstacle's rounds there.
     private static func stepOpponent(in run: inout SubsystemRun) {
         run.opponentRoundsHere += 1
         if run.opponentRoundsHere >= roundsNeeded(at: run.opponentPosition, in: run) {
-            moveOpponent(by: 1, in: &run)
+            place(opponentAt: run.opponentPosition + 1, in: &run)
         }
+    }
+
+    private static func place(opponentAt position: Int, in run: inout SubsystemRun) {
+        run.opponentPosition = min(position, run.plan.targets.count)
+        run.opponentRoundsHere = 0
     }
 
     /// An obstacle's rounds for the NPC side; 1 before the first obstacle, past the last, or when not set.
@@ -105,13 +121,13 @@ enum ChaseRules: SubsystemRules {
         if !run.revealed.contains(id) { run.revealed.append(id) }
     }
 
-    /// The side that is ahead by the plan's lead gets away; nil when the rule is off or no one leads that far.
-    private static func leadEnding(of run: SubsystemRun) -> Ending? {
-        guard let settings = run.plan.chase, settings.escapeLead > 0 else { return nil }
+    /// Whether the side being chased leads by the plan's lead or more; never when the rule is off.
+    private static func hasLead(in run: SubsystemRun) -> Bool {
+        guard let settings = run.plan.chase, settings.escapeLead > 0 else { return false }
         switch settings.style {
-        case .chaseDown: return run.opponentPosition - run.partyPosition >= settings.escapeLead ? .escaped : nil
-        case .runAway: return run.partyPosition - run.opponentPosition >= settings.escapeLead ? .escaped : nil
-        case .beatTheClock: return nil
+        case .chaseDown: return run.opponentPosition - run.partyPosition >= settings.escapeLead
+        case .runAway: return run.partyPosition - run.opponentPosition >= settings.escapeLead
+        case .beatTheClock: return false
         }
     }
 

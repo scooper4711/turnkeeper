@@ -22,8 +22,11 @@ public enum SubsystemAdvancer {
     public static func nextRound(_ run: SubsystemRun, passingFor: [UUID] = []) -> SubsystemAdvance {
         guard !run.isOutOfRounds else { return SubsystemAdvance(run: run, notices: []) }
         return changing(run) { run in
+            let wasEnded = run.ending != nil
             var notices = passingFor.flatMap { recordTurn(TurnRequest(.pass, by: $0), in: &run) }
             notices += run.plan.kind.rules.endOfRound(&run) + events(.endOfRound, in: run)
+            // A run that this round's end has just ended stays in it; after Keep Going, rounds go on.
+            if !wasEnded, run.ending != nil { return notices }
             if let limit = run.plan.roundLimit, run.round >= limit {
                 run.hasReachedRoundLimit = true
                 return notices
@@ -38,7 +41,7 @@ public enum SubsystemAdvancer {
     public static func adjust(_ place: PointPlace, by amount: Int, in run: SubsystemRun) -> SubsystemAdvance {
         changing(run) { run in
             run.add(amount, at: place)
-            return []
+            return run.plan.kind.rules.afterAdjust(&run, place)
         }
     }
 
@@ -64,9 +67,7 @@ public enum SubsystemAdvancer {
         var run = run
         let wasEnded = run.ending != nil
         var notices = change(&run)
-        // A kind's rules may announce an ending themselves, such as a chase's lead at the end of a round.
-        let isAnnounced = notices.contains { if case .ended = $0.kind { true } else { false } }
-        notices += settle(&run, wasEnded: wasEnded || isAnnounced)
+        notices += settle(&run, wasEnded: wasEnded)
         return SubsystemAdvance(run: run, notices: notices)
     }
 
