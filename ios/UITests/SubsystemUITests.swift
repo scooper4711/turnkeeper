@@ -133,7 +133,7 @@ final class SubsystemUITests: XCTestCase {
     }
 
     /// A chase: the first obstacle overcome in two taps opens the second, Pass takes a point, an early round end
-    /// offers to pass for those left, and the GM can move the party.
+    /// offers to pass for those left, and the GM can move the party and skip an obstacle.
     func testChase() {
         launch("chase")
         tap(app.buttons["outcome.Crowded Pier.criticalSuccess"])
@@ -154,6 +154,10 @@ final class SubsystemUITests: XCTestCase {
         tap(app.buttons["chase.menu.Rope Bridge"])
         tap(app.buttons["Move the Party Here"])
         XCTAssertTrue(app.buttons["outcome.Rope Bridge.success"].waitForExistence(timeout: 5))
+
+        // The other of two ways around: skipped, the party goes on to the next.
+        tap(app.buttons["chase.skip.Rope Bridge"])
+        XCTAssertTrue(app.buttons["outcome.Tar Pots.success"].waitForExistence(timeout: 5))
     }
 
     /// The rules open over the board and close without changing the run.
