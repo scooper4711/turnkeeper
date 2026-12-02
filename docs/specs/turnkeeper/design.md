@@ -423,7 +423,9 @@ Ported from the pf2e system, with tests.
   of each round when it is pursued (Chase Down, round 1 included), at the end when it pursues (Run Away), following
   "the pursued act first", never past the last obstacle. `ending(of:)` judges caught and escaped by the positions,
   and by `hasEscapedByLead`: a lead of `escapeLead` is judged only at the end of a round, so `endOfRound` stores it
-  and the GM's moves of either side clear it. A run that the end of a round has just ended stays in that round.
+  and only the GM's moves of either side clear it. A run that the end of a round has just ended stays in that round;
+  `hasEndedRound` keeps that round's end (passes, the kind's end of round, its events) from running again when the
+  GM goes on, after Keep Going or a raised round limit. An ending that turns into another is announced again.
   Points the GM adds by hand overcome an obstacle as a turn does (`SubsystemRules.afterAdjust`). Three rounds at one
   obstacle give a `.hint`. `SubsystemAdvancer.moveParty(to:in:)` and `moveOpponent(by:in:)` are
   the GM's moves; `playerScreen.path` shows where both sides are.

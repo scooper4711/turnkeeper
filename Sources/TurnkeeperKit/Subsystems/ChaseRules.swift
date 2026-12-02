@@ -37,7 +37,7 @@ enum ChaseRules: SubsystemRules {
         guard let obstacle = run.currentObstacle,
               run.points(at: .target(obstacle.id)) >= (obstacle.goal ?? 1) else { return [] }
         if !run.resolved.contains(obstacle.id) { run.resolved.append(obstacle.id) }
-        moveParty(to: run.partyPosition + 1, in: &run)
+        place(partyAt: run.partyPosition + 1, in: &run)
         return [SubsystemNotice(kind: .overcome, title: "\(obstacle.name) overcome", text: arrivalText(in: run))]
     }
 
@@ -83,11 +83,16 @@ enum ChaseRules: SubsystemRules {
 
     // MARK: Moving
 
-    /// Puts the party at an obstacle, shows it to the players, and starts its count of rounds again.
+    /// The GM puts the party at an obstacle, which undoes an escape by lead.
     static func moveParty(to position: Int, in run: inout SubsystemRun) {
+        place(partyAt: position, in: &run)
+        run.hasEscapedByLead = false
+    }
+
+    /// Puts the party at an obstacle, shows it to the players, and starts its count of rounds again.
+    private static func place(partyAt position: Int, in run: inout SubsystemRun) {
         run.partyPosition = min(max(position, 0), run.plan.targets.count)
         run.roundsAtPosition = 0
-        run.hasEscapedByLead = false
         if let obstacle = run.currentObstacle { reveal(obstacle.id, in: &run) }
     }
 

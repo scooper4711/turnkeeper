@@ -53,4 +53,51 @@ struct ChaseEndingTests {
         let fleeing = chaseRun(.runAway, party: 3, opponent: -1, escapeLead: 0)
         #expect(endings(SubsystemAdvancer.nextRound(fleeing).notices).isEmpty)
     }
+
+    @Test("After Keep Going, the party's own progress keeps an escape by lead")
+    func progressKeepsLead() {
+        let escaped = SubsystemAdvancer.nextRound(chaseRun(.runAway, party: 2, opponent: -1, escapeLead: 2)).run
+        #expect(escaped.ending == .escaped && escaped.round == 1)
+        let next = SubsystemAdvancer.nextRound(escaped).run
+        let onward = [TurnAction.check(.criticalSuccess), .check(.success)].reduce(next) { chaseTurn($1, in: $0).run }
+        #expect(onward.partyPosition == 3 && onward.ending == .escaped)
+        let after = SubsystemAdvancer.nextRound(onward)
+        #expect(endings(after.notices).isEmpty && after.run.round == 3 && after.run.ending == .escaped)
+    }
+
+    @Test("A round's end is done once: Keep Going doesn't repeat the step, the count or the events")
+    func roundEndsOnce() {
+        var start = chaseRun(.runAway, party: 2, opponent: -1, escapeLead: 2)
+        start.events = [EncounterEvent(label: "Bells", trigger: .endOfRound, occurrence: .everyRound)]
+        let escaped = SubsystemAdvancer.nextRound(start)
+        #expect(escaped.run.opponentPosition == 0 && escaped.run.roundsAtPosition == 1)
+        #expect(escaped.notices.map(\.title).filter { $0 == "Bells" }.count == 1)
+        let next = SubsystemAdvancer.nextRound(escaped.run)
+        #expect(next.run.round == 2 && next.run.opponentPosition == 0 && next.run.roundsAtPosition == 1)
+        #expect(!next.notices.map(\.title).contains("Bells"))
+        #expect(SubsystemAdvancer.nextRound(next.run).run.roundsAtPosition == 2)
+    }
+
+    @Test("Raising the limit goes straight on to the next round")
+    func raisedLimit() {
+        var start = chaseRun(.beatTheClock, opponent: 0)
+        start.plan.roundLimit = 1
+        var out = SubsystemAdvancer.nextRound(start).run
+        #expect(out.isOutOfRounds && out.roundsAtPosition == 1)
+        out.plan.roundLimit = 2
+        let next = SubsystemAdvancer.nextRound(out).run
+        #expect(next.round == 2 && next.roundsAtPosition == 1)
+    }
+
+    @Test("An ending that turns into another is told again")
+    func changedEnding() {
+        var escaped = chaseRun(.chaseDown, party: 1, opponent: 2)
+        escaped.hasEscapedByLead = true
+        let caught = [TurnAction.check(.criticalSuccess), .check(.success)].reduce(
+            SubsystemAdvance(run: escaped, notices: [])) { advance, action in
+            let next = chaseTurn(action, in: advance.run)
+            return SubsystemAdvance(run: next.run, notices: advance.notices + next.notices)
+        }
+        #expect(endings(caught.notices) == [.caught])
+    }
 }
