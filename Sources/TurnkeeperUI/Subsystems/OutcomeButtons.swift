@@ -18,7 +18,7 @@ struct OutcomeButtons: View {
             ForEach(DegreeOfSuccess.allCases, id: \.self) { degree in
                 button(degree.title, icon: degree.icon, action: .check(degree), key: degree.rawValue)
                     // Flat, filled: a bordered button's pale tint read as disabled beside No Check's gray.
-                    .skinButton(.tinted(degree.hex)) { $0.buttonStyle(.borderedProminent).tint(degree.tint) }
+                    .skinButton(.tinted(degree.hex)) { $0.buttonStyle(.borderedProminent).tint(degree.hex.color) }
             }
             ForEach([1, 2], id: \.self) { points in
                 button("No Check", icon: .noCheck, action: .automatic(points: points), key: "automatic\(points)")
@@ -62,6 +62,7 @@ extension DegreeOfSuccess {
 }
 
 private extension DegreeOfSuccess {
+    /// Each degree's color, in which white text reads at 5 to 1 or more, painted and flat.
     var hex: HexColor {
         switch self {
         case .criticalSuccess: 0x1F7D36
@@ -77,15 +78,6 @@ private extension DegreeOfSuccess {
         case .success: .success
         case .failure: .failure
         case .criticalFailure: .criticalFailure
-        }
-    }
-
-    var tint: Color {
-        switch self {
-        case .criticalSuccess: .green
-        case .success: .teal
-        case .failure: .orange
-        case .criticalFailure: .red
         }
     }
 }
