@@ -17,10 +17,12 @@ struct EncounterAddBar: View {
                 add(Button("Add Creature…", systemImage: "plus") { isBrowsing = true })
                 add(Button("Add Custom…", systemImage: "person.badge.plus") { isAddingCustom = true })
                     .accessibilityLabel("Add Custom Creature…")
-                // The system's own button, left as it is: iOS checks how it is drawn before it hands it the clipboard.
+                // The system's own button keeps its own style.
                 PasteButton(supportedContentTypes: StatBlockPasteboard.acceptedTypes) { providers in
                     model.importStatBlocks(from: providers, encounterID: encounterID, currentLabel: label)
                 }
+                .labelStyle(.titleAndIcon)
+                .font(.callout)
                 .accessibilityIdentifier("encounter.pasteStatBlocks")
                 add(addEvent)
             }
