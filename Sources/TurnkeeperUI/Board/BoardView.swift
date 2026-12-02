@@ -112,20 +112,28 @@ private struct BoardContent: View {
     }
 }
 
-/// The board's surface: parchment-brown for Pathfinder, a dark console for Starfinder.
+/// The board's surface. Painted, Starfinder's is deep space with stars, and Pathfinder's the skin's background; Flat, a
+/// plain brown or a plain dark console.
 struct PadBackground: View {
     @Environment(\.boardTheme) private var theme
+    @Environment(\.skin) private var skin
 
     var body: some View {
-        SkinBackground {
-            if theme.isDark {
+        Group {
+            if skin.id == .starship {
+                // The stars are the evocative part, so they are Painted's; the skin's own smudged art is for panels.
                 Starfield()
             } else {
-                LinearGradient(colors: [Color(hex: 0x3B2A1E), Color(hex: 0x2B1F17)], startPoint: .top,
-                               endPoint: .bottom)
+                SkinBackground { flat }
             }
         }
         .ignoresSafeArea()
+    }
+
+    private var flat: some View {
+        LinearGradient(colors: theme.isDark ? [Color(hex: 0x0E1822), Color(hex: 0x050B12)]
+                       : [Color(hex: 0x3B2A1E), Color(hex: 0x2B1F17)],
+                       startPoint: .top, endPoint: .bottom)
     }
 }
 
