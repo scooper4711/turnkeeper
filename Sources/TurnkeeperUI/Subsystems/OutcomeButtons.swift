@@ -18,7 +18,10 @@ struct OutcomeButtons: View {
             ForEach(DegreeOfSuccess.allCases, id: \.self) { degree in
                 button(degree.title, icon: degree.icon, action: .check(degree), key: degree.rawValue)
                     // Flat, filled: a bordered button's pale tint read as disabled beside No Check's gray.
-                    .skinButton(.tinted(degree.hex)) { $0.buttonStyle(.borderedProminent).tint(degree.hex.color) }
+                    .skinButton(.tinted(degree.hex)) {
+                        // White: the board's ink would otherwise reach the label.
+                        $0.buttonStyle(.borderedProminent).tint(degree.hex.color).foregroundStyle(.white)
+                    }
             }
             ForEach([1, 2], id: \.self) { points in
                 button("No Check", icon: .noCheck, action: .automatic(points: points), key: "automatic\(points)")
