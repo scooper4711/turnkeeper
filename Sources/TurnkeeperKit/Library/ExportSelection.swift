@@ -119,15 +119,20 @@ public struct ExportSelection: Sendable, Equatable, Identifiable {
 
 public extension Library {
     /// The part of the library a selection names, for a file: the campaign, the checked scenarios, encounters,
-    /// handouts and parties, and what those use (the encounters' custom creatures, their pasted art and the notes
-    /// on their creatures, and the portraits of the parties' characters). Deleted records and fights stay out.
+    /// handouts and parties, and what those use (the encounters' custom creatures, their pasted art, the notes on
+    /// their creatures and their subsystem cards' pictures, and the portraits of the parties' characters). Deleted
+    /// records and fights stay out.
     func exporting(_ selection: ExportSelection) -> Library {
         var subset = Library()
         subset.campaigns = campaigns.filter { $0.id == selection.campaignID && !$0.isDeleted }
         subset.parties = parties.filter { selection.partyIDs.contains($0.id) && !$0.isDeleted }
         subset.scenarios = scenarios.filter { selection.scenarioIDs.contains($0.id) && !$0.isDeleted }
         subset.encounters = encounters.filter { selection.encounterIDs.contains($0.id) && !$0.isDeleted }
-        subset.handouts = handouts.filter { selection.handoutIDs.contains($0.id) && !$0.isDeleted }
+        // The pictures of the encounters' subsystem cards are handouts, and come with them.
+        let pictures = Set(subset.encounters.flatMap(\.pictureHandoutIDs))
+        subset.handouts = handouts.filter {
+            (selection.handoutIDs.contains($0.id) || pictures.contains($0.id)) && !$0.isDeleted
+        }
         let creatures = Dictionary(grouping: subset.encounters, by: \.scenarioID).mapValues(Self.creatureKeys(in:))
         subset.creatureNotes = creatureNotes.filter { note in
             !note.isDeleted && creatures[note.scenarioID]?.contains(note.subject) == true
