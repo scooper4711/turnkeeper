@@ -13,7 +13,8 @@ public extension SubsystemKind {
     var help: SubsystemHelp {
         switch self {
         case .victoryPoints: .victoryPoints
-        case .chase, .influence, .infiltration, .research: SubsystemHelp(steps: [], decisions: [])
+        case .chase: .chase
+        case .influence, .infiltration, .research: SubsystemHelp(steps: [], decisions: [])
         }
     }
 }
@@ -48,6 +49,39 @@ private extension SubsystemHelp {
             "The results start as the book's defaults and can be changed in the planner. The opposition starts with "
                 + "none, so its points come from what you set there or from − and +.",
             "When the encounter ends, you choose whether to end it or keep going."
+        ]
+    )
+
+    static let chase = SubsystemHelp(
+        steps: [
+            "Build the obstacles first. Typically half need 1 Chase Point fewer than the number of party members and "
+                + "half need 2 fewer, with at least 1. Give each a couple of different ways past it.",
+            "Decide how far ahead the pursued begin and the NPCs' pace. One obstacle per round is a good rule of "
+                + "thumb, slower against obstacles that need more Chase Points.",
+            "Chase Down: start the quarry one obstacle ahead. Run Away: start the PCs one ahead of their foes. Beat "
+                + "the Clock: about as many rounds as obstacles.",
+            "Each round, the pursued act first, then the pursuers. Each PC must act on their turn; one who passes or "
+                + "can't act costs the group 1 Chase Point.",
+            "A critical success gains 2 Chase Points, a success 1, and a critical failure loses 1. Help without a "
+                + "check typically gains 1, or 2 when it is extremely helpful.",
+            "With enough Chase Points the group moves on. Extra points don't carry over, but anyone who hasn't acted "
+                + "can act against the next obstacle.",
+            "Tell the players the DCs of the default options, and describe how each side pulls ahead or closes the "
+                + "gap.",
+            "The chase ends when the pursuers reach the pursued's obstacle, when the pursued reach their escape, or "
+                + "when they are a number of obstacles ahead (typically three) at the end of a round.",
+            "After 3 rounds of the PCs struggling with an obstacle, consider saying they found another way around."
+        ],
+        decisions: [
+            "The other side moves on by itself at the pace each obstacle sets: as a round starts when it is pursued, "
+                + "as it ends when it pursues. − and + move it by hand.",
+            "Chase Points never fall below 0, as the book says.",
+            "A lead ends the chase only at the end of a round, and the planner can turn that off.",
+            "Where the path splits, plan both obstacles and skip the one the party doesn't take on the board. Both "
+                + "sides pass over a skipped obstacle, and it doesn't count in how far apart they are.",
+            "Chase Points can follow the players at the table, as some scenarios ask.",
+            "When the chase ends, you choose whether to end it or keep going, such as while the party catches up "
+                + "after the quarry got away."
         ]
     )
 }
