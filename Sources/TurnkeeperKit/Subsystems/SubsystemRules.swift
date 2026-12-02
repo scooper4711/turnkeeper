@@ -41,7 +41,8 @@ extension SubsystemKind {
     var rules: any SubsystemRules.Type {
         switch self {
         case .victoryPoints: VictoryPointRules.self
-        case .chase, .influence, .infiltration, .research: NoRules.self
+        case .chase: ChaseRules.self
+        case .influence, .infiltration, .research: NoRules.self
         }
     }
 }

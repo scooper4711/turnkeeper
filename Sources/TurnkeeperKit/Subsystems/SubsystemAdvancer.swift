@@ -59,12 +59,14 @@ public enum SubsystemAdvancer {
     // MARK: Shared steps
 
     /// Applies a change, then announces the thresholds it reached and, when the run has just ended, the ending.
-    private static func changing(_ run: SubsystemRun,
-                                 _ change: (inout SubsystemRun) -> [SubsystemNotice]) -> SubsystemAdvance {
+    static func changing(_ run: SubsystemRun,
+                         _ change: (inout SubsystemRun) -> [SubsystemNotice]) -> SubsystemAdvance {
         var run = run
         let wasEnded = run.ending != nil
         var notices = change(&run)
-        notices += settle(&run, wasEnded: wasEnded)
+        // A kind's rules may announce an ending themselves, such as a chase's lead at the end of a round.
+        let isAnnounced = notices.contains { if case .ended = $0.kind { true } else { false } }
+        notices += settle(&run, wasEnded: wasEnded || isAnnounced)
         return SubsystemAdvance(run: run, notices: notices)
     }
 

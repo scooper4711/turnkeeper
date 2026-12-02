@@ -72,7 +72,15 @@ public extension SubsystemRun {
                       gauge: gauge(for: track).map(Self.withoutMarks))
             },
             items: plan.targets.filter { revealed.contains($0.id) }.map(playerItem),
-            path: nil)
+            path: chasePath)
+    }
+
+    /// Where each side is in a chase; the NPC side only when there is one.
+    private var chasePath: PlayerScreenSubsystem.Path? {
+        guard let chase = plan.chase, plan.kind == .chase else { return nil }
+        return PlayerScreenSubsystem.Path(
+            length: plan.targets.count, party: partyPosition,
+            opponent: chase.style == .beatTheClock ? nil : opponentPosition, opponentName: chase.opponentName)
     }
 
     private func playerItem(_ target: SubsystemTarget) -> PlayerScreenSubsystem.Item {
@@ -80,6 +88,7 @@ public extension SubsystemRun {
             id: target.id, name: target.name, label: target.level.map { "Level \($0)" } ?? "", text: target.text,
             lines: shownChecks(of: target).map(playerLine),
             gauge: plan.showsPointsToPlayers ? gauge(for: target).map(Self.withoutMarks) : nil,
+            isCurrent: plan.kind == .chase && currentObstacle?.id == target.id,
             isDone: resolved.contains(target.id))
     }
 
