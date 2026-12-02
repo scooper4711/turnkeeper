@@ -10,6 +10,8 @@ struct TargetCard: View {
     let number: Int
     /// In a chase, the party's obstacle has a Pass button too.
     var showsPass = false
+    /// In a chase, the markers of the sides at this obstacle, in the header.
+    var markers = AnyView(EmptyView())
     @Environment(\.boardTheme) private var theme
 
     var body: some View {
@@ -36,6 +38,15 @@ struct TargetCard: View {
                 Text(subtitle).font(.caption).foregroundStyle(theme.secondaryInk)
             }
             Spacer()
+            markers
+            if showsPass {
+                Button("Skip Obstacle", systemImage: "forward.end") { controller.setSkipped(target.id, true) }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.borderless)
+                    .disabled(controller.isBlocked)
+                    .help("Skip this obstacle: the party goes another way, such as the other of two paths.")
+                    .accessibilityIdentifier("chase.skip.\(target.name)")
+            }
             Button(isRevealed ? "Hide from Players" : "Show to Players",
                    systemImage: isRevealed ? "eye" : "eye.slash") { toggleRevealed() }
                 .labelStyle(.iconOnly)

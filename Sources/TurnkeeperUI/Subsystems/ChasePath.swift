@@ -14,10 +14,8 @@ struct ChasePath: View {
             }
             ForEach(Array(controller.run.plan.targets.enumerated()), id: \.element.id) { index, target in
                 if index == controller.run.partyPosition {
-                    TargetCard(controller: controller, target: target, number: index + 1, showsPass: true)
-                        .overlay(alignment: .topTrailing) {
-                            HStack { markers(at: index) }.padding(.trailing, 48).padding(.top, 14)
-                        }
+                    TargetCard(controller: controller, target: target, number: index + 1, showsPass: true,
+                               markers: AnyView(markers(at: index)))
                 } else {
                     ChaseStep(controller: controller, target: target, index: index) { markers(at: index) }
                 }
@@ -92,6 +90,13 @@ private struct ChaseStep<Markers: View>: View {
             progress
             Menu("Obstacle \(index + 1)", systemImage: "ellipsis.circle") {
                 Button("Move the Party Here", systemImage: "figure.walk") { controller.moveParty(to: index) }
+                if isSkipped {
+                    Button("Don't Skip", systemImage: "arrow.uturn.backward") {
+                        controller.setSkipped(target.id, false)
+                    }
+                } else if !isOvercome {
+                    Button("Skip", systemImage: "forward.end") { controller.setSkipped(target.id, true) }
+                }
                 if !isRevealed {
                     Button("Reveal to Players", systemImage: "eye") { reveal() }
                 }
@@ -102,13 +107,15 @@ private struct ChaseStep<Markers: View>: View {
             .accessibilityIdentifier("chase.menu.\(target.name)")
         }
         .subsystemCard()
-        .opacity(isOvercome ? 0.6 : 1)
+        .opacity(isOvercome || isSkipped ? 0.6 : 1)
     }
 
     @ViewBuilder
     private var progress: some View {
         if isOvercome {
             Label("Overcome", systemImage: "checkmark.seal.fill").font(.callout.weight(.semibold))
+        } else if isSkipped {
+            Label("Skipped", systemImage: "forward.end").font(.callout.weight(.semibold))
         } else if let gauge = controller.run.gauge(for: target) {
             PointBar(gauge: gauge, width: 70)
         }
@@ -121,6 +128,7 @@ private struct ChaseStep<Markers: View>: View {
     }
 
     private var isOvercome: Bool { controller.run.resolved.contains(target.id) }
+    private var isSkipped: Bool { controller.run.isSkipped(target) }
     private var isRevealed: Bool { controller.run.revealed.contains(target.id) }
 
     private func reveal() {

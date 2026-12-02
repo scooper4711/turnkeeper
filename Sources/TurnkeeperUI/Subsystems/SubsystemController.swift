@@ -123,6 +123,12 @@ final class SubsystemController {
         apply(SubsystemAdvancer.moveParty(to: position, in: run))
     }
 
+    /// In a chase, the GM marks an obstacle skipped, such as the other of two ways around, or not.
+    func setSkipped(_ id: UUID, _ isSkipped: Bool) {
+        guard !isBlocked else { return }
+        apply(SubsystemAdvancer.setSkipped(id, isSkipped, in: run))
+    }
+
     /// In a chase, the GM moves the NPC side forward or back.
     func moveOpponent(by steps: Int) {
         guard !isBlocked else { return }

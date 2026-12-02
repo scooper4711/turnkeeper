@@ -71,7 +71,7 @@ public extension SubsystemRun {
                 .init(id: track.id, name: track.name, value: points(at: .track(track.id)),
                       gauge: gauge(for: track).map(Self.withoutMarks))
             },
-            items: plan.targets.filter { revealed.contains($0.id) }.map(playerItem),
+            items: plan.targets.filter { revealed.contains($0.id) && !skipped.contains($0.id) }.map(playerItem),
             path: chasePath)
     }
 
@@ -79,8 +79,9 @@ public extension SubsystemRun {
     private var chasePath: PlayerScreenSubsystem.Path? {
         guard let chase = plan.chase, plan.kind == .chase else { return nil }
         return PlayerScreenSubsystem.Path(
-            length: plan.targets.count, party: partyPosition,
-            opponent: chase.style == .beatTheClock ? nil : opponentPosition, opponentName: chase.opponentName)
+            length: chaseStep(at: plan.targets.count), party: chaseStep(at: partyPosition),
+            opponent: chase.style == .beatTheClock ? nil : chaseStep(at: opponentPosition),
+            opponentName: chase.opponentName)
     }
 
     private func playerItem(_ target: SubsystemTarget) -> PlayerScreenSubsystem.Item {
