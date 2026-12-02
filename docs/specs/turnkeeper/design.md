@@ -433,6 +433,10 @@ Ported from the pf2e system, with tests.
   Here, Reveal to Players); `chaseStanding` heads it with − and + for the NPC side. Ending a round early offers
   Pass for Them (−1 each) or Next Round Anyway (no turns). `SubsystemRun.title(of:)` and `isWon(_:)` word the end
   sheet in the party's terms ("Caught them!", "You got away!"). `--demo chase` opens six obstacles on the docks.
+  The GM can skip an obstacle (`SubsystemRun.skipped`), such as the other of two ways around: both sides pass over
+  it, the NPC side spends no round on it, and `chaseStep(at:)` counts only the obstacles not skipped for the
+  standing, the lead, the endings and the player screen's path, which leaves skipped ones out. The app supports the
+  GM rather than playing the scenario: a quarry that reaches the end shows the end sheet, and Keep Going plays on.
 - **Overcome lines.** `CheckOptionParser` splits a printed line at each "DC <number>": the skills run to the first
   " to " or " (", without "check" or "save", and the rest is the note. A line without a DC is one option. A line
   with skills before its first DC ("Thievery DC 20, Athletics (DC 15) to climb") is split at commas and semicolons
