@@ -1,5 +1,6 @@
 import BattleCards
 import TurnkeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// The board: initiative on the left half, the battle card and notes on the right.
@@ -91,7 +92,7 @@ private struct BoardContent: View {
             CompactTurnButtons(controller: controller, sheet: $sheet)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
-                .background(.bar)
+                .skinBar { $0.background(.bar) }
         }
     }
 
@@ -116,12 +117,15 @@ struct PadBackground: View {
     @Environment(\.boardTheme) private var theme
 
     var body: some View {
-        if theme.isDark {
-            Starfield().ignoresSafeArea()
-        } else {
-            LinearGradient(colors: [Color(hex: 0x3B2A1E), Color(hex: 0x2B1F17)], startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea()
+        SkinBackground {
+            if theme.isDark {
+                Starfield()
+            } else {
+                LinearGradient(colors: [Color(hex: 0x3B2A1E), Color(hex: 0x2B1F17)], startPoint: .top,
+                               endPoint: .bottom)
+            }
         }
+        .ignoresSafeArea()
     }
 }
 

@@ -1,6 +1,7 @@
 import BattleCards
 import Bestiary
 import TurnkeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// The notes half of the board: the battle card of whoever's turn it is (or the pinned combatant), then the
@@ -139,12 +140,25 @@ private struct PlayerCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
         }
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .skinPanel { $0.background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12)) }
     }
 
     private func plainText(_ text: RulesText) -> String {
         StatBlockText.plainText(text).replacingOccurrences(of: "**", with: "")
             .replacingOccurrences(of: "\n---", with: "")
+    }
+}
+
+/// The lighter ground under notes; painted, they're written on the paper itself.
+private struct NotesGround: ViewModifier {
+    @Environment(\.skin) private var skin
+
+    func body(content: Content) -> some View {
+        if skin.id == .flat {
+            content.background(.background.opacity(0.6), in: RoundedRectangle(cornerRadius: 8))
+        } else {
+            content
+        }
     }
 }
 
@@ -156,6 +170,6 @@ struct NotesEditor: View {
         TextEditor(text: $text)
             .font(.callout)
             .scrollContentBackground(.hidden)
-            .background(.background.opacity(0.6), in: RoundedRectangle(cornerRadius: 8))
+            .modifier(NotesGround())
     }
 }

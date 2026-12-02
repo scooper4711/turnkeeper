@@ -1,5 +1,6 @@
 import TurnkeeperKit
 import Observation
+import PaintedSkins
 import SwiftUI
 #if os(iOS)
 import UIKit
@@ -116,7 +117,7 @@ struct PlayerScreenToggle: View {
 
     var body: some View {
         Toggle("Player Screen", systemImage: "tv", isOn: isOn)
-            .toggleStyle(.button)
+            .skinToggle { $0.toggleStyle(.button) }
             .help("Show the players what is happening on this board, without what is only for the GM.")
             #if os(iOS)
             .fullScreenCover(isPresented: isCoveringThisScreen) {
