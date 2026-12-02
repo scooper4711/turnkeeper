@@ -27,6 +27,9 @@ public struct SubsystemRun: Codable, Sendable, Hashable {
     public var opponentRoundsHere = 0
     /// In a chase, the rounds the party has spent at its obstacle.
     public var roundsAtPosition = 0
+    /// In a chase, obstacles the GM has marked skipped, such as the other of two ways around: no one has to clear
+    /// them, and they don't count in how far apart the sides are.
+    public var skipped: [UUID] = []
     /// In a chase, one side got away by its lead at the end of a round. Only then is the lead judged, so the run
     /// keeps it; moving either side clears it.
     public var hasEscapedByLead = false
@@ -65,6 +68,7 @@ public extension SubsystemRun {
         opponentRoundsHere = try container.decode(.opponentRoundsHere, or: opponentRoundsHere)
         roundsAtPosition = try container.decode(.roundsAtPosition, or: roundsAtPosition)
         hasEscapedByLead = try container.decode(.hasEscapedByLead, or: hasEscapedByLead)
+        skipped = try container.decode(.skipped, or: skipped)
         events = try container.decode(.events, or: events)
         hasEndedRound = try container.decode(.hasEndedRound, or: hasEndedRound)
         hasReachedRoundLimit = try container.decode(.hasReachedRoundLimit, or: hasReachedRoundLimit)

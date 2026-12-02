@@ -6,9 +6,10 @@ public extension SubsystemRun {
     var chaseStanding: String? {
         guard plan.kind == .chase, let chase = plan.chase else { return nil }
         let name = chase.opponentName.isEmpty ? chase.style.opponentTitle : chase.opponentName
+        let lead = chaseStep(at: opponentPosition) - chaseStep(at: partyPosition)
         switch chase.style {
-        case .chaseDown: return "\(name): \(Self.distance(opponentPosition - partyPosition, "ahead", "behind"))"
-        case .runAway: return "\(name): \(Self.distance(partyPosition - opponentPosition, "behind", "ahead"))"
+        case .chaseDown: return "\(name): \(Self.distance(lead, "ahead", "behind"))"
+        case .runAway: return "\(name): \(Self.distance(-lead, "behind", "ahead"))"
         case .beatTheClock: return nil
         }
     }

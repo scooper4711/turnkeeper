@@ -36,6 +36,14 @@ struct TargetCard: View {
                 Text(subtitle).font(.caption).foregroundStyle(theme.secondaryInk)
             }
             Spacer()
+            if showsPass {
+                Button("Skip Obstacle", systemImage: "forward.end") { controller.setSkipped(target.id, true) }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.borderless)
+                    .disabled(controller.isBlocked)
+                    .help("Skip this obstacle: the party goes another way, such as the other of two paths.")
+                    .accessibilityIdentifier("chase.skip.\(target.name)")
+            }
             Button(isRevealed ? "Hide from Players" : "Show to Players",
                    systemImage: isRevealed ? "eye" : "eye.slash") { toggleRevealed() }
                 .labelStyle(.iconOnly)
