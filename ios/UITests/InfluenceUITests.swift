@@ -15,7 +15,10 @@ final class InfluenceUITests: XCTestCase {
         tap(app.buttons["outcome.Guildmistress Avra.success"])
         XCTAssertTrue(app.buttons["Guildmistress Avra 1/6"].waitForExistence(timeout: 5))
 
-        tap(app.buttons["discover.Brother Tomas.success"])
+        // The second NPC's results are below the first card, in a grid drawn only once it is in view.
+        let discover = app.buttons["discover.Brother Tomas.success"]
+        app.scroll(to: discover)
+        tap(discover)
         XCTAssertTrue(app.staticTexts["Reveal 1"].waitForExistence(timeout: 5))
         tap(app.buttons["discover.bestSkill"])
         let performance = app.buttons["DC 15 Performance"]

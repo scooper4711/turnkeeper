@@ -114,6 +114,8 @@ struct DiscoveryBanner: View {
         }
         .padding(10)
         .background(.yellow.opacity(0.2), in: RoundedRectangle(cornerRadius: 8))
+        // A container of its own, so its buttons keep their identifiers.
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("discover.banner")
     }
 }
