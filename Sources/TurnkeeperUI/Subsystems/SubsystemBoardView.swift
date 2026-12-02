@@ -77,9 +77,13 @@ private struct TargetList: View {
         ScrollView {
             VStack(spacing: 12) {
                 let targets = controller.run.plan.targets
-                if targets.isEmpty { EncounterCard(controller: controller) }
-                ForEach(Array(targets.enumerated()), id: \.element.id) { index, target in
-                    TargetCard(controller: controller, target: target, number: index + 1)
+                if controller.run.plan.kind == .chase {
+                    ChasePath(controller: controller)
+                } else {
+                    if targets.isEmpty { EncounterCard(controller: controller) }
+                    ForEach(Array(targets.enumerated()), id: \.element.id) { index, target in
+                        TargetCard(controller: controller, target: target, number: index + 1)
+                    }
                 }
             }
             .padding(12)
@@ -114,7 +118,12 @@ private extension View {
             Button("Go Back", role: .cancel) {
                 // Closing the alert is all it takes: the round goes on.
             }
-            Button("Next Round Anyway") { controller.nextRound() }
+            if controller.run.plan.kind == .chase {
+                Button("Pass for Them (−1 each)") { controller.nextRound() }
+                Button("Next Round Anyway") { controller.nextRoundWithoutPassing() }
+            } else {
+                Button("Next Round Anyway") { controller.nextRound() }
+            }
         }
     }
 

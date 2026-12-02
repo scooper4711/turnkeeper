@@ -428,7 +428,11 @@ Ported from the pf2e system, with tests.
   GM goes on, after Keep Going or a raised round limit. An ending that turns into another is announced again.
   Points the GM adds by hand overcome an obstacle as a turn does (`SubsystemRules.afterAdjust`). Three rounds at one
   obstacle give a `.hint`. `SubsystemAdvancer.moveParty(to:in:)` and `moveOpponent(by:in:)` are
-  the GM's moves; `playerScreen.path` shows where both sides are.
+  the GM's moves; `playerScreen.path` shows where both sides are. On the board, `ChasePath` shows the party's
+  obstacle as a full `TargetCard` with a Pass button, and the others one line each with a menu (Move the Party
+  Here, Reveal to Players); `chaseStanding` heads it with − and + for the NPC side. Ending a round early offers
+  Pass for Them (−1 each) or Next Round Anyway (no turns). `SubsystemRun.title(of:)` and `isWon(_:)` word the end
+  sheet in the party's terms ("Caught them!", "You got away!"). `--demo chase` opens six obstacles on the docks.
 - **Overcome lines.** `CheckOptionParser` splits a printed line at each "DC <number>": the skills run to the first
   " to " or " (", without "check" or "save", and the rest is the note. A line without a DC is one option. A line
   with skills before its first DC ("Thievery DC 20, Athletics (DC 15) to climb") is split at commas and semicolons

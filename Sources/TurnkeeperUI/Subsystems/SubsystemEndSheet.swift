@@ -8,8 +8,9 @@ struct SubsystemEndSheet: View {
     var body: some View {
         if let ending = controller.endingToShow {
             VStack(spacing: 18) {
-                Image(systemName: symbol(for: ending)).font(.system(size: 54)).foregroundStyle(.yellow)
-                Text(ending.title).font(.largeTitle.bold()).multilineTextAlignment(.center)
+                Image(systemName: controller.run.isWon(ending) ? "trophy.fill" : "flag.checkered")
+                    .font(.system(size: 54)).foregroundStyle(.yellow)
+                Text(controller.run.title(of: ending)).font(.largeTitle.bold()).multilineTextAlignment(.center)
                 Button {
                     controller.end()
                 } label: {
@@ -24,10 +25,4 @@ struct SubsystemEndSheet: View {
         }
     }
 
-    private func symbol(for ending: Ending) -> String {
-        switch ending {
-        case .reachedEndPoint, .escaped, .infiltrated: "trophy.fill"
-        case .outOfPoints, .oppositionWon, .outOfRounds, .caught, .discovered: "flag.checkered"
-        }
-    }
 }

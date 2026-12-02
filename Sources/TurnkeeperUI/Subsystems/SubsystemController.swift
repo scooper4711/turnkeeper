@@ -95,7 +95,8 @@ final class SubsystemController {
         guard canAdvance else { return }
         if !run.hasStarted {
             apply(SubsystemAdvancer.begin(run))
-        } else if run.unacted.isEmpty {
+        } else if run.unacted.isEmpty || run.hasEndedRound {
+            // A round already ended (Keep Going, or a raised limit) has had its passes: don't ask again.
             nextRound()
         } else {
             isAskingAboutUnacted = true
@@ -107,6 +108,25 @@ final class SubsystemController {
         guard canAdvance else { return }
         apply(SubsystemAdvancer.nextRound(run, passingFor: run.unacted.map(\.id)))
         selection = .next
+    }
+
+    /// Ends the round without a turn for those who haven't acted. In a chase, unlike passing, it costs nothing.
+    func nextRoundWithoutPassing() {
+        guard canAdvance else { return }
+        apply(SubsystemAdvancer.nextRound(run))
+        selection = .next
+    }
+
+    /// In a chase, the GM moves the party to an obstacle, such as by a shortcut.
+    func moveParty(to position: Int) {
+        guard !isBlocked else { return }
+        apply(SubsystemAdvancer.moveParty(to: position, in: run))
+    }
+
+    /// In a chase, the GM moves the NPC side forward or back.
+    func moveOpponent(by steps: Int) {
+        guard !isBlocked else { return }
+        apply(SubsystemAdvancer.moveOpponent(by: steps, in: run))
     }
 
     /// The GM's own change to a total or a target's points.

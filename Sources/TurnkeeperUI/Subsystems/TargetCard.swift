@@ -8,6 +8,8 @@ struct TargetCard: View {
     let target: SubsystemTarget
     /// Its place in the plan, counting from 1.
     let number: Int
+    /// In a chase, the party's obstacle has a Pass button too.
+    var showsPass = false
     @Environment(\.boardTheme) private var theme
 
     var body: some View {
@@ -22,6 +24,7 @@ struct TargetCard: View {
                 Text(CheckOptionParser.text(for: [check])).font(.callout.weight(.semibold))
             }
             OutcomeButtons(controller: controller, targetName: target.name, targetID: target.id)
+            if showsPass { PassButton(controller: controller, target: target) }
         }
         .subsystemCard()
     }
@@ -91,7 +94,27 @@ struct EncounterCard: View {
     }
 }
 
-private extension View {
+/// A player passes, or can't act: in a chase the party loses a Chase Point.
+private struct PassButton: View {
+    let controller: SubsystemController
+    let target: SubsystemTarget
+
+    var body: some View {
+        Button {
+            controller.record(.pass, on: target.id)
+        } label: {
+            Text("Pass  \(controller.preview(.pass, on: target.id))")
+                .font(.callout.weight(.semibold))
+                .frame(maxWidth: .infinity, minHeight: 36)
+        }
+        // Painted like No Check; Flat, bordered like it.
+        .skinButton(.plain) { $0.buttonStyle(.bordered) }
+        .disabled(!controller.canRecord)
+        .accessibilityIdentifier("outcome.\(target.name).pass")
+    }
+}
+
+extension View {
     /// A card on the board's surface, in the game's colors.
     func subsystemCard() -> some View {
         modifier(SubsystemCardStyle())

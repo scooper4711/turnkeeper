@@ -1,0 +1,129 @@
+import PaintedSkins
+import TurnkeeperKit
+import SwiftUI
+
+/// A chase's obstacles from first to last: the party's as a full card, the others one line each, with a marker on
+/// the obstacle each side is at. The NPC side's standing heads it, with − and + to move it.
+struct ChasePath: View {
+    let controller: SubsystemController
+
+    var body: some View {
+        VStack(spacing: 12) {
+            if let standing = controller.run.chaseStanding {
+                OpponentControl(controller: controller, standing: standing)
+            }
+            ForEach(Array(controller.run.plan.targets.enumerated()), id: \.element.id) { index, target in
+                if index == controller.run.partyPosition {
+                    TargetCard(controller: controller, target: target, number: index + 1, showsPass: true)
+                        .overlay(alignment: .topTrailing) {
+                            HStack { markers(at: index) }.padding(.trailing, 48).padding(.top, 14)
+                        }
+                } else {
+                    ChaseStep(controller: controller, target: target, index: index) { markers(at: index) }
+                }
+            }
+        }
+    }
+
+    /// A marker for each side at this obstacle.
+    @ViewBuilder
+    private func markers(at index: Int) -> some View {
+        if controller.run.partyPosition == index {
+            Label("The party", systemImage: "figure.walk")
+                .labelStyle(.iconOnly)
+                .font(.title3)
+                .foregroundStyle(.blue)
+                .help("The party")
+                .accessibilityIdentifier("chase.partyMarker")
+        }
+        if controller.run.chaseStanding != nil, controller.run.opponentPosition == index {
+            Label(opponentName, systemImage: "figure.run")
+                .labelStyle(.iconOnly)
+                .font(.title3)
+                .foregroundStyle(.red)
+                .help(opponentName)
+                .accessibilityIdentifier("chase.opponentMarker")
+        }
+    }
+
+    private var opponentName: String {
+        guard let chase = controller.run.plan.chase else { return "" }
+        return chase.opponentName.isEmpty ? chase.style.opponentTitle : chase.opponentName
+    }
+}
+
+/// Where the NPC side stands, and buttons to move it back or on.
+private struct OpponentControl: View {
+    let controller: SubsystemController
+    let standing: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "figure.run").foregroundStyle(.red)
+            Text(standing).font(.headline).accessibilityIdentifier("chase.standing")
+            Spacer(minLength: 0)
+            Button("Move Back", systemImage: "minus") { controller.moveOpponent(by: -1) }
+                .skinButton(.plain) { $0.buttonStyle(.bordered) }
+            Button("Move On", systemImage: "plus") { controller.moveOpponent(by: 1) }
+                .skinButton(.plain) { $0.buttonStyle(.bordered) }
+        }
+        .labelStyle(.iconOnly)
+        .disabled(controller.isBlocked)
+        .subsystemCard()
+    }
+}
+
+/// An obstacle the party isn't at: its name and level, and "Overcome" or a small bar, with the GM's moves in a menu.
+private struct ChaseStep<Markers: View>: View {
+    let controller: SubsystemController
+    let target: SubsystemTarget
+    let index: Int
+    @ViewBuilder let markers: () -> Markers
+    @Environment(\.boardTheme) private var theme
+
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(target.name).font(.headline)
+                Text(subtitle).font(.caption).foregroundStyle(theme.secondaryInk)
+            }
+            Spacer(minLength: 0)
+            markers()
+            progress
+            Menu("Obstacle \(index + 1)", systemImage: "ellipsis.circle") {
+                Button("Move the Party Here", systemImage: "figure.walk") { controller.moveParty(to: index) }
+                if !isRevealed {
+                    Button("Reveal to Players", systemImage: "eye") { reveal() }
+                }
+            }
+            .labelStyle(.iconOnly)
+            .menuIndicator(.hidden)
+            .disabled(controller.isBlocked)
+            .accessibilityIdentifier("chase.menu.\(target.name)")
+        }
+        .subsystemCard()
+        .opacity(isOvercome ? 0.6 : 1)
+    }
+
+    @ViewBuilder
+    private var progress: some View {
+        if isOvercome {
+            Label("Overcome", systemImage: "checkmark.seal.fill").font(.callout.weight(.semibold))
+        } else if let gauge = controller.run.gauge(for: target) {
+            PointBar(gauge: gauge, width: 70)
+        }
+    }
+
+    private var subtitle: String {
+        let title = "Obstacle \(index + 1)"
+        let level = target.level.map { "\(title) · Level \($0)" } ?? title
+        return isRevealed ? level : "\(level) · hidden"
+    }
+
+    private var isOvercome: Bool { controller.run.resolved.contains(target.id) }
+    private var isRevealed: Bool { controller.run.revealed.contains(target.id) }
+
+    private func reveal() {
+        controller.change { $0.revealed.append(target.id) }
+    }
+}
