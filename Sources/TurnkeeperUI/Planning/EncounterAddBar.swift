@@ -40,40 +40,57 @@ struct EncounterAddBar: View {
     }
 }
 
-/// Lays its views out left to right at their own size, going on to a new line where one doesn't fit.
+/// Lays its views out left to right at their own size, going on to a new line where one doesn't fit. Views are
+/// centered in their line's height, and one wider than the row gets the row's width, so it truncates, not runs off.
 struct WrappingRow: Layout {
     var spacing: CGFloat
     var lineSpacing: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let frames = place(subviews, width: proposal.width ?? .infinity)
+        let frames = place(sizes(subviews, width: proposal.width), width: proposal.width ?? .infinity)
         return CGSize(width: frames.map(\.maxX).max() ?? 0, height: frames.map(\.maxY).max() ?? 0)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        for (subview, frame) in zip(subviews, place(subviews, width: bounds.width)) {
+        let frames = place(sizes(subviews, width: bounds.width), width: bounds.width)
+        for (subview, frame) in zip(subviews, frames) {
             subview.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
                           proposal: ProposedViewSize(frame.size))
         }
     }
 
-    /// Each view's frame: on the current line while it fits, else at the start of the next.
-    func place(_ subviews: Subviews, width: CGFloat) -> [CGRect] {
-        place(subviews.map { $0.sizeThatFits(.unspecified) }, width: width)
+    /// Each view's size: its own, or the row's width where it is wider.
+    private func sizes(_ subviews: Subviews, width: CGFloat?) -> [CGSize] {
+        subviews.map { subview in
+            let ideal = subview.sizeThatFits(.unspecified)
+            guard let width, ideal.width > width else { return ideal }
+            return subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
+        }
     }
 
+    /// Each view's frame: on the current line while it fits, else at the start of the next; centered in its line.
     func place(_ sizes: [CGSize], width: CGFloat) -> [CGRect] {
-        var frames: [CGRect] = []
-        var point = CGPoint.zero
-        var lineHeight: CGFloat = 0
-        for size in sizes {
-            if point.x > 0, point.x + size.width > width {
-                point = CGPoint(x: 0, y: point.y + lineHeight + lineSpacing)
-                lineHeight = 0
+        var lines: [[Int]] = [[]]
+        var lineWidth: CGFloat = 0
+        for (index, size) in sizes.enumerated() {
+            if !(lines.last ?? []).isEmpty, lineWidth + spacing + size.width > width {
+                lines.append([])
+                lineWidth = 0
             }
-            frames.append(CGRect(origin: point, size: size))
-            point.x += size.width + spacing
-            lineHeight = max(lineHeight, size.height)
+            lineWidth += (lines[lines.count - 1].isEmpty ? 0 : spacing) + size.width
+            lines[lines.count - 1].append(index)
+        }
+        var frames = Array(repeating: CGRect.zero, count: sizes.count)
+        var top: CGFloat = 0
+        for line in lines where !line.isEmpty {
+            let height = line.map { sizes[$0].height }.max() ?? 0
+            var left: CGFloat = 0
+            for index in line {
+                let size = sizes[index]
+                frames[index] = CGRect(origin: CGPoint(x: left, y: top + (height - size.height) / 2), size: size)
+                left += size.width + spacing
+            }
+            top += height + lineSpacing
         }
         return frames
     }
