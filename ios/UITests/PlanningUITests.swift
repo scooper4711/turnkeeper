@@ -60,18 +60,25 @@ final class PlanningUITests: XCTestCase {
         app.launchArguments = ["--demo", "planner"]
         app.launch()
         XCTAssertTrue(app.navigationBars["A: Ambush on the Docks"].waitForExistence(timeout: 10))
-        let paste = app.buttons["Paste"]
+        let paste = app.buttons["encounter.pasteStatBlocks"]
         for _ in 0..<8 where !paste.isHittable {
             app.swipeUp()
         }
+        // iOS ignores a paste button tapped the moment it appears, so a tap can't be slipped in under the user.
+        Thread.sleep(forTimeInterval: 1)
         paste.tap()
-        let added = app.alerts["Stat Blocks Added"]
-        XCTAssertTrue(added.waitForExistence(timeout: 5))
-        XCTAssertTrue(added.staticTexts["Added Gwibble (Creature 3)."].exists)
-        added.buttons["Review…"].tap()
+        // A centered alert, or one anchored by the button that pasted, as iPadOS draws it there.
+        XCTAssertTrue(app.staticTexts["Added Gwibble (Creature 3)."].waitForExistence(timeout: 5))
+        app.buttons["Review…"].tap()
         XCTAssertTrue(app.navigationBars["Gwibble"].waitForExistence(timeout: 5))
         app.buttons["Cancel"].tap()
-        XCTAssertTrue(app.staticTexts["Gwibble"].waitForExistence(timeout: 5))
+        // Added at the end of the creatures, below Paste: scroll the planner, not the middle column.
+        let gwibble = app.staticTexts["Gwibble"]
+        let planner = app.collectionViews.containing(.button, identifier: "encounter.pasteStatBlocks").firstMatch
+        for _ in 0..<8 where !gwibble.waitForExistence(timeout: 1) {
+            planner.swipeUp()
+        }
+        XCTAssertTrue(gwibble.exists)
     }
 
     /// A copied image pasted on a creature's card becomes its art, and can be removed again.
@@ -89,8 +96,11 @@ final class PlanningUITests: XCTestCase {
         XCTAssertTrue(card.waitForExistence(timeout: 5))
         card.tap()
         // Paste is under the card: in the toolbar, iOS 27 refuses it the clipboard's contents.
-        let paste = app.buttons["Paste"]
+        // The card's own Paste, not the planner's, which shows behind the sheet.
+        let cardPaste = NSPredicate(format: "label == 'Paste' AND identifier != 'encounter.pasteStatBlocks'")
+        let paste = app.buttons.matching(cardPaste).firstMatch
         XCTAssertTrue(paste.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
         paste.tap()
         let artwork = app.buttons["Artwork"].firstMatch
         let remove = app.buttons["Remove Pasted Artwork"]

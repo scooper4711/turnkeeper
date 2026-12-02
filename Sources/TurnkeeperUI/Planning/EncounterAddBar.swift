@@ -14,23 +14,29 @@ struct EncounterAddBar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             WrappingRow(spacing: 16, lineSpacing: 10) {
-                Button("Add Creature…", systemImage: "plus") { isBrowsing = true }
-                Button("Add Custom…", systemImage: "person.badge.plus") { isAddingCustom = true }
+                add(Button("Add Creature…", systemImage: "plus") { isBrowsing = true })
+                add(Button("Add Custom…", systemImage: "person.badge.plus") { isAddingCustom = true })
                     .accessibilityLabel("Add Custom Creature…")
+                // The system's own button, left as it is: iOS checks how it is drawn before it hands it the clipboard.
                 PasteButton(supportedContentTypes: StatBlockPasteboard.acceptedTypes) { providers in
                     model.importStatBlocks(from: providers, encounterID: encounterID, currentLabel: label)
                 }
-                addEvent
+                .accessibilityIdentifier("encounter.pasteStatBlocks")
+                add(addEvent)
             }
-            .labelStyle(.titleAndIcon)
-            .font(.callout)
-            .lineLimit(1)
             Text("Paste takes stat blocks copied from Pluck; you can also drop them here.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
-        // In a form, a tap anywhere in a row triggers every plain button in it; borderless ones answer only to theirs.
-        .buttonStyle(.borderless)
+    }
+
+    /// One of the row's own buttons. Borderless: in a form, a tap anywhere in a row triggers every plain button in it.
+    private func add(_ button: some View) -> some View {
+        button
+            .buttonStyle(.borderless)
+            .labelStyle(.titleAndIcon)
+            .font(.callout)
+            .lineLimit(1)
     }
 
     private var addEvent: some View {
