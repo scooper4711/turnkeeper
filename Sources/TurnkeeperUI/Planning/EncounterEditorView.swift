@@ -20,10 +20,11 @@ struct EncounterEditorView: View {
             Section {
                 DifficultyControls(encounter: current, selection: $selection)
                 if let party = model.party(selection.partyID) { budget(for: current.variant(label), party: party) }
+                EncounterAddBar(encounterID: current.id, label: label, isBrowsing: $isBrowsing,
+                                isAddingCustom: $isAddingCustom, editingEvent: $editingEvent)
             }
-            SlotsSection(encounter: current, label: label, party: model.party(selection.partyID),
-                         isBrowsing: $isBrowsing, isAddingCustom: $isAddingCustom)
-            EventsSection(encounter: current, label: label, editingEvent: $editingEvent)
+            SlotsSection(encounter: current, label: label, party: model.party(selection.partyID))
+            EventsSection(encounter: current, label: label, editingEvent: $editingEvent, offersAdding: false)
         }
         .formStyle(.grouped)
         .modifier(StatBlockImportModifier(encounterID: encounter.id, label: label))

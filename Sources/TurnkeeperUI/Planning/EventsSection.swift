@@ -6,9 +6,16 @@ struct EventsSection: View {
     let encounter: Encounter
     let label: String
     @Binding var editingEvent: EncounterEvent?
+    /// A fight offers Add Event in its row of additions instead (`EncounterAddBar`).
+    var offersAdding = true
     @Environment(AppModel.self) private var model
 
     var body: some View {
+        // Without events or an Add button there's nothing to show.
+        if offersAdding || !encounter.variant(label).events.isEmpty { section }
+    }
+
+    private var section: some View {
         Section("Events") {
             ForEach(encounter.variant(label).events) { event in
                 HStack {
@@ -35,8 +42,10 @@ struct EventsSection: View {
                 let ids = Set(offsets.map { encounter.variant(label).events[$0].id })
                 removeEvents { ids.contains($0.id) }
             }
-            Button("Add Event…", systemImage: "bell.badge") {
-                editingEvent = EncounterEvent(label: "", trigger: .startOfRound)
+            if offersAdding {
+                Button("Add Event…", systemImage: "bell.badge") {
+                    editingEvent = EncounterEvent(label: "", trigger: .startOfRound)
+                }
             }
         }
     }

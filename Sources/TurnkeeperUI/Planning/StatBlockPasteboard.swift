@@ -96,23 +96,4 @@ struct StatBlockImportModifier: ViewModifier {
     }
 }
 
-/// The system Paste button for stat blocks: it reads what Pluck copied without iOS asking permission.
-struct PasteStatBlocksRow: View {
-    let encounterID: UUID
-    let label: String
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        HStack {
-            PasteButton(supportedContentTypes: StatBlockPasteboard.acceptedTypes) { providers in
-                model.importStatBlocks(from: providers, encounterID: encounterID, currentLabel: label)
-            }
-            .labelStyle(.titleAndIcon)
-            Text("Stat blocks copied from Pluck, or drop them here")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-    }
-}
-
 extension CustomCreature: Identifiable {}

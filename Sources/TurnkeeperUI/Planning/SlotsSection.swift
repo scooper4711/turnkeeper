@@ -8,8 +8,6 @@ struct SlotsSection: View {
     let encounter: Encounter
     let label: String
     let party: Party?
-    @Binding var isBrowsing: Bool
-    @Binding var isAddingCustom: Bool
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -21,10 +19,6 @@ struct SlotsSection: View {
             }
             .onDelete { offsets in updateVariant { $0.slots.remove(atOffsets: offsets) } }
             .onMove { source, target in updateVariant { $0.slots.move(fromOffsets: source, toOffset: target) } }
-            // One button per row: in a form, a tap anywhere in a row triggers every plain button in it.
-            Button("Add Creature…", systemImage: "plus") { isBrowsing = true }
-            Button("Add Custom Creature…", systemImage: "person.badge.plus") { isAddingCustom = true }
-            PasteStatBlocksRow(encounterID: encounter.id, label: label)
         }
     }
 
