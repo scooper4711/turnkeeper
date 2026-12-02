@@ -48,12 +48,19 @@ public extension SubsystemPlan {
         targets.map { ChasePointsOfObstacle(id: $0.id, points: $0.chasePoints) }
     }
 
-    /// Puts back obstacles' Chase Points; obstacles removed since are passed over.
-    mutating func restoreChasePoints(_ saved: [ChasePointsOfObstacle]) {
+    /// Undoes setting every obstacle to `set`: puts back the saved points of the obstacles that still have it.
+    /// Obstacles changed or removed since are left as they are.
+    mutating func restoreChasePoints(_ saved: [ChasePointsOfObstacle], replacing set: ChasePoints) {
         for entry in saved {
-            guard let index = targets.firstIndex(where: { $0.id == entry.id }) else { continue }
+            guard let index = targets.firstIndex(where: { $0.id == entry.id }),
+                  targets[index].chasePoints == set else { continue }
             targets[index].chasePoints = entry.points
         }
+    }
+
+    /// Whether any obstacle still has these Chase Points, so setting them all can still be undone.
+    func hasObstacle(with points: ChasePoints) -> Bool {
+        targets.contains { $0.chasePoints == points }
     }
 
     /// Whether any obstacle's Chase Points follow the players at the table.

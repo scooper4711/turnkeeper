@@ -34,15 +34,18 @@ struct ChasePlanTests {
         #expect(plan.targets.allSatisfy { $0.goalFromTable == -1 } && plan.followsTable)
     }
 
-    @Test("Undo puts back each obstacle's own Chase Points, passing over removed ones")
+    @Test("Undo puts back each obstacle's own Chase Points, passing over removed and changed ones")
     func restore() {
         var plan = chasePlan()
         plan.targets[1].chasePoints = .table(offset: -2)
         let saved = plan.chasePointsByObstacle
         plan.setChasePoints(.fixed(6))
         plan.targets.removeLast()
-        plan.restoreChasePoints(saved)
-        #expect(plan.targets.map(\.chasePoints) == [.fixed(3), .table(offset: -2), .fixed(3)])
+        plan.targets[2].chasePoints = .fixed(5)
+        #expect(plan.hasObstacle(with: .fixed(6)))
+        plan.restoreChasePoints(saved, replacing: .fixed(6))
+        #expect(plan.targets.map(\.chasePoints) == [.fixed(3), .table(offset: -2), .fixed(5)])
+        #expect(!plan.hasObstacle(with: .fixed(6)))
     }
 
     @Test("Chase Points are named from the party's side",

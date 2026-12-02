@@ -74,7 +74,7 @@ private struct ChasePointsSection: View {
                 Text("Set Every Obstacle To…").fillingRow()
             }
             .disabled(editing.plan.targets.isEmpty)
-            if let lastSet {
+            if let lastSet, editing.plan.hasObstacle(with: lastSet.points) {
                 HStack {
                     Text("Every obstacle: \(lastSet.points.title)").foregroundStyle(.secondary)
                     Spacer()
@@ -103,7 +103,7 @@ private struct ChasePointsSection: View {
     }
 
     private func undo(_ last: LastSet) {
-        editing.change { $0.restoreChasePoints(last.previous) }
+        editing.change { $0.restoreChasePoints(last.previous, replacing: last.points) }
         lastSet = nil
     }
 }
