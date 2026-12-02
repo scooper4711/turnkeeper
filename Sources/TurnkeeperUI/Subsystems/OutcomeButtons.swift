@@ -52,13 +52,13 @@ struct OutcomeButtons: View {
     }
 }
 
-/// White text on a filled button, which the board's ink would otherwise reach. A disabled one keeps the system's pale
-/// label, which reads on its gray.
+/// White text on a filled button, which the board's ink would otherwise reach. A disabled one keeps the board's ink,
+/// which reads on its gray.
 private struct WhiteWhileEnabled: ViewModifier {
     @Environment(\.isEnabled) private var isEnabled
 
     func body(content: Content) -> some View {
-        if isEnabled { content.foregroundStyle(.white) } else { content }
+        content.foregroundStyle(isEnabled ? AnyShapeStyle(.white) : AnyShapeStyle(.foreground))
     }
 }
 
