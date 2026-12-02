@@ -1,5 +1,6 @@
 import BattleCards
 import TurnkeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// The planner, or a board while a fight or a subsystem is open.
@@ -25,8 +26,8 @@ struct RootView: View {
                 PlannerView()
             }
         }
-        .environment(\.boardTheme, BoardTheme.forGame(model.game))
         .battleCardEnvironment(model)
+        .boardSkin(for: model.game)
         .battleCardFullScreenHost()
         .alert("Turnkeeper", isPresented: errorBinding) {
             if let url = model.errorSheetURL {

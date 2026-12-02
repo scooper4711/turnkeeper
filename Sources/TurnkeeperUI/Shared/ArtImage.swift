@@ -17,6 +17,8 @@ struct ArtImage: View {
     var contentMode: ContentMode = .fill
     /// Which part stays visible when filling: the top keeps faces in view.
     var alignment: Alignment = .center
+    /// The symbol shown without art.
+    var standIn = "pawprint"
     @Environment(AppModel.self) private var model
     @Environment(\.displayScale) private var displayScale
     @State private var image: CGImage?
@@ -36,7 +38,7 @@ struct ArtImage: View {
         } else {
             ZStack {
                 Rectangle().fill(.quaternary)
-                Image(systemName: "pawprint").foregroundStyle(.secondary)
+                Image(systemName: standIn).foregroundStyle(.secondary)
             }
         }
     }

@@ -1,0 +1,7 @@
+[
+  {"name": "icon-critical-success", "packPath": "flatabilityicons/097.png", "largestSide": 120},
+  {"name": "icon-success", "packPath": "flatabilityicons/089.png", "largestSide": 120},
+  {"name": "icon-failure", "packPath": "flatabilityicons/006.png", "largestSide": 120},
+  {"name": "icon-critical-failure", "packPath": "flatabilityicons/081.png", "largestSide": 120},
+  {"name": "icon-no-check", "packPath": "flatabilityicons/005.png", "largestSide": 120}
+]

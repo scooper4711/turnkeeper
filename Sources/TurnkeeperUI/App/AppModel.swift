@@ -1,3 +1,4 @@
+import PaintedSkins
 import CharacterImport
 import Bestiary
 import TurnkeeperKit
@@ -89,6 +90,9 @@ final class AppModel {
     var needsUpdateToSync = false
     /// Whether the library is syncing, for the menus.
     var cloudSyncStatus = SyncStatus.withoutSync(containerIdentifier: LibrarySync.bundleContainer)
+
+    /// The painted skins' art.
+    @ObservationIgnored lazy var skinArt = SkinArt(folder: bestiary.skinArtFolder)
 
     init(library: Library = Library(), bestiary: BestiaryStore = BestiaryStore(), file: LibraryFile? = nil,
          artStore: ArtStore? = nil, creatureArt: CreatureArtStore? = nil,
