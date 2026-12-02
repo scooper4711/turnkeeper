@@ -19,8 +19,7 @@ struct OutcomeButtons: View {
                 button(degree.title, icon: degree.icon, action: .check(degree), key: degree.rawValue)
                     // Flat, filled: a bordered button's pale tint read as disabled beside No Check's gray.
                     .skinButton(.tinted(degree.hex)) {
-                        // White: the board's ink would otherwise reach the label.
-                        $0.buttonStyle(.borderedProminent).tint(degree.hex.color).foregroundStyle(.white)
+                        $0.buttonStyle(.borderedProminent).tint(degree.hex.color).modifier(WhiteWhileEnabled())
                     }
             }
             ForEach([1, 2], id: \.self) { points in
@@ -50,6 +49,16 @@ struct OutcomeButtons: View {
             .frame(maxWidth: .infinity, minHeight: 36)
         }
         .accessibilityIdentifier("outcome.\(targetName).\(key)")
+    }
+}
+
+/// White text on a filled button, which the board's ink would otherwise reach. A disabled one keeps the system's pale
+/// label, which reads on its gray.
+private struct WhiteWhileEnabled: ViewModifier {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func body(content: Content) -> some View {
+        if isEnabled { content.foregroundStyle(.white) } else { content }
     }
 }
 
