@@ -32,6 +32,8 @@ enum DemoLibrary {
             model.selection = .encounter(encounter.id)
         case DemoSubsystems.victoryPointsMode:
             DemoSubsystems.openVictoryPoints(in: scenario, party: party, model: model)
+        case DemoSubsystems.chaseMode:
+            DemoSubsystems.openChase(in: scenario, party: party, model: model)
         default:
             model.startCombat(encounter: encounter, variantLabel: "16–18 CP", party: party)
             if mode == "board" { beginFight(in: model) }

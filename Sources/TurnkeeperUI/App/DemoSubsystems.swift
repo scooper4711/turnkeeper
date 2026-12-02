@@ -1,13 +1,24 @@
 import TurnkeeperKit
 
-/// The demo's subsystem encounters: `--demo victory-points` opens one in round 1.
+/// The demo's subsystem encounters: `--demo victory-points` and `--demo chase` open one in round 1.
 enum DemoSubsystems {
     static let victoryPointsMode = "victory-points"
+    static let chaseMode = "chase"
 
     /// Adds a Victory Points encounter to a scenario and opens its board in round 1.
     @MainActor
     static func openVictoryPoints(in scenario: Scenario, party: Party, model: AppModel) {
-        let encounter = victoryPoints(in: scenario)
+        open(victoryPoints(in: scenario), in: scenario, party: party, model: model)
+    }
+
+    /// Adds a chase through the docks to a scenario and opens its board in round 1.
+    @MainActor
+    static func openChase(in scenario: Scenario, party: Party, model: AppModel) {
+        open(chase(in: scenario), in: scenario, party: party, model: model)
+    }
+
+    @MainActor
+    private static func open(_ encounter: Encounter, in scenario: Scenario, party: Party, model: AppModel) {
         model.library.save(encounter)
         model.selection = .scenario(scenario.id)
         model.startCombat(encounter: encounter, variantLabel: difficulty, party: party)
@@ -28,6 +39,40 @@ enum DemoSubsystems {
         variant.subsystem = docksPlan()
         encounter.setVariant(variant)
         return encounter
+    }
+
+    private static func chase(in scenario: Scenario) -> Encounter {
+        var encounter = Encounter(scenarioID: scenario.id, name: "C: After the Smuggler")
+        encounter.location = "The docks"
+        encounter.sortIndex = 2
+        encounter.subsystemKind = .chase
+        var variant = EncounterVariant(label: difficulty)
+        variant.subsystem = chasePlan()
+        encounter.setVariant(variant)
+        return encounter
+    }
+
+    /// Six obstacles of 3 Chase Points, after a smuggler who starts one ahead.
+    private static func chasePlan() -> SubsystemPlan {
+        var plan = SubsystemPlan.starting(.chase)
+        plan.chase?.opponentName = "The smuggler"
+        plan.roundLength = "1 minute"
+        let steps = [
+            ("Crowded Pier", "Dockhands and crates block the way.", "DC 16 Acrobatics or Athletics to weave or shove"),
+            ("Fish Market", "Stalls, nets and a very angry fishmonger.",
+             "DC 17 Diplomacy to clear a path, DC 15 Acrobatics"),
+            ("Rope Bridge", "A swaying bridge over the slipway.", "DC 16 Acrobatics to keep balance, DC 18 Athletics"),
+            ("Tar Pots", "Hot tar spills across the boardwalk.", "DC 17 Reflex to leap the spill, DC 15 Crafting"),
+            ("Warehouse Maze", "Stacked barrels and dead ends.", "DC 18 Survival or Perception to find the way"),
+            ("The Last Jetty", "A boat is casting off.", "DC 19 Athletics to jump aboard")
+        ]
+        plan.targets = steps.map { name, text, checks in
+            var target = obstacle(name, text: text, checks: checks)
+            target.goal = 3
+            target.level = 3
+            return target
+        }
+        return plan
     }
 
     private static func docksPlan() -> SubsystemPlan {

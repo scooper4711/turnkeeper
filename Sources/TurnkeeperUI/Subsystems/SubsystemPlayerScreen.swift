@@ -10,7 +10,10 @@ struct SubsystemPlayerScreen: View {
         PlayerScreenHalves {
             PlayerRoster(title: screen.roundTitle, players: screen.players)
         } second: {
-            PlayerProgress(totals: screen.totals, items: screen.items)
+            VStack(spacing: 12) {
+                if let path = screen.path { PlayerChasePath(path: path) }
+                PlayerProgress(totals: screen.totals, items: screen.items)
+            }
         }
         .foregroundStyle(.white)
         // The bars and their quieter text are drawn for the black behind them, whatever the device is set to.
@@ -137,6 +140,57 @@ private struct PlayerItem: View {
             Spacer(minLength: 0)
             if item.isDone { Image(systemName: "checkmark.seal.fill").accessibilityLabel("Done") }
         }
+    }
+}
+
+/// A chase as a row of steps, one per obstacle, with the party's marker and the NPC side's above them.
+private struct PlayerChasePath: View {
+    let path: PlayerScreenSubsystem.Path
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                ForEach(-1...path.length, id: \.self) { step in
+                    VStack(spacing: 4) {
+                        HStack(spacing: 2) {
+                            if path.party == step { Image(systemName: "figure.walk").foregroundStyle(.cyan) }
+                            if path.opponent == step { Image(systemName: "figure.run").foregroundStyle(.red) }
+                        }
+                        .font(.title2)
+                        .frame(height: 30)
+                        stepMark(step)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            if let opponent = path.opponent {
+                Text(opponentLine(opponent)).font(.headline).foregroundStyle(.secondary)
+            }
+        }
+        .padding(14)
+        .playerPanel()
+        .animation(.easeInOut, value: path)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Chase")
+        .accessibilityValue("Obstacle \(min(path.party + 1, path.length)) of \(path.length)")
+        .accessibilityIdentifier("playerScreen.chasePath")
+    }
+
+    /// The obstacles are bars, done in full; before the first and past the last are dots.
+    @ViewBuilder
+    private func stepMark(_ step: Int) -> some View {
+        if (0..<path.length).contains(step) {
+            Capsule().fill(.white.opacity(step < path.party ? 0.9 : 0.3)).frame(height: 8)
+        } else {
+            Circle().fill(.white.opacity(0.3)).frame(width: 8, height: 8)
+        }
+    }
+
+    private func opponentLine(_ opponent: Int) -> String {
+        let name = path.opponentName.isEmpty ? "They" : path.opponentName
+        let gap = abs(opponent - path.party)
+        if gap == 0 { return "\(name): right here" }
+        return "\(name): \(gap) \(opponent > path.party ? "ahead" : "behind")"
     }
 }
 

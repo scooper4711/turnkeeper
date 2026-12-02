@@ -109,6 +109,25 @@ final class SubsystemController {
         selection = .next
     }
 
+    /// Ends the round without a turn for those who haven't acted. In a chase, unlike passing, it costs nothing.
+    func nextRoundWithoutPassing() {
+        guard canAdvance else { return }
+        apply(SubsystemAdvancer.nextRound(run))
+        selection = .next
+    }
+
+    /// In a chase, the GM moves the party to an obstacle, such as by a shortcut.
+    func moveParty(to position: Int) {
+        guard !isBlocked else { return }
+        apply(SubsystemAdvancer.moveParty(to: position, in: run))
+    }
+
+    /// In a chase, the GM moves the NPC side forward or back.
+    func moveOpponent(by steps: Int) {
+        guard !isBlocked else { return }
+        apply(SubsystemAdvancer.moveOpponent(by: steps, in: run))
+    }
+
     /// The GM's own change to a total or a target's points.
     func adjust(_ place: PointPlace, by amount: Int) {
         guard !isBlocked else { return }
