@@ -1,6 +1,7 @@
 import BattleCards
 import Bestiary
 import TurnkeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// One combatant's magnet: initiative, token, name, HP and condition chips, in the
@@ -14,21 +15,27 @@ struct MagnetTile: View {
     /// With the ladder alone, a tap on a strip opens its card in a sheet.
     @Environment(\.isCompactBoard) private var isCompact
 
+    @Environment(\.skin) private var skin
+
+    private var slot: SkinSlot { isCurrent ? .stripCurrent : .strip }
+    private var ink: SkinInk? { skin.face(slot)?.ink(skin.stripTint(combatant.magnet)) }
     private var isCurrent: Bool { controller.state.currentID == combatant.id }
     private var isSetup: Bool { controller.state.phase == .setup }
 
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: statusSymbol)
-                .foregroundStyle(.yellow)
+                .foregroundStyle(ink?.accent.color ?? .yellow)
                 .opacity(isCurrent || combatant.isDelaying || combatant.isDead ? 1 : 0)
                 .frame(width: 16)
                 .accessibilityLabel(combatant.isDead ? "Dead" : combatant.isDelaying ? "Delaying" : "")
             initiativeBadge
-            ArtImage(path: tileArt, size: 46, shape: .circle, alignment: .top)
+            ArtImage(path: tileArt, size: 46, shape: .circle, alignment: .top,
+                     standIn: combatant.kind == .playerCharacter ? "person.fill" : "pawprint")
+                .skinPortrait { $0 }
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    nameText.font(.headline).lineLimit(2).minimumScaleFactor(0.8)
+                    nameText.modifier(PlateNameStyle(flat: .headline)).lineLimit(2).minimumScaleFactor(0.8)
                     if combatant.template != .normal {
                         TemplateBadge(template: combatant.template, color: .black).fixedSize()
                     }
@@ -46,13 +53,21 @@ struct MagnetTile: View {
             }
         }
         .padding(.vertical, 8)
-        .padding(.horizontal, 10)
-        .foregroundStyle(.white)
-        .background(background)
+        .padding(.horizontal, 10 + skin.plateInset)
+        .foregroundStyle(ink?.primary.color ?? .white)
+        .skinFace(slot, tint: skin.stripTint(combatant.magnet)) {
+            $0.background {
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(combatant.magnet.color.gradient)
+                    .shadow(color: .black.opacity(0.4), radius: 2, y: 1)
+            }
+        }
+        .overlay { borders }
         .overlay {
-            if isMissingInitiative { RoundedRectangle(cornerRadius: 10).stroke(.orange, style: missingStyle) }
+            if isMissingInitiative { StripShape(skin: skin.id).stroke(.orange, style: missingStyle) }
         }
         .contentShape(Rectangle())
+        .contentShape(StripShape.lifted, StripShape(skin: skin.id))
         .onTapGesture {
             controller.pinnedID = combatant.id
             if isSetup {
@@ -113,7 +128,7 @@ struct MagnetTile: View {
                 .font(.title3.monospacedDigit().bold())
                 .frame(minWidth: 40)
                 .padding(.vertical, 4)
-                .background(.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 6))
+                .skinNumberBox { $0.background(.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 6)) }
         }
         .buttonStyle(.plain)
         .help("Initiative")
@@ -140,26 +155,29 @@ struct MagnetTile: View {
                     }
                 }
                 .font(.callout.monospacedDigit().bold())
-                ProgressView(value: Double(current), total: Double(maximum))
-                    .tint(current * 4 <= maximum ? .red : .green)
-                    .frame(width: 80)
+                SkinGauge(value: Double(current), total: Double(maximum),
+                          look: SkinGaugeLook(isAlarming: current * 4 <= maximum)) {
+                    ProgressView(value: Double(current), total: Double(maximum))
+                        .tint(current * 4 <= maximum ? .red : .green)
+                }
+                .frame(width: 80)
             }
         }
         .buttonStyle(.plain)
     }
 
-    private var background: some View {
-        RoundedRectangle(cornerRadius: 10)
-            .fill(combatant.magnet.color.gradient)
+    private var borders: some View {
+        Color.clear
             .overlay {
                 if let border = combatant.template.borderColor {
-                    RoundedRectangle(cornerRadius: 10).strokeBorder(border, lineWidth: 4)
+                    StripShape(skin: skin.id).strokeBorder(border, lineWidth: 4)
                 }
             }
             .overlay {
-                if isCurrent { RoundedRectangle(cornerRadius: 10).stroke(.yellow, lineWidth: 2) }
+                // A painted strip shows it by its face.
+                if isCurrent, skin.id == .flat { RoundedRectangle(cornerRadius: 10).stroke(.yellow, lineWidth: 2) }
             }
-            .shadow(color: .black.opacity(0.4), radius: 2, y: 1)
+            .allowsHitTesting(false)
     }
 }
 
@@ -173,11 +191,12 @@ enum InitiativeText {
 /// "AC 16" on a strip, in yellow when the template or a condition changes it.
 private struct ArmorClassText: View {
     let value: AdjustedValue
+    @Environment(\.skinInk) private var ink
 
     var body: some View {
         (Text("AC ").font(.caption.bold()) + Text("\(value.value)"))
             .font(.callout.monospacedDigit().bold())
-            .foregroundStyle(value.isChanged ? .yellow : .white)
+            .foregroundStyle(value.isChanged ? ink?.accent.color ?? .yellow : ink?.primary.color ?? .white)
             .lineLimit(1)
             .fixedSize()
             .accessibilityLabel("Armor Class \(value.value)")

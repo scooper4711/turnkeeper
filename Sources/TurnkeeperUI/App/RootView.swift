@@ -1,5 +1,6 @@
 import BattleCards
 import TurnkeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// The planner, or a board while a fight or a subsystem is open.
@@ -22,11 +23,12 @@ struct RootView: View {
                     SubsystemBoardView(sessionID: session.id)
                 }
             } else {
-                PlannerView()
+                // The planner isn't painted (R11.1), though its cards follow the style.
+                PlannerView().environment(\.skin, .flat)
             }
         }
-        .environment(\.boardTheme, BoardTheme.forGame(model.game))
         .battleCardEnvironment(model)
+        .boardSkin(for: model.game)
         .battleCardFullScreenHost()
         .alert("Turnkeeper", isPresented: errorBinding) {
             if let url = model.errorSheetURL {
@@ -54,7 +56,7 @@ struct RootView: View {
         .overlay {
             if following.isViewerOpen {
                 TableViewer()
-                    .environment(\.cardArt, CardArtPieces(folder: model.bestiary.cardArtFolder))
+                    .environment(\.cardArt, BoardStyle.cardArt(BoardStyle.current, bestiary: model.bestiary))
                     .transition(.opacity)
             }
         }

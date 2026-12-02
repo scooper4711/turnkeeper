@@ -24,6 +24,8 @@ let package = Package(
         .target(name: "TurnkeeperUI", dependencies: [
             "TurnkeeperKit", "CharacterImport", .product(name: "ArtExtraction", package: "tabletop-kit"),
             .product(name: "BattleCards", package: "tabletop-kit"),
+            .product(name: "ArtPieces", package: "tabletop-kit"),
+            .product(name: "PaintedSkins", package: "tabletop-kit"),
             .product(name: "CreatureArt", package: "tabletop-kit"),
             .product(name: "AppNotices", package: "tabletop-kit"),
             .product(name: "SharedLibraries", package: "tabletop-kit"),

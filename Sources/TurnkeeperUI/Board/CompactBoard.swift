@@ -1,5 +1,6 @@
 import BattleCards
 import TurnkeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// The top bar where the board shows the ladder alone, as on an iPhone: closing, the fight's name and turn, the
@@ -18,7 +19,7 @@ struct CompactTopBar<TurnButtons: View>: View {
                     .labelStyle(.iconOnly)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(controller.session?.name ?? "").font(.headline)
-                    Text(turnText).font(.caption).foregroundStyle(.secondary)
+                    Text(turnText).font(.caption).skinInk(.secondary) { $0.foregroundStyle(.secondary) }
                 }
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -37,7 +38,7 @@ struct CompactTopBar<TurnButtons: View>: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
-        .background(.bar)
+        .skinBar { $0.background(.bar) }
     }
 
     private var turnText: String {
@@ -59,16 +60,18 @@ struct CompactTurnButtons: View {
             } else {
                 Button("Undo", systemImage: "arrow.uturn.backward") { controller.undo() }
                     .labelStyle(.iconOnly)
+                    .skinButton(.plain) { $0.buttonStyle(.bordered) }
                     .disabled(!controller.canUndo)
                 Button("Card", systemImage: "rectangle.portrait") {
                     controller.pinnedID = nil
                     sheet = .card
                 }
+                .skinButton(.plain) { $0.buttonStyle(.bordered) }
                 .help("Show the battle card of whoever is acting")
                 Button { controller.next() } label: {
                     Label("Next", systemImage: "forward.end.fill").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .skinButton(.primary) { $0.buttonStyle(.borderedProminent) }
                 .disabled(controller.isBlocked)
             }
         }
@@ -136,6 +139,6 @@ struct CompactCardSheet: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .skinPanel { $0.background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12)) }
     }
 }

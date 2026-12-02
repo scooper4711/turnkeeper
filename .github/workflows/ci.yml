@@ -51,7 +51,7 @@ jobs:
         id: generated
         if: ${{ !github.event.pull_request.head.repo.fork }}
         env:
-          KEY: ${{ hashFiles('pf2e.release', 'import.sha256', 'scripts/import*.sh') }}
+          KEY: ${{ hashFiles('pf2e.release', 'import.sha256', 'scripts/import*.sh', 'skin-pieces.json') }}
         run: |
           dir="$HOME/.ci-cache/${{ github.event.repository.name }}/generated-$KEY-$(git ls-tree HEAD Artwork | awk '{print $3}')"
           echo "dir=$dir" >> "$GITHUB_OUTPUT"

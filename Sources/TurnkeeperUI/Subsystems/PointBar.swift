@@ -1,4 +1,5 @@
 import TurnkeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// How far along something with an end is: "1/3" over a bar that fills, with a tick at each threshold. A total that
@@ -13,11 +14,18 @@ struct PointBar: View {
                 .font(.callout.monospacedDigit().bold())
                 .lineLimit(1)
                 .fixedSize()
-            ProgressView(value: Double(gauge.points), total: Double(gauge.total))
-                .tint(gauge.isAlarming ? .red : .green)
-                .overlay { ticks }
+            SkinGauge(value: Double(gauge.points), total: Double(gauge.total), look: look) {
+                ProgressView(value: Double(gauge.points), total: Double(gauge.total))
+                    .tint(gauge.isAlarming ? .red : .green)
+                    .overlay { ticks }
+            }
         }
         .frame(width: width)
+    }
+
+    private var look: SkinGaugeLook {
+        SkinGaugeLook(isAlarming: gauge.isAlarming,
+                      marks: gauge.marks.map { Double($0) / Double(max(gauge.total, 1)) })
     }
 
     private var ticks: some View {

@@ -117,5 +117,6 @@ extension AppModel {
 
 extension BestiaryStore {
     /// The cards' UI art, copied from the user's Rexard packs by the import into `Generated/CardArt`.
+    var skinArtFolder: URL { directory.appendingPathComponent("SkinArt") }
     var cardArtFolder: URL { directory.appendingPathComponent("CardArt") }
 }

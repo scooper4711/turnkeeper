@@ -1,4 +1,6 @@
+import ArtPieces
 import TurnkeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// Sheets the board opens.
@@ -33,7 +35,7 @@ struct BoardTopBar: View {
                 .help("Close the board. The fight is kept; Run or Resume brings it back.")
             VStack(alignment: .leading, spacing: 0) {
                 Text(controller.session?.name ?? "").font(.headline)
-                Text(roundText).font(.caption).foregroundStyle(.secondary)
+                Text(roundText).font(.caption).skinInk(.secondary) { $0.foregroundStyle(.secondary) }
             }
             // An upright iPad has little room beside the buttons: the name gives way, not their titles.
             .lineLimit(2)
@@ -43,20 +45,22 @@ struct BoardTopBar: View {
             PlayerScreenToggle()
                 .fixedSize()
             Menu("Add", systemImage: "plus") { AddToFightButtons(controller: controller, sheet: $sheet) }
+                .skinMenu(.plain) { $0 }
             if controller.state.phase == .setup {
                 BeginCombatButton(controller: controller)
             } else {
                 FightMenu(controller: controller)
                 Button("Undo", systemImage: "arrow.uturn.backward") { controller.undo() }
+                    .skinButton(.plain) { $0 }
                     .disabled(!controller.canUndo)
                 Button("Next", systemImage: "forward.end.fill") { controller.next() }
-                    .buttonStyle(.borderedProminent)
+                    .skinButton(.primary) { $0.buttonStyle(.borderedProminent) }
                     .disabled(controller.isBlocked)
             }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .background(.bar)
+        .skinBar { $0.background(.bar) }
     }
 
     private var roundText: String {
@@ -89,8 +93,10 @@ struct DurationArrows: View {
                             .font(.caption.bold())
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
-                            .background(color(for: marker).opacity(0.85), in: Capsule())
                             .foregroundStyle(.white)
+                            .skinChip(.color(hex(for: marker))) {
+                                $0.background(color(for: marker).opacity(0.85), in: Capsule())
+                            }
                     }
                     .buttonStyle(.plain)
                     .help("Ends at the \(marker.moment == .startOfTurn ? "start" : "end") of "
@@ -99,6 +105,11 @@ struct DurationArrows: View {
             }
         }
         .frame(maxWidth: maxWidth)
+    }
+
+    private func hex(for marker: DurationMarker) -> HexColor {
+        let colors: [HexColor] = [0xA85510, 0x7E46BE, 0x1B7A84, 0xB0306A, 0x4A4AB0, 0x7A5230]
+        return colors[Int(marker.id.uuid.0) % colors.count]
     }
 
     private func color(for marker: DurationMarker) -> Color {
@@ -117,16 +128,19 @@ struct FightMenu<Additions: View>: View {
         Menu("Fight", systemImage: "ellipsis.circle") {
             additions()
             PlayerNamesToggle()
+            BoardStylePicker()
             ShareWithPlayersButton()
             Divider()
             Button("Reset Combat…", systemImage: "arrow.counterclockwise") { isConfirmingReset = true }
             Button("End Combat", systemImage: "flag.checkered") { controller.endCombat() }
         }
+        .skinMenu(.plain) { $0 }
         .confirmationDialog("Reset this fight?", isPresented: $isConfirmingReset, titleVisibility: .visible) {
             Button("Reset Combat", role: .destructive) { controller.reset() }
         } message: {
             Text("Initiative, HP, conditions and the round go back to the start. Undo brings it all back.")
         }
+        .tint(nil)
     }
 }
 
@@ -180,7 +194,7 @@ struct BeginCombatButton: View {
             // Across the bottom bar where the board shows the ladder alone.
             Label("Begin Combat", systemImage: "flag.checkered").frame(maxWidth: isCompact ? .infinity : nil)
         }
-        .buttonStyle(.borderedProminent)
+        .skinButton(.primary) { $0.buttonStyle(.borderedProminent) }
         // An alert rather than a confirmation dialog: on the iPad a dialog becomes a popover, which hides the
         // cancel button, and Go Back must always be there.
         .alert(title, isPresented: isWarning) {
@@ -189,6 +203,8 @@ struct BeginCombatButton: View {
         } message: {
             Text("Begin Anyway puts them at the bottom of the order.")
         }
+        // The alert would take the painted bar's accent.
+        .tint(nil)
     }
 
     private var title: String {

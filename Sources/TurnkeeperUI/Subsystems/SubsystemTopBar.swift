@@ -1,4 +1,5 @@
 import TurnkeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// Closing, the encounter's name and round, the rules, the player screen, a menu, then Undo and Begin or Next Round.
@@ -19,7 +20,8 @@ struct SubsystemTopBar: View {
                 .help("Close the board. The run is kept; Run or Resume brings it back.")
             VStack(alignment: .leading, spacing: 0) {
                 Text(controller.session?.name ?? "").font(.headline)
-                Text(controller.run.roundTitle.full).font(.caption).foregroundStyle(.secondary)
+                Text(controller.run.roundTitle.full).font(.caption)
+                    .skinInk(.secondary) { $0.foregroundStyle(.secondary) }
             }
             .lineLimit(isCompact || isShort ? 1 : 2)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -31,7 +33,7 @@ struct SubsystemTopBar: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .background(.bar)
+        .skinBar { $0.background(.bar) }
     }
 
     @ViewBuilder
@@ -69,7 +71,7 @@ struct SubsystemTurnButtons: View {
         .controlSize(.large)
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
-        .background(.bar)
+        .skinBar { $0.background(.bar) }
     }
 }
 
@@ -78,6 +80,7 @@ private struct UndoButton: View {
 
     var body: some View {
         Button("Undo", systemImage: "arrow.uturn.backward") { controller.undo() }
+            .skinButton(.plain) { $0 }
             .disabled(!controller.canUndo)
     }
 }
@@ -93,7 +96,7 @@ private struct AdvanceButton: View {
         } label: {
             Label(title, systemImage: symbol).frame(maxWidth: isCompact ? .infinity : nil)
         }
-        .buttonStyle(.borderedProminent)
+        .skinButton(.primary) { $0.buttonStyle(.borderedProminent) }
         .disabled(!controller.canAdvance)
     }
 
@@ -109,11 +112,13 @@ private struct SubsystemMenu: View {
     var body: some View {
         Menu("More", systemImage: "ellipsis.circle") {
             PlayerNamesToggle()
+            BoardStylePicker()
             ShareWithPlayersButton()
             Divider()
             Button("Reset…", systemImage: "arrow.counterclockwise") { isConfirmingReset = true }
             Button("End", systemImage: "flag.checkered") { controller.end() }
         }
+        .skinMenu(.plain) { $0 }
         // A Mac's menu would otherwise take all the room the bar has left.
         .fixedSize()
         .confirmationDialog("Reset this encounter?", isPresented: $isConfirmingReset, titleVisibility: .visible) {
@@ -121,5 +126,6 @@ private struct SubsystemMenu: View {
         } message: {
             Text("The points, turns and round go back to the start. Undo brings it all back.")
         }
+        .tint(nil)
     }
 }

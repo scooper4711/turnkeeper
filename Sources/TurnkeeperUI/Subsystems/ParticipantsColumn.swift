@@ -1,4 +1,5 @@
 import TurnkeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// The players, in order: whose turn is being recorded, who has acted, and who is away.
@@ -50,6 +51,7 @@ private struct ParticipantButton: View {
     let participant: Participant
     @AppStorage(PlayerNamesToggle.key) private var showsPlayerNames = true
     @Environment(\.boardTheme) private var theme
+    @Environment(\.skin) private var skin
 
     var body: some View {
         Button {
@@ -57,18 +59,20 @@ private struct ParticipantButton: View {
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: symbol)
-                Text(title).fontWeight(.semibold).lineLimit(1)
+                Text(title).modifier(PlateNameStyle(flat: .body.weight(.semibold))).lineLimit(1)
                 Spacer(minLength: 0)
                 if participant.isAway { Text("Away").font(.caption) }
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 12 + skin.plateInset)
             .frame(maxWidth: .infinity, minHeight: 44)
-            .background(theme.surface, in: RoundedRectangle(cornerRadius: 10))
-            .overlay {
-                if isSelected { RoundedRectangle(cornerRadius: 10).stroke(.yellow, lineWidth: 3) }
+            .skinRow(rowState) {
+                $0.background(theme.surface, in: RoundedRectangle(cornerRadius: 10))
+                    .overlay {
+                        if isSelected { RoundedRectangle(cornerRadius: 10).stroke(.yellow, lineWidth: 3) }
+                    }
+                    .foregroundStyle(theme.ink)
             }
-            .foregroundStyle(theme.ink)
-            .opacity(hasActed || participant.isAway ? 0.55 : 1)
+            .opacity(hasActed || participant.isAway ? (skin.id == .flat ? 0.55 : 0.8) : 1)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -92,6 +96,11 @@ private struct ParticipantButton: View {
     private var title: String {
         guard showsPlayerNames, !participant.playerName.isEmpty else { return participant.name }
         return "\(participant.name) (\(participant.playerName))"
+    }
+
+    private var rowState: SkinRowState {
+        if isSelected { return .selected }
+        return hasActed || participant.isAway ? .acted : .waiting
     }
 
     private var hasActed: Bool { controller.run.hasActed(participant.id) }

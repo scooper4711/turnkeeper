@@ -1,3 +1,4 @@
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -87,7 +88,7 @@ struct PaneStack<Card: View, CreatureNotes: View, EncounterNotes: View>: View {
         .padding(.vertical, 6)
         .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
         .clipped()
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .skinPanel { $0.background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12)) }
     }
 
     private func grip(above: Int, below: Int, total: Double) -> some View {

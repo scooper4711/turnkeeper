@@ -32,7 +32,6 @@ extension View {
     /// What battle cards take from the app: the glossary for links, the card UI art and the creatures' art.
     func battleCardEnvironment(_ model: AppModel) -> some View {
         environment(\.glossary, GlossaryContext(bestiary: model.bestiary))
-            .environment(\.cardArt, CardArtPieces(folder: model.bestiary.cardArtFolder))
             .environment(\.artPictureLoader, ArtPictureLoader { [model] path in
                 await model.artPicture(for: path, maxPixels: 0)
             })

@@ -1,6 +1,8 @@
+import ArtPieces
 import BattleCards
 import Bestiary
 import TurnkeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// Small round condition magnets with their values. Tap to open the condition palette.
@@ -16,8 +18,10 @@ struct ConditionChips: View {
                         .font(.caption2.bold())
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(ConditionLabel.color(condition).opacity(0.9), in: Capsule())
-                        .overlay { Capsule().strokeBorder(.white.opacity(0.5)) }
+                        .skinChip(.color(condition.chipHex)) {
+                            $0.background(ConditionLabel.color(condition).opacity(0.9), in: Capsule())
+                                .overlay { Capsule().strokeBorder(.white.opacity(0.5)) }
+                        }
                 }
                 if combatant.conditions.isEmpty {
                     Image(systemName: "plus.circle").font(.caption).opacity(0.6)
@@ -113,6 +117,19 @@ private struct TurnStatusButtons: View {
             }
         } else {
             Button("Delay", systemImage: "hourglass") { controller.startDelay(combatant.id) }
+        }
+    }
+}
+
+extension AppliedCondition {
+    /// The chip's color in a painted skin: `ConditionLabel.color`, black lifted so that its shading shows.
+    var chipHex: HexColor {
+        switch slug {
+        case "frightened", "sickened", "clumsy", "enfeebled", "drained", "stupefied", "off-guard", "fatigued": 0x8E1B1B
+        case "slowed", "stunned", "paralyzed", "restrained", "grabbed", "immobilized", "prone": 0x5B2A86
+        case "quickened", "hidden", "invisible", "concealed": 0x1F6E3A
+        case "dying", "unconscious", "persistent-damage", "doomed", "wounded": 0x2A1418
+        default: 0x4A4A4A
         }
     }
 }

@@ -4,7 +4,7 @@
 #
 # PF2E_REPO           a pf2e system repository to read instead of the release in pf2e.release, which is
 #                     fetched into build/pf2e (scripts/fetch-pf2e.sh); release builds always use that release
-# REXARD_PACKS        the folder holding the user's Rexard UI packs, for the cards' art (default ~/git/rexard-packs)
+# REXARD_PACKS        the folder holding the user's Rexard UI packs, for the cards' and skins' art (default ~/git/rexard-packs)
 # ARTWORK             the toolkit-artwork checkout, for Paizo's Pathfinder-Icons font (default the Artwork submodule)
 set -eu
 
@@ -30,6 +30,11 @@ rm -rf Generated/Art Generated/PdfArt Generated/CardBacks
 
 echo "Copying the cards' art from $REXARD_PACKS..."
 swift run -c release CardArtImport "$REXARD_PACKS" Generated/CardArt
+
+# The painted skins' art and Turnkeeper's own pieces. A skin missing any piece isn't offered: the boards stay Flat.
+echo "Copying the painted skins' art from $REXARD_PACKS..."
+rm -rf Generated/SkinArt
+swift run -c release SkinArtImport "$REXARD_PACKS" Generated/SkinArt skin-pieces.json
 
 echo "Converting fonts..."
 .venv/bin/python scripts/convert_fonts.py --fonts "$PF2E_REPO/static/fonts" --out Generated/Fonts

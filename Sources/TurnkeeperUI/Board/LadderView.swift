@@ -1,4 +1,5 @@
 import TurnkeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// The initiative half of the board: the ladder of magnets with event markers between them, and the bench of
@@ -200,8 +201,10 @@ private struct BenchTray: View {
                                 Label(combatant.name, systemImage: "arrow.up.circle")
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 6)
-                                    .background(combatant.magnet.color, in: Capsule())
                                     .foregroundStyle(.white)
+                                    .skinChip(.color(combatant.magnet.hex)) {
+                                        $0.background(combatant.magnet.color, in: Capsule())
+                                    }
                             }
                             .buttonStyle(.plain)
                             .draggable(combatant.id.uuidString)

@@ -1,4 +1,5 @@
 import TurnkeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// The encounter's totals: each one's name, what is left of it, and its thresholds, lit once reached.
@@ -14,7 +15,7 @@ struct TrackMeters: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)
         .padding(.vertical, 6)
-        .background(.bar)
+        .skinBar { $0.background(.bar) }
     }
 }
 
@@ -50,8 +51,10 @@ private struct ThresholdChip: View {
             .font(.caption.monospacedDigit().bold())
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
-            .background(isReached ? AnyShapeStyle(.orange) : AnyShapeStyle(.quaternary), in: Capsule())
-            .foregroundStyle(isReached ? AnyShapeStyle(.black) : AnyShapeStyle(.secondary))
+            .skinChip(isReached ? .color(0xA85510) : .standard) {
+                $0.background(isReached ? AnyShapeStyle(.orange) : AnyShapeStyle(.quaternary), in: Capsule())
+                    .foregroundStyle(isReached ? AnyShapeStyle(.black) : AnyShapeStyle(.secondary))
+            }
             .help(threshold.note)
             .accessibilityLabel("Threshold \(threshold.points)")
             .accessibilityValue(isReached ? "Reached" : "Not reached")
