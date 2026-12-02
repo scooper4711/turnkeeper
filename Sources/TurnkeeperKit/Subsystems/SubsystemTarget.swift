@@ -102,6 +102,9 @@ public struct SubsystemTarget: Codable, Sendable, Hashable, Identifiable {
     public var goal: Int?
     /// In a chase, the rounds the NPC side takes to clear it; nil is one.
     public var opponentRounds: Int?
+    /// In a chase, Chase Points that follow the players at the table: their number plus this, at least 1, set as the
+    /// run starts and when the GM asks. Nil when `goal` is fixed.
+    public var goalFromTable: Int?
     public var npc: NPCDetails?
     public var infiltration: InfiltrationDetails?
 
@@ -164,6 +167,7 @@ public extension SubsystemTarget {
         gmNotes = try container.decode(.gmNotes, or: gmNotes)
         checks = try container.decode(.checks, or: checks)
         opponentRounds = try container.decodeIfPresent(Int.self, forKey: .opponentRounds)
+        goalFromTable = try container.decodeIfPresent(Int.self, forKey: .goalFromTable)
         npc = try container.decodeIfPresent(NPCDetails.self, forKey: .npc)
         infiltration = try container.decodeIfPresent(InfiltrationDetails.self, forKey: .infiltration)
     }

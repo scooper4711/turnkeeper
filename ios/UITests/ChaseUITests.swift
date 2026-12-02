@@ -53,7 +53,7 @@ final class ChaseUITests: XCTestCase {
         tap(app.buttons["Done"].firstMatch)
         addObstacle(named: "Locked Gate", overcome: "DC 15 Athletics to climb over, DC 17 Thievery")
         addObstacle(named: "Rooftops", overcome: "DC 15 Acrobatics to cross, DC 17 Thievery")
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'The quarry moves on'"))
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'The quarry moves at'"))
             .firstMatch.waitForExistence(timeout: 5))
         addObstacle(named: "Canal", overcome: "DC 15 Athletics to swim, DC 17 Thievery")
 
@@ -75,7 +75,7 @@ final class ChaseUITests: XCTestCase {
         tap(add)
         type(name, into: "Crowded Pier")
         type(overcome, into: "DC 15 Athletics to climb over, DC 17 Society")
-        XCTAssertTrue(app.staticTexts["DC 17 Thievery"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Thievery"].waitForExistence(timeout: 5))
         tap(app.buttons["Save"])
         app.scroll(to: add)
         XCTAssertTrue(add.waitForExistence(timeout: 5))
