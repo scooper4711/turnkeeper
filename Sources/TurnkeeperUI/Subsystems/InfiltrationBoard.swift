@@ -2,14 +2,15 @@ import TurnkeeperKit
 import PaintedSkins
 import SwiftUI
 
-/// An infiltration's obstacles, grouped by objective in order, the selected player's objective open and the others
-/// folded; obstacles of no objective follow.
+/// An infiltration's complications and opportunities in play, then its obstacles grouped by objective in order (the
+/// selected player's objective open, the others folded), obstacles of no objective, and the tray of the rest.
 struct InfiltrationBoard: View {
     let controller: SubsystemController
 
     var body: some View {
         let plan = controller.run.plan
         let progress = controller.run.infiltration
+        ForEach(controller.run.pendingEvents) { InfiltrationCard(controller: controller, target: $0) }
         ForEach(plan.objectives) { objective in
             ObjectiveSection(controller: controller, objective: objective, obstacles: progress.obstacles(of: objective))
         }
@@ -17,6 +18,7 @@ struct InfiltrationBoard: View {
             $0.infiltrationRole == .obstacle && $0.infiltration?.objectiveID == nil
         }
         ForEach(loose) { InfiltrationCard(controller: controller, target: $0) }
+        InfiltrationEventsTray(controller: controller)
     }
 }
 
@@ -66,6 +68,15 @@ struct InfiltrationCard: View {
                     Text(subtitle).font(.caption).foregroundStyle(theme.secondaryInk)
                 }
                 Spacer()
+                if role != .obstacle {
+                    Button("Set Aside", systemImage: "checkmark.circle") {
+                        controller.change { $0.setAside(target.id) }
+                    }
+                        .labelStyle(.iconOnly)
+                        .buttonStyle(.borderless)
+                        .help("Dealt with, or dropped: take it out of play.")
+                        .accessibilityIdentifier("setAside.\(target.name)")
+                }
                 Button(isShown ? "Hide from Players" : "Show to Players", systemImage: isShown ? "eye" : "eye.slash") {
                     controller.change { run in
                         if isShown {
@@ -79,6 +90,11 @@ struct InfiltrationCard: View {
                 .buttonStyle(.borderless)
                 .help(isShown ? "The players see this. Tap to hide it." : "Hidden from the players. Tap to show it.")
             }
+            if role == .complication {
+                Label("Overcome this first", systemImage: "exclamationmark.triangle.fill")
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(.orange)
+            }
             points
             if !target.text.isEmpty { Text(target.text) }
             if !target.gmNotes.isEmpty {
@@ -87,18 +103,29 @@ struct InfiltrationCard: View {
             ForEach(target.checks) { check in
                 Text(CheckOptionParser.text(for: [check])).font(.callout.weight(.semibold))
             }
-            if target.isIndividual { PlayerMarks(controller: controller, target: target) }
+            if role == .obstacle, target.isIndividual { PlayerMarks(controller: controller, target: target) }
             OutcomeButtons(controller: controller, targetName: target.name, targetID: target.id,
-                           offersEdge: true)
+                           offersEdge: role != .opportunity)
                 .disabled(reason != nil)
             if let reason { Text(reason).font(.callout).foregroundStyle(theme.secondaryInk) }
         }
         .subsystemCard()
+        .overlay {
+            if role == .complication { RoundedRectangle(cornerRadius: 12).stroke(.orange, lineWidth: 2) }
+        }
     }
 
+    private var role: InfiltrationDetails.Role { target.infiltrationRole }
+
+    /// "Group · 2 Infiltration Points"; for a complication or opportunity its kind and trigger.
     private var subtitle: String {
-        let points = "\(target.goal ?? 1) Infiltration Point\((target.goal ?? 1) == 1 ? "" : "s")"
-        return "\(target.isIndividual ? "Individual" : "Group") · \(points)"
+        let trigger = target.infiltration?.trigger ?? ""
+        let goal = role == .obstacle ? target.goal ?? 1 : target.goal
+        let points = goal.map { " · \($0) Infiltration Point\($0 == 1 ? "" : "s")" } ?? ""
+        switch role {
+        case .obstacle: return "\(target.isIndividual ? "Individual" : "Group")\(points)"
+        case .complication, .opportunity: return role.title + points + (trigger.isEmpty ? "" : " · \(trigger)")
+        }
     }
 
     /// The pool's points on a group obstacle; the selected player's own on an individual one that needs more than 1.

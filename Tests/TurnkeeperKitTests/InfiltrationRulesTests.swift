@@ -230,4 +230,15 @@ struct InfiltrationRulesTests {
         let roles = Set(run.plan.tracks.map(\.role.rawValue))
         #expect(roles.isSubset(of: ["party", "opposition", "awareness"]))
     }
+
+    @Test("An obstacle without a total counts as 1 point: one success overcomes it, individual or group",
+          arguments: [InfiltrationDetails.Scope.individual, .group])
+    func obstacleWithoutGoal(scope: InfiltrationDetails.Scope) {
+        var plan = infiltrationPlan()
+        plan.targets[1].goal = nil
+        plan.targets[1].infiltration?.scope = scope
+        let start = subsystemRun(plan)
+        let after = turn(.check(.success), on: "Guard Post", in: start).run
+        #expect(after.infiltration.isOvercome(target("Guard Post", in: after), by: start.participants[0].id))
+    }
 }

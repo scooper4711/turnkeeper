@@ -533,12 +533,18 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   Awareness Points; Awareness rises by 1 at each round's end. Each player moves to the next objective by themself; the
   board shows each player's objective, groups the obstacles by objective, checks off who has overcome an individual
   one, and says why a player can't act on one. It succeeds when every player at the table is through the last
-  objective, and fails when Awareness reaches its total. Complications and opportunities come later.
+  objective, and fails when Awareness reaches its total.
 - R10.29 An infiltration has Edge Points: the plan's Edge Points, as many as the planner says the party gained
   preparing, shown to the players with the other totals and changed by hand on the board. On an obstacle, Edge Point
   records a success that spends the party's next one, offered only while one is left; whether it fits the obstacle is
   the GM's call. They are stored in fields every 2.4.0 build reads (the plan's `edges`, the run's `spentEdges`, a
   turn's `edgeID`), with no new track role or turn action, so an older build doesn't drop the encounter.
+- R10.30 An infiltration has complications and opportunities, each with its trigger, planned or made on the board.
+  The GM brings one into play (`active`); it shows above the obstacles, a complication marked "Overcome this first",
+  and on the player screen while in play. A complication's check works like an obstacle's, gaining points only when
+  it has some; without them it is over after any attempt, with them when they reach its total. An opportunity gives
+  no points, and a once-only one is taken by a success. The GM can set one aside by hand, and bring it up again
+  afresh. Edge Point is offered on complications. Stored in fields every 2.4.0 build reads.
 
 ## R11 Painted boards (#152)
 - R11.1 The fight board and the subsystem board can be painted from the user's Rexard packs: carved stone and

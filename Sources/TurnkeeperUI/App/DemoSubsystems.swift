@@ -83,9 +83,24 @@ enum DemoSubsystems {
             infiltrationObstacle("Rune-Locked Vault", needs: (.group, 4), in: vault,
                                  checks: "DC 20 Arcana to unpick the runes"),
             infiltrationObstacle("Roof Hatch", needs: (.individual, 2), in: out,
-                                 checks: "DC 16 Athletics to climb, DC 18 Acrobatics")
+                                 checks: "DC 16 Athletics to climb, DC 18 Acrobatics"),
+            infiltrationEvent("Do I Know You?", role: .complication,
+                              trigger: "The PCs reach 5 Awareness Points for the first time.",
+                              checks: "DC 18 Deception, Diplomacy, Performance or Stealth"),
+            infiltrationEvent("Talkative Porter", role: .opportunity, trigger: "Any time in the counting house.",
+                              checks: "DC 16 Diplomacy to learn the guard rotation")
         ]
         return plan
+    }
+
+    /// A complication or an opportunity, brought up by the GM when the story calls for it.
+    private static func infiltrationEvent(_ name: String, role: InfiltrationDetails.Role, trigger: String,
+                                          checks: String) -> SubsystemTarget {
+        var event = SubsystemPlan.newEvent(role)
+        event.name = name
+        event.infiltration?.trigger = trigger
+        event.checks = CheckOptionParser.options(from: checks)
+        return event
     }
 
     /// An obstacle of an objective: whether each player overcomes it or the party together, and its points.

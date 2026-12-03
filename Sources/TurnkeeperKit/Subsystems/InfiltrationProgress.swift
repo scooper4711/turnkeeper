@@ -45,7 +45,9 @@ public struct InfiltrationProgress: Sendable {
     /// Whether a player can work on an obstacle now: it belongs to their objective (or to none) and isn't overcome for
     /// them.
     public func canAct(_ participant: UUID, on target: SubsystemTarget) -> Bool {
-        guard target.infiltrationRole == .obstacle, !isOvercome(target, by: participant) else { return false }
+        // Complications and opportunities in play are open to everyone at the table.
+        guard target.infiltrationRole == .obstacle else { return run.isPending(target.id) }
+        guard !isOvercome(target, by: participant) else { return false }
         guard let objectiveID = target.infiltration?.objectiveID else { return true }
         return objective(of: participant)?.id == objectiveID
     }
@@ -77,7 +79,7 @@ extension SubsystemRun {
         screen.items = screen.items.compactMap { item in
             guard let target = target(item.id) else { return item }
             // A complication or opportunity is the players' only once the GM has triggered or opened it.
-            if target.infiltrationRole != .obstacle { return active.contains(target.id) ? item : nil }
+            if target.infiltrationRole != .obstacle { return isPending(target.id) ? item : nil }
             if let objectiveID = target.infiltration?.objectiveID, !current.contains(objectiveID) { return nil }
             guard target.isIndividual else { return item }
             var item = item
@@ -103,6 +105,7 @@ public extension SubsystemRun {
     func whyNot(_ participant: Participant, on target: SubsystemTarget) -> String? {
         let progress = infiltration
         guard !progress.canAct(participant.id, on: target) else { return nil }
+        if target.infiltrationRole != .obstacle { return "Not in play" }
         if progress.isOvercome(target, by: participant.id) {
             return target.isIndividual ? "\(participant.name) has overcome this" : "The party has overcome this"
         }
