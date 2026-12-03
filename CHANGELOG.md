@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Rules, on a Victory Point encounter's planner and board, shows how to run it and GM Core's rules in full
 - Infiltration: objectives in order, obstacles each player overcomes alone or the group together, and Awareness
   rising with failures and time. Each player moves to the next objective as they get through
+- Infiltration: Edge Points from the party's preparation, each turning a failed check into a success
 - Research: topic cards kept from session to session, each with its Research Points and what they uncover, reached
   findings plain and the rest grayed. The players see only what they have uncovered
 - Influence: NPCs with their stat blocks and pictures, Influence and Discover turns, and each NPC's thresholds. The

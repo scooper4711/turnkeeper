@@ -53,13 +53,14 @@ public enum SubsystemAdvancer {
     /// the party's own.
     public static func preview(_ request: TurnRequest, in run: SubsystemRun) -> String {
         let changes = run.plan.kind.rules.changes(for: request, in: run)
-        guard !changes.isEmpty else { return "0" }
-        return changes.map { change in
+        let spent = request.edgeID == nil ? [] : ["−1 Edge Point"]
+        guard !changes.isEmpty else { return spent.first ?? "0" }
+        return (changes.map { change in
             let amount = signed(change.amount)
             guard case let .track(id) = change.place, let track = run.plan.tracks.first(where: { $0.id == id }),
                   track.role != .party else { return amount }
             return "\(amount) \(track.name)"
-        }
+        } + spent)
         .joined(separator: ", ")
     }
 
@@ -79,8 +80,12 @@ public enum SubsystemAdvancer {
     private static func recordTurn(_ request: TurnRequest, in run: inout SubsystemRun) -> [SubsystemNotice] {
         let rules = run.plan.kind.rules
         let applied = rules.changes(for: request, in: run).map { run.add($0.amount, at: $0.place) }
-        let turn = TurnRecord(round: run.round, participantID: request.participantID, targetID: request.targetID,
+        var turn = TurnRecord(round: run.round, participantID: request.participantID, targetID: request.targetID,
                               action: request.action, changes: applied.filter { $0.amount != 0 })
+        if let edge = request.edgeID {
+            turn.edgeID = edge
+            run.spentEdges.append(edge)
+        }
         run.turns.append(turn)
         return rules.afterTurn(&run, turn)
     }

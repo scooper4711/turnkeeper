@@ -55,4 +55,17 @@ struct InfiltrationPlanTests {
         #expect(obstacle.goal == 1 && !obstacle.isIndividual)
         #expect(obstacle.infiltration?.objectiveID == plan.objectives.first?.id)
     }
+
+    @Test("Edge Points from preparation are the plan's Edge Points, added by number or dropped from the end")
+    func edgeFromPreparation() {
+        var plan = infiltrationPlan()
+        #expect(plan.edgePointsFromPreparation == 0)
+        plan.edgePointsFromPreparation = 3
+        #expect(plan.edges.map(\.label) == ["Edge Point 1", "Edge Point 2", "Edge Point 3"])
+        #expect(subsystemRun(plan).edgesLeft.count == 3)
+        plan.edgePointsFromPreparation = 1
+        #expect(plan.edges.map(\.label) == ["Edge Point 1"])
+        plan.edgePointsFromPreparation = -2
+        #expect(plan.edges.isEmpty)
+    }
 }

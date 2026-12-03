@@ -62,6 +62,8 @@ public struct TurnRequest: Sendable, Hashable {
     public var participantID: UUID
     /// The obstacle, NPC or research check it was against; nil when there is none.
     public var targetID: UUID?
+    /// The Edge Point spent to turn a failure into this success (infiltration).
+    public var edgeID: UUID?
 
     public init(_ action: TurnAction, by participantID: UUID, on targetID: UUID? = nil) {
         self.action = action

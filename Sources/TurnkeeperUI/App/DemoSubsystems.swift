@@ -71,6 +71,7 @@ enum DemoSubsystems {
     private static func infiltrationPlan() -> SubsystemPlan {
         var plan = SubsystemPlan.starting(.infiltration)
         plan.roundLength = "10 minutes"
+        plan.edgePointsFromPreparation = 2
         let vault = Objective(name: "Into the vault", obstaclesNeeded: 2)
         let out = Objective(name: "Out unseen", obstaclesNeeded: 1)
         plan.objectives = [vault, out]

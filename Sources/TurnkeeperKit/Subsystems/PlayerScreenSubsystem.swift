@@ -76,7 +76,7 @@ public extension SubsystemRun {
             totals: plan.tracks.filter(\.isShownToPlayers).map { track in
                 .init(id: track.id, name: track.name, value: points(at: .track(track.id)),
                       gauge: gauge(for: track).map(Self.withoutMarks))
-            },
+            } + edgeTotal,
             items: plan.targets.filter { revealed.contains($0.id) && !skipped.contains($0.id) }.map { target in
                 var item = playerItem(target)
                 item.picture = target.pictureHandoutID.flatMap(picturePath)

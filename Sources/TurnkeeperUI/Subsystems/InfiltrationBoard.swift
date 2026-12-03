@@ -88,7 +88,8 @@ struct InfiltrationCard: View {
                 Text(CheckOptionParser.text(for: [check])).font(.callout.weight(.semibold))
             }
             if target.isIndividual { PlayerMarks(controller: controller, target: target) }
-            OutcomeButtons(controller: controller, targetName: target.name, targetID: target.id)
+            OutcomeButtons(controller: controller, targetName: target.name, targetID: target.id,
+                           offersEdge: true)
                 .disabled(reason != nil)
             if let reason { Text(reason).font(.callout).foregroundStyle(theme.secondaryInk) }
         }
