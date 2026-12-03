@@ -483,14 +483,16 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 - R10.17 A chase is planned as Chase Down (the party pursues), Run Away (the party is pursued) or Beat the Clock
   (the party races a round limit, one round per obstacle to start). It names the other side, sets where it starts
   (one ahead or one behind to start), and whether a lead, three obstacles to start, ends it. A start that ends the
-  chase at once, or can at the end of round 1, is warned of. Its obstacles are in order, each with its Chase Points
-  and the rounds the other side takes there; every obstacle's Chase Points can be set at once, or follow the players
-  at the table when it is run and when the GM asks on the board.
+  chase at once, or can at the end of round 1, is warned of. The style's explanation is right under the choice. Its
+  obstacles are in order, each with the rounds the other side takes there and its Chase Points: a number, or the
+  players at the table and some more or fewer ("Party − 1"), set when it is run and when the GM asks on the board.
+  Every obstacle's Chase Points can be set at once, and that can be undone. The obstacle editor shows, labeled as a
+  preview, the checks it reads from the Overcome line, each with its DC.
 - R10.18 On a chase's board the party's obstacle is a full card with the results and Pass (−1); the others are a line
   each, overcome, skipped or with a small bar, and the GM can move the party to any of them, show one to the players
   or skip it. The other side's standing ("The smuggler: 2 ahead") heads the path, with − and +. Chase Points never
   fall below 0; enough of them move the party on and show the next obstacle, and extra points stay behind.
-- R10.19 The other side moves on by itself, as a round starts when it is pursued and as it ends when it pursues,
+- R10.19 The other side moves by itself, at the start of each round when it is pursued and at the end when it pursues,
   taking the rounds each obstacle sets. The chase ends when the pursuers reach the pursued, when the pursued pass the
   last obstacle, at a lead at the end of a round, or when the rounds run out. The end sheet says it in the party's
   words, and the GM can keep going. Three rounds at one obstacle suggest letting the party around it. Ending a round

@@ -18,9 +18,6 @@ public struct ChaseSettings: Codable, Sendable, Hashable {
     public var opponentStart = 1
     /// How many obstacles ahead the pursued must be at the end of a round to get away; 0 turns that off.
     public var escapeLead = 3
-    /// Every obstacle needs as many Chase Points as there are players at the table, as some scenarios say; set
-    /// when the run starts, and again when the GM asks on the board.
-    public var pointsMatchTable = false
 
     public init() {}
 }
@@ -110,7 +107,6 @@ public extension ChaseSettings {
         opponentName = try container.decode(.opponentName, or: opponentName)
         opponentStart = try container.decode(.opponentStart, or: opponentStart)
         escapeLead = try container.decode(.escapeLead, or: escapeLead)
-        pointsMatchTable = try container.decode(.pointsMatchTable, or: pointsMatchTable)
     }
 }
 
