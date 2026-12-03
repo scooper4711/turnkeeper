@@ -64,7 +64,11 @@ For example, you might decide to create a hacker NPC who’s hiding out in a nea
 
 ## Sample Stat Block
 
-In this example, the PCs try to convince a retired mechanic to help fix their starship that has crash-landed near a remote settlement in the Vast. It’s a 3rd-level challenge. He’s a busy, grouchy man who gives the PCs only 45 minutes (3 rounds) to make their case. GROOVELOCK UNIQUE LEVEL 3 SMALL HUMANOID YSOKI Grumpy retired engineer
+In this example, the PCs try to convince a retired mechanic to help fix their starship that has crash-landed near a remote settlement in the Vast. It’s a 3rd-level challenge. He’s a busy, grouchy man who gives the PCs only 45 minutes (3 rounds) to make their case. 
+
+**Groovelock** (Level 3; unique, Small, humanoid, ysoki)
+
+Grumpy retired engineer
 
 **Perception** +9
 
