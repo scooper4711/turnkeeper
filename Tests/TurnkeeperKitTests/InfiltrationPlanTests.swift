@@ -55,4 +55,15 @@ struct InfiltrationPlanTests {
         #expect(obstacle.goal == 1 && !obstacle.isIndividual)
         #expect(obstacle.infiltration?.objectiveID == plan.objectives.first?.id)
     }
+
+    @Test("Edge Points from preparation start the run's total; an older plan without the total gains one")
+    func edgeFromPreparation() {
+        var plan = infiltrationPlan()
+        #expect(plan.edgePointsFromPreparation == 0)
+        plan.edgePointsFromPreparation = 3
+        #expect(subsystemRun(plan).value(of: .edge) == 3)
+        plan.tracks.removeAll { $0.role == .edge }
+        plan.edgePointsFromPreparation = -2
+        #expect(plan.track(.edge)?.start == 0)
+    }
 }

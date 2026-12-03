@@ -188,4 +188,26 @@ struct InfiltrationRulesTests {
         #expect(run.whyNot(valeros, on: target("Ward", in: run)) == "Valeros is through")
         #expect(subsystemRun().boardNote(for: valeros.id).isEmpty)
     }
+
+    @Test("An Edge Point turns a failure into a success and spends one; with none left it does nothing")
+    func edgePoint() {
+        var plan = infiltrationPlan()
+        plan.edgePointsFromPreparation = 1
+        let start = subsystemRun(plan)
+        #expect(start.value(of: .edge) == 1)
+        let first = turn(.edge, on: "Guard Post", in: start).run
+        #expect(first.points(at: .target(target("Guard Post", in: first).id)) == 1)
+        #expect(first.value(of: .edge) == 0 && awareness(first) == 0)
+        let second = turn(.edge, by: 1, on: "Guard Post", in: first).run
+        #expect(second.points(at: .target(target("Guard Post", in: second).id)) == 1)
+        #expect(SubsystemAdvancer.preview(TurnRequest(.edge, by: start.participants[0].id,
+                                                      on: target("Ward", in: start).id), in: start)
+            == "+1, −1 Edge Points")
+    }
+
+    @Test("Other subsystems give an Edge Point nothing")
+    func edgeElsewhere() {
+        let run = subsystemRun(SubsystemPlan.starting(.victoryPoints))
+        #expect(VictoryPointRules.changes(for: TurnRequest(.edge, by: run.participants[0].id), in: run).isEmpty)
+    }
 }

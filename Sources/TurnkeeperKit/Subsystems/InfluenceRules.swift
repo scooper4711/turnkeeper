@@ -12,7 +12,7 @@ enum InfluenceRules: SubsystemRules {
         switch request.action {
         case let .check(degree): amount = OutcomeTable.accumulating[degree].party
         case let .automatic(points): amount = points
-        case .pass, .discover: amount = 0
+        case .pass, .discover, .edge: amount = 0
         }
         guard amount != 0 else { return [] }
         return [PointDelta(place: .target(id), amount: amount)]

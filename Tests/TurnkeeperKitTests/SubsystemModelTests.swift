@@ -66,7 +66,7 @@ struct SubsystemModelTests {
     func startingTracks(kind: SubsystemKind) {
         let plan = SubsystemPlan.starting(kind)
         let roles: [SubsystemKind: [TrackRole]] = [.victoryPoints: [.party], .chase: [], .influence: [],
-                                                   .infiltration: [.awareness], .research: [.party]]
+                                                   .infiltration: [.awareness, .edge], .research: [.party]]
         #expect(plan.tracks.map(\.role) == roles[kind])
         #expect((plan.chase != nil) == (kind == .chase))
         #expect(plan.showsPointsToPlayers == (kind != .influence))

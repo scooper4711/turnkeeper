@@ -165,8 +165,10 @@ private extension SubsystemHelp {
                 + "themself.",
             "The infiltration succeeds when every player at the table is through the last objective, and fails when "
                 + "Awareness reaches the total you set.",
-            "Complications, opportunities and Edge Points aren't tracked yet: run them yourself, and change "
-                + "Awareness or an obstacle's points by hand with − and +.",
+            "Edge Points start at what the party gained preparing. When a PC fails, record Edge Point instead: a "
+                + "success that spends one. Whether that Edge Point fits the obstacle is your call.",
+            "Complications and opportunities aren't tracked yet: run them yourself, and change Awareness or an "
+                + "obstacle's points by hand with − and +.",
             "Totals never fall below 0. When the infiltration ends, you choose whether to end it or keep going."
         ]
     )

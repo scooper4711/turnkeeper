@@ -35,6 +35,8 @@ public enum TurnAction: Codable, Sendable, Hashable {
     case pass
     /// Discovered something about an NPC instead of Influencing it.
     case discover(DegreeOfSuccess)
+    /// Failed, but spent one of the party's Edge Points to succeed instead (infiltration).
+    case edge
 }
 
 /// Where points are kept.

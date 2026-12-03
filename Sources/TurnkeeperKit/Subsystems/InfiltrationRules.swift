@@ -19,8 +19,16 @@ enum InfiltrationRules: SubsystemRules {
         case .check(.failure): return awareness(1, in: run)
         case .check(.criticalFailure): return awareness(2, in: run)
         case let .automatic(points): return points == 0 ? [] : [PointDelta(place: place, amount: points)]
+        case .edge: return edge(to: place, in: run)
         case .pass, .discover: return []
         }
+    }
+
+    /// A failure turned into a success by an Edge Point: +1 for the player or the party, one Edge Point fewer.
+    /// Nothing while the party has none left.
+    private static func edge(to place: PointPlace, in run: SubsystemRun) -> [PointDelta] {
+        guard let track = run.plan.track(.edge), run.points(at: .track(track.id)) > 0 else { return [] }
+        return [PointDelta(place: place, amount: 1), PointDelta(place: .track(track.id), amount: -1)]
     }
 
     /// Time passing raises Awareness by 1 at the end of each round.

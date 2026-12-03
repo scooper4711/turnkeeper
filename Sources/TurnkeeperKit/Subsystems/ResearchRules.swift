@@ -13,7 +13,7 @@ enum ResearchRules: SubsystemRules {
         switch request.action {
         case let .check(degree): amount = OutcomeTable.accumulating[degree].party
         case let .automatic(points): amount = points
-        case .pass, .discover: amount = 0
+        case .pass, .discover, .edge: amount = 0
         }
         if amount > 0, let goal = topic.goal { amount = min(amount, max(goal - run.points(at: .target(id)), 0)) }
         return amount == 0 ? [] : [PointDelta(place: .target(id), amount: amount)]

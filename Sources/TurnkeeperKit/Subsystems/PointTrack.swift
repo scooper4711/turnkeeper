@@ -8,6 +8,8 @@ public enum TrackRole: String, Codable, Sendable, Hashable {
     case opposition
     /// An infiltration's Awareness Points.
     case awareness
+    /// An infiltration's Edge Points: advantages from preparation, each turning a failure into a success.
+    case edge
 }
 
 /// A running total of points for the whole encounter, with its end point and thresholds.
