@@ -15,7 +15,7 @@ public enum SubsystemKind: String, Codable, Sendable, Hashable, CaseIterable {
 
     /// The kinds this build can plan and run. Each kind is added with its planner, so an unfinished one is never
     /// offered.
-    public static let available: [SubsystemKind] = [.victoryPoints, .chase, .influence]
+    public static let available: [SubsystemKind] = [.victoryPoints, .chase, .influence, .research]
 
     /// What the subsystem is called.
     public var title: String {
@@ -33,7 +33,7 @@ public enum SubsystemKind: String, Codable, Sendable, Hashable, CaseIterable {
         switch self {
         case .victoryPoints, .chase, .infiltration: "Obstacle"
         case .influence: "NPC"
-        case .research: "Research Check"
+        case .research: "Topic"
         }
     }
 

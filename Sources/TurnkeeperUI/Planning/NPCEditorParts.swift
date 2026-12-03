@@ -30,18 +30,21 @@ struct CheckLineSection: View {
     }
 }
 
-/// An NPC's Influence thresholds: the points and what reaching them does.
-struct NPCThresholdRows: View {
+/// Thresholds: the points and what reaching them does, such as an NPC's Influence thresholds or what a research topic
+/// uncovers.
+struct PointThresholdRows: View {
+    let title: String
+    /// What the points are called, such as "Influence Points" or "RP".
+    let unit: String
+    let prompt: String
     @Binding var thresholds: [Threshold]
 
     var body: some View {
         Section {
             ForEach($thresholds) { $threshold in
                 VStack(alignment: .leading) {
-                    AdjacentStepper(label: "\(threshold.points) Influence Points", value: $threshold.points,
-                                    range: 1...50)
-                    TextField("What it does", text: $threshold.note, prompt: Text("He lowers the rent"),
-                              axis: .vertical)
+                    AdjacentStepper(label: "\(threshold.points) \(unit)", value: $threshold.points, range: 1...99)
+                    TextField("What it does", text: $threshold.note, prompt: Text(prompt), axis: .vertical)
                 }
             }
             .onDelete { thresholds.remove(atOffsets: $0) }
@@ -49,7 +52,7 @@ struct NPCThresholdRows: View {
                 thresholds.append(Threshold(points: (thresholds.map(\.points).max() ?? 0) + 2, note: ""))
             }
         } header: {
-            Text("Influence thresholds")
+            Text(title)
         }
     }
 }

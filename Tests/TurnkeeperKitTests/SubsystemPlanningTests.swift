@@ -6,7 +6,7 @@ import Testing
 struct SubsystemPlanningTests {
     @Test("This version offers Victory Points")
     func availableKinds() {
-        #expect(SubsystemKind.available == [.victoryPoints, .chase, .influence])
+        #expect(SubsystemKind.available == [.victoryPoints, .chase, .influence, .research])
     }
 
     @Test("A new encounter is named by its type and place, and sorts last")
@@ -37,7 +37,7 @@ struct SubsystemPlanningTests {
 
     @Test("Targets are counted in the kind's own words", arguments: [
         (SubsystemKind.victoryPoints, 1, "1 obstacle"), (.chase, 3, "3 obstacles"), (.influence, 2, "2 NPCs"),
-        (.infiltration, 0, "0 obstacles"), (.research, 2, "2 research checks")
+        (.infiltration, 0, "0 obstacles"), (.research, 2, "2 topics")
     ])
     func targetCounts(kind: SubsystemKind, count: Int, expected: String) {
         #expect(kind.targetCount(count) == expected)

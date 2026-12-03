@@ -453,7 +453,7 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 - R10.9 Every change on the board can be undone and redone, and the whole run reset. A closed run resumes as it was,
   and a finished one can be reopened.
 - R10.10 Add Encounter, in a scenario's toolbar, menu and list, offers a fight or a subsystem this version can run,
-  which for now is Victory Points, a chase or influence. A new one is named by its type and its place in the scenario, such as "Victory
+  which for now is Victory Points, a chase, influence or research. A new one is named by its type and its place in the scenario, such as "Victory
   Points B". One of a type this version can't run says that it needs a newer Turnkeeper, and shows nothing to edit.
 - R10.11 A subsystem's planner has the encounter's name, location and notes; for each difficulty its own plan,
   which can be copied from another; the party that runs it; events at the start or end of a round; what the players
@@ -514,6 +514,16 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   is canceled or the picture replaced. The board shows it on the card, the player screen large above it, and
   followers fetch it as they do a handout's. Exporting an encounter brings its cards' pictures. Deleting a handout a
   card uses asks first, naming the cards.
+
+- R10.24 Research is a set of topic cards, kept from session to session: each topic has where and what it is, its
+  research checks, an optional Maximum RP and what its Research Points uncover. It has no rounds: it is open as soon
+  as it is run, any player can research again at any time, and the board has no Begin or Next Round; its subtitle is
+  the total Research Points.
+- R10.25 A study gives its topic +2, +1, 0 or −1, never past its maximum, and the same to the total. Each finding
+  reached is announced; on the card, reached findings are plain and the rest grayed. A topic with nothing more to
+  give says so. The players see a topic once it is studied (or shown), with only what it has uncovered.
+- R10.26 Run on research of the encounter that is already in progress at another difficulty asks first: open it, or
+  start new research.
 
 ## R11 Painted boards (#152)
 - R11.1 The fight board and the subsystem board can be painted from the user's Rexard packs: carved stone and
