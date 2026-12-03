@@ -15,7 +15,8 @@ public extension SubsystemKind {
         case .victoryPoints: .victoryPoints
         case .chase: .chase
         case .influence: .influence
-        case .infiltration, .research: SubsystemHelp(steps: [], decisions: [])
+        case .research: .research
+        case .infiltration: SubsystemHelp(steps: [], decisions: [])
         }
     }
 }
@@ -112,6 +113,31 @@ private extension SubsystemHelp {
             "A new influence encounter has 3 rounds, as in the book's sample; the planner warns when there is no "
                 + "limit, and More › Change Round Limit… changes it during the encounter, such as for a penalty.",
             "When the rounds are up, you choose whether to end it or keep going."
+        ]
+    )
+
+    static let research = SubsystemHelp(
+        steps: [
+            "Design the library: the places to research, each with its research checks, the skills and DCs from "
+                + "lowest to highest, and the most Research Points it can give.",
+            "Set the research thresholds: what each number of Research Points uncovers. Put crucial clues low and a "
+                + "special reward at the top; backstory alone belongs at the lowest.",
+            "Each turn of research, a PC chooses where to research and attempts a check: a critical success gains "
+                + "2 RP, a success 1, and a critical failure is a false discovery that loses 1.",
+            "Once a check has given its maximum, there is nothing more to learn there.",
+            "Reaching a threshold can change the library, for better or worse, and should always do something.",
+            "Make sure the library offers enough RP to reach every threshold, and vary the skills so the whole "
+                + "party takes part."
+        ],
+        decisions: [
+            "Each topic is a card with its own findings, as many as you like, rather than one total with "
+                + "thresholds: research is kept from session to session, and the players return to it when the "
+                + "story allows.",
+            "There are no rounds: any player can research again at any time, and a study's result goes to its "
+                + "topic and to the total.",
+            "Research Points never fall below 0, and a topic gives no more than its maximum.",
+            "The players see a topic once it is studied (or you show it), with only what it has uncovered.",
+            "Run offers to open research of the encounter that is already in progress, rather than start anew."
         ]
     )
 }
