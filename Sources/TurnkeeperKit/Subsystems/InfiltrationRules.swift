@@ -14,7 +14,8 @@ enum InfiltrationRules: SubsystemRules {
             return []
         }
         let place = InfiltrationProgress.place(of: target, for: request.participantID)
-        let gains = target.goal != nil
+        // An obstacle without a total counts as 1 point, as everywhere else; a complication gains only with one.
+        let gains = target.infiltrationRole == .obstacle || target.goal != nil
         switch request.action {
         case .check(.criticalSuccess): return gains ? [PointDelta(place: place, amount: 2)] : []
         case .check(.success): return gains ? [PointDelta(place: place, amount: 1)] : []

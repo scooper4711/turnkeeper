@@ -120,7 +120,8 @@ struct InfiltrationCard: View {
     /// "Group · 2 Infiltration Points"; for a complication or opportunity its kind and trigger.
     private var subtitle: String {
         let trigger = target.infiltration?.trigger ?? ""
-        let points = target.goal.map { " · \($0) Infiltration Point\($0 == 1 ? "" : "s")" } ?? ""
+        let goal = role == .obstacle ? target.goal ?? 1 : target.goal
+        let points = goal.map { " · \($0) Infiltration Point\($0 == 1 ? "" : "s")" } ?? ""
         switch role {
         case .obstacle: return "\(target.isIndividual ? "Individual" : "Group")\(points)"
         case .complication, .opportunity: return role.title + points + (trigger.isEmpty ? "" : " · \(trigger)")

@@ -39,7 +39,10 @@ struct InfiltrationEventsTray: View {
     private func bringUpNew(_ saved: SubsystemTarget) {
         controller.change { run in
             run.plan.setTarget(saved)
-            if let id = run.plan.targets.last?.id { run.bringUp(id) }
+            guard let id = run.plan.targets.last?.id else { return }
+            run.bringUp(id)
+            // Like the planned ones, which are all shown from the start.
+            run.revealed.append(id)
         }
     }
 
