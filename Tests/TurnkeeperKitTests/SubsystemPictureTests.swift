@@ -86,4 +86,15 @@ struct SubsystemPictureTests {
         #expect(plan.newTarget.npc != nil && plan.newTarget.name.isEmpty)
         #expect(SubsystemPlan.starting(.victoryPoints).newTarget.npc == nil)
     }
+
+    @Test("A picture handout holds its image and is named after the card, or Picture without a name")
+    func addPictureHandout() {
+        var library = pictured.library
+        let image = StoredImage(fileName: "lin.jpg", byteCount: 12)
+        let id = library.addPictureHandout(named: " Harbormaster Lin ", image: image, in: pictured.scenario.id)
+        let handout = library.handouts.first { $0.id == id }
+        #expect(handout?.name == "Harbormaster Lin" && handout?.fileName == "lin.jpg" && handout?.hasImage == true)
+        let unnamed = library.addPictureHandout(named: "", image: image, in: pictured.scenario.id)
+        #expect(library.handouts.first { $0.id == unnamed }?.name == "Picture")
+    }
 }

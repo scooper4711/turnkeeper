@@ -509,8 +509,9 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   many things to reveal, or that it was a false lead, and on a success offers the lowest DC not yet known. The GM shows
   or hides each Influence skill and fact by tapping it. Each NPC's thresholds are announced once reached. The round
   limit can be changed during any subsystem from its board.
-- R10.23 Any subsystem's card can have a picture: one of its scenario's handouts, chosen or made from a pasted or
-  chosen image and named after the card. The board shows it on the card, the player screen large above it, and
+- R10.23 An influence NPC can have a picture (other cards later): one of its scenario's handouts, chosen or made from
+  a pasted or chosen image and named after the NPC, made only once the image is read, and removed again if the edit
+  is canceled or the picture replaced. The board shows it on the card, the player screen large above it, and
   followers fetch it as they do a handout's. Exporting an encounter brings its cards' pictures. Deleting a handout a
   card uses asks first, naming the cards.
 

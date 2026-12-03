@@ -14,6 +14,17 @@ public struct PictureUse: Hashable, Sendable {
 }
 
 public extension Library {
+    /// Adds a handout holding a stored image, named after the card it is for ("Picture" when the card has no name
+    /// yet), and returns its ID.
+    mutating func addPictureHandout(named name: String, image: StoredImage, in scenarioID: UUID) -> UUID {
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        var handout = Handout(scenarioID: scenarioID, name: trimmed.isEmpty ? "Picture" : trimmed)
+        handout.fileName = image.fileName
+        handout.byteCount = image.byteCount
+        save(handout)
+        return handout.id
+    }
+
     /// The live encounters' cards, and the runs' own copies of them, that show a handout as their picture, each
     /// named once.
     func pictureUses(of handoutID: UUID) -> [PictureUse] {

@@ -31,6 +31,22 @@ extension AppModel {
         }
     }
 
+    /// A new handout of a scenario holding an image, named after the card it is for; nil, with the reason shown,
+    /// when the image can't be kept. The handout exists only once its image does.
+    func addPictureHandout(named name: String, image: Data, in scenarioID: UUID) async -> UUID? {
+        guard let artStore else {
+            errorMessage = "Adding the picture failed: there's no folder to keep it in."
+            return nil
+        }
+        do {
+            let stored = try await Task.detached { try artStore.store(image) }.value
+            return library.addPictureHandout(named: name, image: stored, in: scenarioID)
+        } catch {
+            errorMessage = error.localizedDescription
+            return nil
+        }
+    }
+
     /// Reads an image from pasted, dropped or chosen items and makes it the handout's.
     func setImage(from providers: [NSItemProvider], forHandout id: UUID) {
         Task {

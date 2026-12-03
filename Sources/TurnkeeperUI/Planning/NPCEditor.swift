@@ -10,12 +10,16 @@ struct NPCEditor: View {
     @Environment(\.dismiss) private var dismiss
     @State private var discoveryLine = ""
     @State private var skillsLine = ""
+    /// Picture handouts made while editing; those not kept are removed.
+    @State private var createdPictures: [UUID] = []
+    @Environment(AppModel.self) private var model
 
     var body: some View {
         NavigationStack {
             Form {
                 identitySection
-                CardPictureSection(scenarioID: scenarioID, cardName: target.name, handoutID: $target.pictureHandoutID)
+                CardPictureSection(scenarioID: scenarioID, cardName: target.name, handoutID: $target.pictureHandoutID,
+                                   created: $createdPictures)
                 Section("Perception and Will") {
                     TextField("Statistics", text: details(\.statistics), prompt: Text("Perception +9, Will +12"))
                         .labelsHidden()
@@ -38,7 +42,12 @@ struct NPCEditor: View {
             .onChange(of: discoveryLine) { target.npc = withDiscovery(from: discoveryLine) }
             .onChange(of: skillsLine) { target.setChecks(from: skillsLine) }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") {
+                        removePictures(keeping: nil)
+                        dismiss()
+                    }
+                }
                 ToolbarItem(placement: .confirmationAction) { Button("Save", action: commit) }
             }
         }
@@ -81,7 +90,13 @@ struct NPCEditor: View {
     private func commit() {
         target.npc = withDiscovery(from: discoveryLine)
         target.setChecks(from: skillsLine)
+        removePictures(keeping: target.pictureHandoutID)
         save(target)
         dismiss()
+    }
+
+    /// Removes the picture handouts this editing made, but the one the card keeps.
+    private func removePictures(keeping kept: UUID?) {
+        for id in createdPictures where id != kept { model.library.deleteHandout(id) }
     }
 }

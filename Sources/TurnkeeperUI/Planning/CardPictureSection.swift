@@ -7,6 +7,8 @@ struct CardPictureSection: View {
     let scenarioID: UUID
     let cardName: String
     @Binding var handoutID: UUID?
+    /// The handouts this editing made, for the editor to remove on Cancel or once replaced.
+    @Binding var created: [UUID]
     @Environment(AppModel.self) private var model
     @State private var isChoosingFile = false
 
@@ -28,7 +30,7 @@ struct CardPictureSection: View {
             .disabled(pictures.isEmpty)
             HStack(spacing: 12) {
                 PasteButton(supportedContentTypes: ArtworkPasteboard.pasteTypes) { providers in
-                    model.setImage(from: providers, forHandout: newHandout())
+                    Task { await paste(providers) }
                 }
                 .labelStyle(.titleAndIcon)
                 Button("Choose Image…", systemImage: "folder") { isChoosingFile = true }
@@ -46,19 +48,26 @@ struct CardPictureSection: View {
         }
     }
 
-    /// A handout for a new picture, named after the card, which becomes the card's picture.
-    private func newHandout() -> UUID {
-        let name = cardName.trimmingCharacters(in: .whitespaces)
-        let handout = Handout(scenarioID: scenarioID, name: name.isEmpty ? "Picture" : name)
-        model.library.save(handout)
-        handoutID = handout.id
-        return handout.id
+    /// The pasted image, read first: an unusable clipboard makes no handout.
+    private func paste(_ providers: [NSItemProvider]) async {
+        guard let image = await ArtworkPasteboard.imageData(from: providers) else {
+            model.errorMessage = ArtworkPasteboard.unusableMessage(for: providers)
+            return
+        }
+        await use(image)
+    }
+
+    /// A new handout holding the image becomes the card's picture.
+    private func use(_ image: Data) async {
+        guard let id = await model.addPictureHandout(named: cardName, image: image, in: scenarioID) else { return }
+        handoutID = id
+        created.append(id)
     }
 
     private func choose(_ url: URL) async {
         let accessing = url.startAccessingSecurityScopedResource()
         defer { if accessing { url.stopAccessingSecurityScopedResource() } }
         guard let data = try? Data(contentsOf: url) else { return }
-        await model.setImage(data, forHandout: newHandout())
+        await use(data)
     }
 }
