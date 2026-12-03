@@ -521,8 +521,8 @@ Ported from the pf2e system, with tests.
 - **New stored values.** A value an older build can't read, such as a new case of a stored enum, raises
   `StoredFormat.current`, and `required(for:)` asks for it only of the records that use it. An older build then
   holds those records in iCloud and asks for an update; a build with `library.json`'s format refuses a later file
-  without saving over it. `StoredFormatTests` lists each stored enum's cases in exhaustive switches, so a new case
-  doesn't compile until it is added there, as a reminder (#189).
+  without saving over it. `StoredFormatTests` lists the cases of every Codable enum in TurnkeeperKit and in the kit's
+  Bestiary in exhaustive switches, so a new case, or a kit bump that adds one, doesn't compile until it is added there, as a reminder (#189).
 
 
 ## Painted boards (R11)

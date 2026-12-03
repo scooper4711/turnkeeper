@@ -76,7 +76,7 @@ public enum LibraryFileError: Error, LocalizedError, Equatable {
             return "Loading the library failed: \(name) is unreadable (\(underlying))."
         case let .newerFormat(name):
             return "Loading the library failed: \(name) was saved by a newer version of Turnkeeper. Update Turnkeeper "
-                + "to open it. Nothing in it has been changed."
+                + "to open it. Nothing in it has been changed, and until then nothing you do here is saved."
         }
     }
 }

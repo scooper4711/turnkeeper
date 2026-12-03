@@ -1,3 +1,4 @@
+import Bestiary
 import Foundation
 import Testing
 @testable import TurnkeeperKit
@@ -61,9 +62,10 @@ struct StoredFormatTests {
         #expect(throws: LibraryFileError.self) { try notLibrary.load() }
     }
 
-    /// Each stored enum's cases as of `StoredFormat.current`. A new case stops this compiling: raise
-    /// `StoredFormat.current`, require it in `StoredFormat.required(for:)` of the records that use the case, then add
-    /// the case here. Older builds then hold those records, or refuse the file, instead of dropping them.
+    /// Each stored enum's cases as of `StoredFormat.current`: every Codable enum in TurnkeeperKit and in tabletop-kit's
+    /// Bestiary (records hold creatures, games and templates), so a kit bump that adds a case stops this compiling
+    /// too. Then raise `StoredFormat.current`, require it in `StoredFormat.required(for:)` of the records that use the
+    /// case, and add the case here. Older builds then hold those records, or refuse the file, instead of dropping them.
     @Test("The stored enums have the cases of the current format")
     func storedCases() {
         #expect(StoredFormat.current == 3, "the switches below list format 3's cases")
@@ -91,6 +93,20 @@ struct StoredFormatTests {
         #expect(!others.isEmpty)
     }
 
+    @Test("The kit's stored enums have the cases of the current format")
+    func storedKitCases() {
+        let fromKit: [String] = [Game.pathfinder, .starfinder].map(Self.name)
+            + [CreatureTemplate.weak, .normal, .elite].map(Self.name)
+            + [TurnMoment.startOfTurn, .endOfTurn].map(Self.name)
+            + [CreatureKind.creature, .hazard, .character].map(Self.name)
+            + [ActionCost.none, .one, .two, .three, .free, .reaction].map(Self.name)
+            + [AbilitySection.interaction, .defensive, .offensive].map(Self.name)
+            + [Attribute.strength, .dexterity, .constitution, .intelligence, .wisdom, .charisma].map(Self.name)
+            + [ModifierType.status, .circumstance, .item, .untyped].map(Self.name)
+            + [SpellRank.Kind.ranked, .cantrips, .constant].map(Self.name)
+        #expect(!fromKit.isEmpty)
+    }
+
     // MARK: Helpers
 
     private func temporaryFile() throws -> LibraryFile {
@@ -102,141 +118,5 @@ struct StoredFormatTests {
     private func savedFormat(of file: LibraryFile) throws -> Int64? {
         let object = try JSONSerialization.jsonObject(with: Data(contentsOf: file.url)) as? [String: Any]
         return object?["format"] as? Int64
-    }
-}
-
-// Exhaustive switches, with no default: a new stored case is a compile error here.
-private extension StoredFormatTests {
-    static func name(_ value: DegreeOfSuccess) -> String {
-        switch value {
-        case .criticalSuccess, .success, .failure, .criticalFailure: value.rawValue
-        }
-    }
-
-    static func name(_ value: Ending) -> String {
-        switch value {
-        case .reachedEndPoint, .outOfPoints, .oppositionWon, .outOfRounds, .caught, .escaped, .infiltrated,
-             .discovered: value.rawValue
-        }
-    }
-
-    static func name(_ value: Fact.Kind) -> String {
-        switch value {
-        case .resistance, .weakness, .bias: value.rawValue
-        }
-    }
-
-    static func name(_ value: ChaseSettings.Style) -> String {
-        switch value {
-        case .chaseDown, .runAway, .beatTheClock: value.rawValue
-        }
-    }
-
-    static func name(_ value: SubsystemKind) -> String {
-        switch value {
-        case .victoryPoints, .chase, .influence, .infiltration, .research: value.rawValue
-        }
-    }
-
-    static func name(_ value: ThreatLevel) -> String {
-        switch value {
-        case .trivial, .low, .moderate, .severe, .extreme: value.rawValue
-        }
-    }
-
-    static func name(_ value: CombatPhase) -> String {
-        switch value {
-        case .setup, .active: value.rawValue
-        }
-    }
-
-    static func name(_ value: CombatantKind) -> String {
-        switch value {
-        case .playerCharacter, .creature, .hazard: value.rawValue
-        }
-    }
-
-    static func name(_ value: Side) -> String {
-        switch value {
-        case .enemy, .ally: value.rawValue
-        }
-    }
-
-    static func name(_ value: PadPlace) -> String {
-        switch value {
-        case .ladder, .delaying, .bench: value.rawValue
-        }
-    }
-
-    static func name(_ value: Magnet) -> String {
-        switch value {
-        case .red, .blue, .green, .gray: value.rawValue
-        }
-    }
-
-    static func name(_ value: InfiltrationDetails.Role) -> String {
-        switch value {
-        case .obstacle, .complication, .opportunity: value.rawValue
-        }
-    }
-
-    static func name(_ value: InfiltrationDetails.Scope) -> String {
-        switch value {
-        case .group, .individual: value.rawValue
-        }
-    }
-
-    static func name(_ value: TrackRole) -> String {
-        switch value {
-        case .party, .opposition, .awareness: value.rawValue
-        }
-    }
-
-    static func name(_ value: PointGauge.Warning) -> String {
-        switch value {
-        case .never, .whenLow, .whenNearlyFull: value.rawValue
-        }
-    }
-
-    static func name(_ value: CharacterLink.Source) -> String {
-        switch value {
-        case .demiplane, .pregen: value.rawValue
-        }
-    }
-
-    static func name(_ value: TurnAction) -> String {
-        switch value {
-        case .check: "check"
-        case .automatic: "automatic"
-        case .pass: "pass"
-        case .discover: "discover"
-        }
-    }
-
-    static func name(_ value: PointPlace) -> String {
-        switch value {
-        case .track: "track"
-        case .target: "target"
-        case .targetFor: "targetFor"
-        }
-    }
-
-    static func name(_ value: EventTrigger) -> String {
-        switch value {
-        case .initiative: "initiative"
-        case .startOfRound: "startOfRound"
-        case .endOfRound: "endOfRound"
-        case .turnStart: "turnStart"
-        case .turnEnd: "turnEnd"
-        case .endOfCombat: "endOfCombat"
-        }
-    }
-
-    static func name(_ value: EventOccurrence) -> String {
-        switch value {
-        case .everyRound: "everyRound"
-        case .onlyRound: "onlyRound"
-        case .every: "every"
-        }
     }
 }
