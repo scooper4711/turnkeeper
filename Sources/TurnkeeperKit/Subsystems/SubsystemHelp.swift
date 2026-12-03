@@ -135,7 +135,10 @@ private extension SubsystemHelp {
                 + "story allows.",
             "There are no rounds: any player can research again at any time, and a study's result goes to its "
                 + "topic and to the total.",
-            "Research Points never fall below 0, and a topic gives no more than its maximum.",
+            "Research Points never fall below 0, and a topic gives no more than its maximum. The total is the sum of "
+                + "the topics.",
+            "A finding stays learned once its topic's points reach it, even if a critical failure lowers them later.",
+            "The players are those of the party when the research was started; a new player can't join it yet.",
             "The players see a topic once it is studied (or you show it), with only what it has uncovered.",
             "Run offers to open research of the encounter that is already in progress, rather than start anew."
         ]

@@ -120,7 +120,9 @@ private struct SubsystemMenu: View {
                 Button("Chase Points: Players at the Table (\(controller.run.present.count))",
                        systemImage: "person.3") { controller.matchChasePointsToTable() }
             }
-            Button("Change Round Limit…", systemImage: "clock") { isChangingLimit = true }
+            if controller.run.hasRounds {
+                Button("Change Round Limit…", systemImage: "clock") { isChangingLimit = true }
+            }
             Button("Reset…", systemImage: "arrow.counterclockwise") { isConfirmingReset = true }
             Button("End", systemImage: "flag.checkered") { controller.end() }
         }

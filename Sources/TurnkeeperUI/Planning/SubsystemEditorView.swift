@@ -48,7 +48,10 @@ private struct SubsystemForm: View {
                 ResearchSections(editing: editing)
             }
             SubsystemTargetsSection(editing: editing, editedTarget: $editedTarget)
-            EventsSection(encounter: current, label: selection.label, editingEvent: $editingEvent)
+            // Round events can't fire where there are no rounds.
+            if kind != .research {
+                EventsSection(encounter: current, label: selection.label, editingEvent: $editingEvent)
+            }
             PlayersSeeSection(editing: editing)
         }
         .formStyle(.grouped)
