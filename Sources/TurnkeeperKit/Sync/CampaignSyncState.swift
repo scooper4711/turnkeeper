@@ -23,7 +23,7 @@ struct CampaignSyncState: Codable, Equatable {
     var held: [String: HeldCampaignRecord] = [:]
 
     /// Whether a newer version of the app wrote any of the held records, so only an update can apply them.
-    var holdsLaterFormat: Bool { held.values.contains { $0.format > CampaignRecordCoder.format } }
+    var holdsLaterFormat: Bool { held.values.contains { $0.format > StoredFormat.current } }
 
     /// The saved state, or an empty one, which sends everything and merges what the server holds.
     static func load(from url: URL) -> CampaignSyncState {

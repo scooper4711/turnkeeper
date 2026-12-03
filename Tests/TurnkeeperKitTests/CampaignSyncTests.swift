@@ -178,7 +178,7 @@ struct CampaignSyncTests {
         let (mac, ipad) = SyncDevice.pair()
         mac.editNotes("From a newer app")
         let record = try #require(mac.upload().first)
-        record["format"] = CampaignRecordCoder.format + 1
+        record["format"] = StoredFormat.current + 1
         ipad.editNotes("From this device")
         ipad.download([record])
         #expect(ipad.host.library.encounters[0].notes == "From this device")
