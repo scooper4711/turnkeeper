@@ -128,8 +128,9 @@ private struct ScenarioGrid: View {
                 model.startCombat(encounter: encounter, variantLabel: label, party: party)
             } label: {
                 VStack(alignment: .leading) {
-                    Text("\(experience) XP").monospacedDigit()
-                    Text(budget.threat(forExperience: experience).rawValue.capitalized).font(.caption)
+                    // Threat first: most tables level by milestone, so the XP is the detail (#192).
+                    Text(budget.threat(forExperience: experience).rawValue.capitalized)
+                    Text("\(experience) XP").font(.caption).monospacedDigit()
                     if model.inProgressSession(encounterID: encounter.id, variantLabel: label) != nil {
                         InProgressLabel()
                     }

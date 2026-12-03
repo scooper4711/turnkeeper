@@ -179,7 +179,7 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   combatant. The bottom-right icon, or a pinch out, shows the face that's showing full screen (filling the
   window on the Mac); the same icons work there, and the bottom-right one, a pinch in or Escape exits.
 - R3.6 The encounter budget shows the XP total and threat for the party's level and size.
-- R3.7 The scenario page shows every encounter against every variant, with each cell's XP and threat.
+- R3.7 The scenario page shows every encounter against every variant, with each cell's threat and, under it, its XP.
 - R3.8 Planned events trigger at an initiative count, at the start or end of a round, or at the start or
   end of a combatant's turn. An event can recur every round, happen only in round N, or every N rounds
   starting at round M. An event can instead come at the end of combat: ending the fight (from the top bar
