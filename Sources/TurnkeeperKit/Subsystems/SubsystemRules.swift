@@ -46,7 +46,8 @@ extension SubsystemKind {
         case .victoryPoints: VictoryPointRules.self
         case .chase: ChaseRules.self
         case .influence: InfluenceRules.self
-        case .infiltration, .research: NoRules.self
+        case .infiltration: InfiltrationRules.self
+        case .research: NoRules.self
         }
     }
 }

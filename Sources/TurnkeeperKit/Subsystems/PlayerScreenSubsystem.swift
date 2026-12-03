@@ -70,7 +70,7 @@ public extension SubsystemRun {
 
     /// The subsystem for the player screen, each card's picture found from its handout by `picturePath`.
     func playerScreen(picturePath: (UUID) -> String?) -> PlayerScreenSubsystem {
-        PlayerScreenSubsystem(
+        infiltrationScreen(PlayerScreenSubsystem(
             kind: plan.kind, round: round, roundLimit: plan.roundLimit, roundLength: plan.roundLength,
             players: present.map { .init(id: $0.id, name: $0.name, hasActed: hasActed($0.id)) },
             totals: plan.tracks.filter(\.isShownToPlayers).map { track in
@@ -82,7 +82,7 @@ public extension SubsystemRun {
                 item.picture = target.pictureHandoutID.flatMap(picturePath)
                 return item
             },
-            path: chasePath)
+            path: chasePath))
     }
 
     /// Where each side is in a chase; the NPC side only when there is one.
