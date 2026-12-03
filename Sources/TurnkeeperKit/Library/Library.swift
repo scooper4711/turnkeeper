@@ -59,6 +59,16 @@ public struct Library: Codable, Sendable, Hashable {
 
     /// The fight or subsystem for an encounter at a difficulty that hasn't ended, newest first if there are
     /// several. One from before the encounter changed its type is passed over.
+    /// The research of an encounter that is open at another difficulty, for Run to offer instead of starting anew:
+    /// research is kept for months, and the GM rarely means a second one.
+    public func researchInProgress(encounterID: UUID, otherThan variantLabel: String) -> CombatSession? {
+        sessions.filter {
+            $0.encounterID == encounterID && $0.variantLabel != variantLabel && !$0.isDeleted && !$0.isFinished
+                && $0.subsystem?.plan.kind == .research
+        }
+        .max { $0.modifiedAt < $1.modifiedAt }
+    }
+
     public func unfinishedSession(encounterID: UUID, variantLabel: String) -> CombatSession? {
         let encounter = encounters.first { $0.id == encounterID }
         return sessions.filter { $0.encounterID == encounterID && $0.variantLabel == variantLabel }

@@ -37,4 +37,15 @@ public extension SubsystemRun {
         let list = names.formatted(.list(type: .and).locale(Locale(identifier: "en_US")))
         return "\(list) \(names.count == 1 ? "hasn't" : "haven't") acted yet."
     }
+
+    /// What the board says under the encounter's name: research's Research Points, else the round.
+    var boardSubtitle: String {
+        guard plan.kind == .research else { return roundTitle.full }
+        let total = value(of: .party)
+        let points = "\(total) Research Point\(total == 1 ? "" : "s")"
+        return plan.roundLength.isEmpty ? points : "\(points) · \(plan.roundLength) a check"
+    }
+
+    /// Whether the board has rounds to begin and end: research doesn't.
+    var hasRounds: Bool { plan.kind != .research }
 }

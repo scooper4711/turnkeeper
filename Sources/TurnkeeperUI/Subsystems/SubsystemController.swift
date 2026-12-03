@@ -44,7 +44,7 @@ final class SubsystemController {
     var isBlocked: Bool { !notices.isEmpty || endingToShow != nil }
     var canRecord: Bool { run.hasStarted && !isBlocked && actor != nil }
     /// Whether Begin or Next Round does anything.
-    var canAdvance: Bool { !isBlocked && !run.isOutOfRounds }
+    var canAdvance: Bool { run.hasRounds && !isBlocked && !run.isOutOfRounds }
     var isFinished: Bool { session?.isFinished ?? false }
 
     /// The encounter's name, without the difficulty the session's name carries.

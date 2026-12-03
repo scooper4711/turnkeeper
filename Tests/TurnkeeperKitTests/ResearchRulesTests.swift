@@ -64,7 +64,8 @@ struct ResearchRulesTests {
     @Test("A player researches again whenever the story allows: no one has acted, and there are no rounds to end")
     func noRounds() {
         let after = study(.check(.success), in: study(.check(.success), in: subsystemRun(researchPlan())).run).run
-        #expect(points(0, in: after) == 2 && !after.hasActed(after.participants[0].id))
+        #expect(points(0, in: after) == 2 && after.value(of: .party) == 2)
+        #expect(!after.hasActed(after.participants[0].id))
         #expect(after.nextToAct?.id == after.participants[0].id && after.ending == nil)
     }
 
@@ -122,5 +123,33 @@ struct ResearchRulesTests {
         #expect(one.uncovered(of: one.plan.targets[0]).map(\.points) == [2])
         #expect(one.playerScreen.items[0].lines == ["The tree is older than the city."])
         #expect(study(.check(.success), in: one).notices.isEmpty)
+    }
+
+    @Test("The board shows research's Research Points instead of a round, and has no rounds to end")
+    func board() {
+        var run = subsystemRun(researchPlan())
+        run.plan.roundLength = "1 hour"
+        #expect(run.boardSubtitle == "0 Research Points · 1 hour a check" && !run.hasRounds)
+        let one = study(.check(.success), in: run).run
+        #expect(one.boardSubtitle.hasPrefix("1 Research Point ·"))
+        #expect(subsystemRun().hasRounds)
+    }
+
+    @Test("Research open at another difficulty is found for Run to offer; finished or other kinds aren't")
+    func inProgressElsewhere() {
+        var library = Library()
+        let encounterID = UUID()
+        func session(_ label: String, _ plan: SubsystemPlan, finished: Bool = false) -> CombatSession {
+            let context = SessionContext(campaignID: UUID(), encounterID: encounterID, variantLabel: label, name: label)
+            var session = CombatSession(context: context, state: CombatState())
+            session.subsystem = subsystemRun(plan)
+            if finished { session.finishedAt = Date() }
+            return session
+        }
+        library.save(session("Low", researchPlan()))
+        library.save(session("Mid", researchPlan(), finished: true))
+        library.save(session("Top", victoryPointPlan()))
+        #expect(library.researchInProgress(encounterID: encounterID, otherThan: "High")?.variantLabel == "Low")
+        #expect(library.researchInProgress(encounterID: encounterID, otherThan: "Low") == nil)
     }
 }
