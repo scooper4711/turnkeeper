@@ -171,4 +171,21 @@ struct InfiltrationRulesTests {
         complicated.active.append(alarm.id)
         #expect(complicated.playerScreen.items.map(\.name).contains("Alarm"))
     }
+
+    @Test("The board notes each player's objective, and says why one can't work on an obstacle")
+    func boardNotes() {
+        var run = subsystemRun(infiltrationPlan())
+        let valeros = run.participants[0]
+        #expect(run.boardNote(for: valeros.id) == "Into the vault")
+        #expect(run.whyNot(valeros, on: target("Locked Door", in: run)) == nil)
+        #expect(run.whyNot(valeros, on: target("Back Wall", in: run)) == "Valeros is on Into the vault")
+        run = turn(.check(.success), on: "Locked Door", in: run).run
+        #expect(run.whyNot(valeros, on: target("Locked Door", in: run)) == "Valeros has overcome this")
+        run = turn(.check(.criticalSuccess), by: 1, on: "Guard Post", in: run).run
+        #expect(run.whyNot(run.participants[1], on: target("Guard Post", in: run)) == "The party has overcome this")
+        run = turn(.check(.criticalSuccess), on: "Back Wall", in: run).run
+        #expect(run.boardNote(for: valeros.id) == "Through")
+        #expect(run.whyNot(valeros, on: target("Ward", in: run)) == "Valeros is through")
+        #expect(subsystemRun().boardNote(for: valeros.id).isEmpty)
+    }
 }

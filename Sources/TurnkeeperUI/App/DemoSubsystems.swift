@@ -7,6 +7,7 @@ enum DemoSubsystems {
     static let victoryPointsMode = "victory-points"
     static let chaseMode = "chase"
     static let influenceMode = "influence"
+    static let infiltrationMode = "infiltration"
     /// The same dinner in a Starfinder campaign, to see it in that game's look.
     static let starfinderInfluenceMode = "starfinder-influence"
     /// The same chase in a Starfinder campaign, to see it in that game's look.
@@ -31,6 +32,7 @@ enum DemoSubsystems {
         case victoryPointsMode: openVictoryPoints(in: scenario, party: party, model: model)
         case chaseMode: openChase(in: scenario, party: party, model: model)
         case influenceMode: openInfluence(in: scenario, party: party, model: model)
+        case infiltrationMode: openInfiltration(in: scenario, party: party, model: model)
         default: return false
         }
         return true
@@ -49,6 +51,50 @@ enum DemoSubsystems {
         variant.subsystem = plan
         encounter.setVariant(variant)
         open(encounter, in: scenario, party: party, model: model)
+    }
+
+    /// Adds a heist with two objectives and opens its board in round 1.
+    @MainActor
+    static func openInfiltration(in scenario: Scenario, party: Party, model: AppModel) {
+        var encounter = Encounter(scenarioID: scenario.id, name: "E: The Counting House")
+        encounter.location = "The counting house"
+        encounter.sortIndex = 4
+        encounter.subsystemKind = .infiltration
+        var variant = EncounterVariant(label: difficulty)
+        variant.subsystem = infiltrationPlan()
+        encounter.setVariant(variant)
+        open(encounter, in: scenario, party: party, model: model)
+    }
+
+    private static func infiltrationPlan() -> SubsystemPlan {
+        var plan = SubsystemPlan.starting(.infiltration)
+        plan.roundLength = "10 minutes"
+        let vault = Objective(name: "Into the vault", obstaclesNeeded: 2)
+        let out = Objective(name: "Out unseen", obstaclesNeeded: 1)
+        plan.objectives = [vault, out]
+        plan.targets = [
+            infiltrationObstacle("Locked Side Door", needs: (.individual, 1), in: vault,
+                                 checks: "DC 18 Thievery to pick the lock, DC 20 Athletics to force it"),
+            infiltrationObstacle("Clerks at Work", needs: (.group, 3), in: vault,
+                                 checks: "DC 17 Deception to pass as auditors, DC 19 Stealth"),
+            infiltrationObstacle("Rune-Locked Vault", needs: (.group, 4), in: vault,
+                                 checks: "DC 20 Arcana to unpick the runes"),
+            infiltrationObstacle("Roof Hatch", needs: (.individual, 2), in: out,
+                                 checks: "DC 16 Athletics to climb, DC 18 Acrobatics")
+        ]
+        return plan
+    }
+
+    /// An obstacle of an objective: whether each player overcomes it or the party together, and its points.
+    private static func infiltrationObstacle(_ name: String, needs: (scope: InfiltrationDetails.Scope, points: Int),
+                                             in objective: Objective, checks: String) -> SubsystemTarget {
+        var target = SubsystemTarget(name: name, goal: needs.points)
+        target.checks = CheckOptionParser.options(from: checks)
+        var details = InfiltrationDetails()
+        details.scope = needs.scope
+        details.objectiveID = objective.id
+        target.infiltration = details
+        return target
     }
 
     /// A handout with a drawn figure, as a card's picture; nil without an art store.

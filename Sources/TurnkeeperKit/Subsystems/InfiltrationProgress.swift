@@ -91,3 +91,24 @@ extension SubsystemRun {
         return screen
     }
 }
+
+public extension SubsystemRun {
+    /// What the board says under a player's name: in an infiltration, the objective they are on, or "Through".
+    func boardNote(for participant: UUID) -> String {
+        guard plan.kind == .infiltration, !plan.objectives.isEmpty else { return "" }
+        return infiltration.objective(of: participant)?.name ?? "Through"
+    }
+
+    /// Why a player can't work on an infiltration obstacle now; nil when they can.
+    func whyNot(_ participant: Participant, on target: SubsystemTarget) -> String? {
+        let progress = infiltration
+        guard !progress.canAct(participant.id, on: target) else { return nil }
+        if progress.isOvercome(target, by: participant.id) {
+            return target.isIndividual ? "\(participant.name) has overcome this" : "The party has overcome this"
+        }
+        if let objective = progress.objective(of: participant.id) {
+            return "\(participant.name) is on \(objective.name)"
+        }
+        return "\(participant.name) is through"
+    }
+}
