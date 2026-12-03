@@ -60,9 +60,24 @@ struct InfiltrationCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(target.name).font(.custom(theme.titleFont, size: 22, relativeTo: .title2))
-                Text(subtitle).font(.caption).foregroundStyle(theme.secondaryInk)
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(target.name).font(.custom(theme.titleFont, size: 22, relativeTo: .title2))
+                    Text(subtitle).font(.caption).foregroundStyle(theme.secondaryInk)
+                }
+                Spacer()
+                Button(isShown ? "Hide from Players" : "Show to Players", systemImage: isShown ? "eye" : "eye.slash") {
+                    controller.change { run in
+                        if isShown {
+                            run.revealed.removeAll { $0 == target.id }
+                        } else {
+                            run.revealed.append(target.id)
+                        }
+                    }
+                }
+                .labelStyle(.iconOnly)
+                .buttonStyle(.borderless)
+                .help(isShown ? "The players see this. Tap to hide it." : "Hidden from the players. Tap to show it.")
             }
             points
             if !target.text.isEmpty { Text(target.text) }
@@ -102,6 +117,8 @@ struct InfiltrationCard: View {
             }
         }
     }
+
+    private var isShown: Bool { controller.run.revealed.contains(target.id) }
 
     private var reason: String? {
         controller.actor.flatMap { controller.run.whyNot($0, on: target) }
