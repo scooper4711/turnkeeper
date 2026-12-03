@@ -80,7 +80,8 @@ public struct SubsystemPlan: Codable, Sendable, Hashable {
         case .chase:
             plan.chase = ChaseSettings()
         case .influence:
-            break
+            // A social event lasts some rounds; GM Core's sample has 3.
+            plan.roundLimit = 3
         case .infiltration:
             var awareness = PointTrack(role: .awareness, name: "Awareness Points", endPoint: 20)
             awareness.thresholds = [5, 10, 15].map { Threshold(points: $0) }

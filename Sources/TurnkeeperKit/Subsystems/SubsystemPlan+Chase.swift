@@ -32,6 +32,11 @@ public extension SubsystemPlan {
 
     /// A new target for the planner: in a chase, needing the Chase Points of the last obstacle, or 3.
     var newTarget: SubsystemTarget {
+        if kind == .influence {
+            var npc = SubsystemTarget(name: "")
+            npc.npc = NPCDetails()
+            return npc
+        }
         guard kind == .chase else { return SubsystemTarget(name: "") }
         var target = SubsystemTarget(name: "", goal: 3)
         if let last = targets.last { target.chasePoints = last.chasePoints }

@@ -152,14 +152,7 @@ private struct ScenarioRows: View {
         .padding(.leading, 28)
         .foregroundStyle(.secondary)
         ForEach(model.library.handouts(in: scenario.id)) { handout in
-            Label(handout.name, systemImage: "doc.richtext")
-                .padding(.leading, 28)
-                .tag(PlannerSelection.handout(handout.id))
-                .contextMenu {
-                    Button("Delete Handout", systemImage: "trash", role: .destructive) {
-                        model.library.deleteHandout(handout.id)
-                    }
-                }
+            HandoutRow(handout: handout).tag(PlannerSelection.handout(handout.id))
         }
         Button("Add Handout", systemImage: "doc.badge.plus") { model.addHandout(to: scenario.id) }
             .padding(.leading, 28)
@@ -177,6 +170,34 @@ private struct ScenarioRows: View {
 }
 
 /// Fights to continue, and finished ones to look back at.
+/// A handout in its scenario. Deleting one that a subsystem's card shows as its picture asks first, naming the cards.
+private struct HandoutRow: View {
+    let handout: Handout
+    @Environment(AppModel.self) private var model
+    @State private var uses: [PictureUse] = []
+
+    /// Asking while some card uses the handout; closing the question forgets them.
+    private var isAsking: Binding<Bool> {
+        Binding(get: { !uses.isEmpty }, set: { isShown in if !isShown { uses = [] } })
+    }
+
+    var body: some View {
+        Label(handout.name, systemImage: "doc.richtext")
+            .padding(.leading, 28)
+            .contextMenu {
+                Button("Delete Handout", systemImage: "trash", role: .destructive) {
+                    let found = model.library.pictureUses(of: handout.id)
+                    if found.isEmpty { model.library.deleteHandout(handout.id) } else { uses = found }
+                }
+            }
+            .confirmationDialog("Delete “\(handout.name)”?", isPresented: isAsking, titleVisibility: .visible) {
+                Button("Delete Handout", role: .destructive) { model.library.deleteHandout(handout.id) }
+            } message: {
+                Text(uses.warning)
+            }
+    }
+}
+
 private struct SavedFightsSection: View {
     let campaignID: UUID
     @Environment(AppModel.self) private var model
