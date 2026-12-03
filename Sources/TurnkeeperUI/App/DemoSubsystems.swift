@@ -8,6 +8,7 @@ enum DemoSubsystems {
     static let chaseMode = "chase"
     static let influenceMode = "influence"
     static let infiltrationMode = "infiltration"
+    static let researchMode = "research"
     /// The same dinner in a Starfinder campaign, to see it in that game's look.
     static let starfinderInfluenceMode = "starfinder-influence"
     /// The same chase in a Starfinder campaign, to see it in that game's look.
@@ -33,6 +34,7 @@ enum DemoSubsystems {
         case chaseMode: openChase(in: scenario, party: party, model: model)
         case influenceMode: openInfluence(in: scenario, party: party, model: model)
         case infiltrationMode: openInfiltration(in: scenario, party: party, model: model)
+        case researchMode: openResearch(in: scenario, party: party, model: model)
         default: return false
         }
         return true
@@ -95,6 +97,30 @@ enum DemoSubsystems {
         details.objectiveID = objective.id
         target.infiltration = details
         return target
+    }
+
+    /// Adds a research into the docks' old charts, kept from session to session, and opens its board.
+    @MainActor
+    static func openResearch(in scenario: Scenario, party: Party, model: AppModel) {
+        var encounter = Encounter(scenarioID: scenario.id, name: "F: The Harbor Archive")
+        encounter.location = "The harbor archive"
+        encounter.sortIndex = 5
+        encounter.subsystemKind = .research
+        var variant = EncounterVariant(label: difficulty)
+        var plan = SubsystemPlan.starting(.research)
+        plan.roundLength = "1 hour"
+        var charts = SubsystemTarget(name: "Old Sea Charts", goal: 6)
+        charts.text = "Brittle charts in a locked cabinet."
+        charts.checks = CheckOptionParser.options(from: "DC 17 Sailing Lore, DC 19 Society")
+        charts.thresholds = [Threshold(points: 2, note: "The smugglers use the old north channel."),
+                             Threshold(points: 5, note: "A sea cave opens under the lighthouse at low tide.")]
+        var ledgers = SubsystemTarget(name: "Customs Ledgers")
+        ledgers.checks = CheckOptionParser.options(from: "DC 16 Mercantile Lore, DC 18 Accounting Lore")
+        ledgers.thresholds = [Threshold(points: 3, note: "One ship never pays its dues.")]
+        plan.targets = [charts, ledgers]
+        variant.subsystem = plan
+        encounter.setVariant(variant)
+        open(encounter, in: scenario, party: party, model: model)
     }
 
     /// A handout with a drawn figure, as a card's picture; nil without an art store.

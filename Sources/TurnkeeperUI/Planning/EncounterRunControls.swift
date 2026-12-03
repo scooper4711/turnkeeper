@@ -85,6 +85,8 @@ private struct EncounterRunner: ViewModifier {
     @Binding var selection: RunSelection
     @Environment(AppModel.self) private var model
     @State private var isConfirmingStartOver = false
+    /// Research already open at another difficulty, which Run offers to open instead.
+    @State private var researchElsewhere: CombatSession?
 
     private var scenario: Scenario? { model.scenario(encounter.scenarioID) }
     private var party: Party? { model.party(selection.partyID) }
@@ -123,12 +125,32 @@ private struct EncounterRunner: ViewModifier {
             }
         } else {
             Button("Run", systemImage: "play.fill") {
-                model.startCombat(encounter: encounter, variantLabel: selection.label, party: party)
+                researchElsewhere = model.library.researchInProgress(encounterID: encounter.id,
+                                                                     otherThan: selection.label)
+                if researchElsewhere == nil {
+                    model.startCombat(encounter: encounter, variantLabel: selection.label, party: party)
+                }
             }
             .disabled(!hasWhatItNeeds)
+            .confirmationDialog("This research is already in progress.", isPresented: isAskingAboutResearch,
+                                titleVisibility: .visible) {
+                Button("Open It") {
+                    if let session = researchElsewhere { model.resumeCombat(session.id) }
+                }
+                Button("Start New Research") {
+                    model.startCombat(encounter: encounter, variantLabel: selection.label, party: party)
+                }
+            } message: {
+                Text("\(encounter.name) is being researched at \(researchElsewhere?.variantLabel ?? ""). "
+                    + "Research is kept from session to session; open it to go on.")
+            }
             .help(hasWhatItNeeds || !isSubsystem ? "Start this encounter at \(selection.label)"
                   : encounter.needsPlayersMessage)
         }
+    }
+
+    private var isAskingAboutResearch: Binding<Bool> {
+        Binding(get: { researchElsewhere != nil }, set: { isShown in if !isShown { researchElsewhere = nil } })
     }
 
     /// A fight needs creatures; a subsystem needs players.

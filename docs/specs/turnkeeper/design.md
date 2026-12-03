@@ -460,6 +460,12 @@ Ported from the pf2e system, with tests.
   individual obstacle, and the results are disabled with the reason (`whyNot`) for a player who can't work on it. The
   players column shows each player's objective (`boardNote`). The player screen notes each player's objective, shows
   the current objectives' obstacles, marks on individual ones and the pool on group ones.
+- **Research.** `ResearchRules`: a study gives the topic (a card) +2, +1, 0 or −1, never past its Maximum RP
+  (`goal`), and the same to the total (the party track). A topic's own `thresholds` are announced as reached and are
+  what the players learn (`uncovered(of:)`); a topic shows on the player screen once studied or shown, with only those.
+  Research has no rounds: setup starts it at round 1, `hasActed` is false, the board (`ResearchCard`) has no Begin or
+  Next Round and its subtitle is the total (`boardSubtitle`). Run asks to open the encounter's research in progress at
+  another difficulty (`Library.researchInProgress`).
 - **Overcome lines.** `CheckOptionParser` splits a printed line at each "DC <number>": the skills run to the first
   " to " or " (", without "check" or "save", and the rest is the note. A line without a DC is one option. A line
   with skills before its first DC ("Thievery DC 20, Athletics (DC 15) to climb") is split at commas and semicolons

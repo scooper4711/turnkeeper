@@ -9,17 +9,31 @@ struct SubsystemPlayerScreen: View {
     var picture: (String) -> AnyView = { AnyView(HandoutImage(path: $0)) }
 
     var body: some View {
-        PlayerScreenHalves {
-            PlayerRoster(title: screen.roundTitle, players: screen.players)
-        } second: {
-            VStack(spacing: 12) {
-                if let path = screen.path { PlayerChasePath(path: path) }
+        content
+            .foregroundStyle(.white)
+            // The bars and their quieter text are drawn for the black behind them, whatever the device is set to.
+            .environment(\.colorScheme, .dark)
+    }
+
+    /// Research has no rounds or turns to show: only what the players have uncovered, under its heading.
+    @ViewBuilder
+    private var content: some View {
+        if screen.kind == .research {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Research").font(.largeTitle.bold()).accessibilityIdentifier("playerScreen.round")
                 PlayerProgress(totals: screen.totals, items: screen.items, picture: picture)
             }
+            .padding()
+        } else {
+            PlayerScreenHalves {
+                PlayerRoster(title: screen.roundTitle, players: screen.players)
+            } second: {
+                VStack(spacing: 12) {
+                    if let path = screen.path { PlayerChasePath(path: path) }
+                    PlayerProgress(totals: screen.totals, items: screen.items, picture: picture)
+                }
+            }
         }
-        .foregroundStyle(.white)
-        // The bars and their quieter text are drawn for the black behind them, whatever the device is set to.
-        .environment(\.colorScheme, .dark)
     }
 }
 

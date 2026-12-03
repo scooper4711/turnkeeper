@@ -20,7 +20,7 @@ struct SubsystemTopBar: View {
                 .help("Close the board. The run is kept; Run or Resume brings it back.")
             VStack(alignment: .leading, spacing: 0) {
                 Text(controller.session?.name ?? "").font(.headline)
-                Text(controller.run.roundTitle.full).font(.caption)
+                Text(controller.run.boardSubtitle).font(.caption)
                     .skinInk(.secondary) { $0.foregroundStyle(.secondary) }
             }
             .lineLimit(isCompact || isShort ? 1 : 2)
@@ -28,7 +28,7 @@ struct SubsystemTopBar: View {
             options.labelStyle(OptionLabelStyle(isIconOnly: isCompact || isShort))
             if !isCompact {
                 UndoButton(controller: controller)
-                AdvanceButton(controller: controller)
+                if controller.run.hasRounds { AdvanceButton(controller: controller) }
             }
         }
         .padding(.horizontal, 16)
@@ -65,7 +65,7 @@ struct SubsystemTurnButtons: View {
     var body: some View {
         HStack(spacing: 12) {
             UndoButton(controller: controller).labelStyle(.iconOnly)
-            AdvanceButton(controller: controller)
+            if controller.run.hasRounds { AdvanceButton(controller: controller) }
         }
         .buttonStyle(.bordered)
         .controlSize(.large)
