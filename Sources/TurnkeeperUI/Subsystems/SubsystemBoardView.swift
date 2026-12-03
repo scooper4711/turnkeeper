@@ -81,6 +81,8 @@ private struct TargetList: View {
                     ChasePath(controller: controller)
                 } else if controller.run.plan.kind == .influence {
                     ForEach(targets) { NPCCard(controller: controller, target: $0) }
+                } else if controller.run.plan.kind == .infiltration {
+                    InfiltrationBoard(controller: controller)
                 } else {
                     if targets.isEmpty { EncounterCard(controller: controller) }
                     ForEach(Array(targets.enumerated()), id: \.element.id) { index, target in

@@ -450,6 +450,16 @@ Ported from the pf2e system, with tests.
   best skill left only on a success. More › Change Round Limit… edits the run's limit for every kind. The player
   screen's items carry their picture's art path (`playerScreen(picturePath:)`), listed in `Content.artIDs`, so a
   follower fetches it as it does a handout's; `SubsystemPlayerScreen` draws it large above the card.
+- **Infiltration.** `InfiltrationRules`: +2 or +1 Infiltration Points to the player (`.targetFor`) on an
+  individual obstacle or the pool (`.target`) on a group one; a failure +1 Awareness, a critical failure +2, and +1
+  at the end of each round. `InfiltrationProgress` works out, from the points alone, what each player has overcome
+  and the objective they are on (the first whose count is below its `obstaclesNeeded`), and `canAct`; the run is
+  infiltrated when every player at the table is through the last objective, discovered when Awareness reaches its
+  end point. On the board, `InfiltrationBoard` groups the cards by objective (the selected player's open), each
+  `InfiltrationCard` shows the pool's bar or the selected player's own, `PlayerMarks` checks off who has overcome an
+  individual obstacle, and the results are disabled with the reason (`whyNot`) for a player who can't work on it. The
+  players column shows each player's objective (`boardNote`). The player screen notes each player's objective, shows
+  the current objectives' obstacles, marks on individual ones and the pool on group ones.
 - **Overcome lines.** `CheckOptionParser` splits a printed line at each "DC <number>": the skills run to the first
   " to " or " (", without "check" or "save", and the rest is the note. A line without a DC is one option. A line
   with skills before its first DC ("Thievery DC 20, Athletics (DC 15) to climb") is split at commas and semicolons

@@ -59,7 +59,11 @@ private struct ParticipantButton: View {
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: symbol)
-                Text(title).modifier(PlateNameStyle(flat: .body.weight(.semibold))).lineLimit(1)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title).modifier(PlateNameStyle(flat: .body.weight(.semibold))).lineLimit(1)
+                    let note = controller.run.boardNote(for: participant.id)
+                    if !note.isEmpty { Text(note).font(.caption).lineLimit(1) }
+                }
                 Spacer(minLength: 0)
                 if participant.isAway { Text("Away").font(.caption) }
             }
