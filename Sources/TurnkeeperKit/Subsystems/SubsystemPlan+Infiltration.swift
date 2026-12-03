@@ -36,17 +36,14 @@ public extension SubsystemPlan {
     /// "1 obstacle", "3 obstacles".
     private static func obstacles(_ count: Int) -> String { "\(count) obstacle\(count == 1 ? "" : "s")" }
 
-    /// The Edge Points the party brings from its preparation; an older plan without the total gains it when set.
+    /// The Edge Points the party brings from its preparation, as the plan's `edges`: setting the number adds
+    /// "Edge Point 3" and so on, or drops the last ones.
     var edgePointsFromPreparation: Int {
-        get { track(.edge)?.start ?? 0 }
+        get { edges.count }
         set {
-            if let index = tracks.firstIndex(where: { $0.role == .edge }) {
-                tracks[index].start = max(newValue, 0)
-            } else {
-                var edge = PointTrack(role: .edge, name: "Edge Points")
-                edge.start = max(newValue, 0)
-                tracks.append(edge)
-            }
+            let count = max(newValue, 0)
+            if count < edges.count { edges.removeLast(edges.count - count) }
+            while edges.count < count { edges.append(EdgePoint(label: "Edge Point \(edges.count + 1)")) }
         }
     }
 

@@ -189,25 +189,45 @@ struct InfiltrationRulesTests {
         #expect(subsystemRun().boardNote(for: valeros.id).isEmpty)
     }
 
-    @Test("An Edge Point turns a failure into a success and spends one; with none left it does nothing")
-    func edgePoint() {
+    @Test("An Edge Point records a success and spends the party's next one; with none left there is no turn")
+    func edgePoint() throws {
         var plan = infiltrationPlan()
         plan.edgePointsFromPreparation = 1
         let start = subsystemRun(plan)
-        #expect(start.value(of: .edge) == 1)
-        let first = turn(.edge, on: "Guard Post", in: start).run
-        #expect(first.points(at: .target(target("Guard Post", in: first).id)) == 1)
-        #expect(first.value(of: .edge) == 0 && awareness(first) == 0)
-        let second = turn(.edge, by: 1, on: "Guard Post", in: first).run
-        #expect(second.points(at: .target(target("Guard Post", in: second).id)) == 1)
-        #expect(SubsystemAdvancer.preview(TurnRequest(.edge, by: start.participants[0].id,
-                                                      on: target("Ward", in: start).id), in: start)
-            == "+1, −1 Edge Points")
+        let player = start.participants[0].id
+        let post = target("Guard Post", in: start).id
+        let request = try #require(start.edgeRequest(by: player, on: post))
+        #expect(SubsystemAdvancer.preview(request, in: start) == "+1, −1 Edge Point")
+        let after = SubsystemAdvancer.record(request, in: start).run
+        #expect(after.points(at: .target(post)) == 1 && awareness(after) == 0)
+        #expect(after.turns.last?.action == .check(.success) && after.turns.last?.edgeID == plan.edges[0].id)
+        #expect(after.edgesLeft.isEmpty && after.spentEdges == [plan.edges[0].id])
+        #expect(after.edgeRequest(by: player, on: post) == nil)
     }
 
-    @Test("Other subsystems give an Edge Point nothing")
-    func edgeElsewhere() {
-        let run = subsystemRun(SubsystemPlan.starting(.victoryPoints))
-        #expect(VictoryPointRules.changes(for: TurnRequest(.edge, by: run.participants[0].id), in: run).isEmpty)
+    @Test("The GM gives Edge Points and takes them away by hand")
+    func edgesByHand() {
+        var run = subsystemRun(infiltrationPlan())
+        run.changeEdges(by: 2)
+        #expect(run.edgesLeft.map(\.label) == ["Edge Point 1", "Edge Point 2"])
+        run.changeEdges(by: -1)
+        #expect(run.edgesLeft.map(\.label) == ["Edge Point 2"])
+        run.changeEdges(by: -5)
+        #expect(run.edgesLeft.isEmpty)
+        #expect(run.playerScreen(picturePath: { _ in nil }).totals.last?.name == "Edge Points")
+    }
+
+    /// Build 595 (TestFlight 2.4.0) knows no other track roles or turn actions, and drops a record it can't decode.
+    @Test("Edge Points are stored the way build 595 reads them: no new track role or turn action")
+    func storedFormat() throws {
+        var plan = infiltrationPlan()
+        plan.edgePointsFromPreparation = 2
+        let start = subsystemRun(plan)
+        let request = try #require(start.edgeRequest(by: start.participants[0].id, on: target("Ward", in: start).id))
+        let run = SubsystemAdvancer.record(request, in: start).run
+        let json = try #require(String(data: JSONEncoder().encode(run), encoding: .utf8))
+        #expect(!json.contains("\"edge\""))
+        let roles = Set(run.plan.tracks.map(\.role.rawValue))
+        #expect(roles.isSubset(of: ["party", "opposition", "awareness"]))
     }
 }

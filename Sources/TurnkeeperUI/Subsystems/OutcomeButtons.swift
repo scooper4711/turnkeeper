@@ -29,9 +29,9 @@ struct OutcomeButtons: View {
                     .skinButton(.plain) { $0 }
             }
             if offersEdge {
-                button("Edge Point", icon: .success, action: .edge, key: "edge")
+                edgeButton
                     .skinButton(.plain) { $0 }
-                    .disabled(controller.run.value(of: .edge) == 0)
+                .disabled(controller.run.edgesLeft.isEmpty)
             }
         }
         .buttonStyle(.bordered)
@@ -42,20 +42,34 @@ struct OutcomeButtons: View {
         Button {
             controller.record(action, on: targetID)
         } label: {
-            HStack(spacing: 6) {
-                if skin.id != .flat, let image = skin.art.image(icon.rawValue) {
-                    image.renderingMode(.template).resizable().scaledToFit().frame(width: 30, height: 30)
-                }
-                VStack(spacing: 0) {
-                    Text(title).font(.callout.weight(.semibold))
-                    Text(controller.preview(action, on: targetID)).font(.caption.monospacedDigit())
-                }
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            }
-            .frame(maxWidth: .infinity, minHeight: 36)
+            label(title, icon: icon, preview: controller.preview(action, on: targetID))
         }
         .accessibilityIdentifier("outcome.\(targetName).\(key)")
+    }
+
+    /// A failure turned into a success by the party's next Edge Point.
+    private var edgeButton: some View {
+        Button {
+            controller.recordEdge(on: targetID)
+        } label: {
+            label("Edge Point", icon: .success, preview: controller.previewEdge(on: targetID))
+        }
+        .accessibilityIdentifier("outcome.\(targetName).edge")
+    }
+
+    private func label(_ title: String, icon: OutcomeIcon, preview: String) -> some View {
+        HStack(spacing: 6) {
+            if skin.id != .flat, let image = skin.art.image(icon.rawValue) {
+                image.renderingMode(.template).resizable().scaledToFit().frame(width: 30, height: 30)
+            }
+            VStack(spacing: 0) {
+                Text(title).font(.callout.weight(.semibold))
+                Text(preview).font(.caption.monospacedDigit())
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, minHeight: 36)
     }
 }
 

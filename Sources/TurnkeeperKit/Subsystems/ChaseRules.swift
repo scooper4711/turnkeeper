@@ -18,7 +18,7 @@ enum ChaseRules: SubsystemRules {
         case let .check(degree): amount = OutcomeTable.accumulating[degree].party
         case let .automatic(points): amount = points
         case .pass: amount = -1
-        case .discover, .edge: amount = 0
+        case .discover: amount = 0
         }
         guard amount != 0 else { return [] }
         return [PointDelta(place: .target(obstacle.id), amount: amount)]

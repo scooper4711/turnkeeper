@@ -89,7 +89,7 @@ struct InfiltrationCard: View {
             }
             if target.isIndividual { PlayerMarks(controller: controller, target: target) }
             OutcomeButtons(controller: controller, targetName: target.name, targetID: target.id,
-                           offersEdge: controller.run.plan.track(.edge) != nil)
+                           offersEdge: true)
                 .disabled(reason != nil)
             if let reason { Text(reason).font(.callout).foregroundStyle(theme.secondaryInk) }
         }

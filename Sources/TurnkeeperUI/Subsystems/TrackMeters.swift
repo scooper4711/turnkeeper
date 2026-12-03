@@ -11,6 +11,7 @@ struct TrackMeters: View {
             ForEach(controller.run.plan.tracks) { track in
                 TrackMeter(controller: controller, track: track)
             }
+            if controller.run.plan.kind == .infiltration { EdgeMeter(controller: controller) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)
@@ -44,6 +45,20 @@ private struct TrackMeter: View {
                         ThresholdChip(threshold: threshold, isReached: controller.run.reached.contains(threshold.id))
                     }
                 }
+            }
+        }
+    }
+}
+
+/// An infiltration's Edge Points left, which the GM changes by hand as the party gains or loses them.
+private struct EdgeMeter: View {
+    let controller: SubsystemController
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text("Edge Points").font(.headline)
+            AdjustablePoints(name: "Edge Points", value: controller.run.edgesLeft.count, gauge: nil) { amount in
+                controller.change { $0.changeEdges(by: amount) }
             }
         }
     }

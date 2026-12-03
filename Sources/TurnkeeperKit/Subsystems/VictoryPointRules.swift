@@ -8,7 +8,7 @@ enum VictoryPointRules: SubsystemRules {
         switch request.action {
         case let .check(degree): change = run.plan.outcomes[degree]
         case let .automatic(points): change = PointChange(party: points)
-        case .pass, .discover, .edge: change = PointChange(party: 0)
+        case .pass, .discover: change = PointChange(party: 0)
         }
         return [delta(change.party, to: .party, in: run), delta(change.opposition, to: .opposition, in: run)]
             .compactMap { $0 }

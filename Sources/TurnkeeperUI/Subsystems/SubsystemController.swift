@@ -91,6 +91,18 @@ final class SubsystemController {
         selection = .next
     }
 
+    /// The selected player's failure turned into a success by the party's next Edge Point.
+    func recordEdge(on targetID: UUID?) {
+        guard canRecord, let actor, let request = run.edgeRequest(by: actor.id, on: targetID) else { return }
+        apply(SubsystemAdvancer.record(request, in: run))
+        selection = .next
+    }
+
+    /// What Edge Point would change; "0" when the party has none left.
+    func previewEdge(on targetID: UUID?) -> String {
+        run.edgeRequest(by: actor?.id ?? UUID(), on: targetID).map { SubsystemAdvancer.preview($0, in: run) } ?? "0"
+    }
+
     /// What a turn's button says it would change.
     func preview(_ action: TurnAction, on targetID: UUID?) -> String {
         let player = actor?.id ?? UUID()
