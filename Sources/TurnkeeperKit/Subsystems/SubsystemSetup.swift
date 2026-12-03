@@ -12,6 +12,8 @@ public enum SubsystemSetup {
         run.revealed = revealedAtStart(plan)
         run.opponentPosition = plan.chase?.opponentStart ?? 0
         run.matchChasePointsToTable()
+        // Research has no rounds to begin: it is open from the start, and kept for months.
+        if plan.kind == .research { run.round = 1 }
         return run
     }
 
@@ -32,6 +34,7 @@ public enum SubsystemSetup {
     /// Every target, except in a chase, whose obstacles show as the party reaches them. An NPC's checks and facts
     /// are only ever revealed by the GM.
     private static func revealedAtStart(_ plan: SubsystemPlan) -> [UUID] {
-        plan.kind == .chase ? [] : plan.targets.map(\.id)
+        // A chase shows its obstacles as the party reaches them, research its topics as they are studied.
+        plan.kind == .chase || plan.kind == .research ? [] : plan.targets.map(\.id)
     }
 }

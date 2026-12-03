@@ -47,7 +47,7 @@ extension SubsystemKind {
         case .chase: ChaseRules.self
         case .influence: InfluenceRules.self
         case .infiltration: InfiltrationRules.self
-        case .research: NoRules.self
+        case .research: ResearchRules.self
         }
     }
 }
