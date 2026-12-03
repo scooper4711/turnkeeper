@@ -37,6 +37,8 @@ public struct PlayerScreenSubsystem: Codable, Sendable, Hashable {
         public var marks: [Mark] = []
         public var isCurrent = false
         public var isDone = false
+        /// Its picture's handout, for the screen to show; optional, so a following device's older JSON still reads.
+        public var pictureHandoutID: UUID?
     }
 
     /// A chase's obstacles and where each side is.
@@ -87,10 +89,10 @@ public extension SubsystemRun {
     private func playerItem(_ target: SubsystemTarget) -> PlayerScreenSubsystem.Item {
         PlayerScreenSubsystem.Item(
             id: target.id, name: target.name, label: target.level.map { "Level \($0)" } ?? "", text: target.text,
-            lines: shownChecks(of: target).map(playerLine),
+            lines: shownChecks(of: target).map(playerLine) + revealedFacts(of: target),
             gauge: plan.showsPointsToPlayers ? gauge(for: target).map(Self.withoutMarks) : nil,
             isCurrent: plan.kind == .chase && currentObstacle?.id == target.id,
-            isDone: resolved.contains(target.id))
+            isDone: resolved.contains(target.id), pictureHandoutID: target.pictureHandoutID)
     }
 
     /// An obstacle's checks are printed for all to see; an NPC's Influence skills only once the players discover
@@ -98,6 +100,11 @@ public extension SubsystemRun {
     private func shownChecks(of target: SubsystemTarget) -> [CheckOption] {
         guard target.npc != nil else { return target.checks }
         return target.checks.filter { revealed.contains($0.id) }
+    }
+
+    /// An NPC's resistances, weaknesses and biases the players have discovered, as "Weakness: Old songs".
+    private func revealedFacts(of target: SubsystemTarget) -> [String] {
+        (target.npc?.facts ?? []).filter { revealed.contains($0.id) }.map { "\($0.kind.title): \($0.text)" }
     }
 
     /// "DC 15 Acrobatics or Athletics to weave or push through", without the DC unless the GM shows DCs.
