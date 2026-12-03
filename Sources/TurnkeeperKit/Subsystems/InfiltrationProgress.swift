@@ -76,6 +76,8 @@ extension SubsystemRun {
         let current = Set(present.compactMap { progress.objective(of: $0.id)?.id })
         screen.items = screen.items.compactMap { item in
             guard let target = target(item.id) else { return item }
+            // A complication or opportunity is the players' only once the GM has triggered or opened it.
+            if target.infiltrationRole != .obstacle { return active.contains(target.id) ? item : nil }
             if let objectiveID = target.infiltration?.objectiveID, !current.contains(objectiveID) { return nil }
             guard target.isIndividual else { return item }
             var item = item

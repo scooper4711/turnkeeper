@@ -160,5 +160,15 @@ struct InfiltrationRulesTests {
         var through = run
         for player in 1..<3 { through = turn(.check(.success), by: player, on: "Locked Door", in: through).run }
         #expect(!through.playerScreen.items.map(\.name).contains("Ward"))
+        var complicated = run
+        var details = InfiltrationDetails()
+        details.role = .complication
+        var alarm = SubsystemTarget(name: "Alarm")
+        alarm.infiltration = details
+        complicated.plan.targets.append(alarm)
+        complicated.revealed.append(alarm.id)
+        #expect(!complicated.playerScreen.items.map(\.name).contains("Alarm"))
+        complicated.active.append(alarm.id)
+        #expect(complicated.playerScreen.items.map(\.name).contains("Alarm"))
     }
 }
