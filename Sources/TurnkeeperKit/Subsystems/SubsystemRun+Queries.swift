@@ -18,7 +18,9 @@ public extension SubsystemRun {
 
     /// Whether a player has taken a turn in this round.
     func hasActed(_ participantID: UUID) -> Bool {
-        turns.contains { $0.round == round && $0.participantID == participantID }
+        // Research has no rounds: a player researches whenever the story allows.
+        guard plan.kind != .research else { return false }
+        return turns.contains { $0.round == round && $0.participantID == participantID }
     }
 
     /// The points in a place; 0 where there are none yet.

@@ -42,12 +42,13 @@ public extension SubsystemRun {
     /// An obstacle's or a research check's points toward its goal, a player's own on an individual obstacle, or an
     /// NPC's toward its highest threshold; nil for a target with neither.
     func gauge(for target: SubsystemTarget, participant: UUID? = nil) -> PointGauge? {
-        if let thresholds = target.npc?.thresholds.map(\.points), let top = thresholds.max(), top > 0 {
-            return PointGauge(points: points(at: .target(target.id)), total: top, marks: thresholds)
+        let marks = target.allThresholds.map(\.points)
+        if target.goal == nil, let top = marks.max(), top > 0 {
+            return PointGauge(points: points(at: .target(target.id)), total: top, marks: marks)
         }
         guard let goal = target.goal, goal > 0 else { return nil }
         let place = participant.map { PointPlace.targetFor(target: target.id, participant: $0) } ?? .target(target.id)
-        return PointGauge(points: points(at: place), total: goal)
+        return PointGauge(points: points(at: place), total: goal, marks: marks.filter { $0 <= goal })
     }
 
     /// A total with an end: its points toward the end point, or what it still has of a start it counts down from;

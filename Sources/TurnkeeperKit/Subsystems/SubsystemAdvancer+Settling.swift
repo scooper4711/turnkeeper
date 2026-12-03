@@ -30,7 +30,7 @@ extension SubsystemAdvancer {
         }
         let npcs = run.plan.targets.flatMap { target in
             let value = run.points(at: .target(target.id))
-            return (target.npc?.thresholds ?? []).sorted { $0.points < $1.points }.map { threshold in
+            return target.allThresholds.sorted { $0.points < $1.points }.map { threshold in
                 ThresholdState(threshold: threshold, title: "\(target.name): \(threshold.points)",
                                isMet: value >= threshold.points)
             }

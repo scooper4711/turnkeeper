@@ -119,6 +119,8 @@ public struct SubsystemTarget: Codable, Sendable, Hashable, Identifiable {
     /// Its picture, such as an NPC's portrait or a chase obstacle's scene: a handout of the scenario, so it syncs,
     /// exports and reaches the players as handouts do.
     public var pictureHandoutID: UUID?
+    /// What a research topic's points uncover, in order; the players learn each as its points are reached.
+    public var thresholds: [Threshold] = []
     public var npc: NPCDetails?
     public var infiltration: InfiltrationDetails?
 
@@ -183,6 +185,7 @@ public extension SubsystemTarget {
         opponentRounds = try container.decodeIfPresent(Int.self, forKey: .opponentRounds)
         goalFromTable = try container.decodeIfPresent(Int.self, forKey: .goalFromTable)
         pictureHandoutID = try container.decodeIfPresent(UUID.self, forKey: .pictureHandoutID)
+        thresholds = try container.decode(.thresholds, or: thresholds)
         npc = try container.decodeIfPresent(NPCDetails.self, forKey: .npc)
         infiltration = try container.decodeIfPresent(InfiltrationDetails.self, forKey: .infiltration)
     }

@@ -97,7 +97,8 @@ public extension SubsystemRun {
     private func playerItem(_ target: SubsystemTarget) -> PlayerScreenSubsystem.Item {
         PlayerScreenSubsystem.Item(
             id: target.id, name: target.name, label: target.level.map { "Level \($0)" } ?? "", text: target.text,
-            lines: shownChecks(of: target).map(playerLine) + revealedFacts(of: target),
+            lines: plan.kind == .research ? uncovered(of: target).map(\.note)
+                : shownChecks(of: target).map(playerLine) + revealedFacts(of: target),
             gauge: plan.showsPointsToPlayers ? gauge(for: target).map(Self.withoutMarks) : nil,
             isCurrent: plan.kind == .chase && currentObstacle?.id == target.id,
             isDone: resolved.contains(target.id))
