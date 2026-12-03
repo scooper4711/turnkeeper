@@ -1,3 +1,4 @@
+import Foundation
 import TurnkeeperKit
 
 /// The demo's subsystem encounters: `--demo victory-points`, `--demo chase` and `--demo starfinder-chase` open one in
@@ -6,6 +7,8 @@ enum DemoSubsystems {
     static let victoryPointsMode = "victory-points"
     static let chaseMode = "chase"
     static let influenceMode = "influence"
+    /// The same dinner in a Starfinder campaign, to see it in that game's look.
+    static let starfinderInfluenceMode = "starfinder-influence"
     /// The same chase in a Starfinder campaign, to see it in that game's look.
     static let starfinderChaseMode = "starfinder-chase"
 
@@ -41,9 +44,23 @@ enum DemoSubsystems {
         encounter.sortIndex = 3
         encounter.subsystemKind = .influence
         var variant = EncounterVariant(label: difficulty)
-        variant.subsystem = influencePlan()
+        var plan = influencePlan()
+        plan.targets[0].pictureHandoutID = portrait(named: plan.targets[0].name, in: scenario, model: model)
+        variant.subsystem = plan
         encounter.setVariant(variant)
         open(encounter, in: scenario, party: party, model: model)
+    }
+
+    /// A handout with a drawn figure, as a card's picture; nil without an art store.
+    @MainActor
+    private static func portrait(named name: String, in scenario: Scenario, model: AppModel) -> UUID? {
+        guard let store = model.artStore, let image = DemoArt.figure(hue: 0.62), let data = ImageFile.png(image),
+              let stored = try? store.store(data) else { return nil }
+        var handout = Handout(scenarioID: scenario.id, name: name)
+        handout.fileName = stored.fileName
+        handout.byteCount = stored.byteCount
+        model.library.save(handout)
+        return handout.id
     }
 
     @MainActor

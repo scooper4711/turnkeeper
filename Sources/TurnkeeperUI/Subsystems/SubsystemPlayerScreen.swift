@@ -75,11 +75,17 @@ private struct PlayerProgress: View {
     let items: [PlayerScreenSubsystem.Item]
     let picture: (String) -> AnyView
 
+    /// 340 points for one or two pictures, sharing about 680 among more, never under 140.
+    private var pictureHeight: CGFloat {
+        let pictured = items.filter { $0.picture != nil }.count
+        return pictured <= 2 ? 340 : max(680 / CGFloat(pictured), 140)
+    }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
                 ForEach(totals) { PlayerTotal(total: $0) }
-                ForEach(items) { PlayerItem(item: $0, picture: picture) }
+                ForEach(items) { PlayerItem(item: $0, picture: picture, pictureHeight: pictureHeight) }
             }
         }
         .scrollIndicators(.hidden)
@@ -113,13 +119,15 @@ private struct PlayerTotal: View {
 private struct PlayerItem: View {
     let item: PlayerScreenSubsystem.Item
     let picture: (String) -> AnyView
+    /// Large for one or two pictured cards, smaller as more share the screen, which a TV can't scroll.
+    var pictureHeight: CGFloat = 340
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             // A person or a place the players should picture: large, as a handout is.
             if let path = item.picture {
                 picture(path)
-                    .frame(maxWidth: .infinity, maxHeight: 340)
+                    .frame(maxWidth: .infinity, maxHeight: pictureHeight)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                     .accessibilityLabel("Picture of \(item.name)")
             }

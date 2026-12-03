@@ -15,7 +15,7 @@ enum DemoLibrary {
         UserDefaults.standard.removeObject(forKey: VoiceInitiativeHelp.hiddenKey)
         let artFolder = FileManager.default.temporaryDirectory.appendingPathComponent("TurnkeeperDemoArt")
         let model = AppModel(bestiary: bestiary, artStore: ArtStore(directory: artFolder))
-        if mode == "starfinder" || mode == DemoSubsystems.starfinderChaseMode {
+        if ["starfinder", DemoSubsystems.starfinderChaseMode, DemoSubsystems.starfinderInfluenceMode].contains(mode) {
             return starfinder(model: model, bestiary: bestiary, mode: mode)
         }
         let campaign = model.addCampaign(Campaign(name: "Demo: PFS Season 7", game: .pathfinder))
@@ -65,6 +65,10 @@ enum DemoLibrary {
         model.library.save(encounter)
         if mode == DemoSubsystems.starfinderChaseMode {
             DemoSubsystems.openChase(in: scenario, party: party, model: model)
+            return model
+        }
+        if mode == DemoSubsystems.starfinderInfluenceMode {
+            DemoSubsystems.openInfluence(in: scenario, party: party, model: model)
             return model
         }
         model.startCombat(encounter: encounter, variantLabel: "Base", party: party)
