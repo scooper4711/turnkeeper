@@ -114,12 +114,19 @@ struct InfluenceRulesTests {
         #expect(run.playerScreen.items.map(\.name) == ["Landlord", "Clerk"])
         #expect(run.playerScreen.items[0].lines.isEmpty)
         #expect(run.playerScreen.items[0].gauge == nil)
-        #expect(run.playerScreen.items[0].pictureHandoutID == landlord.pictureHandoutID)
+        #expect(run.playerScreen.items[0].picture == nil)
+        let pictured = run.playerScreen { $0 == landlord.pictureHandoutID ? "Pasted/landlord.jpg" : nil }
+        #expect(pictured.items.map(\.picture) == ["Pasted/landlord.jpg", nil])
+        #expect(TableSnapshot.Content.subsystem(pictured).artIDs == ["Pasted/landlord.jpg"])
         run.revealed += [landlord.checks[1].id, landlord.npc?.facts[0].id].compactMap { $0 }
         #expect(run.playerScreen.items[0].lines == ["DC 15 Society", "Weakness: Old songs"])
         run.plan.showsPointsToPlayers = true
         #expect(run.playerScreen.items[0].gauge?.marks == [])
         #expect(run.playerScreen.items[0].gauge?.points == 2)
+        // A hidden card's picture isn't on show, so a follower can't ask for it.
+        run.revealed.removeAll { $0 == landlord.id }
+        let hidden = run.playerScreen { _ in "Pasted/landlord.jpg" }
+        #expect(TableSnapshot.Content.subsystem(hidden).artIDs.isEmpty)
     }
 
     @Test("A picture link is kept through JSON, and an older target reads without one")

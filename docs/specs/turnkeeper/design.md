@@ -443,6 +443,13 @@ Ported from the pf2e system, with tests.
   GM reveals it. Thresholds are each NPC's own; only the round limit ends it. The player screen lists every NPC, with
   only the Influence skills and facts revealed. Any target can have a picture (`pictureHandoutID`): a handout of the
   scenario, which already syncs, exports and reaches the players.
+- **Influence board.** `NPCCard`: the picture (a handout's image, `AppModel.picturePath(handoutID:)`), the stat
+  block, `NPCPoints` (a bar to the highest threshold and each threshold, lit once reached), `NPCDiscoverables` (each
+  Influence skill and fact with an eye the GM taps to show or hide it), Influence (`OutcomeButtons`) and Discover
+  (`DiscoverButtons`) results, and after a Discover a `DiscoveryBanner` ("Reveal 1", or a false lead) that offers the
+  best skill left only on a success. More › Change Round Limit… edits the run's limit for every kind. The player
+  screen's items carry their picture's art path (`playerScreen(picturePath:)`), listed in `Content.artIDs`, so a
+  follower fetches it as it does a handout's; `SubsystemPlayerScreen` draws it large above the card.
 - **Overcome lines.** `CheckOptionParser` splits a printed line at each "DC <number>": the skills run to the first
   " to " or " (", without "check" or "save", and the rest is the note. A line without a DC is one option. A line
   with skills before its first DC ("Thievery DC 20, Athletics (DC 15) to climb") is split at commas and semicolons

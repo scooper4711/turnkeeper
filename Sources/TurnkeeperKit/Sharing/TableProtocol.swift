@@ -99,10 +99,11 @@ public extension TableSnapshot.Content {
         })
     }
 
-    /// The art a follower may ask for: the card backs' and the handout's.
+    /// The art a follower may ask for: the card backs', the handout's and the shown subsystem cards' pictures.
     var artIDs: Set<String> {
         switch self {
-        case .waiting, .subsystem: return []
+        case .waiting: return []
+        case let .subsystem(screen): return Set(screen.items.compactMap(\.picture)).subtracting([""])
         case let .fight(lines): return Set(lines.compactMap(\.card?.artID)).subtracting([""])
         case let .handout(_, artID): return artID.isEmpty ? [] : [artID]
         }

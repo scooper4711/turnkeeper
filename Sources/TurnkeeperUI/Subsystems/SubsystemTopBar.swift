@@ -108,6 +108,7 @@ private struct AdvanceButton: View {
 private struct SubsystemMenu: View {
     let controller: SubsystemController
     @State private var isConfirmingReset = false
+    @State private var isChangingLimit = false
 
     var body: some View {
         Menu("More", systemImage: "ellipsis.circle") {
@@ -119,6 +120,7 @@ private struct SubsystemMenu: View {
                 Button("Chase Points: Players at the Table (\(controller.run.present.count))",
                        systemImage: "person.3") { controller.matchChasePointsToTable() }
             }
+            Button("Change Round Limit…", systemImage: "clock") { isChangingLimit = true }
             Button("Reset…", systemImage: "arrow.counterclockwise") { isConfirmingReset = true }
             Button("End", systemImage: "flag.checkered") { controller.end() }
         }
@@ -130,6 +132,34 @@ private struct SubsystemMenu: View {
         } message: {
             Text("The points, turns and round go back to the start. Undo brings it all back.")
         }
+        .sheet(isPresented: $isChangingLimit) { RoundLimitSheet(controller: controller) }
         .tint(nil)
+    }
+}
+
+/// The run's round limit, changed while it is run, such as when a penalty cuts a social event short.
+private struct RoundLimitSheet: View {
+    let controller: SubsystemController
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Toggle("Limit the rounds", isOn: Binding(get: { controller.run.plan.roundLimit != nil }, set: { isOn in
+                    let limit = max(controller.run.round, 1)
+                    controller.change { $0.plan.roundLimit = isOn ? limit : nil }
+                }))
+                if let limit = controller.run.plan.roundLimit {
+                    AdjacentStepper(label: "Rounds: \(limit)", value: Binding(get: { limit }, set: { rounds in
+                        controller.change { $0.plan.roundLimit = rounds }
+                    }), range: max(controller.run.round, 1)...50)
+                    .accessibilityIdentifier("roundLimit")
+                }
+            }
+            .formStyle(.grouped)
+            .navigationTitle("Round Limit")
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        }
+        .sheetFrame(minWidth: 360, minHeight: 220)
     }
 }

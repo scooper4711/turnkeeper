@@ -79,6 +79,8 @@ private struct TargetList: View {
                 let targets = controller.run.plan.targets
                 if controller.run.plan.kind == .chase {
                     ChasePath(controller: controller)
+                } else if controller.run.plan.kind == .influence {
+                    ForEach(targets) { NPCCard(controller: controller, target: $0) }
                 } else {
                     if targets.isEmpty { EncounterCard(controller: controller) }
                     ForEach(Array(targets.enumerated()), id: \.element.id) { index, target in

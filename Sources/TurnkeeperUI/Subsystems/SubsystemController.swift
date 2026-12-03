@@ -30,7 +30,14 @@ final class SubsystemController {
         session?.subsystem ?? SubsystemRun(plan: .starting(.victoryPoints), participants: [])
     }
     /// What the players are shown of the run; nil when its session is gone.
-    var playerScreen: PlayerScreenSubsystem? { session?.subsystem?.playerScreen }
+    var playerScreen: PlayerScreenSubsystem? {
+        session?.subsystem?.playerScreen { [model] in model.picturePath(handoutID: $0) }
+    }
+
+    /// A card's picture, the image of the handout it links; nil without one.
+    func picturePath(of target: SubsystemTarget) -> String? {
+        target.pictureHandoutID.flatMap(model.picturePath)
+    }
     var actor: Participant? { run.actor(for: selection) }
     var canUndo: Bool { !undoStack.isEmpty }
     var canRedo: Bool { !redoStack.isEmpty }
