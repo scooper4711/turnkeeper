@@ -86,6 +86,8 @@ public struct SubsystemPlan: Codable, Sendable, Hashable {
             var awareness = PointTrack(role: .awareness, name: "Awareness Points", endPoint: 20)
             awareness.thresholds = [5, 10, 15].map { Threshold(points: $0) }
             plan.tracks = [awareness]
+            // Without an objective, no one can ever get through.
+            plan.objectives = [Objective(name: "Objective 1")]
         case .research:
             plan.tracks = [PointTrack(role: .party, name: "Research Points")]
         }

@@ -20,6 +20,21 @@ struct InfiltrationPlanTests {
         #expect(plan.objectiveWarnings.isEmpty)
         plan.objectives[1].obstaclesNeeded = 2
         #expect(plan.objectiveWarnings == ["Out again needs 2 obstacles but has 1."])
+        plan.targets[0].infiltration?.objectiveID = nil
+        plan.objectives[1].obstaclesNeeded = 1
+        #expect(plan.objectiveWarnings == ["1 obstacle belongs to no objective, so overcoming it moves no one on."])
+        plan.objectives = []
+        #expect(plan.objectiveWarnings.first?.hasPrefix("Add an objective") == true)
+    }
+
+    @Test("A new infiltration starts with one objective, and its first obstacle belongs to it")
+    func newInfiltration() {
+        let plan = SubsystemPlan.starting(.infiltration)
+        #expect(plan.objectives.map(\.name) == ["Objective 1"])
+        #expect(plan.newTarget.infiltration?.objectiveID == plan.objectives[0].id)
+        var one = plan
+        one.objectives[0].obstaclesNeeded = 1
+        #expect(one.objectiveWarnings == ["Objective 1 needs 1 obstacle but has 0."])
     }
 
     @Test("Objectives are added by their place and removed, leaving their obstacles to none")

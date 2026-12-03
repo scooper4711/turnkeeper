@@ -16,16 +16,25 @@ public extension SubsystemPlan {
     /// GM Core's usual total at which Awareness fails the infiltration: twice the points the party needs.
     func suggestedAwarenessEnd(players: Int) -> Int { 2 * infiltrationPointsNeeded(players: players) }
 
-    /// What can't be finished as planned: an objective needing more obstacles than it has.
+    /// What can't be finished as planned: no objective at all, obstacles that belong to none, and an objective
+    /// needing more obstacles than it has.
     var objectiveWarnings: [String] {
-        objectives.compactMap { objective in
-            let count = targets
-                .filter { $0.infiltration?.objectiveID == objective.id && $0.infiltrationRole == .obstacle }
-                .count
+        guard !objectives.isEmpty else {
+            return ["Add an objective: the infiltration succeeds when every player is through the last one."]
+        }
+        let obstacles = targets.filter { $0.infiltrationRole == .obstacle }
+        let loose = obstacles.filter { $0.infiltration?.objectiveID == nil }.count
+        let looseWarning = loose == 0 ? [] : ["\(Self.obstacles(loose)) \(loose == 1 ? "belongs" : "belong") to no "
+            + "objective, so overcoming \(loose == 1 ? "it" : "them") moves no one on."]
+        return looseWarning + objectives.compactMap { objective in
+            let count = obstacles.filter { $0.infiltration?.objectiveID == objective.id }.count
             guard objective.obstaclesNeeded > count else { return nil }
-            return "\(objective.name) needs \(objective.obstaclesNeeded) obstacles but has \(count)."
+            return "\(objective.name) needs \(Self.obstacles(objective.obstaclesNeeded)) but has \(count)."
         }
     }
+
+    /// "1 obstacle", "3 obstacles".
+    private static func obstacles(_ count: Int) -> String { "\(count) obstacle\(count == 1 ? "" : "s")" }
 
     /// Adds an objective, named by its place.
     mutating func addObjective() {

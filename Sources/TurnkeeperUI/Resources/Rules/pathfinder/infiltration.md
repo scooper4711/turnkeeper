@@ -137,21 +137,21 @@ Some opportunities might be available at almost any time in any infiltration, li
 
 Having completed your objective, you help an ally who is still trying to reach that goal. Describe how you are helping. This gives the ally the benefits of Following the Expert (Player Core 438). In unusual cases, the GM might allow you to attempt a relevant skill check to overcome the obstacle on behalf of the other PC instead.
 
+## PC Preparations
+
+Sometimes the party has a chance to prepare before conducting their infiltration, by scouting a location, bribing officials, and so on. This takes the form of special downtime activities that can give the PCs Edge Points (EP): resources and advantages they can bring to bear during their infiltration, such as stolen uniforms, forged documents, and the like. As with infiltration opportunities, careless work runs the risk of increasing Awareness Points—but in this case, before the infiltration even begins!
+
+Typically, you’ll limit the preparation phase in some way, such as by setting a number of days the PCs have to prepare and by constraining how many preparation activities are available to make sure the PCs aren’t entering the infiltration with so many Edge Points that the infiltration is no longer suspenseful. The more opportunities for Edge Points you give, the lower you should set the Awareness Point thresholds for complications and failure. Also decide how many times the characters can benefit from each preparation activity—most activities should grant their benefits only once.
+
+You can use the activities below for your infiltration by adjusting the details, but you should also create custom activities that link directly to your story.
+
 ### Infiltration Preparation
 
 For most infiltrations, you’ll want to detail the site or group the PCs are trying to infiltrate. This might involve mapping a building or fleshing out NPCs within the organization—or, most likely, both. You likely need to know the party’s objectives before you can decide on these details, but knowing this information can help you brainstorm the obstacles, opportunities, and complications of the infiltration itself. Also, with details on the site and its adversaries, you can more confidently improvise when the PCs do something unexpected!
 
-## PC Preparations
-
-Sometimes the party has a chance to prepare before conducting their infiltration, by scouting a location, bribing officials, and so on. This takes the form of special downtime activities that can give the PCs
-
 ### Edge Points
 
-(EP): resources and advantages they can bring to bear during their infiltration, such as stolen uniforms, forged documents, and the like. As with infiltration opportunities, careless work runs the risk of increasing Awareness Points—but in this case, before the infiltration even begins!
-
-Typically, you’ll limit the preparation phase in some way, such as by setting a number of days the PCs have to prepare and by constraining how many preparation activities are available to make sure the PCs aren’t entering the infiltration with so many Edge Points that the infiltration is no longer suspenseful. The more opportunities for Edge Points you give, the lower you should set the Awareness Point thresholds for complications and failure. Also decide how many times the characters can benefit from each preparation activity—most activities should grant their benefits only once.
-
-You can use the activities below for your infiltration by adjusting the details, but you should also create custom activities that link directly to your story. Edge Points Edge Points (EP) represent advantages the party gains by proper planning, quick thinking, the intervention of an ally, or some other benefit. They are typically gained by pursuing opportunities in previous infiltrations or through preparation before the infiltration. When a PC fails or critically fails a check to overcome an obstacle or a complication, they can spend an Edge Point to succeed instead. Some Edge Points can be spent only during particular circumstances—for instance, no matter how well you forge documents, it won’t help you unlock a door—so consider using unique tokens to represent such Edge Points.
+Edge Points (EP) represent advantages the party gains by proper planning, quick thinking, the intervention of an ally, or some other benefit. They are typically gained by pursuing opportunities in previous infiltrations or through preparation before the infiltration. When a PC fails or critically fails a check to overcome an obstacle or a complication, they can spend an Edge Point to succeed instead. Some Edge Points can be spent only during particular circumstances—for instance, no matter how well you forge documents, it won’t help you unlock a door—so consider using unique tokens to represent such Edge Points.
 
 ### Preparation Activities
 
