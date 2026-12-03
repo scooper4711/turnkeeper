@@ -40,6 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Other devices need this version to keep syncing
 
 ### Fixed
+- A library saved by a newer version of Turnkeeper is no longer opened by an older one, which could lose what it
+  couldn't read: it asks you to update instead
 - Dragging the grips between the battle card and the notes is smooth: nothing jumps or snaps until you let go
 - Typing the fourth digit of a table's code follows it; on an iPad without a keyboard, Follow took two taps
 - A followed table's card backs show the card frame and background, as on the GM's device

@@ -9,10 +9,10 @@ public extension UTType {
 
 /// The contents of a `.turnkeeper` file: some or all of a library.
 public struct LibraryPackage: Codable, Sendable {
-    /// 2 came with the Victory Point subsystems. A file is written in 1 when it holds none, so versions from before
-    /// them can still open it; one that holds a subsystem is 2, which they refuse rather than drop its plan.
-    public static let currentFormat = 2
-    static let formatBeforeSubsystems = 1
+    /// The package's own numbering of `StoredFormat`, one lower: 2 came with the Victory Point subsystems. A file is
+    /// written in 1 when it holds none, so versions from before them can still open it; one that holds a subsystem is
+    /// 2, which they refuse rather than drop its plan.
+    public static let currentFormat = packageFormat(StoredFormat.current)
 
     public var format: Int
     public var exportedAt: Date
@@ -58,8 +58,10 @@ public struct LibraryPackage: Codable, Sendable {
 
     /// The oldest format that holds everything in the library.
     static func format(for library: Library) -> Int {
-        library.encounters.contains(where: \.hasSubsystem) ? currentFormat : formatBeforeSubsystems
+        packageFormat(StoredFormat.required(for: library))
     }
+
+    private static func packageFormat(_ stored: Int64) -> Int { Int(stored) - 1 }
 
     /// Puts art in the package with its image, for art the library doesn't hold as a record (R1.2b).
     public mutating func add(_ art: CustomArt, image: Data) {
