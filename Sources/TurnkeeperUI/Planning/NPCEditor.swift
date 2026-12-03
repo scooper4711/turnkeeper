@@ -28,7 +28,8 @@ struct NPCEditor: View {
                                  checks: details(\.discovery).wrappedValue)
                 CheckLineSection(title: "Influence Skills", prompt: "DC 20 Diplomacy, DC 18 Performance",
                                  line: $skillsLine, checks: target.checks)
-                NPCThresholdRows(thresholds: details(\.thresholds))
+                PointThresholdRows(title: "Influence thresholds", unit: "Influence Points",
+                                   prompt: "He lowers the rent", thresholds: details(\.thresholds))
                 NPCFactRows(facts: details(\.facts))
                 Section("GM notes") {
                     TextField("Background, appearance, personality, penalty", text: $target.gmNotes, axis: .vertical)

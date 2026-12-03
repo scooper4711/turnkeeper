@@ -44,8 +44,14 @@ private struct SubsystemForm: View {
             if kind == .influence {
                 InfluenceSections(editing: editing)
             }
+            if kind == .research {
+                ResearchSections(editing: editing)
+            }
             SubsystemTargetsSection(editing: editing, editedTarget: $editedTarget)
-            EventsSection(encounter: current, label: selection.label, editingEvent: $editingEvent)
+            // Round events can't fire where there are no rounds.
+            if kind != .research {
+                EventsSection(encounter: current, label: selection.label, editingEvent: $editingEvent)
+            }
             PlayersSeeSection(editing: editing)
         }
         .formStyle(.grouped)
@@ -67,6 +73,8 @@ private struct SubsystemForm: View {
     private func targetEditor(_ target: SubsystemTarget, in scenarioID: UUID, editing: PlanEditing) -> some View {
         if kind == .influence {
             NPCEditor(scenarioID: scenarioID, target: target) { saved in editing.change { $0.setTarget(saved) } }
+        } else if kind == .research {
+            ResearchTopicEditor(target: target) { saved in editing.change { $0.setTarget(saved) } }
         } else {
             SubsystemTargetEditor(kind: kind, target: target) { saved in editing.change { $0.setTarget(saved) } }
         }
