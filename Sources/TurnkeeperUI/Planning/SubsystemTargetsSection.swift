@@ -18,6 +18,14 @@ struct SubsystemTargetsSection: View {
                 editing.change { $0.targets.move(fromOffsets: source, toOffset: destination) }
             }
             Button("Add \(kind.targetTitle)…", systemImage: "plus") { editedTarget = editing.plan.newTarget }
+            if kind == .infiltration {
+                Button("Add Complication…", systemImage: "exclamationmark.triangle") {
+                    editedTarget = SubsystemPlan.newEvent(.complication)
+                }
+                Button("Add Opportunity…", systemImage: "sparkles") {
+                    editedTarget = SubsystemPlan.newEvent(.opportunity)
+                }
+            }
         } header: {
             Text(kind.targetsTitle)
         } footer: {
@@ -55,8 +63,12 @@ struct SubsystemTargetsSection: View {
         }
     }
 
-    /// "Into the vault · By each player · 2 IP".
+    /// "Into the vault · By each player · 2 IP", or "Complication · The PCs reach 5 AP".
     private func infiltrationCaption(_ target: SubsystemTarget) -> String {
+        if target.infiltrationRole != .obstacle {
+            let trigger = target.infiltration?.trigger ?? ""
+            return target.infiltrationRole.title + (trigger.isEmpty ? "" : " · \(trigger)")
+        }
         let objective = editing.plan.objectives.first { $0.id == target.infiltration?.objectiveID }?.name
             ?? "No objective"
         return "\(objective) · \(target.isIndividual ? "By each player" : "By the group") · \(target.goal ?? 1) IP"
