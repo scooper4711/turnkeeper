@@ -167,8 +167,10 @@ private extension SubsystemHelp {
                 + "Awareness reaches the total you set.",
             "Edge Points start at what the party gained preparing. When a PC fails, record Edge Point instead: a "
                 + "success that spends one. Whether that Edge Point fits the obstacle is your call.",
-            "Complications and opportunities aren't tracked yet: run them yourself, and change Awareness or an "
-                + "obstacle's points by hand with − and +.",
+            "Complications and opportunities wait in the tray at the bottom until you Trigger or Open one. A "
+                + "complication without points is over after any attempt (a failure still raises Awareness); one "
+                + "with points when they reach its total. A once-only opportunity is taken by a success and gives "
+                + "no points: apply its benefit yourself. Set Aside takes one out of play.",
             "Totals never fall below 0. When the infiltration ends, you choose whether to end it or keep going."
         ]
     )
