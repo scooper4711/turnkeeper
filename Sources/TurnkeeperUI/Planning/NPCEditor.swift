@@ -52,6 +52,8 @@ struct NPCEditor: View {
             }
         }
         .sheetFrame(minWidth: 480, minHeight: 560)
+        // A swipe would be neither Cancel nor Save, and leave a new picture's handout behind.
+        .interactiveDismissDisabled(!createdPictures.isEmpty)
     }
 
     private var identitySection: some View {
