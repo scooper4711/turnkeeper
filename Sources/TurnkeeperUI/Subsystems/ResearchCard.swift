@@ -51,14 +51,15 @@ struct ResearchCard: View {
         }
     }
 
-    /// What the topic's points uncover, in order: reached in plain text, the rest grayed for the GM alone.
+    /// What the topic's points uncover, in order: learned ones in plain text, the rest grayed for the GM alone.
     @ViewBuilder
     private var findings: some View {
         let thresholds = target.thresholds.sorted { $0.points < $1.points }
         if !thresholds.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(thresholds) { threshold in
-                    let isReached = threshold.points <= points
+                    // Learned once reached, even if a critical failure lowers the topic since.
+                    let isReached = controller.run.reached.contains(threshold.id)
                     Text("\(threshold.points) RP: \(threshold.note)")
                         .font(.callout)
                         .foregroundStyle(isReached ? theme.ink : theme.secondaryInk.opacity(0.6))
