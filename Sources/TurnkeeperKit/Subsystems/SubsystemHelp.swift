@@ -16,7 +16,7 @@ public extension SubsystemKind {
         case .chase: .chase
         case .influence: .influence
         case .research: .research
-        case .infiltration: SubsystemHelp(steps: [], decisions: [])
+        case .infiltration: .infiltration
         }
     }
 }
@@ -142,6 +142,32 @@ private extension SubsystemHelp {
             "The players are those of the party when the research was started; a new player can't join it yet.",
             "The players see a topic once it is studied (or you show it), with only what it has uncovered.",
             "Run offers to open research of the encounter that is already in progress, rather than start anew."
+        ]
+    )
+
+    static let infiltration = SubsystemHelp(
+        steps: [
+            "Set the objectives in order. Each needs a number of its obstacles overcome; offer more than that, so "
+                + "the PCs can play to their strengths.",
+            "Give each obstacle its Infiltration Points (typically 1 or 2) and its ways past, and say whether each "
+                + "PC overcomes it alone (individual) or the PCs pool their points (group).",
+            "On a turn, a PC tries an obstacle: a critical success gains 2 Infiltration Points, a success 1, a "
+                + "failure adds 1 Awareness Point and a critical failure 2. Help without a check usually gains 1.",
+            "Each PC moves to the next objective once they have overcome enough obstacles of their current one. "
+                + "When every PC has completed the final objective, the infiltration succeeds.",
+            "Awareness also rises by 1 at the end of each round. Typically every 5 AP makes things harder, and "
+                + "about twice the Infiltration Points the party needs fails the infiltration.",
+            "Use complications (which must be overcome first), opportunities (benefits, no points) and Edge Points "
+                + "from preparation (a failure becomes a success) to shape it."
+        ],
+        decisions: [
+            "Each player's progress, and the objective they're on, follow from their points; a player moves on by "
+                + "themself.",
+            "The infiltration succeeds when every player at the table is through the last objective, and fails when "
+                + "Awareness reaches the total you set.",
+            "Complications, opportunities and Edge Points aren't tracked yet: run them yourself, and change "
+                + "Awareness or an obstacle's points by hand with − and +.",
+            "Totals never fall below 0. When the infiltration ends, you choose whether to end it or keep going."
         ]
     )
 }
