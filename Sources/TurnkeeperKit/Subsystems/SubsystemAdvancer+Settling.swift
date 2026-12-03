@@ -10,7 +10,7 @@ extension SubsystemAdvancer {
             if state.isMet, !isReached {
                 run.reached.append(state.threshold.id)
                 notices.append(SubsystemNotice(kind: .threshold, title: state.title, text: state.threshold.note))
-            } else if !state.isMet, isReached {
+            } else if !state.isMet, isReached, !state.isKept {
                 run.reached.removeAll { $0 == state.threshold.id }
             }
         }
@@ -32,7 +32,8 @@ extension SubsystemAdvancer {
             let value = run.points(at: .target(target.id))
             return target.allThresholds.sorted { $0.points < $1.points }.map { threshold in
                 ThresholdState(threshold: threshold, title: "\(target.name): \(threshold.points)",
-                               isMet: value >= threshold.points)
+                               isMet: value >= threshold.points,
+                               isKept: run.plan.kind == .research && target.thresholds.contains(threshold))
             }
         }
         return tracks + npcs
@@ -43,4 +44,6 @@ private struct ThresholdState {
     var threshold: Threshold
     var title: String
     var isMet: Bool
+    /// A research finding stays learned once reached, even when a critical failure lowers its topic.
+    var isKept = false
 }

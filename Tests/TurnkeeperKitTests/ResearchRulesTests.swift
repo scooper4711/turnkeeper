@@ -54,7 +54,7 @@ struct ResearchRulesTests {
         var run = subsystemRun(researchPlan())
         run.add(4, at: .target(run.plan.targets[0].id))
         let capped = study(.check(.criticalSuccess), in: run).run
-        #expect(points(0, in: capped) == 5 && capped.value(of: .party) == 1)
+        #expect(points(0, in: capped) == 5 && capped.value(of: .party) == 5)
         #expect(capped.isExhausted(capped.plan.targets[0]))
         let more = study(.check(.criticalSuccess), in: capped).run
         #expect(more.turns.last?.changes.isEmpty == true)
@@ -84,9 +84,10 @@ struct ResearchRulesTests {
         let start = subsystemRun(researchPlan())
         #expect(start.playerScreen.items.isEmpty)
         let failed = study(.check(.failure), 1, in: start).run
-        #expect(failed.playerScreen.items.isEmpty)
+        #expect(failed.playerScreen.items.map(\.name) == ["Archivist's Diary"])
+        #expect(failed.playerScreen.items[0].lines.isEmpty)
         let studied = study(.check(.criticalSuccess), in: failed).run
-        #expect(studied.playerScreen.items.map(\.name) == ["Sacred Tomes"])
+        #expect(studied.playerScreen.items.map(\.name) == ["Sacred Tomes", "Archivist's Diary"])
         #expect(studied.playerScreen.items[0].lines == ["The tree is older than the city."])
     }
 
@@ -100,5 +101,26 @@ struct ResearchRulesTests {
         let fromOlder = try JSONDecoder().decode(SubsystemTarget.self,
                                                  from: JSONSerialization.data(withJSONObject: older ?? [:]))
         #expect(fromOlder.thresholds.isEmpty)
+    }
+
+    @Test("The total is the sum of the topics: it follows a hand change, and a loss at 0 costs it nothing")
+    func totalFollowsTopics() {
+        let start = subsystemRun(researchPlan())
+        let studied = study(.check(.criticalSuccess), in: start).run
+        let adjusted = SubsystemAdvancer.adjust(.target(studied.plan.targets[1].id), by: 3, in: studied).run
+        #expect(adjusted.value(of: .party) == 5)
+        let lost = study(.check(.criticalFailure), 1, in: studied).run
+        #expect(points(1, in: lost) == 0 && lost.value(of: .party) == 2)
+    }
+
+    @Test("A finding stays learned when a critical failure lowers its topic, and isn't announced again")
+    func findingsStay() {
+        let start = subsystemRun(researchPlan())
+        let two = study(.check(.criticalSuccess), in: start).run
+        let one = study(.check(.criticalFailure), in: two).run
+        #expect(points(0, in: one) == 1)
+        #expect(one.uncovered(of: one.plan.targets[0]).map(\.points) == [2])
+        #expect(one.playerScreen.items[0].lines == ["The tree is older than the city."])
+        #expect(study(.check(.success), in: one).notices.isEmpty)
     }
 }
