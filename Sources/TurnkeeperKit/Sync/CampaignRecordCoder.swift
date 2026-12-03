@@ -23,32 +23,16 @@ struct OutgoingCampaignRecord {
 }
 
 /// Turns library records into CloudKit records and back: one per record, in the zone `Turnkeeper` of the suite's
-/// container, with the fields `format`, `payload` (or `payloadAsset` when large), `imageName` and `image`.
+/// container, with the fields `format`, `payload` (or `payloadAsset` when large), `imageName` and `image`. `format` is
+/// the record's `StoredFormat`: a record in a later one is held, and its record here isn't sent over it.
 struct CampaignRecordCoder {
     static let zoneName = "Turnkeeper"
     static let zone = CKRecordZone.ID(zoneName: zoneName, ownerName: CKCurrentUserDefaultName)
-    /// The latest layout of a record's fields, which this version reads. A record in a later layout is held, and its
-    /// record here isn't sent over it. 2 came with the Society setting and Society numbers: a version from before
-    /// them would save a record without them, and so undo them on every device. 3 came with the Victory Point
-    /// subsystems, for the same reason, but only a record that holds one is sent in it (`format(for:)`), so versions
-    /// from before them keep syncing everything else.
-    static let format: Int64 = 3
-    static let formatBeforeSubsystems: Int64 = 2
     /// Larger payloads go up as an asset: a CloudKit record holds 1 MB, and a party's sheets can pass that.
     static let inlinePayloadLimit = 512 * 1024
 
     /// Where large payloads wait until the server has taken them.
     let outgoingFolder: URL
-
-    /// The layout a record is sent in: 3 for an encounter that is a subsystem and a session that runs one, so older
-    /// versions hold those, and 2 for the rest.
-    static func format(for record: any LibraryRecord) -> Int64 {
-        switch record {
-        case let encounter as Encounter: encounter.hasSubsystem ? format : formatBeforeSubsystems
-        case let session as CombatSession: session.subsystem != nil ? format : formatBeforeSubsystems
-        default: formatBeforeSubsystems
-        }
-    }
 
     static func recordID(of reference: CampaignRecordReference) -> CKRecord.ID {
         CKRecord.ID(recordName: reference.recordName, zoneID: zone)
@@ -80,7 +64,7 @@ struct CampaignRecordCoder {
     static func remote(from record: CKRecord) -> RemoteCampaignRecord? {
         guard let reference = reference(of: record.recordID), record.recordType == reference.kind.recordType,
               let payload = payload(of: record) else { return nil }
-        return RemoteCampaignRecord(reference: reference, format: record["format"] as? Int64 ?? format,
+        return RemoteCampaignRecord(reference: reference, format: record["format"] as? Int64 ?? StoredFormat.current,
                                     payload: payload, systemFields: systemFields(of: record),
                                     imageName: record["imageName"] as? String,
                                     imageFile: (record["image"] as? CKAsset)?.fileURL)

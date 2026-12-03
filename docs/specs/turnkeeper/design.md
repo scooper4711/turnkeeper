@@ -115,7 +115,8 @@ Ported from the pf2e system, with tests.
 
 ## Library
 - **Storage.** A Codable `Library` value holds campaigns, parties, scenarios, encounters and saved combat
-  sessions. It is saved as `library.json` in Application Support on each device. Value records make undo,
+  sessions. It is saved as `library.json` in Application Support on each device, with its stored `format` (see
+  Formats). Value records make undo,
   merging and testing simple, and avoid SwiftData's limits with enums that carry values.
 - **Change stamps.** `ChangeClock.now()` never repeats or goes back within a run, so two quick edits never
   share a `modifiedAt` and the merger always sees that both sides changed.
@@ -512,11 +513,16 @@ Ported from the pf2e system, with tests.
   `RulesLibrary` reads it. `scripts/check-rules-text.py` lists the sentences of pf2e's GM Screen pages, from Field
   Guide's catalog, that a file lacks. `SubsystemRulesButton` presents the sheet itself, apart from the board's own.
 - **Demo.** `--demo victory-points` opens a Victory Points encounter in round 1.
-- **Formats.** `CampaignRecordCoder.format(for:)` sends an encounter that is a subsystem (or holds a plan of one) and
-  a session that runs one in format 3, so a version from before the subsystems holds them rather than saving them
-  without their plans; every other record goes in 2, so that version keeps syncing the rest. `LibraryPackage`
-  writes format 2 only when the file holds a subsystem
-  encounter (`format(for:)`), and 1 otherwise, so older versions still open other files.
+- **Formats.** `StoredFormat.required(for:)` puts an encounter that is a subsystem (or holds a plan of one) and a
+  session that runs one in format 3, so a version from before the subsystems holds them rather than saving them
+  without their plans; every other record is 2, so that version keeps syncing the rest. iCloud sends each record in
+  its own format, `library.json` records the newest its records need, and `LibraryPackage` numbers the same formats
+  one lower (2 for a file that holds a subsystem, 1 otherwise), so older versions still open other files.
+- **New stored values.** A value an older build can't read, such as a new case of a stored enum, raises
+  `StoredFormat.current`, and `required(for:)` asks for it only of the records that use it. An older build then
+  holds those records in iCloud and asks for an update; a build with `library.json`'s format refuses a later file
+  without saving over it. `StoredFormatTests` lists each stored enum's cases in exhaustive switches, so a new case
+  doesn't compile until it is added there, as a reminder (#189).
 
 
 ## Painted boards (R11)

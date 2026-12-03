@@ -75,7 +75,7 @@ public final class CampaignSync: SyncZoneHandler {
     public func releaseHeldRecords() {
         let activeSession = host?.activeSessionID
         let ready = state.held.compactMap { name, held -> RemoteCampaignRecord? in
-            guard let reference = CampaignRecordReference(recordName: name), held.format <= CampaignRecordCoder.format,
+            guard let reference = CampaignRecordReference(recordName: name), held.format <= StoredFormat.current,
                   !(reference.kind == .session && reference.id == activeSession) else { return nil }
             return RemoteCampaignRecord(reference: reference, format: held.format, payload: held.payload,
                                         systemFields: held.systemFields)
@@ -228,7 +228,7 @@ public final class CampaignSync: SyncZoneHandler {
     }
 
     private func canApply(_ record: RemoteCampaignRecord) -> Bool {
-        guard record.format <= CampaignRecordCoder.format else { return false }
+        guard record.format <= StoredFormat.current else { return false }
         return !(record.reference.kind == .session && record.reference.id == host?.activeSessionID)
     }
 
@@ -261,7 +261,7 @@ public final class CampaignSync: SyncZoneHandler {
             host?.handoutImages.flatMap { $0.contains(name) ? $0.url(for: name) : nil }
         }
         let outgoing = OutgoingCampaignRecord(
-            reference: reference, format: CampaignRecordCoder.format(for: record), payload: payload,
+            reference: reference, format: StoredFormat.required(for: record), payload: payload,
             systemFields: state.entries[reference.recordName]?.systemFields, imageName: imageName, imageFile: imageFile)
         return try? coder.record(for: outgoing)
     }
@@ -280,7 +280,7 @@ public final class CampaignSync: SyncZoneHandler {
 
     private func forgetServer() {
         state.entries = [:]
-        state.held = state.held.filter { $0.value.format > CampaignRecordCoder.format }
+        state.held = state.held.filter { $0.value.format > StoredFormat.current }
         outgoing = [:]
         isStorageFull = false
         saveState()
