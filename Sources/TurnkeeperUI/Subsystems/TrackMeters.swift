@@ -23,12 +23,20 @@ private struct TrackMeter: View {
     let controller: SubsystemController
     let track: PointTrack
 
+    private var isSumOfTopics: Bool { controller.run.plan.kind == .research && track.role == .party }
+
     var body: some View {
         HStack(spacing: 12) {
             Text(track.name).font(.headline).lineLimit(2)
-            AdjustablePoints(name: track.name, value: controller.run.points(at: .track(track.id)),
-                             gauge: controller.run.gauge(for: track)) { amount in
-                controller.adjust(.track(track.id), by: amount)
+            if isSumOfTopics {
+                // Research's total is the sum of its topics: change a topic instead.
+                Text("\(controller.run.points(at: .track(track.id)))").font(.title3.monospacedDigit().bold())
+                    .accessibilityLabel("\(track.name) \(controller.run.points(at: .track(track.id)))")
+            } else {
+                AdjustablePoints(name: track.name, value: controller.run.points(at: .track(track.id)),
+                                 gauge: controller.run.gauge(for: track)) { amount in
+                    controller.adjust(.track(track.id), by: amount)
+                }
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
