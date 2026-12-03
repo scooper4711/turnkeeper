@@ -40,6 +40,22 @@ final class InfiltrationUITests: XCTestCase {
         XCTAssertTrue(mark.waitForExistence(timeout: 5))
     }
 
+    func testComplication() {
+        // Someone recognizes Valeros: the GM triggers the complication, and his failure raises Awareness and ends it.
+        let tray = app.descendants(matching: .any).matching(identifier: "events").firstMatch
+        app.scroll(to: tray)
+        tap(tray)
+        let trigger = app.buttons["bringUp.Do I Know You?"]
+        app.scroll(to: trigger)
+        tap(trigger)
+        // In play, it shows above the obstacles, at the top of the board.
+        let failure = app.buttons["outcome.Do I Know You?.failure"]
+        for _ in 0..<10 where !(failure.exists && failure.isHittable) { app.swipeDown() }
+        tap(failure)
+        XCTAssertTrue(app.buttons["Awareness Points 1/20"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["outcome.Do I Know You?.failure"].exists)
+    }
+
     private func tap(_ element: XCUIElement) {
         XCTAssertTrue(element.waitForExistence(timeout: 10), "Nothing to tap: \(element)")
         element.tap()
