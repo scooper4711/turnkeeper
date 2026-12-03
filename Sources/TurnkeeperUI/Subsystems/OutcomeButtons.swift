@@ -9,6 +9,8 @@ struct OutcomeButtons: View {
     /// For the buttons' identifiers, which UI tests find them by.
     let targetName: String
     var targetID: UUID?
+    /// Offers a failure turned into a success by one of the party's Edge Points (infiltration).
+    var offersEdge = false
 
     @Environment(\.skin) private var skin
     private let columns = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
@@ -25,6 +27,11 @@ struct OutcomeButtons: View {
             ForEach([1, 2], id: \.self) { points in
                 button("No Check", icon: .noCheck, action: .automatic(points: points), key: "automatic\(points)")
                     .skinButton(.plain) { $0 }
+            }
+            if offersEdge {
+                button("Edge Point", icon: .success, action: .edge, key: "edge")
+                    .skinButton(.plain) { $0 }
+                    .disabled(controller.run.value(of: .edge) == 0)
             }
         }
         .buttonStyle(.bordered)

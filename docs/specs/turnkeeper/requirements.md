@@ -533,7 +533,10 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   Awareness Points; Awareness rises by 1 at each round's end. Each player moves to the next objective by themself; the
   board shows each player's objective, groups the obstacles by objective, checks off who has overcome an individual
   one, and says why a player can't act on one. It succeeds when every player at the table is through the last
-  objective, and fails when Awareness reaches its total. Complications, opportunities and Edge Points come later.
+  objective, and fails when Awareness reaches its total. Complications and opportunities come later.
+- R10.29 An infiltration has Edge Points, starting at what the planner says the party gained preparing, shown to the
+  players and changed by hand. On an obstacle, Edge Point records a success that spends one (+1 for the player or the
+  group, −1 Edge Point), offered only while the party has one; whether it fits the obstacle is the GM's call.
 
 ## R11 Painted boards (#152)
 - R11.1 The fight board and the subsystem board can be painted from the user's Rexard packs: carved stone and

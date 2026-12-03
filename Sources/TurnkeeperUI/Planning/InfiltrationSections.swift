@@ -11,6 +11,7 @@ struct InfiltrationSections: View {
     var body: some View {
         objectivesSection
         awarenessSection
+        edgeSection
         RoundsSection(editing: editing)
     }
 
@@ -54,6 +55,20 @@ struct InfiltrationSections: View {
                 Text("Failures and each round's end raise Awareness. GM Core: it usually fails the infiltration at "
                     + "twice the Infiltration Points the party needs\(suggestion).")
             }
+        }
+    }
+
+    private var edgeSection: some View {
+        Section {
+            AdjacentStepper(label: "\(editing.plan.edgePointsFromPreparation) Edge Points from preparation",
+                            value: editing.binding { $0.edgePointsFromPreparation }
+                                set: { plan, value in plan.edgePointsFromPreparation = value },
+                            range: 0...20)
+        } header: {
+            Text("Edge Points")
+        } footer: {
+            Text("What the party gained preparing. On the board, Edge Point turns a failure into a success and "
+                + "spends one; change the total there with − and + as the party gains or loses them.")
         }
     }
 
