@@ -47,6 +47,9 @@ private struct SubsystemForm: View {
             if kind == .research {
                 ResearchSections(editing: editing)
             }
+            if kind == .infiltration {
+                InfiltrationSections(editing: editing)
+            }
             SubsystemTargetsSection(editing: editing, editedTarget: $editedTarget)
             // Round events can't fire where there are no rounds.
             if kind != .research {
@@ -76,7 +79,9 @@ private struct SubsystemForm: View {
         } else if kind == .research {
             ResearchTopicEditor(target: target) { saved in editing.change { $0.setTarget(saved) } }
         } else {
-            SubsystemTargetEditor(kind: kind, target: target) { saved in editing.change { $0.setTarget(saved) } }
+            SubsystemTargetEditor(kind: kind, target: target, objectives: editing.plan.objectives) { saved in
+                editing.change { $0.setTarget(saved) }
+            }
         }
     }
 

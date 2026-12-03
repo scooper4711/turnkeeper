@@ -5,6 +5,8 @@ import SwiftUI
 struct SubsystemTargetEditor: View {
     let kind: SubsystemKind
     @State var target: SubsystemTarget
+    /// An infiltration's objectives, for its obstacles to belong to.
+    var objectives: [Objective] = []
     let save: (SubsystemTarget) -> Void
     @Environment(\.dismiss) private var dismiss
     /// The Overcome line as typed; the target's checks are read from it.
@@ -15,6 +17,7 @@ struct SubsystemTargetEditor: View {
             Form {
                 identitySection
                 overcomeSection
+                if kind == .infiltration { infiltrationSection }
                 if kind.countsPointsOnTargets { pointsSection }
             }
             .formStyle(.grouped)
@@ -102,6 +105,32 @@ struct SubsystemTargetEditor: View {
     private var followsTable: Binding<Bool> {
         Binding(get: { target.goalFromTable != nil },
                 set: { target.chasePoints = $0 ? .table(offset: -1) : .fixed(target.goal ?? 3) })
+    }
+
+    /// Which objective an infiltration obstacle belongs to, and whether each player overcomes it on their own.
+    private var infiltrationSection: some View {
+        Section {
+            Picker("Objective", selection: infiltrationBinding(\.objectiveID)) {
+                Text("None").tag(UUID?.none)
+                ForEach(objectives) { Text($0.name).tag(Optional($0.id)) }
+            }
+            Picker("Overcome", selection: infiltrationBinding(\.scope)) {
+                Text("By each player").tag(InfiltrationDetails.Scope.individual)
+                Text("By the group").tag(InfiltrationDetails.Scope.group)
+            }
+            .pickerStyle(.segmented)
+        } footer: {
+            Text("Each player earns their own points on an obstacle they overcome alone; the group pools its points.")
+        }
+    }
+
+    private func infiltrationBinding<Value>(_ path: WritableKeyPath<InfiltrationDetails, Value>) -> Binding<Value> {
+        Binding(get: { (target.infiltration ?? InfiltrationDetails())[keyPath: path] },
+                set: { value in
+                    var details = target.infiltration ?? InfiltrationDetails()
+                    details[keyPath: path] = value
+                    target.infiltration = details
+                })
     }
 
     private var opponentRoundsTitle: String {

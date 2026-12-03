@@ -32,6 +32,13 @@ public extension SubsystemPlan {
 
     /// A new target for the planner: in a chase, needing the Chase Points of the last obstacle, or 3.
     var newTarget: SubsystemTarget {
+        if kind == .infiltration {
+            var obstacle = SubsystemTarget(name: "", goal: 1)
+            var details = InfiltrationDetails()
+            details.objectiveID = objectives.first?.id
+            obstacle.infiltration = details
+            return obstacle
+        }
         if kind == .influence {
             var npc = SubsystemTarget(name: "")
             npc.npc = NPCDetails()
