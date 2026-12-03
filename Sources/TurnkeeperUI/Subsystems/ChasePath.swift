@@ -76,13 +76,22 @@ private struct SignButton: View {
     let isPlus: Bool
     let action: () -> Void
     @Environment(\.skin) private var skin
+    /// The sign grows with the text size.
+    @ScaledMetric(relativeTo: .body) private var side: CGFloat = 22
 
     /// The cross's arm is a third of the glyph, which fills about three fifths of the image.
     private static let armHeight: CGFloat = 0.21
+    /// A finger needs 44 points at the table; a pointer less.
+    #if os(iOS)
+    private static let tapSize = CGSize(width: 44, height: 44)
+    #else
+    private static let tapSize = CGSize(width: 40, height: 30)
+    #endif
 
     var body: some View {
         Button(action: action) {
-            sign.frame(width: 22, height: 22).frame(width: 40, height: 30)
+            sign.frame(width: side, height: side)
+                .frame(minWidth: Self.tapSize.width, minHeight: Self.tapSize.height)
         }
         .accessibilityLabel(title)
         .help(title)
@@ -96,7 +105,7 @@ private struct SignButton: View {
             if isPlus {
                 glyph
             } else {
-                glyph.mask { Rectangle().frame(height: 22 * Self.armHeight) }
+                glyph.mask { Rectangle().frame(height: side * Self.armHeight) }
             }
         } else {
             Image(systemName: isPlus ? "plus" : "minus").font(.body.weight(.semibold))

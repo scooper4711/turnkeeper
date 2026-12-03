@@ -37,6 +37,9 @@ struct SubsystemTargetsSection: View {
                 if !target.checks.isEmpty {
                     Text(target.checksLine).font(.caption).foregroundStyle(.secondary)
                 }
+                if kind == .chase {
+                    Text("Chase Points: \(target.chasePoints.title)").font(.caption).foregroundStyle(.secondary)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())

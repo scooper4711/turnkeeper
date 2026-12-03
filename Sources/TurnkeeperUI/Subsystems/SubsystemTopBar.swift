@@ -116,7 +116,7 @@ private struct SubsystemMenu: View {
             BoardStylePicker()
             ShareWithPlayersButton()
             Divider()
-            if controller.run.plan.chase?.pointsMatchTable == true {
+            if controller.run.plan.followsTable {
                 Button("Chase Points: Players at the Table (\(controller.run.present.count))",
                        systemImage: "person.3") { controller.matchChasePointsToTable() }
             }

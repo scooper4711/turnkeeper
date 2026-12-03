@@ -33,13 +33,38 @@ public extension SubsystemPlan {
     /// A new target for the planner: in a chase, needing the Chase Points of the last obstacle, or 3.
     var newTarget: SubsystemTarget {
         guard kind == .chase else { return SubsystemTarget(name: "") }
-        return SubsystemTarget(name: "", goal: targets.last?.goal ?? 3)
+        var target = SubsystemTarget(name: "", goal: 3)
+        if let last = targets.last { target.chasePoints = last.chasePoints }
+        return target
     }
 
-    /// Every obstacle needs this many Chase Points.
-    mutating func setChasePoints(_ points: Int) {
-        for index in targets.indices { targets[index].goal = max(points, 1) }
+    /// Every obstacle needs these Chase Points.
+    mutating func setChasePoints(_ points: ChasePoints) {
+        for index in targets.indices { targets[index].chasePoints = points }
     }
+
+    /// Each obstacle's Chase Points, to put back.
+    var chasePointsByObstacle: [ChasePointsOfObstacle] {
+        targets.map { ChasePointsOfObstacle(id: $0.id, points: $0.chasePoints) }
+    }
+
+    /// Undoes setting every obstacle to `set`: puts back the saved points of the obstacles that still have it.
+    /// Obstacles changed or removed since are left as they are.
+    mutating func restoreChasePoints(_ saved: [ChasePointsOfObstacle], replacing set: ChasePoints) {
+        for entry in saved {
+            guard let index = targets.firstIndex(where: { $0.id == entry.id }),
+                  targets[index].chasePoints == set else { continue }
+            targets[index].chasePoints = entry.points
+        }
+    }
+
+    /// Whether any obstacle still has these Chase Points, so setting them all can still be undone.
+    func hasObstacle(with points: ChasePoints) -> Bool {
+        targets.contains { $0.chasePoints == points }
+    }
+
+    /// Whether any obstacle's Chase Points follow the players at the table.
+    var followsTable: Bool { targets.contains { $0.goalFromTable != nil } }
 
     /// Why the chase would end as soon as it starts, or could at the end of round 1; nil when it wouldn't.
     var chaseStartWarning: String? {
@@ -52,12 +77,13 @@ public extension SubsystemPlan {
             if start <= 0 { return "The quarry starts with the party, so they catch it at once." }
             if start >= targets.count { return "The quarry starts past the last obstacle, so it gets away at once." }
             if start + 1 >= targets.count, movesAtOnce {
-                return "The quarry moves on as round 1 starts, past the last obstacle, so it gets away at once. Add "
+                return "The quarry moves at the start of round 1, past the last obstacle, so it gets away at once. Add "
                     + "obstacles, or start it closer."
             }
             if settings.escapeLead > 0, movesAtOnce, start + 1 >= settings.escapeLead {
-                return "The quarry moves on as round 1 starts: \(start + 1) ahead, it gets away at the end of the "
-                    + "round unless the party moves on. Turn off the lead that ends it, or start the quarry closer."
+                return "The quarry moves at the start of round 1: \(start + 1) ahead, it gets away at the end of the "
+                    + "round unless the party gets past an obstacle. Turn off the lead that ends it, or start the "
+                    + "quarry closer."
             }
         case .runAway:
             if start >= 0 { return "The pursuers start with the party, so they catch them at once." }
@@ -84,11 +110,64 @@ public extension ChaseSettings {
     }
 }
 
+/// An obstacle's Chase Points: a number, or the players at the table and some more or fewer.
+public enum ChasePoints: Hashable, Sendable {
+    case fixed(Int)
+    case table(offset: Int)
+
+    /// The choices the planner offers for every obstacle at once.
+    public static let tableChoices = (-2...1).map { ChasePoints.table(offset: $0) }
+    public static let fixedChoices = (1...8).map { ChasePoints.fixed($0) }
+
+    /// "3", "Party", "Party − 1" or "Party + 1".
+    public var title: String {
+        switch self {
+        case let .fixed(points): "\(points)"
+        case let .table(offset): offset == 0 ? "Party" : offset > 0 ? "Party + \(offset)" : "Party − \(-offset)"
+        }
+    }
+
+    /// The Chase Points for a number of players at the table, at least 1.
+    public func points(players: Int) -> Int {
+        switch self {
+        case let .fixed(points): max(points, 1)
+        case let .table(offset): max(players + offset, 1)
+        }
+    }
+}
+
+/// One obstacle's Chase Points, kept to put back.
+public struct ChasePointsOfObstacle: Hashable, Sendable {
+    public var id: UUID
+    public var points: ChasePoints
+}
+
+public extension SubsystemTarget {
+    /// Its Chase Points as the GM chose them. Following the table keeps the last number reached as `goal`.
+    var chasePoints: ChasePoints {
+        get { goalFromTable.map { .table(offset: $0) } ?? .fixed(goal ?? 1) }
+        set {
+            switch newValue {
+            case let .fixed(points):
+                goal = max(points, 1)
+                goalFromTable = nil
+            case let .table(offset):
+                goalFromTable = offset
+                goal = max(goal ?? 1, 1)
+            }
+        }
+    }
+}
+
 public extension SubsystemRun {
-    /// Every obstacle needs as many Chase Points as there are players at the table. The party's obstacle may be
-    /// overcome by it.
+    /// Obstacles whose Chase Points follow the table need the players at the table and their offset. The party's
+    /// obstacle may be overcome by it.
     mutating func matchChasePointsToTable() {
-        plan.setChasePoints(present.count)
+        let players = present.count
+        for index in plan.targets.indices {
+            guard let offset = plan.targets[index].goalFromTable else { continue }
+            plan.targets[index].goal = ChasePoints.table(offset: offset).points(players: players)
+        }
     }
 }
 

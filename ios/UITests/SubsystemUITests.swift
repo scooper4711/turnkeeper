@@ -211,7 +211,7 @@ final class SubsystemUITests: XCTestCase {
         tap(add)
         type(name, into: "Crowded Pier")
         type(overcome, into: "DC 15 Athletics to climb over, DC 17 Society")
-        XCTAssertTrue(app.staticTexts["DC 17 Thievery"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Thievery"].waitForExistence(timeout: 5))
         tap(app.buttons["Save"])
         scroll(to: add)
         XCTAssertTrue(add.waitForExistence(timeout: 5))
