@@ -40,6 +40,9 @@ struct SubsystemTargetsSection: View {
                 if kind == .chase {
                     Text("Chase Points: \(target.chasePoints.title)").font(.caption).foregroundStyle(.secondary)
                 }
+                if kind == .infiltration {
+                    Text(infiltrationCaption(target)).font(.caption).foregroundStyle(.secondary)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
@@ -50,6 +53,13 @@ struct SubsystemTargetsSection: View {
         .contextMenu {
             Button("Remove \(kind.targetTitle)", systemImage: "trash", role: .destructive) { remove([target.id]) }
         }
+    }
+
+    /// "Into the vault · By each player · 2 IP".
+    private func infiltrationCaption(_ target: SubsystemTarget) -> String {
+        let objective = editing.plan.objectives.first { $0.id == target.infiltration?.objectiveID }?.name
+            ?? "No objective"
+        return "\(objective) · \(target.isIndividual ? "By each player" : "By the group") · \(target.goal ?? 1) IP"
     }
 
     private func remove(_ ids: Set<UUID>) {

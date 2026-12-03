@@ -453,7 +453,7 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 - R10.9 Every change on the board can be undone and redone, and the whole run reset. A closed run resumes as it was,
   and a finished one can be reopened.
 - R10.10 Add Encounter, in a scenario's toolbar, menu and list, offers a fight or a subsystem this version can run,
-  which for now is Victory Points, a chase, influence or research. A new one is named by its type and its place in the scenario, such as "Victory
+  which can be Victory Points, a chase, influence, infiltration or research. A new one is named by its type and its place in the scenario, such as "Victory
   Points B". One of a type this version can't run says that it needs a newer Turnkeeper, and shows nothing to edit.
 - R10.11 A subsystem's planner has the encounter's name, location and notes; for each difficulty its own plan,
   which can be copied from another; the party that runs it; events at the start or end of a round; what the players
@@ -524,6 +524,16 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   give says so. The players see a topic once it is studied (or shown), with only what it has uncovered.
 - R10.26 Run on research of the encounter that is already in progress at another difficulty asks first: open it, or
   start new research.
+
+- R10.27 An infiltration has objectives in order, each needing a number of its obstacles, and a warning when it has
+  fewer; each obstacle belongs to an objective, has its Infiltration Points and is overcome by each player alone or by
+  the group. Awareness has its thresholds and the total that fails it, with GM Core's usual total (twice the points
+  the party needs) as a hint.
+- R10.28 A result on an obstacle gives the player (alone) or the group +2 or +1 Infiltration Points, or adds 1 or 2
+  Awareness Points; Awareness rises by 1 at each round's end. Each player moves to the next objective by themself; the
+  board shows each player's objective, groups the obstacles by objective, checks off who has overcome an individual
+  one, and says why a player can't act on one. It succeeds when every player at the table is through the last
+  objective, and fails when Awareness reaches its total. Complications, opportunities and Edge Points come later.
 
 ## R11 Painted boards (#152)
 - R11.1 The fight board and the subsystem board can be painted from the user's Rexard packs: carved stone and
