@@ -66,6 +66,8 @@ final class InfluenceUITests: XCTestCase {
     private func type(_ text: String, into prompt: String) {
         let field = app.descendants(matching: .any)
             .matching(NSPredicate(format: "placeholderValue == %@", prompt)).firstMatch
+        // The NPC editor is long, and its rows are made only as they come into view.
+        app.scroll(to: field)
         tap(field)
         field.typeText(text)
     }
