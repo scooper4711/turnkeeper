@@ -560,3 +560,24 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 - R11.5 Painting changes no size, text or identifier, and every text on paint is readable (4.5 to 1).
 - R11.6 Painted, a Starfinder board lies on a star field; Flat, on a plain dark console. Flat result buttons are
   filled in their color, so that none looks disabled beside No Check.
+
+## R12 Society scenario lookup (#199)
+- R12.1 In a Society event, typing a scenario's name, in New Scenario and in the scenario's Name field, searches
+  Warhorn's catalog of published adventures for the event's game: Pathfinder Society (2nd edition) or Starfinder
+  Society (2nd edition). A number such as "6-04" or "#6-04" finds that scenario; text of 3 or more characters finds
+  titles that contain it. Matches show under the field, each with its cover, title and levels.
+- R12.2 Picking a match sets the scenario's name to the title as paizo.com spells it ("#6-04: An Enkindled
+  Carnival", "Bounty #10: Hillcross Roundup"), its code ("#6-04", "Bounty #10"), its levels when they are empty, and
+  its cover. Typing over the name afterward keeps the code and cover; Clear removes them.
+- R12.3 Without a connection, or with no match, the name stays free text, and the scenario has no code or cover.
+  A search that fails says so in one line under the field, and never stops the typing.
+- R12.4 The cover shows in the scenario's header and as a small picture in the scenario's row. Only its address
+  syncs; each device downloads and keeps its own copy. A cover that can't be loaded shows the map symbol, as a
+  scenario without a cover does.
+- R12.5 Covers come only from Paizo's and Warhorn's image servers (tabletop-kit's `CoverHost`). Covers are Paizo art,
+  shown under Paizo's Community Use Policy.
+- R12.6 Home campaigns, and their adventures, never search Warhorn.
+- R12.7 Only the text typed is sent to Warhorn, and only while a Society scenario's name is being typed. The privacy
+  policy says so.
+- R12.8 The code and the cover sync with the scenario. A version from before them holds such a scenario in iCloud
+  and asks for an update, rather than saving it without them.
