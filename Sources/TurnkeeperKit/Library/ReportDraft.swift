@@ -2,8 +2,8 @@ import Bestiary
 import Foundation
 
 /// A report to Paizo while the GM fills it in: one table's session of a scenario. It starts from the table's
-/// players who aren't away and the event's default GM, and turns into what the form is filled from
-/// (`submission`) and the record kept afterward (`report(unknownPlayers:)`).
+/// players who aren't away (Table Buddies left out) and the event's default GM, and turns into what the form is
+/// filled from (`submission`) and the record kept afterward (`report(unknownPlayers:)`).
 public struct ReportDraft: Sendable, Hashable {
     /// The reputation a Pathfinder Society table can earn.
     public static let reputationChoices = [4, 2, 1, 0]
@@ -40,9 +40,10 @@ public struct ReportDraft: Sendable, Hashable {
         players = Self.players(of: party)
     }
 
-    /// The players at the table: every member who isn't away.
+    /// The players at the table: every member who isn't away. A Table Buddy, a pregen the GM added to fill out
+    /// the table, is no one's character and isn't reported.
     static func players(of party: Party) -> [ReportedPlayer] {
-        party.presentMembers.map {
+        party.presentMembers.filter { !$0.isTableBuddy }.map {
             ReportedPlayer(id: $0.id, name: $0.name, societyID: $0.societyID, characterNumber: $0.characterNumber)
         }
     }

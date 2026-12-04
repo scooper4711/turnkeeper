@@ -591,7 +591,8 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   Turnkeeper drives the form itself, in a web view it controls.
 - R13.2 The report sheet has: the table (preselected to the scenario's party), the date (today), the GM's Org Play ID
   (from the event's Default GM Org Play ID) and the character getting GM credit, checkboxes A to D, and one row for
-  each player who isn't away, with their name, their ID and character number, and Slow track, Replay and Died.
+  each player who isn't away, with their name, their ID and character number, and Slow track, Replay and Died. A Table
+  Buddy isn't a player's character and isn't reported.
 - R13.3 Pathfinder Society has one Reputation for the table: 4, 2, 1 or 0, starting at 4. The GM's credit gets it.
   Slow track halves a player's, rounding up (4 gives 2, 2 gives 1, 1 gives 1). Died sends none. Starfinder Society
   reports no reputation, and the sheet doesn't show it.
