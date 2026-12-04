@@ -77,6 +77,18 @@ struct ScenarioLookupTests {
         #expect(picked.name == "#6-05: Something Else")
     }
 
+    @Test("A name without a code keeps its cover only while it is unchanged")
+    func renameWithoutCode() {
+        var special = scenario()
+        var adventure = PublishedAdventure(campaign: .pathfinder2, title: "Year of Boundless Wonder Special")
+        adventure.coverArt = cover
+        special.apply(adventure)
+        special.rename(to: "Year of Boundless Wonder Special")
+        #expect(special.coverURL == cover, "writing back the same name keeps the cover")
+        special.rename(to: "Some Other Special")
+        #expect(special.coverURL == nil)
+    }
+
     @Test("The cover round-trips, and a scenario saved before it reads without it")
     func coding() throws {
         var picked = scenario()

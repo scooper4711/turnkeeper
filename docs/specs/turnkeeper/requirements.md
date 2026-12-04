@@ -569,8 +569,9 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 - R12.2 Picking a match sets the scenario's name to the title as paizo.com spells it ("#6-04: An Enkindled Carnival",
   "Bounty #10: Hillcross Roundup"), its levels when they are empty, and its cover. The name can be changed, or another
   match picked, as often as the GM likes: the scenario's code ("#6-04", "Bounty #10") isn't stored but read from the
-  name when it's needed, as when reporting a session to Paizo (#200). Changing the name's code drops the cover;
-  editing the title after the colon keeps it. In New Scenario, a name typed over before Add drops the match.
+  name when it's needed, as when reporting a session to Paizo (#200). The cover stays only while the name keeps its
+  code: editing the title after the colon keeps it, and a new code, or any change to a name without one, drops it;
+  picking the match again brings it back. In New Scenario, a name typed over before Add drops the match.
 - R12.3 Without a connection, or with no match, the name stays free text, and the scenario has no cover. A search that
   fails says so in one line under the field, and never stops the typing.
 - R12.4 The cover shows in the scenario's header and as a small picture in the scenario's row. Only its address syncs;

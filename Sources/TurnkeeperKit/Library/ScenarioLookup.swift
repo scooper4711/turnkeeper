@@ -34,12 +34,14 @@ public extension Scenario {
         }
     }
 
-    /// Changes the name. A cover belongs to the scenario its code names, so a new code drops it; editing the title
-    /// after the colon keeps it.
+    /// Changes the name. A cover belongs to the scenario its code names, so the cover stays only while the name keeps
+    /// the same code: editing the title after the colon keeps it, and a new code, or a name without one, drops it.
+    /// Picking the match again gives it back. The same name again changes nothing.
     mutating func rename(to newName: String) {
+        guard newName != name else { return }
         let oldCode = code
         name = newName
-        if code != oldCode { coverURL = nil }
+        if code.isEmpty || code != oldCode { coverURL = nil }
     }
 
     /// "1–4", with an en dash, as the Levels field's prompt shows; "3" for one level.

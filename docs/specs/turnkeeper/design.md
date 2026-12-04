@@ -561,7 +561,7 @@ Ported from the pf2e system, with tests.
   none. `Scenario.code` is computed from the name, by the rule of the kit's `PublishedAdventure.code`: the part before
   the first ": " when it holds "#". paizo.com's reporting form starts each scenario's name with it (#200), and reading
   it at report time lets the GM change the name freely until then. `ScenarioView` renames through
-  `Scenario.rename(to:)`, which drops the cover when the code changes.
+  `Scenario.rename(to:)`, which keeps the cover only while the name keeps a code and it is unchanged.
 - **Format.** `StoredFormat` 4 (`scenarioLookup`): `required(for:)` asks for it of a scenario with a cover, which a
   2.4.0 build would save without it; every other scenario stays at 2, and is written byte for byte as 2.4.0 wrote it,
   so its sync digest doesn't change on upgrade.
