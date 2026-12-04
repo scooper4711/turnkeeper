@@ -20,54 +20,6 @@ public extension LibraryRecord {
     var isDeleted: Bool { deletedAt != nil }
 }
 
-/// A campaign or organized play season. Its game sets the board's look and the bestiary's default.
-public struct Campaign: LibraryRecord, Hashable {
-    public var id = UUID()
-    public var name: String
-    public var game: Game
-    /// Organized play (PFS or SFS): several parties, difficulty variants and Society numbers. Off for a home
-    /// campaign or adventure path, which has one party and one version of each adventure.
-    public var isSociety: Bool
-    /// The Organized Play event's ID. Information only for now.
-    public var eventID = ""
-    public var modifiedAt = Date()
-    public var deletedAt: Date?
-    public var sharedVersion: Date?
-    public var sharedVersions: [Date]?
-
-    public init(name: String, game: Game, isSociety: Bool = true) {
-        self.name = name
-        self.game = game
-        self.isSociety = isSociety
-    }
-
-    private enum CodingKeys: String, CodingKey {
-        case id, name, game, isSociety, eventID, modifiedAt, deletedAt, sharedVersion, sharedVersions
-    }
-
-    /// Libraries saved before the Society setting were all organized play, so they read as society with no
-    /// Event ID.
-    public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        id = try container.decode(UUID.self, forKey: .id)
-        name = try container.decode(String.self, forKey: .name)
-        game = try container.decode(Game.self, forKey: .game)
-        isSociety = try container.decodeIfPresent(Bool.self, forKey: .isSociety) ?? true
-        eventID = try container.decodeIfPresent(String.self, forKey: .eventID) ?? ""
-        modifiedAt = try container.decode(Date.self, forKey: .modifiedAt)
-        deletedAt = try container.decodeIfPresent(Date.self, forKey: .deletedAt)
-        sharedVersion = try container.decodeIfPresent(Date.self, forKey: .sharedVersion)
-        sharedVersions = try container.decodeIfPresent([Date].self, forKey: .sharedVersions)
-    }
-
-    /// What the app calls it: an Event in organized play, else a Campaign.
-    public var kindTitle: String { isSociety ? "Event" : "Campaign" }
-    /// What its sessions are called.
-    public var scenarioTitle: String { isSociety ? "Scenario" : "Adventure" }
-    public var allowsMultipleParties: Bool { isSociety }
-    public var allowsDifficultyVariants: Bool { isSociety }
-}
-
 /// The player characters. Players track their own HP, so a member is a name and level, with a character
 /// sheet when linked to one.
 public struct Party: LibraryRecord, Hashable {

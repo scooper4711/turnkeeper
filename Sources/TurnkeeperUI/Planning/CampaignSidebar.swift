@@ -106,7 +106,9 @@ struct CampaignSheet: View {
                 if !switchOffEffects.isEmpty { switchOffWarning }
                 if draft.isSociety {
                     TextField("Event ID", text: $draft.eventID)
-                    Text("Information only for now.").font(.footnote).foregroundStyle(.secondary)
+                    TextField("Default GM Org Play ID", text: $draft.defaultGMID)
+                    Text("Reporting a session to Paizo checks the Event ID and starts from this GM.")
+                        .font(.footnote).foregroundStyle(.secondary)
                 }
             }
             .formStyle(.grouped)
@@ -150,6 +152,7 @@ struct CampaignSheet: View {
     private func save() {
         draft.name = trimmedName
         draft.eventID = draft.eventID.trimmingCharacters(in: .whitespaces)
+        draft.defaultGMID = SocietyNumber.digits(draft.defaultGMID, limit: SocietyNumber.organizedPlayIDLength)
         if campaign == nil {
             lastWasSociety = draft.isSociety
             model.addCampaign(draft)
