@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import OrganizedPlay
 import Testing
@@ -75,6 +76,42 @@ struct ScenarioLookupTests {
         let old = try JSONDecoder().decode(Scenario.self, from: JSONSerialization.data(withJSONObject: saved))
         #expect(old.code.isEmpty && old.coverURL == nil && old.notes.isEmpty && old.sortIndex == 0)
         #expect(old.name == picked.name)
+    }
+
+    /// A scenario as 2.4.0 stored it, with the synthesized encoding.
+    private struct ScenarioBeforeLookup: Codable {
+        var id: UUID, campaignID: UUID, name: String, notes: String, levelRange: String
+        var variantLabels: [String], lastVariantLabel: String, sortIndex: Int, modifiedAt: Date
+        var deletedAt: Date?, sharedVersion: Date?, sharedVersions: [Date]?
+    }
+
+    @Test("A scenario never looked up is written byte for byte as 2.4.0 wrote it, so its sync digest is unchanged")
+    func plainEncodingUnchanged() throws {
+        var plain = scenario()
+        plain.notes = "Docks"
+        plain.levelRange = "1–4"
+        plain.sharedVersions = [Date(timeIntervalSinceReferenceDate: 5)]
+        let old = ScenarioBeforeLookup(
+            id: plain.id, campaignID: plain.campaignID, name: plain.name, notes: plain.notes,
+            levelRange: plain.levelRange, variantLabels: plain.variantLabels, lastVariantLabel: plain.lastVariantLabel,
+            sortIndex: plain.sortIndex, modifiedAt: plain.modifiedAt, deletedAt: plain.deletedAt,
+            sharedVersion: plain.sharedVersion, sharedVersions: plain.sharedVersions)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        #expect(try encoder.encode(plain) == encoder.encode(old))
+        var stripped = old
+        stripped.modifiedAt = Date(timeIntervalSinceReferenceDate: 0)
+        stripped.sharedVersions = nil
+        let oldDigest = SHA256.hash(data: try encoder.encode(stripped)).map { String(format: "%02x", $0) }.joined()
+        #expect(try plain.contentDigest() == oldDigest)
+    }
+
+    @Test("A cover address that isn't one is dropped, and the scenario still reads")
+    func badCoverAddress() throws {
+        var saved = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(scenario())) as? [String: Any])
+        saved["coverURL"] = 42
+        let read = try JSONDecoder().decode(Scenario.self, from: JSONSerialization.data(withJSONObject: saved))
+        #expect(read.coverURL == nil)
     }
 
     @Test("A looked-up scenario needs format 4, so an older build holds it; any other stays at 2")

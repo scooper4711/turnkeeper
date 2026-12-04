@@ -210,6 +210,20 @@ struct CampaignSyncTests {
         #expect(ipad.host.library.scenarios.first { $0.id == scenario.id }?.coverURL == scenario.coverURL)
     }
 
+    @Test("A plain scenario edited on one device reaches the other without a conflict copy")
+    func plainScenarioEdit() throws {
+        let (mac, ipad) = SyncDevice.pair()
+        var scenario = Scenario(campaignID: UUID(), name: "#7-99: The Goblin Docks")
+        mac.host.library.save(scenario)
+        ipad.download(mac.upload())
+        scenario.name = "#7-99: The Goblin Wharf"
+        mac.host.library.save(scenario)
+        let sent = try #require(mac.upload().first { $0.recordID.recordName.contains(scenario.id.uuidString) })
+        #expect(sent["format"] as? Int64 == 2)
+        ipad.download([sent])
+        #expect(ipad.host.library.scenarios.map(\.name) == ["#7-99: The Goblin Wharf"])
+    }
+
     @Test("An encounter's plan and a session's run reach the other device unchanged")
     func subsystems() throws {
         let (mac, ipad) = SyncDevice.pair()
