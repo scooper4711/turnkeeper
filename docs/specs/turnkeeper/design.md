@@ -585,8 +585,24 @@ Ported from the pf2e system, with tests.
 - **Format.** `StoredFormat` 5 (`reporting`): asked of a `SessionReport` and of a campaign with a `defaultGMID`, which
   an older build would save without it.
 - **Draft.** `ReportDraft` (TurnkeeperKit, pure) is what the sheet edits: built by
-  `ReportDraft(campaign:scenario:party:)` from the members who aren't away and aren't Table Buddies
-  (`PartyMember.isTableBuddy`), with the event's default GM ID. `problems` lists what Submit still needs (R13.6).
+  `ReportDraft(campaign:scenario:party:)` from the members who aren't away, leaving out a Table Buddy
+  (`PartyMember.isTableBuddy`) that has no Org Play ID, with the event's default GM ID. `problems` lists what Submit
+  still needs (R13.6). `ReportDraft.readiness(campaign:party:)` is the part of it the scenario's page can know
+  without a sheet (R13.1.1): the Event ID and the players, in the same words, not the GM. `gmNote` says whether the
+  GM's ID is the event's default (R13.2.1). `Library.reportDraft(scenario:party:date:)` is a fresh draft with the
+  table's last report prefilled.
+- **What the sheet remembers (R13.14).** `ReportEntry` is what a GM enters in a draft (`ReportDraft.entry`, put back
+  with `restore(_:)`, players matched by member ID). `ReportDraftStore` keeps entries by scenario and table in
+  `report-drafts.json` beside `library.json`, written atomically on each change; in memory in the demo and in tests.
+  It is not part of the library, so it neither syncs nor exports, and an older build ignores the file. The sheet's
+  draft binding calls `remember(_:unless:)` on every change with the fresh draft's entry: an entry equal to the
+  fresh one is forgotten rather than kept, so a sheet that was only looked at leaves nothing, and a stale date can't
+  come back from it. A file that can't be read counts as empty; one that can't be written is reported once per
+  sheet. Entries of scenarios and tables that are gone are dropped at launch (`prune(to:)`).
+- **Removing a line (R13.12.1).** `Library.reportedTables(of:)` gives each line with its table's ID
+  (`ReportedTable`); `Library.deleteReports(scenarioID:partyID:)` marks all of that table's reports of the scenario
+  deleted, as tombstones like any record's, so the removal syncs. All of them, since the line shows the newest and
+  an older one would take its place.
   `submission` is the `ReportSubmission` the form is filled from: the session type ("4" Pathfinder, "5" Starfinder),
   the scenario's needle (its code and a colon, or its whole name), the date as MM/DD/YYYY, the GM, the flags and each
   player with the reputation to send (`ReportDraft.reputation(table:slowTrack:)`; none for a death or for Starfinder).
