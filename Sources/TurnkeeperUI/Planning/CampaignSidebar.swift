@@ -107,8 +107,7 @@ struct CampaignSheet: View {
                 if draft.isSociety {
                     TextField("Event ID", text: $draft.eventID)
                     TextField("Default GM Org Play ID", text: $draft.defaultGMID)
-                    Text("Reporting a session to Paizo checks the Event ID and starts from this GM.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                    Text("Information only for now.").font(.footnote).foregroundStyle(.secondary)
                 }
             }
             .formStyle(.grouped)
