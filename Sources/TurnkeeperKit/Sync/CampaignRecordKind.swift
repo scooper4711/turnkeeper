@@ -4,7 +4,7 @@ import Foundation
 /// The kinds of library record Turnkeeper syncs in its own CloudKit zone. Custom creatures and pasted art aren't
 /// among them: they live in the shared library, which `LibrarySync` syncs.
 public enum CampaignRecordKind: String, CaseIterable, Sendable {
-    case campaign, party, scenario, encounter, session, handout, creatureNote
+    case campaign, party, scenario, encounter, session, handout, creatureNote, sessionReport
 
     /// The CloudKit record type.
     var recordType: String {
@@ -53,6 +53,7 @@ extension Library {
         Self.entries(campaigns, .campaign) + Self.entries(parties, .party) + Self.entries(scenarios, .scenario)
             + Self.entries(encounters, .encounter) + Self.entries(sessions, .session)
             + Self.entries(handouts, .handout) + Self.entries(creatureNotes, .creatureNote)
+            + Self.entries(reports, .sessionReport)
     }
 
     /// The record a reference names.
@@ -66,6 +67,7 @@ extension Library {
         case .session: return sessions.first { $0.id == id }
         case .handout: return handouts.first { $0.id == id }
         case .creatureNote: return creatureNotes.first { $0.id == id }
+        case .sessionReport: return reports.first { $0.id == id }
         }
     }
 
