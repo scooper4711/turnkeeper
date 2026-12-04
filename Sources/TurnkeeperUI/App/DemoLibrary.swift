@@ -16,6 +16,7 @@ enum DemoLibrary {
         UserDefaults.standard.removeObject(forKey: VoiceInitiativeHelp.hiddenKey)
         let artFolder = FileManager.default.temporaryDirectory.appendingPathComponent("TurnkeeperDemoArt")
         let model = AppModel(bestiary: bestiary, artStore: ArtStore(directory: artFolder))
+        model.adventureSearch = DemoAdventures()
         if ["starfinder", DemoSubsystems.starfinderChaseMode, DemoSubsystems.starfinderInfluenceMode].contains(mode) {
             return starfinder(model: model, bestiary: bestiary, mode: mode)
         }
