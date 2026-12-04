@@ -91,6 +91,24 @@ struct SessionReportTests {
         #expect(library.reports(of: scenarioID).count == 2)
     }
 
+    @Test("Each table that reported a scenario is listed once, with its newest day, even after it is deleted")
+    func reportedTables() {
+        var library = Library()
+        library.save(fixture.party)
+        var first = report()
+        first.day = "2026-11-27"
+        first.reportedAt = ReportFixture.date.addingTimeInterval(-7 * 86_400)
+        library.save(first)
+        library.save(report())
+        var other = report()
+        other.partyID = UUID()
+        other.reportedAt = ReportFixture.date.addingTimeInterval(-60)
+        library.save(other)
+        #expect(library.reportedTables(of: fixture.scenario.id) == ["Friday table, 2026-12-04",
+                                                                    "A deleted table, 2026-12-04"])
+        #expect(library.reportedTables(of: UUID()).isEmpty)
+    }
+
     @Test("Reports go with their scenario, deleted here or on another device")
     func deletedWithScenario() {
         var library = Library()

@@ -8,6 +8,7 @@ import Observation
 import TablesideSync
 import TablesideShared
 import OrganizedPlay
+import PaizoReporting
 
 /// What the planner's detail column shows.
 enum PlannerSelection: Hashable {
@@ -98,6 +99,17 @@ final class AppModel {
     /// The scenarios' covers on this device.
     @ObservationIgnored let covers = CoverCache.standard()
 
+    /// The scenario whose report sheet is open.
+    var reportTarget: ReportTarget?
+    /// The Paizo account for reporting sessions (R13): the Keychain in the app, memory in the demo.
+    @ObservationIgnored var paizoCredentials: any CredentialStore = InMemoryCredentialStore()
+    /// The page a report runs on: paizo.com in a web view in the app; in the demo a stand-in that reaches nothing.
+    @ObservationIgnored var makeReportPage: @MainActor () -> any ReportPage = {
+        // After `--demo-report`: `signin` makes the stand-in ask to sign in, `unknown` not know the first player.
+        let arguments = ProcessInfo.processInfo.arguments
+        return DemoReportPage(asksToSignIn: arguments.contains("signin"), knowsEveryone: !arguments.contains("unknown"))
+    }
+
     /// The painted skins' art.
     @ObservationIgnored lazy var skinArt = SkinArt(folder: bestiary.skinArtFolder)
 
@@ -135,6 +147,8 @@ final class AppModel {
                                  artStore: artStore, creatureArt: opening.art, sharedCreatures: opening.creatures)
             model.errorMessage = opening.failure
             model.adventureSearch = WarhornCatalog()
+            model.paizoCredentials = KeychainCredentialStore()
+            model.makeReportPage = { WebReportPage() }
             model.startFollowingSharedLibrary()
             model.startCloudSync()
             Task { await model.refreshCreatureArt(addingNew: true) }

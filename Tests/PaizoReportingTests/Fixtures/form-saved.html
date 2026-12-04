@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>paizo.com - Organized Play Event Reporter Page</title>
+<script>
+// A stand-in for paizo.com's own scripts, for tests: it knows two players and one GM, and answers a lookup a
+// moment later, counting it in jQuery.active as the real page does.
+window.jQuery = { active: 0 };
+window.fixtureKnown = { '200000-2001': ['Valeros', '1'], '200001-2002': ['Kyra', '4'], '123456-2001': ['Game Master', '2'] };
+window.fixtureLookup = function (numberId, characterId, nameId, factionId) {
+  window.jQuery.active += 1;
+  setTimeout(function () {
+    var known = window.fixtureKnown[document.getElementById(numberId).value + '-' + document.getElementById(characterId).value];
+    document.getElementById(nameId).value = known ? known[0] : '';
+    var faction = document.getElementById(factionId);
+    if (faction) faction.value = known ? known[1] : 'WONoSelectionString';
+    window.jQuery.active -= 1;
+  }, 30);
+};
+window.getCharacterInfo = function (n) { window.fixtureLookup(n + 'playerNumber', n + 'characterNumber', n + 'characterName', n + 'FactionSelect'); };
+window.getGameMasterInfo = function () { window.fixtureLookup('gameMasterNumber', 'gameMasterCharacterNumber', 'gameMasterName', 'gmFactionSelect'); };
+window.getGameMasterCharacterInfo = function () {};
+window.ASB = { update: function () { window.fixtureSignInPressed = true; } };
+</script>
+</head>
+<body>
+<form method="post" name="editObject" action="/cgi-bin/WebObjects/Store.woa/1/wo/SESSION/5.17.2.1.3.1.1.1">
+        <h1>
+          <span class="pull-left">
+            Otari Game Day
+          </span>
+          <span class="pull-right">
+             Session # 8 
+          </span>
+        </h1>
+        <div style="clear: both;">
+          <div class="pull-left">
+            <span class="form-prompt">Date</span>
+            <input size="10" id="sessionDate" title="The date this session was played" type="text" name="17.2.1.3.1.1.1.9" />
+          </div>
+          <div class="pull-right">
+            Find another session: 
+            <input size="4" title="Session number" type="text" name="17.2.1.3.1.1.1.11" />&nbsp;&nbsp;<input id="FindButton" type="submit" value="Find" name="17.2.1.3.1.1.1.13" />
+            <br />
+          </div>
+        </div>
+        <div style="clear: both;">
+        	  <p> <select onChange="this.form.submit()" id="9" name="17.2.1.3.1.1.1.15"><option value="WONoSelectionString">Select Type...</option><option value="0">Pathfinder Society (first edition)</option><option value="1">Pathfinder Adventure Card Society</option><option value="2">Pathfinder Society—Core (first edition)</option><option value="3">Starfinder Society (first edition)</option><option selected="selected" value="4">Pathfinder Society (second edition)</option><option value="5">Starfinder Society (second edition)</option></select></p>
+          <p>
+            <select onChange="this.form.submit()" name="17.2.1.3.1.1.1.17">
+<option value="WONoSelectionString">Select a Scenario...</option>
+<option selected="selected" value="0">#7-02: Shipyard Sabotage - PFS(2ed) #7-02: Shipyard Sabotage</option>
+<option value="22">#1-05: Trailblazers’ Bounty - PFS(2ed) #1-05: Trailblazers’ Bounty</option>
+<option value="69">#2-24: Breaking the Storm: Parting Clouds - PFS(2ed) #2-24: Breaking the Storm: Parting Clouds [Non-Special]</option>
+<option value="70">#2-24: Breaking the Storm: Parting Clouds - PFS(2ed) #2-24: Breaking the Storm: Parting Clouds [Special]</option>
+<option value="90">Intro #1: The Second Confirmation - PFS(2ed) Intro 1: The Second Confirmation</option>
+<option value="91">Intro #2: United in Purpose - PFS(2ed) Intro 2: United in Purpose</option>
+<option value="92">Intro: Year of Shattered Sanctuaries - PFS(2ed) Intro: Year of Shattered Sanctuaries</option>
+<option value="93">Special #3-99: Fate in the Future - PFS(2ed) #3-99: Fate in the Future [Levels 1-4]</option>
+<option value="94">Special #3-99: Fate in the Future - PFS(2ed) #3-99: Fate in the Future [Levels 5-8]</option>
+<option value="112">Intro: Year of Boundless Wonder - PFS(2ed) Intro: Year of Boundless Wonder</option>
+<option value="134">Intro: Year of Unfettered Exploration - PFS(2ed) Intro: Year of Unfettered Exploration</option>
+<option value="137">#6-04: An Enkindled Carnival - PFS(2ed) #6-04: An Enkindled Carnival</option>
+<option value="154">Intro: Year of Immortal Influence - PFS(2ed) Intro: Year of Immortal Influence</option>
+<option value="157">Pathfinder Bounty #1: The Whitefang Wyrm - PFS(2ed) Bounty #1: The Whitefang Wyrm</option>
+<option value="158">Pathfinder Bounty #2: Blood of the Beautiful - PFS(2ed) Bounty #2: Blood of the Beautiful</option>
+<option value="192">Quest #1: The Sandstone Secret - PFS(2ed) Quest #1: The Sandstone Secret</option>
+<option value="193">Quest #2: Unforgiving Fire - PFS(2ed) Quest #2: Unforgiving Fire</option>
+<option value="320">Pathfinder One-Shot #1: Sundered Waves - Pathfinder One-Shot #1: Sundered Waves</option>
+<option value="321">Pathfinder One-Shot #2: Dinner at Lionlodge - Pathfinder One-Shot #2: Dinner at Lionlodge</option>
+<option value="9001">PFS(2ed) #8-02: The Fey Reclamation</option>
+</select>
+          </p>
+          <p id="ReportableSectionTypeP" style="visibility: hidden;">8</p>
+          
+          <p>
+            <DIV class="blurb">
+	
+		<A name="v5748eaidgu39"></A>
+	
+		
+			<div class = "product-purchase-block">
+				
+			</div>
+		
+		
+  <p style="color: green"> Players replaying this scenario may consume a replay point to gain credit on each character's first playthrough.</p>
+		
+		
+	
+</DIV>
+          </p>
+          <p>
+             Scenario missions accomplished: 
+              <div style="display:inline-block;margin: 5px 25px;">A <input type="checkbox" name="17.2.1.3.1.1.1.27.1" value="17.2.1.3.1.1.1.27.1" /></div>
+              <div style="display:inline-block;margin: 5px 25px;">B <input type="checkbox" name="17.2.1.3.1.1.1.27.3" value="17.2.1.3.1.1.1.27.3" /></div>
+              <div style="display:inline-block;margin: 5px 25px;">C <input type="checkbox" name="17.2.1.3.1.1.1.27.5" value="17.2.1.3.1.1.1.27.5" /></div>
+              <div style="display:inline-block;margin: 5px 25px;">D <input type="checkbox" name="17.2.1.3.1.1.1.27.7" value="17.2.1.3.1.1.1.27.7" /></div>
+            
+          </p>
+          <p>
+          </p>
+          <p>
+          </p>
+        </div>
+          <div style="margin-top:10px;">
+            <div style="display: inline-block;">
+              <span class="form-prompt">GM #</span>
+              <input size="6" onChange="getGameMasterInfo();getGameMasterCharacterInfo();" id="gameMasterNumber" title="GM's Organized Play number" type="text" name="17.2.1.3.1.1.1.35.1" />-<input size="2" onChange="getGameMasterCharacterInfo();" id="gameMasterCharacterNumber" title="GM's Character number for GM Credit" type="text" name="17.2.1.3.1.1.1.35.3" />
+                
+                  <span align="right"><input type="submit" value="Dispute" name="17.2.1.3.1.1.1.35.5.1.1" /></span>
+              
+            </div>
+            <div style="display: inline-block;">
+              <span class="form-prompt">GM Name</span>
+              <input id="gameMasterName" title="GM's name as recorded on the session sheet" type="text" name="17.2.1.3.1.1.1.35.9" />
+            </div>
+              <div style="display: inline-block;">
+                <span class="form-prompt">GM Faction</span>
+                <select id="gmFactionSelect" name="17.2.1.3.1.1.1.35.11.1"><option value="WONoSelectionString">Select a Faction...</option><option value="0">EA - Envoy's Alliance</option><option value="1">GA - Grand Archive</option><option value="2">HH - Horizon Hunters</option><option value="3">RO - Radiant Oath</option><option value="4">VW - Verdant Wheel</option><option value="5">VS - Vigilant Seal</option></select>
+              </div>
+            <div class="tiny"></div><br/>
+            <div style="display: inline-block;">
+              <span class="form-prompt">GM
+                
+                : <input size="2" title="GM Character Fame or Prestige" type="text" name="17.2.1.3.1.1.1.35.15.5" />
+                </span>
+              </div>
+          </div>
+        <hr style="margin:20px 0 10px;padding:0" />
+        <table style="text-align:center; width: 100%;">
+          <tr>
+            <th>Character #</th>
+              <th>Character Name</th>
+              <th>Character Type</th>
+                <th>Faction</th>
+                <th>Reputation</th>
+                
+            
+            <th>Character<br />Died</th>
+              <th>Consume<br />Replay</th>
+            <th />
+            <th />          
+            <td><input type="submit" value="Add Extra Character" name="17.2.1.3.1.1.1.41" /></td>
+          </tr>
+            
+              <tr>
+                <td colspan="7"><hr style="margin:0;" /></td>
+              </tr>
+              <tr class="SeatRow">
+                <td>
+                  <input size="6" onChange="getCharacterInfo('0',' true');var0characterName.setOptions({ params: { characterID:document.getElementById('0characterNumber').value, playerID:document.getElementById('0playerNumber').value, playerNum:'0', sessionId:'SESSION', woinst:'1'}});" id="0playerNumber" title="Player's Organized Play number" type="text" name="17.2.1.3.1.1.1.43.0.1.1" />-<input size="4" onChange="getCharacterInfo('0');var0characterName.setOptions({ params: { characterID:document.getElementById('0characterNumber').value, playerID:document.getElementById('0playerNumber').value, playerNum:'0', sessionId:'SESSION', woinst:'1'}});" id="0characterNumber" title="Character's number" type="text" name="17.2.1.3.1.1.1.43.0.1.3" />
+                </td>
+                  <td><input id="0characterName" title="Character name as recorded on the session sheet" type="text" name="17.2.1.3.1.1.1.43.0.1.5.1" /></td>
+                  <td>
+                    <div id="0characterType"></div>
+                  </td>
+                    <td><select id="0FactionSelect" name="17.2.1.3.1.1.1.43.0.1.5.5.1"><option value="WONoSelectionString">Select a Faction...</option><option value="0">EA - Envoy's Alliance</option><option value="1">GA - Grand Archive</option><option value="2">HH - Horizon Hunters</option><option value="3">RO - Radiant Oath</option><option value="4">VW - Verdant Wheel</option><option value="5">VS - Vigilant Seal</option></select></td>
+                    	<td><input size="3" id="0prestigePoints" title="Number of prestige points earned this session" type="text" name="17.2.1.3.1.1.1.43.0.1.5.5.3.1" /></td>
+                    
+                <td><input onChange="var id='0prestigePoints';var f=document.getElementById(id);if(this.checked){f.value=null;f.disabled=true;}else{f.disabled=false;}" title="Check this box if the character died during this session" type="checkbox" name="17.2.1.3.1.1.1.43.0.1.7" value="17.2.1.3.1.1.1.43.0.1.7" /></td>
+                  <div id="0consumesReplay">
+                    <td><input onChange="var id='0consumesReplay';var f=document.getElementById(id);if(this.checked){f.value=null;f.disabled=true;}else{f.disabled=false;}" title="Check this box if you would like to consume a replay to get credit for this scenario" type="checkbox" name="17.2.1.3.1.1.1.43.0.1.9.1.1" value="17.2.1.3.1.1.1.43.0.1.9.1.1" /></td>
+                  </div>
+                
+                <td>
+          </td>
+                <td rowspan="2">
+                  <div align="right" style="display:inline">
+                    <input type="submit" value="Delete" name="17.2.1.3.1.1.1.43.0.1.15" />
+                      <input type="submit" value="Dispute" name="17.2.1.3.1.1.1.43.0.1.17.1.0" />
+                    
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="7" class="tiny"> <br /><br /> </td>
+              </tr>
+          
+              <tr>
+                <td colspan="7"><hr style="margin:0;" /></td>
+              </tr>
+              <tr class="SeatRow">
+                <td>
+                  <input size="6" onChange="getCharacterInfo('1',' true');var1characterName.setOptions({ params: { characterID:document.getElementById('1characterNumber').value, playerID:document.getElementById('1playerNumber').value, playerNum:'1', sessionId:'SESSION', woinst:'1'}});" id="1playerNumber" title="Player's Organized Play number" type="text" name="17.2.1.3.1.1.1.43.1.1.1" />-<input size="4" onChange="getCharacterInfo('1');var1characterName.setOptions({ params: { characterID:document.getElementById('1characterNumber').value, playerID:document.getElementById('1playerNumber').value, playerNum:'1', sessionId:'SESSION', woinst:'1'}});" id="1characterNumber" title="Character's number" type="text" name="17.2.1.3.1.1.1.43.1.1.3" />
+                </td>
+                  <td><input id="1characterName" title="Character name as recorded on the session sheet" type="text" name="17.2.1.3.1.1.1.43.1.1.5.1" /></td>
+                  <td>
+                    <div id="1characterType"></div>
+                  </td>
+                    <td><select id="1FactionSelect" name="17.2.1.3.1.1.1.43.1.1.5.5.1"><option value="WONoSelectionString">Select a Faction...</option><option value="0">EA - Envoy's Alliance</option><option value="1">GA - Grand Archive</option><option value="2">HH - Horizon Hunters</option><option value="3">RO - Radiant Oath</option><option value="4">VW - Verdant Wheel</option><option value="5">VS - Vigilant Seal</option></select></td>
+                    	<td><input size="3" id="1prestigePoints" title="Number of prestige points earned this session" type="text" name="17.2.1.3.1.1.1.43.1.1.5.5.3.1" /></td>
+                    
+                <td><input onChange="var id='1prestigePoints';var f=document.getElementById(id);if(this.checked){f.value=null;f.disabled=true;}else{f.disabled=false;}" title="Check this box if the character died during this session" type="checkbox" name="17.2.1.3.1.1.1.43.1.1.7" value="17.2.1.3.1.1.1.43.1.1.7" /></td>
+                  <div id="1consumesReplay">
+                    <td><input onChange="var id='1consumesReplay';var f=document.getElementById(id);if(this.checked){f.value=null;f.disabled=true;}else{f.disabled=false;}" title="Check this box if you would like to consume a replay to get credit for this scenario" type="checkbox" name="17.2.1.3.1.1.1.43.1.1.9.1.1" value="17.2.1.3.1.1.1.43.1.1.9.1.1" /></td>
+                  </div>
+                
+                <td>
+          </td>
+                <td rowspan="2">
+                  <div align="right" style="display:inline">
+                    <input type="submit" value="Delete" name="17.2.1.3.1.1.1.43.1.1.15" />
+                      <input type="submit" value="Dispute" name="17.2.1.3.1.1.1.43.1.1.17.1.0" />
+                    
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="7" class="tiny"> <br /><br /> </td>
+              </tr>
+          
+              <tr>
+                <td colspan="7"><hr style="margin:0;" /></td>
+              </tr>
+              <tr class="SeatRow">
+                <td>
+                  <input size="6" onChange="getCharacterInfo('2',' true');var2characterName.setOptions({ params: { characterID:document.getElementById('2characterNumber').value, playerID:document.getElementById('2playerNumber').value, playerNum:'2', sessionId:'SESSION', woinst:'1'}});" id="2playerNumber" title="Player's Organized Play number" type="text" name="17.2.1.3.1.1.1.43.2.1.1" />-<input size="4" onChange="getCharacterInfo('2');var2characterName.setOptions({ params: { characterID:document.getElementById('2characterNumber').value, playerID:document.getElementById('2playerNumber').value, playerNum:'2', sessionId:'SESSION', woinst:'1'}});" id="2characterNumber" title="Character's number" type="text" name="17.2.1.3.1.1.1.43.2.1.3" />
+                </td>
+                  <td><input id="2characterName" title="Character name as recorded on the session sheet" type="text" name="17.2.1.3.1.1.1.43.2.1.5.1" /></td>
+                  <td>
+                    <div id="2characterType"></div>
+                  </td>
+                    <td><select id="2FactionSelect" name="17.2.1.3.1.1.1.43.2.1.5.5.1"><option value="WONoSelectionString">Select a Faction...</option><option value="0">EA - Envoy's Alliance</option><option value="1">GA - Grand Archive</option><option value="2">HH - Horizon Hunters</option><option value="3">RO - Radiant Oath</option><option value="4">VW - Verdant Wheel</option><option value="5">VS - Vigilant Seal</option></select></td>
+                    	<td><input size="3" id="2prestigePoints" title="Number of prestige points earned this session" type="text" name="17.2.1.3.1.1.1.43.2.1.5.5.3.1" /></td>
+                    
+                <td><input onChange="var id='2prestigePoints';var f=document.getElementById(id);if(this.checked){f.value=null;f.disabled=true;}else{f.disabled=false;}" title="Check this box if the character died during this session" type="checkbox" name="17.2.1.3.1.1.1.43.2.1.7" value="17.2.1.3.1.1.1.43.2.1.7" /></td>
+                  <div id="2consumesReplay">
+                    <td><input onChange="var id='2consumesReplay';var f=document.getElementById(id);if(this.checked){f.value=null;f.disabled=true;}else{f.disabled=false;}" title="Check this box if you would like to consume a replay to get credit for this scenario" type="checkbox" name="17.2.1.3.1.1.1.43.2.1.9.1.1" value="17.2.1.3.1.1.1.43.2.1.9.1.1" /></td>
+                  </div>
+                
+                <td>
+          </td>
+                <td rowspan="2">
+                  <div align="right" style="display:inline">
+                    <input type="submit" value="Delete" name="17.2.1.3.1.1.1.43.2.1.15" />
+                      <input type="submit" value="Dispute" name="17.2.1.3.1.1.1.43.2.1.17.1.0" />
+                    
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="7" class="tiny"> <br /><br /> </td>
+              </tr>
+          
+              <tr>
+                <td colspan="7"><hr style="margin:0;" /></td>
+              </tr>
+              <tr class="SeatRow">
+                <td>
+                  <input size="6" onChange="getCharacterInfo('3',' true');var3characterName.setOptions({ params: { characterID:document.getElementById('3characterNumber').value, playerID:document.getElementById('3playerNumber').value, playerNum:'3', sessionId:'SESSION', woinst:'1'}});" id="3playerNumber" title="Player's Organized Play number" type="text" name="17.2.1.3.1.1.1.43.3.1.1" />-<input size="4" onChange="getCharacterInfo('3');var3characterName.setOptions({ params: { characterID:document.getElementById('3characterNumber').value, playerID:document.getElementById('3playerNumber').value, playerNum:'3', sessionId:'SESSION', woinst:'1'}});" id="3characterNumber" title="Character's number" type="text" name="17.2.1.3.1.1.1.43.3.1.3" />
+                </td>
+                  <td><input id="3characterName" title="Character name as recorded on the session sheet" type="text" name="17.2.1.3.1.1.1.43.3.1.5.1" /></td>
+                  <td>
+                    <div id="3characterType"></div>
+                  </td>
+                    <td><select id="3FactionSelect" name="17.2.1.3.1.1.1.43.3.1.5.5.1"><option value="WONoSelectionString">Select a Faction...</option><option value="0">EA - Envoy's Alliance</option><option value="1">GA - Grand Archive</option><option value="2">HH - Horizon Hunters</option><option value="3">RO - Radiant Oath</option><option value="4">VW - Verdant Wheel</option><option value="5">VS - Vigilant Seal</option></select></td>
+                    	<td><input size="3" id="3prestigePoints" title="Number of prestige points earned this session" type="text" name="17.2.1.3.1.1.1.43.3.1.5.5.3.1" /></td>
+                    
+                <td><input onChange="var id='3prestigePoints';var f=document.getElementById(id);if(this.checked){f.value=null;f.disabled=true;}else{f.disabled=false;}" title="Check this box if the character died during this session" type="checkbox" name="17.2.1.3.1.1.1.43.3.1.7" value="17.2.1.3.1.1.1.43.3.1.7" /></td>
+                  <div id="3consumesReplay">
+                    <td><input onChange="var id='3consumesReplay';var f=document.getElementById(id);if(this.checked){f.value=null;f.disabled=true;}else{f.disabled=false;}" title="Check this box if you would like to consume a replay to get credit for this scenario" type="checkbox" name="17.2.1.3.1.1.1.43.3.1.9.1.1" value="17.2.1.3.1.1.1.43.3.1.9.1.1" /></td>
+                  </div>
+                
+                <td>
+          </td>
+                <td rowspan="2">
+                  <div align="right" style="display:inline">
+                    <input type="submit" value="Delete" name="17.2.1.3.1.1.1.43.3.1.15" />
+                      <input type="submit" value="Dispute" name="17.2.1.3.1.1.1.43.3.1.17.1.0" />
+                    
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="7" class="tiny"> Missing character number. <br /><br /> </td>
+              </tr>
+          
+              <tr>
+                <td colspan="7"><hr style="margin:0;" /></td>
+              </tr>
+              <tr class="SeatRow">
+                <td>
+                  <input size="6" onChange="getCharacterInfo('4',' true');var4characterName.setOptions({ params: { characterID:document.getElementById('4characterNumber').value, playerID:document.getElementById('4playerNumber').value, playerNum:'4', sessionId:'SESSION', woinst:'1'}});" id="4playerNumber" title="Player's Organized Play number" type="text" name="17.2.1.3.1.1.1.43.4.1.1" />-<input size="4" onChange="getCharacterInfo('4');var4characterName.setOptions({ params: { characterID:document.getElementById('4characterNumber').value, playerID:document.getElementById('4playerNumber').value, playerNum:'4', sessionId:'SESSION', woinst:'1'}});" id="4characterNumber" title="Character's number" type="text" name="17.2.1.3.1.1.1.43.4.1.3" />
+                </td>
+                  <td><input id="4characterName" title="Character name as recorded on the session sheet" type="text" name="17.2.1.3.1.1.1.43.4.1.5.1" /></td>
+                  <td>
+                    <div id="4characterType"></div>
+                  </td>
+                    <td><select id="4FactionSelect" name="17.2.1.3.1.1.1.43.4.1.5.5.1"><option value="WONoSelectionString">Select a Faction...</option><option value="0">EA - Envoy's Alliance</option><option value="1">GA - Grand Archive</option><option value="2">HH - Horizon Hunters</option><option value="3">RO - Radiant Oath</option><option value="4">VW - Verdant Wheel</option><option value="5">VS - Vigilant Seal</option></select></td>
+                    	<td><input size="3" id="4prestigePoints" title="Number of prestige points earned this session" type="text" name="17.2.1.3.1.1.1.43.4.1.5.5.3.1" /></td>
+                    
+                <td><input onChange="var id='4prestigePoints';var f=document.getElementById(id);if(this.checked){f.value=null;f.disabled=true;}else{f.disabled=false;}" title="Check this box if the character died during this session" type="checkbox" name="17.2.1.3.1.1.1.43.4.1.7" value="17.2.1.3.1.1.1.43.4.1.7" /></td>
+                  <div id="4consumesReplay">
+                    <td><input onChange="var id='4consumesReplay';var f=document.getElementById(id);if(this.checked){f.value=null;f.disabled=true;}else{f.disabled=false;}" title="Check this box if you would like to consume a replay to get credit for this scenario" type="checkbox" name="17.2.1.3.1.1.1.43.4.1.9.1.1" value="17.2.1.3.1.1.1.43.4.1.9.1.1" /></td>
+                  </div>
+                
+                <td>
+          </td>
+                <td rowspan="2">
+                  <div align="right" style="display:inline">
+                    <input type="submit" value="Delete" name="17.2.1.3.1.1.1.43.4.1.15" />
+                      <input type="submit" value="Dispute" name="17.2.1.3.1.1.1.43.4.1.17.1.0" />
+                    
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="7" class="tiny"> Missing character number. <br /><br /> </td>
+              </tr>
+          
+              <tr>
+                <td colspan="7"><hr style="margin:0;" /></td>
+              </tr>
+              <tr class="SeatRow">
+                <td>
+                  <input size="6" onChange="getCharacterInfo('5',' true');var5characterName.setOptions({ params: { characterID:document.getElementById('5characterNumber').value, playerID:document.getElementById('5playerNumber').value, playerNum:'5', sessionId:'SESSION', woinst:'1'}});" id="5playerNumber" title="Player's Organized Play number" type="text" name="17.2.1.3.1.1.1.43.5.1.1" />-<input size="4" onChange="getCharacterInfo('5');var5characterName.setOptions({ params: { characterID:document.getElementById('5characterNumber').value, playerID:document.getElementById('5playerNumber').value, playerNum:'5', sessionId:'SESSION', woinst:'1'}});" id="5characterNumber" title="Character's number" type="text" name="17.2.1.3.1.1.1.43.5.1.3" />
+                </td>
+                  <td><input id="5characterName" title="Character name as recorded on the session sheet" type="text" name="17.2.1.3.1.1.1.43.5.1.5.1" /></td>
+                  <td>
+                    <div id="5characterType"></div>
+                  </td>
+                    <td><select id="5FactionSelect" name="17.2.1.3.1.1.1.43.5.1.5.5.1"><option value="WONoSelectionString">Select a Faction...</option><option value="0">EA - Envoy's Alliance</option><option value="1">GA - Grand Archive</option><option value="2">HH - Horizon Hunters</option><option value="3">RO - Radiant Oath</option><option value="4">VW - Verdant Wheel</option><option value="5">VS - Vigilant Seal</option></select></td>
+                    	<td><input size="3" id="5prestigePoints" title="Number of prestige points earned this session" type="text" name="17.2.1.3.1.1.1.43.5.1.5.5.3.1" /></td>
+                    
+                <td><input onChange="var id='5prestigePoints';var f=document.getElementById(id);if(this.checked){f.value=null;f.disabled=true;}else{f.disabled=false;}" title="Check this box if the character died during this session" type="checkbox" name="17.2.1.3.1.1.1.43.5.1.7" value="17.2.1.3.1.1.1.43.5.1.7" /></td>
+                  <div id="5consumesReplay">
+                    <td><input onChange="var id='5consumesReplay';var f=document.getElementById(id);if(this.checked){f.value=null;f.disabled=true;}else{f.disabled=false;}" title="Check this box if you would like to consume a replay to get credit for this scenario" type="checkbox" name="17.2.1.3.1.1.1.43.5.1.9.1.1" value="17.2.1.3.1.1.1.43.5.1.9.1.1" /></td>
+                  </div>
+                
+                <td>
+          </td>
+                <td rowspan="2">
+                  <div align="right" style="display:inline">
+                    <input type="submit" value="Delete" name="17.2.1.3.1.1.1.43.5.1.15" />
+                      <input type="submit" value="Dispute" name="17.2.1.3.1.1.1.43.5.1.17.1.0" />
+                    
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="7" class="tiny"> Missing character number. <br /><br /> </td>
+              </tr>
+          
+        </table>
+        <table border="0" width="100%" style="margin-top: 50px;">
+          <tr>
+            <td align="center">
+              <div id="ConversionWarning" style="visibility: hidden;color:red">Warning: This will convert your character from Pathfinder Core to Pathfinder RPG!</div>
+            </td>
+          </tr>
+          <tr>
+            <td align="center">
+              <input type="submit" value="Save This Session" name="17.2.1.3.1.1.1.45" />
+              <input type="submit" value="Save and Go To Session # 8" name="17.2.1.3.1.1.1.47" />
+              <input type="submit" value="Save and Exit" name="17.2.1.3.1.1.1.49" />
+              <br />
+              <br />
+              <input id="CancelButton" type="submit" value="Cancel Changes" name="17.2.1.3.1.1.1.51" />
+              <input id="QuitButton" type="submit" value="Cancel and Exit" name="17.2.1.3.1.1.1.53" />
+              <input id="DeleteSessionButton" type="submit" value="Delete this Session" name="17.2.1.3.1.1.1.55" />
+            </td>
+          </tr>
+        </table>
+      </form>
+</body>
+</html>
