@@ -28,7 +28,8 @@ final class ScenarioLookupUITests: XCTestCase {
 
         XCTAssertTrue(waitUntil { field.value as? String == "#7-98: Ashes of the Lantern Fair" },
                       "The pick didn't set the name: \(String(describing: field.value))")
-        let levels = app.textFields["Levels"]
+        // By its prompt: on iOS a field with a prompt has no "Levels" label (#202), only the placeholder.
+        let levels = app.textFields.matching(NSPredicate(format: "placeholderValue == '1–4'")).firstMatch
         XCTAssertTrue(waitUntil { levels.value as? String == "3–6" },
                       "The pick didn't fill in the levels: \(app.debugDescription)")
         XCTAssertFalse(waitUntil(timeout: 2) { suggestion.exists }, "The picked title searched again")
