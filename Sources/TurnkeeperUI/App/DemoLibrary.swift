@@ -45,7 +45,8 @@ enum DemoLibrary {
 
     /// Valeros, linked to a character sheet, and three quick PCs; the store's pictures use iconic pregens.
     /// `--demo-report` gives the demo's event an Event ID and its players made-up Org Play numbers, so a session
-    /// can be reported. The report runs on a stand-in for paizo.com and reaches nothing.
+    /// can be reported. The report runs on a stand-in for paizo.com and reaches nothing; `signin` after it makes the
+    /// stand-in ask to sign in, and `unknown` not know the first player (`AppModel.makeReportPage`).
     private static var isReportWanted: Bool { ProcessInfo.processInfo.arguments.contains("--demo-report") }
 
     private static func reportable(_ campaign: Campaign) -> Campaign {

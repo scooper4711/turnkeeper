@@ -628,13 +628,14 @@ Ported from the pf2e system, with tests.
   rule): no test touches the real one.
 - **UI.** `ReportSessionSheet` holds the draft and the run; `ReportForm` is its form, with the Paizo account's email
   and Sign Out at the foot. While the run works, a progress overlay names the step. What needs the GM comes up in one
-  sheet over it, `ReportAttentionSheet`: the sign-in (email and password, `.textContentType(.username)` and
-  `.password`, so Passwords AutoFill offers the saved entry), the unknown characters with Submit Anyway, or a stop's
-  lines; Open Browser pushes `PaizoWebView` (the run's own `WKWebView` in a representable), with Mark as Reported for
-  a report finished by hand. `AppModel.reportTarget` opens the sheet from `ScenarioView`'s toolbar and the scenario
-  row's menu, both shown by `AppModel.canReport(_:)`; `ScenarioView` lists the tables reported
-  (`Library.reportedTables(of:)`). `CampaignSheet` gains the Default GM Org Play ID with them, not before: setting one
-  raises the event to format 5.
+  sheet over it, `ReportAttentionSheet`, shown while `ReportRun.needsAttention`: it stays up, with the progress in it,
+  while work started from it runs (a sign-in, Submit Anyway), because an iPad loses a sheet that closes and opens
+  again within a moment. It shows the sign-in (email and password, `.textContentType(.username)` and `.password`, so
+  Passwords AutoFill offers the saved entry), the unknown characters with Submit Anyway, or a stop's lines; Open
+  Browser pushes `PaizoWebView` (the run's own `WKWebView` in a representable), with Mark as Reported for a report
+  finished by hand. `AppModel.reportTarget` opens the sheet from `ScenarioView`'s toolbar and the scenario row's menu,
+  both shown by `AppModel.canReport(_:)`; `ScenarioView` lists the tables reported (`Library.reportedTables(of:)`).
+  `CampaignSheet` gains the Default GM Org Play ID with them, not before: setting one raises the event to format 5.
 - **Tests.** `ReportDraft`, the record's coding, merging and format, and the campaign's unchanged bytes in
   TurnkeeperKitTests. In PaizoReportingTests: `PaizoReporter`'s every path and `ReportRun` against a scripted
   `ReportPage`; `PaizoScript`'s every function against saved pages in a real `WKWebView` (`Fixtures`: the sign-in
@@ -642,8 +643,10 @@ Ported from the pf2e system, with tests.
   with names, numbers and session IDs replaced and a small script standing in for paizo.com's lookups); and a whole
   report through the web view, with every page load answered from those pages and none from the network. Each web view
   test has a time limit. `ReportSessionUITests` reports the demo scenario on `DemoReportPage` (`--demo-report`;
-  `careful` makes it ask to sign in and not know the first player), which reaches nothing. What paizo.com shows after
-  a save isn't known yet: the first live report, Stephen's, settles it.
+  `signin` makes it ask to sign in, `unknown` not know the first player), which reaches nothing. No UI test types into
+  the password field: with the keyboard on it XCUITest waits a minute before each step, and iOS then offers to save
+  the password (which it will for a GM too, after the first sign-in: the price of fields that Passwords AutoFill can
+  fill). What paizo.com shows after a save isn't known yet: the first live report, Stephen's, settles it.
 
 ## Testing on devices
 - `scripts/run-ipad-uitests.sh` runs the UI tests on an iPad, or with `DEVICE_KIND=iPhone` on an iPhone

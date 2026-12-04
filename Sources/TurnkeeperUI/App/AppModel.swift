@@ -105,8 +105,9 @@ final class AppModel {
     @ObservationIgnored var paizoCredentials: any CredentialStore = InMemoryCredentialStore()
     /// The page a report runs on: paizo.com in a web view in the app; in the demo a stand-in that reaches nothing.
     @ObservationIgnored var makeReportPage: @MainActor () -> any ReportPage = {
-        // `--demo-report careful`: a stand-in that asks to sign in and doesn't know the first player.
-        DemoReportPage(isCareful: ProcessInfo.processInfo.arguments.contains("careful"))
+        // After `--demo-report`: `signin` makes the stand-in ask to sign in, `unknown` not know the first player.
+        let arguments = ProcessInfo.processInfo.arguments
+        return DemoReportPage(asksToSignIn: arguments.contains("signin"), knowsEveryone: !arguments.contains("unknown"))
     }
 
     /// The painted skins' art.

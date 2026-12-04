@@ -1,7 +1,8 @@
 import XCTest
 
 /// Reports the demo scenario's session (R13). `--demo-report` gives the demo an Event ID and Org Play numbers; the
-/// report runs on a stand-in for paizo.com, so nothing leaves the simulator.
+/// report runs on a stand-in for paizo.com, so nothing leaves the simulator. `signin` and `unknown` make the
+/// stand-in ask to sign in and not know the first player.
 final class ReportSessionUITests: XCTestCase {
     private var app: XCUIApplication!
 
@@ -16,24 +17,32 @@ final class ReportSessionUITests: XCTestCase {
         assertReported(submit)
     }
 
-    /// The stand-in asks to sign in and doesn't know the first player: both sheets come up in turn.
-    func testSigningInAndSendingAnUnknownCharacterAnyway() {
-        let submit = openReportSheet(["careful"])
+    /// The stand-in doesn't know the first player: the warning names them, and Submit Anyway reports the table.
+    func testSendingAnUnknownCharacterAnyway() {
+        let submit = openReportSheet(["unknown"])
         submit.tap()
-        let email = app.textFields.matching(NSPredicate(format: "placeholderValue == 'Paizo email'")).firstMatch
-        XCTAssertTrue(email.waitForExistence(timeout: 5), "No sign-in sheet: \(app.debugDescription)")
-        email.tap()
-        email.typeText("gm@example.com")
-        let password = app.secureTextFields.firstMatch
-        password.tap()
-        password.typeText("not-a-real-password")
-        app.buttons["Sign In and Submit"].tap()
-
         let anyway = app.buttons["Submit Anyway"]
         XCTAssertTrue(anyway.waitForExistence(timeout: 10), "No warning about the character: \(app.debugDescription)")
         XCTAssertTrue(app.staticTexts["Valeros"].exists, "The unknown character isn't named")
         anyway.tap()
         assertReported(submit)
+    }
+
+    /// The stand-in asks to sign in: the sheet for the Paizo account comes up, and Cancel goes back to the form.
+    /// Nothing is typed into the password field: once it has the keyboard, XCUITest waits a minute before each
+    /// step, and iOS offers to save the password afterward.
+    func testSubmittingAsksForThePaizoAccount() {
+        let submit = openReportSheet(["signin"])
+        submit.tap()
+        let email = app.textFields.matching(NSPredicate(format: "placeholderValue == 'Paizo email'")).firstMatch
+        XCTAssertTrue(email.waitForExistence(timeout: 10), "No sign-in sheet: \(app.debugDescription)")
+        XCTAssertTrue(app.secureTextFields.firstMatch.exists, "No password field")
+        let signIn = app.buttons["Sign In and Submit"]
+        XCTAssertTrue(signIn.exists && !signIn.isEnabled, "Sign In is offered without an account")
+        app.navigationBars["Sign In to Paizo"].buttons["Cancel"].tap()
+        XCTAssertTrue(waitUntil { !email.exists && submit.isEnabled }, "Cancel didn't go back to the form")
+        let reported = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Friday table, '")).firstMatch
+        XCTAssertFalse(reported.exists, "A report was recorded without signing in")
     }
 
     /// Opens the demo scenario's report sheet and returns its Submit button, ready to press.
@@ -49,8 +58,9 @@ final class ReportSessionUITests: XCTestCase {
 
         let submit = app.buttons["reportSubmit"]
         XCTAssertTrue(submit.waitForExistence(timeout: 5), "The report sheet didn't open: \(app.debugDescription)")
-        XCTAssertTrue(app.buttons["Slow track"].firstMatch.waitForExistence(timeout: 5),
-                      "The players aren't listed: \(app.debugDescription)")
+        // The players' rows are below the fold on an iPad, and a list only holds the rows in view.
+        XCTAssertTrue(app.staticTexts["Game Master"].waitForExistence(timeout: 5),
+                      "The form isn't shown: \(app.debugDescription)")
         XCTAssertTrue(waitUntil { submit.isEnabled }, "Submit is off: \(app.debugDescription)")
         return submit
     }
