@@ -48,6 +48,7 @@ struct ScenarioView: View {
         LabeledContent("Code") {
             HStack {
                 Text(current.code.isEmpty ? "None" : current.code)
+                    .accessibilityIdentifier("scenarioCode")
                 Button("Clear") { update { $0.clearLookup() } }
                     .buttonStyle(.borderless)
                     .accessibilityLabel("Clear the code and cover")

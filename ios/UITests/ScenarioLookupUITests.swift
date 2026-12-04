@@ -26,8 +26,14 @@ final class ScenarioLookupUITests: XCTestCase {
         XCTAssertTrue(suggestion.waitForExistence(timeout: 5), "No match was offered")
         app.buttons.matching(NSPredicate(format: "label CONTAINS 'Ashes of the Lantern Fair'")).firstMatch.tap()
 
-        XCTAssertTrue(app.staticTexts["#7-98"].waitForExistence(timeout: 5), "The code wasn't set")
-        XCTAssertEqual(field.value as? String, "#7-98: Ashes of the Lantern Fair")
+        XCTAssertTrue(waitUntil { field.value as? String == "#7-98: Ashes of the Lantern Fair" },
+                      "The pick didn't set the name: \(String(describing: field.value))")
+        // The Clear button exists only while the scenario has a code or cover, and the demo's adventures have no cover.
+        XCTAssertTrue(app.buttons["Clear the code and cover"].waitForExistence(timeout: 5),
+                      "No code was stored: \(app.debugDescription)")
+        let code = app.descendants(matching: .any).matching(NSPredicate(
+            format: "identifier == 'scenarioCode' OR label == '#7-98' OR value == '#7-98'")).firstMatch
+        XCTAssertTrue(code.waitForExistence(timeout: 5), "The code isn't shown: \(app.debugDescription)")
         XCTAssertFalse(suggestion.exists, "The picked title searched again")
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = "Looked up"
