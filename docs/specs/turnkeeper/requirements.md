@@ -584,3 +584,42 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   scenario sends nothing. The demo never searches. The privacy policy says so.
 - R12.8 The cover syncs with the scenario. A version from before it holds a scenario with a cover in iCloud and asks
   for an update, rather than saving it without its cover.
+
+## R13 Reporting a Society session to Paizo (#200)
+- R13.1 A Society scenario whose event has an Event ID offers Report to Paizo…, in its toolbar and in its row's menu.
+  It fills in and saves paizo.com's session reporting form, on iPhone, iPad and Mac. Paizo has no reporting API, so
+  Turnkeeper drives the form itself, in a web view it controls.
+- R13.2 The report sheet has: the table (preselected to the scenario's party), the date (today), the GM's Org Play
+  ID (from the event's Default GM Org Play ID) and the character getting GM credit, checkboxes A to D, and one row
+  for each player who isn't away, with their name, their ID and character number, and Slow track, Replay and Died.
+- R13.3 Pathfinder Society has one Reputation for the table: 4, 2, 1 or 0, starting at 4. The GM's credit gets it.
+  Slow track halves a player's, rounding up (4 gives 2, 2 gives 1, 1 gives 1). Died sends none. Starfinder Society
+  reports no reputation, and the sheet doesn't show it.
+- R13.4 The event has a Default GM Org Play ID, beside its Event ID. The GM's ID and the credit character are typed
+  in the sheet and kept only in the report, so a host can report for another GM.
+- R13.5 The scenario is found on paizo.com by its code, read from its name when the report is sent (R12.2), or by
+  its whole name when it has none. The game picks the session type: Pathfinder Society (second edition) or
+  Starfinder Society (second edition).
+- R13.6 Submit is offered when every player has an ID and a character number, and the GM's ID is filled in. The
+  sheet says what is missing.
+- R13.7 Turnkeeper signs in to paizo.com for each report, since a sign-in there lasts about ten minutes. The first
+  time it asks for the Paizo email and password in its own sheet, which Passwords AutoFill can fill, and keeps them
+  in the Keychain only when paizo.com accepts them. A password paizo.com no longer accepts is forgotten and asked
+  for again. Sign Out forgets it and clears paizo.com's cookies. The password is typed into paizo.com's own
+  sign-in page and nowhere else.
+- R13.8 Before filling anything in, it checks that the account may report the event: the Event ID must be among
+  the events on My Organized Play's Coordinator page. If it isn't, it says so, and that an event marked completely
+  reported can't be reported anymore.
+- R13.9 Progress shows as it goes: signing in, finding the event, choosing the scenario, filling in, saving.
+- R13.10 paizo.com fills in each character's name and faction from the numbers. A character it doesn't know, such
+  as a new player's card that isn't claimed yet, gives a warning that names them, with Submit Anyway (which sends
+  Turnkeeper's name for the character), Open Browser and Cancel. Submit Anyway exists for this case only.
+- R13.11 A scenario paizo.com doesn't list, or lists more than once, any message paizo.com shows after saving, and
+  anything Turnkeeper doesn't expect (a CAPTCHA, a terms page) stop the report and show what happened, with Open
+  Browser and Cancel. Open Browser shows the same page, filled in as far as it got, with paizo.com's own buttons,
+  inside the app: Safari doesn't share the sign-in or the page's state. Turnkeeper never gets past a CAPTCHA itself.
+- R13.12 A report paizo.com took without a message is recorded: the table, the date, the GM, the checkboxes, and
+  each player as sent. The scenario shows when a table was reported, and reporting the same table again asks first.
+  Reports sync, aren't exported, and go with their scenario when it is deleted.
+- R13.13 Nothing is sent to paizo.com until Submit, and nothing but the report and the sign-in. The privacy policy
+  says so.

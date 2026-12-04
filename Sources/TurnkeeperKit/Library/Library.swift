@@ -12,11 +12,14 @@ public struct Library: Codable, Sendable, Hashable {
     public var customArt: [CustomArt] = []
     public var handouts: [Handout] = []
     public var creatureNotes: [CreatureNote] = []
+    /// The sessions reported to Paizo.
+    public var reports: [SessionReport] = []
 
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
         case campaigns, parties, scenarios, encounters, sessions, customCreatures, customArt, handouts, creatureNotes
+        case reports
     }
 
     /// Reads each kind of record leniently: a kind missing from an older library reads as empty, and a
@@ -32,6 +35,7 @@ public struct Library: Codable, Sendable, Hashable {
         customArt = try container.lossyArray(forKey: .customArt)
         handouts = try container.lossyArray(forKey: .handouts)
         creatureNotes = try container.lossyArray(forKey: .creatureNotes)
+        reports = try container.lossyArray(forKey: .reports)
     }
 
     // MARK: Queries (deleted records left out)
@@ -141,6 +145,7 @@ public struct Library: Codable, Sendable, Hashable {
         library.customArt = customArt.map { $0.sending() }
         library.handouts = handouts.map { $0.sending() }
         library.creatureNotes = creatureNotes.map { $0.sending() }
+        library.reports = reports.map { $0.sending() }
         return library
     }
 
@@ -164,6 +169,7 @@ public struct Library: Codable, Sendable, Hashable {
 
     public mutating func save(_ handout: Handout) { upsert(handout, into: \.handouts) }
     public mutating func save(_ note: CreatureNote) { upsert(note, into: \.creatureNotes) }
+    public mutating func save(_ report: SessionReport) { upsert(report, into: \.reports) }
     public mutating func deleteHandout(_ id: UUID) { mark(\.handouts, ChangeClock.now()) { $0.id == id } }
 
     public mutating func deleteCustomArt(for subject: String) {
@@ -180,6 +186,7 @@ public struct Library: Codable, Sendable, Hashable {
         mark(\.encounters, now) { scenarioIDs.contains($0.scenarioID) }
         mark(\.handouts, now) { scenarioIDs.contains($0.scenarioID) }
         mark(\.creatureNotes, now) { scenarioIDs.contains($0.scenarioID) }
+        mark(\.reports, now) { scenarioIDs.contains($0.scenarioID) }
         mark(\.sessions, now) { $0.campaignID == id }
     }
 
@@ -189,6 +196,7 @@ public struct Library: Codable, Sendable, Hashable {
         mark(\.encounters, now) { $0.scenarioID == id }
         mark(\.handouts, now) { $0.scenarioID == id }
         mark(\.creatureNotes, now) { $0.scenarioID == id }
+        mark(\.reports, now) { $0.scenarioID == id }
     }
 
     public mutating func deleteParty(_ id: UUID) { mark(\.parties, ChangeClock.now()) { $0.id == id } }

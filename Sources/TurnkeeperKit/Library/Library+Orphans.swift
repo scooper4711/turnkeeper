@@ -17,7 +17,8 @@ extension Library {
         let scenarioChildren = [
             retire(\.encounters, under: deletedScenarios) { $0.scenarioID },
             retire(\.handouts, under: deletedScenarios) { $0.scenarioID },
-            retire(\.creatureNotes, under: deletedScenarios) { $0.scenarioID }
+            retire(\.creatureNotes, under: deletedScenarios) { $0.scenarioID },
+            retire(\.reports, under: deletedScenarios) { $0.scenarioID }
         ]
         return (campaignChildren + scenarioChildren).contains(true)
     }

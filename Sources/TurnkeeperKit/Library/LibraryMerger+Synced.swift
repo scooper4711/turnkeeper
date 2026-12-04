@@ -44,6 +44,9 @@ extension LibraryMerger {
         case .creatureNote:
             return try mergeSynced(try decoder.decode(CreatureNote.self, from: payload), into: &library.creatureNotes,
                                    baseDigest: baseDigest, summary: &summary)
+        case .sessionReport:
+            return try mergeSynced(try decoder.decode(SessionReport.self, from: payload), into: &library.reports,
+                                   baseDigest: baseDigest, summary: &summary)
         }
     }
 
