@@ -2,6 +2,8 @@
 # Makes Turnkeeper's Mac App Store screenshots, 1440x900, with tabletop-kit's store-screenshots-mac.sh: the same
 # demos as the iOS set, with the Community Use art. It needs a desktop session, Accessibility and Screen Recording
 # for the terminal, and Turnkeeper not running. The sandboxed app reads the art from its own container's tmp folder.
+# It runs under Turnkeeper's own bundle ID, so it shares the installed app's container: the library is safe (the demo
+# is in memory), but the window sizes it leaves behind may make the installed Turnkeeper open at screenshot size.
 #
 # Usage: scripts/store-screenshots-mac.sh <out-dir>
 #   writes <out-dir>/mac-<nn>-<name>.png, as tableside-store's turnkeeper/screenshots/macos/en-US
@@ -14,12 +16,12 @@ cd "$(dirname "$0")/.."
 OUT_DIR="${1:?usage: scripts/store-screenshots-mac.sh <out-dir>}"
 KIT="${KIT:-$HOME/git/tableside-toolkit/tabletop-kit}"
 APP="${APP:-build/Turnkeeper.app}"
-BUNDLE_ID="$(plutil -extract CFBundleIdentifier raw "$APP/Contents/Info.plist")"
-ART="$HOME/Library/Containers/$BUNDLE_ID/Data/tmp/TurnkeeperStoreArt"
 WORK="$PWD/tmp/store-screenshots/mac"
 
 fail() { echo "store-screenshots-mac failed: $1" >&2; exit 1; }
 [[ -d "$APP" ]] || fail "no app at $APP (make app)"
+BUNDLE_ID="$(plutil -extract CFBundleIdentifier raw "$APP/Contents/Info.plist")"
+ART="$HOME/Library/Containers/$BUNDLE_ID/Data/tmp/TurnkeeperStoreArt"
 trap 'rm -rf "$ART"' EXIT
 rm -rf "$ART" "$WORK"
 mkdir -p "$WORK"

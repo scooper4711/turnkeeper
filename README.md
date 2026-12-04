@@ -80,8 +80,13 @@ total. See `docs/specs/turnkeeper/` for the requirements and design.
   two devices at once are kept as conflict copies.
 - **Share:** export a campaign, or only the scenarios, encounters and parties you check, as a `.turnkeeper` file
   (AirDrop, Files, Finder) and open it on the other device.
-- **Demo:** launch with `--demo planner`, `--demo setup`, `--demo board` or `--demo starfinder` for an
-  in-memory sample that leaves the saved library alone. `--demo-art` adds drawn stand-in art.
+- **Demo:** launch with `--demo planner`, `--demo setup`, `--demo board`, `--demo starfinder` or `--demo scenario`
+  (every kind of encounter) for an in-memory sample that leaves the saved library alone; the subsystems have
+  their own modes too. `--demo-art` adds drawn stand-in art, and `--store-art <folder>` the pictures for the App
+  Store screenshots (named after the demo's creatures and guests).
+- **Store screenshots:** `scripts/store-screenshots.sh <out-dir>` takes ten per device on fresh iPhone, iPhone Duo
+  and iPad simulators (the `StoreScreenshots` UI test), and `scripts/store-screenshots-mac.sh <out-dir>` ten on
+  the Mac, from `make app`. Both use the Community Use art listed in `scripts/store/art.txt`.
 
 ## Artwork
 

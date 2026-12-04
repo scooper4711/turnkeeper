@@ -20,7 +20,7 @@ CLONE=""
 fail() { echo "store-screenshots failed: $1" >&2; exit 1; }
 [[ -d Generated/SkinArt ]] || fail "import the painted skins' art first (scripts/import-bestiary.sh)"
 
-cleanup() { [[ -z "$CLONE" ]] || { xcrun simctl shutdown "$CLONE" > /dev/null 2>&1; xcrun simctl delete "$CLONE"; }; }
+cleanup() { [[ -z "$CLONE" ]] || { xcrun simctl shutdown "$CLONE" > /dev/null 2>&1 || true; xcrun simctl delete "$CLONE"; }; }
 trap cleanup EXIT
 
 # Usage: device_name <set>
