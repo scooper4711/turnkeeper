@@ -1,3 +1,4 @@
+import OrganizedPlay
 import Bestiary
 import TurnkeeperKit
 import Foundation
@@ -32,10 +33,16 @@ extension AppModel {
         return party
     }
 
-    func addScenario(to campaignID: UUID, name: String, labels: [String]) {
+    /// Adds a scenario and selects it. A published adventure picked for it gives its code, levels and cover; the
+    /// name stays as the field holds it, which is the adventure's title unless typed over afterward.
+    func addScenario(to campaignID: UUID, name: String, labels: [String], adventure: PublishedAdventure? = nil) {
         // Outside organized play there is one version of each adventure, whatever labels came in.
         var scenario = Scenario(campaignID: campaignID, name: name,
                                 variantLabels: isSociety(campaignID) ? labels : VariantScheme.single.labels)
+        if let adventure {
+            scenario.apply(adventure)
+            scenario.name = name
+        }
         scenario.sortIndex = (library.scenarios(in: campaignID).map(\.sortIndex).max() ?? 0) + 1
         library.save(scenario)
         selection = .scenario(scenario.id)

@@ -545,25 +545,27 @@ Ported from the pf2e system, with tests.
 - **Catalog.** Tabletop Kit's `OrganizedPlay` library (1.29.0): `WarhornCatalog` behind `AdventureSearching`, which
   returns `PublishedAdventure`s (`title` in Paizo's spelling, `code`, `levelRange`, `coverArt`). The app makes one
   `WarhornCatalog` and keeps it in `AppModel`: each one opens its own ephemeral `URLSession`. Tests and the demo pass
-  a stub `AdventureSearching`.
-- **Game.** `Campaign.societyCampaign` maps `.pathfinder` to `.pathfinder2` and `.starfinder` to `.starfinder2`,
-  and is nil for a home campaign. First editions aren't offered until a campaign records its edition.
-- **Searching.** `ScenarioLookup` (TurnkeeperUI, `@Observable`) holds the text, the matches and a failure line. A
-  view runs it with `.task(id: text)`: it waits 400 ms, then asks the catalog, so typing cancels a search that is out
-  of date (Warhorn allows 300 requests in 5 minutes). A search skipped by the catalog (under 3 characters, no
-  number) shows nothing. `CatalogError.isOffline` picks "Offline: type the name" over the catalog's own reason.
-  `ScenarioSuggestions` draws the matches under the field, in New Scenario and in `ScenarioView`; picking one calls
-  `Scenario.apply(_:)`. A field that shows the picked title doesn't search again.
+  `NoAdventureSearch`, which finds nothing, so neither reaches Warhorn.
+- **Game.** `Campaign.societyCampaign` maps `.pathfinder` to `.pathfinder2` and `.starfinder` to `.starfinder2`, and
+  is nil for a home campaign. First editions aren't offered until a campaign records its edition.
+- **Searching.** `ScenarioSuggestions` (TurnkeeperUI) holds the matches and a failure line for the text they answer,
+  and runs the search with `.task(id: text)`: it waits 400 ms, then asks the catalog, so typing cancels a search that
+  is out of date (Warhorn allows 300 requests in 5 minutes). A search skipped by the catalog (under 3 characters, no
+  number) shows nothing. `ScenarioSearch.failureText` picks "Offline" over the catalog's own reason. It draws up to 8
+  matches as rows under the field, in New Scenario and in `ScenarioView`; picking one calls `Scenario.apply(_:)`. Only
+  typing searches: the name a field opens with isn't sent, and a scenario that has a code doesn't search until Clear
+  forgets it.
 - **Model.** `Scenario.code` (Paizo's prefix, empty when not set) and `Scenario.coverURL` (`URL?`), set by
-  `Scenario.apply(_: PublishedAdventure)`, which fills `levelRange` ("1–4", en dash) only when it is empty and
-  keeps a cover only `CoverHost.isAllowed`. `Scenario` decodes with `decodeIfPresent`, so records saved before them
-  read as empty. The code is what paizo.com's reporting form starts each scenario's name with (#200).
-- **Format.** `StoredFormat` 4 (`scenarioLookup`): `required(for:)` asks for it of a scenario with a code or a
-  cover, which a 2.4.0 build would save without them; every other scenario stays at 2.
-- **Covers.** `CoverCache` (TurnkeeperUI) keeps each cover in `Caches/Covers/<SHA-256 of the address>`, fetched on
-  first display with the kit's ephemeral `URLSessionHTTPClient` and decoded once into memory. A miss, a refused host
-  or an image that won't decode is silent: the row shows the map symbol. `CoverImage` draws it, in
-  `ScenarioView`'s header (up to 160 pt tall) and in `ScenarioRows` (28 pt).
+  `Scenario.apply(_: PublishedAdventure)`, which fills `levelRange` ("1–4", en dash) only when it is empty and keeps a
+  cover only `CoverHost.isAllowed`. `Scenario` decodes with `decodeIfPresent`, so records saved before them read as
+  empty. The code is what paizo.com's reporting form starts each scenario's name with (#200).
+- **Format.** `StoredFormat` 4 (`scenarioLookup`): `required(for:)` asks for it of a scenario with a code or a cover,
+  which a 2.4.0 build would save without them; every other scenario stays at 2.
+- **Covers.** `CoverCache` (TurnkeeperKit, an actor) keeps each cover in `Caches/Covers/<SHA-256 of the address>`,
+  fetched on first display with the kit's ephemeral `URLSessionHTTPClient`, and drawn through `ArtLoader`'s cache. A
+  miss, a refused host or an image that won't decode is silent: the row shows the map symbol, and a failed address
+  isn't asked for again until the app restarts. `CoverImage` draws it, in `ScenarioView`'s header (up to 160 pt tall)
+  and in `ScenarioRows` (28 pt).
 
 ## Testing on devices
 - `scripts/run-ipad-uitests.sh` runs the UI tests on an iPad, or with `DEVICE_KIND=iPhone` on an iPhone

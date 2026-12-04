@@ -1,0 +1,93 @@
+import OrganizedPlay
+import SwiftUI
+import TurnkeeperKit
+
+/// The published adventures whose code or title matches a Society scenario's name, from Warhorn's catalog, as rows
+/// under the name field (R12). Only typing searches: the name the field opened with isn't sent. Typing cancels a
+/// search that is out of date. Shows nothing outside Society play.
+struct ScenarioSuggestions: View {
+    let text: String
+    let campaign: Campaign?
+    /// The title of the adventure already picked: a field that shows it doesn't search again.
+    var pickedTitle = ""
+    let pick: (PublishedAdventure) -> Void
+    @Environment(AppModel.self) private var model
+    @State private var answer = Answer()
+    /// The text the field opened with.
+    @State private var openingText: String?
+
+    /// Warhorn's answer, with the text it answers.
+    private struct Answer {
+        var text = ""
+        var results = AdventureSearchResults.none
+        var failure = ""
+    }
+
+    var body: some View {
+        Group {
+            ForEach(shown, id: \.self) { adventure in
+                Button { pick(adventure) } label: { SuggestionRow(adventure: adventure) }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("scenarioSuggestion")
+            }
+            if let note {
+                Text(note).font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        .task(id: text) { await lookUp() }
+    }
+
+    private var isPicked: Bool { !pickedTitle.isEmpty && text == pickedTitle }
+
+    private var shown: [PublishedAdventure] {
+        isPicked ? [] : Array(answer.results.adventures.prefix(ScenarioSearch.shownMatches))
+    }
+
+    private var note: String? {
+        if isPicked || answer.text != text { return nil }
+        if !answer.failure.isEmpty { return answer.failure }
+        let isCut = !answer.results.isComplete || answer.results.adventures.count > ScenarioSearch.shownMatches
+        return isCut ? ScenarioSearch.moreText : nil
+    }
+
+    /// Waits for a pause in the typing, then asks Warhorn. A newer text cancels this search.
+    private func lookUp() async {
+        let asked = text
+        if openingText == nil { openingText = asked }
+        guard let society = campaign?.societyCampaign, !isPicked, asked != openingText else {
+            answer = Answer(text: asked)
+            return
+        }
+        do {
+            try await Task.sleep(for: ScenarioSearch.pause)
+            let results = try await model.adventureSearch.adventures(matching: asked, in: [society])
+            try Task.checkCancellation()
+            answer = Answer(text: asked, results: results)
+        } catch {
+            if Task.isCancelled { return }
+            answer = Answer(text: asked, failure: ScenarioSearch.failureText(for: error))
+        }
+    }
+}
+
+/// One match: its cover, title and levels.
+private struct SuggestionRow: View {
+    let adventure: PublishedAdventure
+
+    var body: some View {
+        HStack(spacing: 10) {
+            CoverImage(url: adventure.coverArt, height: 40)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(adventure.title)
+                Text(details).font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .contentShape(Rectangle())
+    }
+
+    private var details: String {
+        let levels = adventure.levelRange.map { "Levels \(Scenario.levelText($0))" }
+        return [adventure.campaign.shortName, levels].compactMap(\.self).joined(separator: " · ")
+    }
+}

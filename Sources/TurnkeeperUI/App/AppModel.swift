@@ -7,6 +7,7 @@ import Foundation
 import Observation
 import TablesideSync
 import TablesideShared
+import OrganizedPlay
 
 /// What the planner's detail column shows.
 enum PlannerSelection: Hashable {
@@ -91,6 +92,12 @@ final class AppModel {
     /// Whether the library is syncing, for the menus.
     var cloudSyncStatus = SyncStatus.withoutSync(containerIdentifier: LibrarySync.bundleContainer)
 
+    /// Warhorn's catalog of published adventures, for Society scenarios' names (R12). One for the app's life: each
+    /// opens its own session. The demo's finds nothing, so it never reaches Warhorn.
+    @ObservationIgnored var adventureSearch: any AdventureSearching = NoAdventureSearch()
+    /// The scenarios' covers on this device.
+    @ObservationIgnored let covers = CoverCache.standard()
+
     /// The painted skins' art.
     @ObservationIgnored lazy var skinArt = SkinArt(folder: bestiary.skinArtFolder)
 
@@ -127,6 +134,7 @@ final class AppModel {
             let model = AppModel(library: library, bestiary: bestiary ?? BestiaryStore(), file: file,
                                  artStore: artStore, creatureArt: opening.art, sharedCreatures: opening.creatures)
             model.errorMessage = opening.failure
+            model.adventureSearch = WarhornCatalog()
             model.startFollowingSharedLibrary()
             model.startCloudSync()
             Task { await model.refreshCreatureArt(addingNew: true) }

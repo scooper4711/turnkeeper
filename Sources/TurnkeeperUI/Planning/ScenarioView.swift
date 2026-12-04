@@ -10,7 +10,14 @@ struct ScenarioView: View {
     var body: some View {
         Form {
             Section {
+                if let cover = current.coverURL { CoverImage(url: cover, height: 160).frame(maxWidth: .infinity) }
                 TextField("Name", text: binding(\.name)).titleEntry()
+                ScenarioSuggestions(text: current.name, campaign: model.campaign(scenario.campaignID),
+                                    pickedTitle: current.isLookedUp ? current.name : "") { adventure in
+                    update { $0.apply(adventure) }
+                }
+                .id(scenario.id)
+                if current.isLookedUp { codeRow }
                 TextField("Levels", text: binding(\.levelRange), prompt: Text("1–4"))
                 if isSociety { variantsRow }
                 TextField("Notes", text: binding(\.notes), axis: .vertical).lineLimit(3...8)
@@ -35,6 +42,20 @@ struct ScenarioView: View {
 
     private var isSociety: Bool { model.isSociety(scenario.campaignID) }
 
+    private var current: Scenario { model.scenario(scenario.id) ?? scenario }
+
+    /// The code paizo.com knows the scenario by, from the Warhorn lookup, with Clear to forget it and the cover.
+    private var codeRow: some View {
+        LabeledContent("Code") {
+            HStack {
+                Text(current.code.isEmpty ? "None" : current.code)
+                Button("Clear") { update { $0.clearLookup() } }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("Clear the code and cover")
+            }
+        }
+    }
+
     private var variantsRow: some View {
         HStack {
             TextField("Variants, comma separated", text: labelsBinding)
@@ -48,13 +69,13 @@ struct ScenarioView: View {
     }
 
     private func update(_ change: (inout Scenario) -> Void) {
-        var edited = model.scenario(scenario.id) ?? scenario
+        var edited = current
         change(&edited)
         model.library.save(edited)
     }
 
     private func binding(_ path: WritableKeyPath<Scenario, String>) -> Binding<String> {
-        Binding(get: { (model.scenario(scenario.id) ?? scenario)[keyPath: path] },
+        Binding(get: { current[keyPath: path] },
                 set: { value in update { $0[keyPath: path] = value } })
     }
 

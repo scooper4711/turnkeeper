@@ -91,3 +91,62 @@ struct ScenarioLookupTests {
         #expect(StoredFormat.current == 4)
     }
 }
+
+@Suite("Scenario search and covers")
+struct ScenarioSearchTests {
+    private struct StubHTTP: HTTPClient {
+        let status: Int
+        let counter = Counter()
+        func send(_ request: URLRequest) async throws -> HTTPResponse {
+            await counter.add()
+            return HTTPResponse(data: Data("cover".utf8), statusCode: status)
+        }
+    }
+
+    private actor Counter {
+        var count = 0
+        func add() { count += 1 }
+    }
+
+    private let cover = URL(string: "https://paizo.com/image/cover.jpg")!
+
+    private func folder() -> URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    }
+
+    @Test("A failed search says why in one line")
+    func failureText() {
+        #expect(ScenarioSearch.failureText(for: URLError(.notConnectedToInternet)).hasPrefix("Offline"))
+        let refused = CatalogError(operation: "Searching", reason: "Warhorn answered with HTTP 500")
+        #expect(ScenarioSearch.failureText(for: refused) == "Warhorn answered with HTTP 500. The name stays as typed.")
+        #expect(ScenarioSearch.failureText(for: CancellationError()).hasPrefix("Warhorn couldn't"))
+    }
+
+    @Test("The demo's catalog finds nothing")
+    func noSearch() async {
+        #expect(await NoAdventureSearch().adventures(matching: "6-04", in: [.pathfinder2]) == .none)
+    }
+
+    @Test("A cover is downloaded once and then read from this device")
+    func cachesCover() async throws {
+        let http = StubHTTP(status: 200)
+        let cache = CoverCache(folder: folder(), http: http)
+        #expect(await cache.data(for: cover) == Data("cover".utf8))
+        #expect(await cache.data(for: cover) == Data("cover".utf8))
+        #expect(await http.counter.count == 1)
+        let again = CoverCache(folder: cache.fileURL(for: cover).deletingLastPathComponent(), http: http)
+        #expect(await again.file(for: cover) == cache.fileURL(for: cover))
+        #expect(await http.counter.count == 1)
+    }
+
+    @Test("A cover that fails, or from a server outside the list, is nil and isn't asked for again")
+    func missingCover() async throws {
+        let http = StubHTTP(status: 404)
+        let cache = CoverCache(folder: folder(), http: http)
+        #expect(await cache.data(for: cover) == nil)
+        #expect(await cache.file(for: cover) == nil)
+        #expect(await http.counter.count == 1)
+        #expect(await cache.data(for: URL(string: "https://example.com/c.jpg")!) == nil)
+        #expect(await http.counter.count == 1)
+    }
+}
