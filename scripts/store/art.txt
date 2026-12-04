@@ -1,0 +1,11 @@
+# The App Store screenshots' Community Use art: <name in the demo>|<file in community-use-artwork/paizo-blog>
+# White backgrounds are flooded out from the edges, so the figure stands on the card as a pawn would; a picture that
+# is already transparent is used as it is.
+Goblin Warrior|35455_PZO1114_Goblin.jpg
+Goblin War Chanter|20483_PZO12007_BigGoblinBoss_1200x1500.png
+Aeon Guard Trooper|20150_PZO7105_AA_AeonGuard.jpg
+Aeon Guard Commander|s2_0443_AeonGuardCommander_1200x1500.png
+Blunderbuss|0218_PZO160805_Blunderbuss.png
+Vali Cairne|0060__20PZO160705_ValiCairne.png
+Csilla Freed|0064_Csilla_Freed.png
+J. Dacilane|0068_121020_J-Dacilane.jpg
