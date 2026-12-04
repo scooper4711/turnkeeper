@@ -92,6 +92,12 @@ extension AppModel {
     }
 
     /// The party used for budgets: the campaign's first party, if any.
+    /// Whether a scenario's session can be reported to Paizo: a Society event with an Event ID (R13.1).
+    func canReport(_ scenario: Scenario) -> Bool {
+        guard let campaign = campaign(scenario.campaignID) else { return false }
+        return campaign.isSociety && !campaign.eventID.isEmpty
+    }
+
     func defaultParty(for campaignID: UUID?) -> Party? {
         campaignID.flatMap { library.parties(in: $0).first }
     }

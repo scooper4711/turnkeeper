@@ -22,7 +22,7 @@ struct MemberSocietyNumber: View {
 }
 
 /// A text field that takes digits only, up to a length. The prompt is also its name for VoiceOver.
-private struct DigitsField: View {
+struct DigitsField: View {
     let prompt: String
     let limit: Int
     @Binding var value: String

@@ -68,6 +68,7 @@ struct RootView: View {
             if case let .success(url) = result { model.importLibraryFile(url) }
         }
         .sheet(item: $model.exportSelection) { ExportSheet(selection: $0) }
+        .sheet(item: $model.reportTarget) { ReportSessionSheet(target: $0) }
     }
 
     private static var demoCardBackKey: String? {
