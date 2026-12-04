@@ -1,0 +1,84 @@
+import Bestiary
+import Foundation
+import OrganizedPlay
+import Testing
+@testable import PaizoReporting
+@testable import TurnkeeperKit
+
+@MainActor
+@Suite("A report sheet's run")
+struct ReportRunTests {
+    private var draft: ReportDraft {
+        var campaign = Campaign(name: "Otari Game Day", game: .pathfinder)
+        campaign.eventID = "7654321"
+        campaign.defaultGMID = "123456"
+        let scenario = Scenario(campaignID: campaign.id, name: "#6-04: An Enkindled Carnival")
+        let members = ["Valeros", "Kyra", "Merisiel"].enumerated().map { index, name in
+            var member = PartyMember(name: name)
+            member.societyID = "20000\(index)"
+            member.characterNumber = "200\(index + 1)"
+            return member
+        }
+        let party = Party(campaignID: campaign.id, name: "Friday table", level: 3, members: members)
+        return ReportDraft(campaign: campaign, scenario: scenario, party: party)
+    }
+
+    private func run(on page: any ReportPage) -> ReportRun {
+        ReportRun(page: page, credentials: InMemoryCredentialStore(), patience: .none)
+    }
+
+    @Test("A report that goes through leaves its record, with every character known")
+    func reported() async throws {
+        let run = run(on: ScriptedPage.cooperative())
+        #expect(run.phase == .editing && run.record == nil && !run.isWorking && run.webPage == nil)
+        await run.submit(draft)
+        #expect(run.phase == .reported)
+        let record = try #require(run.record)
+        #expect(record.players.map(\.name) == ["Valeros", "Kyra", "Merisiel"])
+        #expect(record.players.allSatisfy { $0.isKnownToPaizo } && record.gmSocietyID == "123456")
+    }
+
+    @Test("Unknown characters are named, and sending anyway records them as unknown")
+    func unknown() async throws {
+        let page = ScriptedPage.cooperative()
+        page.answers["fillPlayer"] = [ScriptedPage.row(name: "Valeros"), ScriptedPage.row(name: ""),
+                                      ScriptedPage.row(name: "Merisiel")]
+        let run = run(on: page)
+        await run.sendAnyway()
+        #expect(run.phase == .editing, "nothing waits yet")
+        await run.submit(draft)
+        #expect(run.phase == .unknownCharacters(["Kyra"]) && run.record == nil)
+        await run.sendAnyway()
+        #expect(run.phase == .reported)
+        #expect(try #require(run.record).players.map(\.isKnownToPaizo) == [true, false, true])
+    }
+
+    @Test("A missing password and a stop are shown, and the GM can go back to the sheet")
+    func stops() async {
+        let signedOut = ScriptedPage.cooperative()
+        signedOut.answers["page"] = [ScriptedPage.signInForm]
+        let asking = run(on: signedOut)
+        await asking.submit(draft)
+        #expect(asking.phase == .needsSignIn(message: ""))
+        asking.edit()
+        #expect(asking.phase == .editing)
+        let refused = ScriptedPage.cooperative()
+        refused.answers["findEvent"] = [#"{"found":false,"href":""}"#]
+        let stopped = run(on: refused)
+        await stopped.submit(draft)
+        guard case .stopped(let messages) = stopped.phase else {
+            Issue.record("expected a stop, got \(stopped.phase)")
+            return
+        }
+        #expect(messages.first == "This Paizo account can't report event 7654321.")
+        #expect(stopped.record == nil)
+    }
+
+    @Test("The demo's page takes a report without leaving the device, and a web page can be shown")
+    func demo() async throws {
+        let run = run(on: DemoReportPage())
+        await run.submit(draft)
+        #expect(run.phase == .reported && run.record != nil)
+        #expect(ReportRun(page: WebReportPage(), credentials: InMemoryCredentialStore()).webPage != nil)
+    }
+}
