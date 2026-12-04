@@ -387,6 +387,12 @@ Ported from the pf2e system, with tests.
   `SharingUITests` follow the app's own table on one device; `scripts/sharing-check.sh` runs an iPad sharing
   and an iPhone following in two simulators and saves pictures of both, through a turn and through a change
   made while the iPhone had another app in front.
+- **Store screenshots.** `--demo scenario` puts every kind of encounter in one scenario (`DemoSubsystems.addAll`),
+  and `--store-art <folder>` (`DemoStoreArt`) gives the demo's creatures and four influence guests
+  (`DemoSubsystems+Store`) pictures named after them, and makes the parties Table Buddy pregens with their
+  portraits. The art is Community Use art only (`scripts/store/art.txt`), prepared by `scripts/store/prepare-art.sh`
+  and never committed. `StoreScreenshots` takes ten shots a device for `scripts/store-screenshots.sh`;
+  `scripts/store-screenshots-mac.sh` takes the Mac's ten, its player screen being the Players window.
 
 ## Victory Point subsystems (R10)
 - **Stored model** (`TurnkeeperKit/Subsystems`). `Encounter.subsystemKind` says which subsystem an encounter is (nil

@@ -5,7 +5,8 @@ import Foundation
 /// A sample campaign for trying the app and for screenshots, used with the `--demo` launch argument:
 /// `--demo planner` opens the planner, `--demo setup` a fight in setup, `--demo board` a fight in round 1,
 /// `--demo starfinder` a Starfinder fight in round 1, and `--demo victory-points` a Victory Points encounter in
-/// round 1. `--demo-art` gives the Pathfinder demo's creatures drawn stand-in art.
+/// round 1, and `--demo scenario` the scenario with a fight and every subsystem. `--demo-art` gives the Pathfinder
+/// demo's creatures drawn stand-in art; `--store-art` gives the App Store's pictures their Community Use art.
 enum DemoLibrary {
     @MainActor
     static func model(mode: String, bestiary: BestiaryStore) -> AppModel {
@@ -19,25 +20,39 @@ enum DemoLibrary {
             return starfinder(model: model, bestiary: bestiary, mode: mode)
         }
         let campaign = model.addCampaign(Campaign(name: "Demo: PFS Season 7", game: .pathfinder))
-        // Valeros is linked to a character sheet; the others are quick PCs.
-        let party = Party(campaignID: campaign.id, name: "Friday table", level: 3,
-                          members: [DemoCharacters.valeros(bestiary: bestiary)]
-                              + ["Ezren", "Kyra", "Merisiel"].map(PartyMember.init))
+        let party = pathfinderParty(campaignID: campaign.id, bestiary: bestiary, model: model)
         model.library.save(party)
         model.addScenario(to: campaign.id, name: "#7-99: The Goblin Docks", labels: ["10–12 CP", "16–18 CP"])
         guard let scenario = model.library.scenarios(in: campaign.id).first else { return model }
         let encounter = encounter(in: scenario, bestiary: bestiary)
         model.library.save(encounter)
         if DemoArt.isWanted { DemoArt.add(to: model) }
+        if DemoStoreArt.isWanted { DemoStoreArt.addCreatureArt(to: model) }
         if DemoSubsystems.open(mode, in: scenario, party: party, model: model) { return model }
         switch mode {
         case "planner":
             model.selection = .encounter(encounter.id)
+        case "scenario":
+            DemoSubsystems.addAll(to: scenario, model: model)
+            model.selection = .scenario(scenario.id)
         default:
             model.startCombat(encounter: encounter, variantLabel: "16–18 CP", party: party)
             if mode == "board" { beginFight(in: model) }
         }
         return model
+    }
+
+    /// Valeros, linked to a character sheet, and three quick PCs; the store's pictures use iconic pregens.
+    @MainActor
+    private static func pathfinderParty(campaignID: UUID, bestiary: BestiaryStore, model: AppModel) -> Party {
+        let party = Party(campaignID: campaignID, name: "Friday table", level: 3)
+        guard !DemoStoreArt.isWanted else {
+            return DemoStoreArt.party(party, pregens: ["valeros", "kyra", "ezren", "merisiel"], model: model)
+        }
+        var quick = party
+        quick.members = [DemoCharacters.valeros(bestiary: bestiary)]
+            + ["Ezren", "Kyra", "Merisiel"].map(PartyMember.init)
+        return quick
     }
 
     @MainActor
@@ -50,8 +65,12 @@ enum DemoLibrary {
     @MainActor
     private static func starfinder(model: AppModel, bestiary: BestiaryStore, mode: String) -> AppModel {
         let campaign = model.addCampaign(Campaign(name: "Demo: SFS Season 1", game: .starfinder))
-        let party = Party(campaignID: campaign.id, name: "Crew", level: 7,
+        var party = Party(campaignID: campaign.id, name: "Crew", level: 7,
                           members: ["Navasi", "Obozaya", "Keskodai", "Iseph"].map(PartyMember.init))
+        if DemoStoreArt.isWanted {
+            party = DemoStoreArt.party(Party(campaignID: campaign.id, name: "Crew", level: 7),
+                                       pregens: ["navasi", "obozaya", "iseph", "dae"], model: model)
+        }
         model.library.save(party)
         model.addScenario(to: campaign.id, name: "#1-99: Aeon Ambush", labels: VariantScheme.easierBaseHarder.labels)
         guard let scenario = model.library.scenarios(in: campaign.id).first else { return model }
@@ -63,6 +82,7 @@ enum DemoLibrary {
                       EncounterSlot(creatureKey: key("Akata", bestiary))]
         encounter.setVariant(base)
         model.library.save(encounter)
+        if DemoStoreArt.isWanted { DemoStoreArt.addCreatureArt(to: model) }
         if mode == DemoSubsystems.starfinderChaseMode {
             DemoSubsystems.openChase(in: scenario, party: party, model: model)
             return model
