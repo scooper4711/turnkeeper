@@ -87,13 +87,4 @@ final class InitiativeUITests: XCTestCase {
         guard row.waitForExistence(timeout: 3) else { return nil }
         return Double(row.label.prefix { $0.isNumber || $0 == "." })
     }
-
-    private func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) -> Bool {
-        let deadline = Date().addingTimeInterval(timeout)
-        while Date() < deadline {
-            if condition() { return true }
-            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
-        }
-        return condition()
-    }
 }

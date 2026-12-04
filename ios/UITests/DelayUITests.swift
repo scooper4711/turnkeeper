@@ -145,13 +145,4 @@ final class DelayUITests: XCTestCase {
         attachment.lifetime = .keepAlways
         add(attachment)
     }
-
-    private func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) -> Bool {
-        let deadline = Date().addingTimeInterval(timeout)
-        while Date() < deadline {
-            if condition() { return true }
-            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
-        }
-        return condition()
-    }
 }

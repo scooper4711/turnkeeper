@@ -103,13 +103,4 @@ final class NotesUITests: XCTestCase {
         }
         return "header \(header.frame) hittable \(header.isHittable); text views \(views)"
     }
-
-    private func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) -> Bool {
-        let deadline = Date().addingTimeInterval(timeout)
-        while Date() < deadline {
-            if condition() { return true }
-            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
-        }
-        return condition()
-    }
 }
