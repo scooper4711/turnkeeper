@@ -23,7 +23,8 @@ let package = Package(
             .product(name: "TablesideSync", package: "tabletop-kit")
         ]),
         .target(name: "TurnkeeperUI", dependencies: [
-            "TurnkeeperKit", "CharacterImport", .product(name: "ArtExtraction", package: "tabletop-kit"),
+            "TurnkeeperKit", "CharacterImport", "PaizoReporting",
+            .product(name: "ArtExtraction", package: "tabletop-kit"),
             .product(name: "BattleCards", package: "tabletop-kit"),
             .product(name: "ArtPieces", package: "tabletop-kit"),
             .product(name: "PaintedSkins", package: "tabletop-kit"),
@@ -36,6 +37,9 @@ let package = Package(
             // The apps bundle Resources/Rules themselves: scripts/build-app.sh and the Xcode project.
         ], exclude: ["Resources"]),
         .target(name: "CharacterImport", dependencies: ["TurnkeeperKit"]),
+        .target(name: "PaizoReporting", dependencies: [
+            "TurnkeeperKit", .product(name: "OrganizedPlay", package: "tabletop-kit")
+        ]),
         .executableTarget(name: "Turnkeeper", dependencies: ["TurnkeeperUI"]),
         .executableTarget(name: "BestiaryImport", dependencies: [
             .product(name: "CreatureImport", package: "tabletop-kit")
@@ -47,6 +51,11 @@ let package = Package(
                            .product(name: "OrganizedPlay", package: "tabletop-kit"),
                            .product(name: "SharedLibraries", package: "tabletop-kit"),
                            .product(name: "TablesideSync", package: "tabletop-kit")]
+        ),
+        .testTarget(
+            name: "PaizoReportingTests",
+            dependencies: ["PaizoReporting", "TurnkeeperKit", .product(name: "OrganizedPlay", package: "tabletop-kit")],
+            resources: [.copy("Fixtures")]
         ),
         .testTarget(
             name: "CharacterImportTests",
