@@ -585,13 +585,13 @@ Ported from the pf2e system, with tests.
 - **Format.** `StoredFormat` 5 (`reporting`): asked of a `SessionReport` and of a campaign with a `defaultGMID`, which
   an older build would save without it.
 - **Draft.** `ReportDraft` (TurnkeeperKit, pure) is what the sheet edits: built by
-  `ReportDraft(campaign:scenario:party:)` from the members who aren't away, with the event's default GM ID. `problems`
-  lists what Submit still needs (R13.6). `submission` is the `ReportSubmission` the form is filled from: the session
-  type ("4" Pathfinder, "5" Starfinder), the scenario's needle (its code and a colon, or its whole name), the date as
-  MM/DD/YYYY, the GM, the flags and each player with the reputation to send
-  (`ReportDraft.reputation(table:slowTrack:)`; none for a death or for Starfinder). `report(unknownPlayers:)` makes
-  the record. The date and the record's day are always Gregorian, in the device's time zone: paizo.com takes no other
-  calendar.
+  `ReportDraft(campaign:scenario:party:)` from the members who aren't away and aren't Table Buddies
+  (`PartyMember.isTableBuddy`), with the event's default GM ID. `problems` lists what Submit still needs (R13.6).
+  `submission` is the `ReportSubmission` the form is filled from: the session type ("4" Pathfinder, "5" Starfinder),
+  the scenario's needle (its code and a colon, or its whole name), the date as MM/DD/YYYY, the GM, the flags and each
+  player with the reputation to send (`ReportDraft.reputation(table:slowTrack:)`; none for a death or for Starfinder).
+  `report(unknownPlayers:)` makes the record. The date and the record's day are always Gregorian, in the device's time
+  zone: paizo.com takes no other calendar.
 - **Engine.** A target of its own, `PaizoReporting` (like `CharacterImport`), so it has tests: TurnkeeperUI has none.
   `PaizoReporter` is the state machine; it talks to the site through `ReportPage` (load an address, run one function
   of the script, wait for a page to load), which `WebReportPage` implements on a `WKWebView` and tests on a fake. The

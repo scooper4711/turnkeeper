@@ -18,6 +18,23 @@ struct ReportDraftTests {
         #expect(draft.scenarioCode == "#6-04" && draft.canSubmit)
     }
 
+    @Test("A Table Buddy isn't reported, and its missing numbers don't hold the report up")
+    func tableBuddies() {
+        var fixture = ReportFixture()
+        var buddy = PartyMember(name: "Harsk")
+        buddy.link = CharacterLink(source: .pregen, characterID: "harsk", game: .pathfinder)
+        fixture.party.members.append(buddy)
+        #expect(fixture.party.presentMembers.count == 4, "the buddy is at the table")
+        let draft = fixture.draft
+        #expect(draft.players.map(\.name) == ["Valeros", "Kyra", "Merisiel"])
+        #expect(draft.canSubmit && draft.problems.isEmpty)
+        #expect(draft.submission(timeZone: timeZone).players.count == 3)
+        #expect(draft.report(timeZone: timeZone).players.map(\.name) == ["Valeros", "Kyra", "Merisiel"])
+        // A table of nothing but Table Buddies has no one to report.
+        fixture.party.members = [buddy]
+        #expect(fixture.draft.problems.contains("No player at this table is present."))
+    }
+
     @Test("Slow track halves the reputation, rounding up")
     func reputation() {
         let halved = ReportDraft.reputationChoices.map { ReportDraft.reputation(table: $0, slowTrack: true) }
