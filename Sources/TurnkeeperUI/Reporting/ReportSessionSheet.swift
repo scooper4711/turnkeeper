@@ -26,7 +26,7 @@ struct ReportSessionSheet: View {
         NavigationStack {
             Group {
                 if let draft = Binding($draft) {
-                    ReportForm(draft: draft, parties: parties, lastReport: lastReport)
+                    ReportForm(draft: draft, parties: parties, lastReport: lastReport, signedOut: startRun)
                 } else {
                     ContentUnavailableView("Nothing to report", systemImage: "paperplane",
                                            description: Text("The scenario's event has no table."))
@@ -34,7 +34,9 @@ struct ReportSessionSheet: View {
             }
             .navigationTitle("Report to Paizo")
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }.disabled(run?.isWorking == true)
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Submit", action: submitOrAsk)
                         .disabled(draft?.canSubmit != true || run?.isWorking == true)
@@ -43,6 +45,8 @@ struct ReportSessionSheet: View {
             }
         }
         .sheetFrame(minWidth: 480, minHeight: 600)
+        // A report under way isn't left by a swipe or Escape: it would go on unseen, and might save.
+        .interactiveDismissDisabled(run?.isWorking == true)
         .onAppear(perform: start)
         .overlay {
             if case .working(let doing) = run?.phase, run?.needsAttention == false { ReportProgress(doing: doing) }
@@ -84,6 +88,11 @@ struct ReportSessionSheet: View {
             draft.prefill(from: last)
         }
         self.draft = draft
+        startRun()
+    }
+
+    /// A run on a page of its own. Signing out starts a new one, so the old page's paizo.com sign-in goes with it.
+    private func startRun() {
         run = ReportRun(page: model.makeReportPage(), credentials: model.paizoCredentials)
     }
 
@@ -108,7 +117,10 @@ struct ReportSessionSheet: View {
     }
 
     private func finishIfReported() {
-        guard let run, run.phase == .reported, let record = run.record else { return }
+        guard let run else { return }
+        // The report went on, but the GM should know the Keychain didn't keep, or forget, the account.
+        if let problem = run.keychainProblem { model.errorMessage = "The Paizo account: \(problem)" }
+        guard run.phase == .reported, let record = run.record else { return }
         model.library.save(record)
         dismiss()
     }

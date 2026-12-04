@@ -6,6 +6,8 @@ struct ReportForm: View {
     @Binding var draft: ReportDraft
     let parties: [Party]
     let lastReport: SessionReport?
+    /// Told when the GM signs out, so the sheet's page, which may be signed in to paizo.com, is replaced.
+    let signedOut: () -> Void
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -57,7 +59,7 @@ struct ReportForm: View {
                     }
                 }
             }
-            PaizoAccountSection()
+            PaizoAccountSection(signedOut: signedOut)
         }
         .formStyle(.grouped)
     }
@@ -106,8 +108,10 @@ private struct ReportPlayerRow: View {
 
 /// The Paizo account the reports are sent with, kept in the Keychain, and Sign Out to forget it.
 private struct PaizoAccountSection: View {
+    let signedOut: () -> Void
     @Environment(AppModel.self) private var model
     @State private var email = ""
+    @State private var problem = ""
 
     var body: some View {
         Section {
@@ -116,16 +120,32 @@ private struct PaizoAccountSection: View {
                     .foregroundStyle(.secondary)
             } else {
                 LabeledContent("Signed in as", value: email)
-                Button("Sign Out", role: .destructive) {
-                    try? model.paizoCredentials.delete()
-                    email = ""
-                }
+                Button("Sign Out", role: .destructive, action: signOut)
+            }
+            if !problem.isEmpty {
+                Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
             }
         } header: {
             Text("Paizo account")
         } footer: {
             Text("Turnkeeper signs in to paizo.com for each report and fills in its reporting form for you.")
         }
-        .onAppear { email = model.paizoCredentials.load()?.email ?? "" }
+        .onAppear(perform: read)
+    }
+
+    private func read() {
+        email = model.paizoCredentials.load()?.email ?? ""
+    }
+
+    /// Forgets the account. If the Keychain won't, the account stays shown: it is still kept.
+    private func signOut() {
+        do {
+            try model.paizoCredentials.delete()
+            problem = ""
+            signedOut()
+        } catch {
+            problem = "The password is still kept: \(error.localizedDescription)"
+        }
+        read()
     }
 }

@@ -49,14 +49,20 @@ struct ReportAttentionSheet: View {
                 }
             }
             .navigationTitle("Unknown Characters")
-        case .stopped(let messages):
+        case .stopped(let messages, let mayBeSaved):
             Form {
-                Section("The report wasn't sent") {
+                Section(mayBeSaved ? "The report may have been sent" : "The report wasn't sent") {
                     ForEach(messages, id: \.self) { Text($0) }
                 }
-                Section { openBrowser }
+                Section {
+                    openBrowser
+                    if mayBeSaved {
+                        Button("Mark as Reported", action: markReported)
+                            .help("After checking on paizo.com that the session was saved")
+                    }
+                }
             }
-            .navigationTitle("Report Stopped")
+            .navigationTitle(mayBeSaved ? "Check paizo.com" : "Report Stopped")
         case .working(let doing):
             ReportProgress(doing: doing).navigationTitle("Report to Paizo")
         case .editing, .reported:
