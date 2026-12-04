@@ -55,7 +55,12 @@ for test in ${ONLY:-}; do set -- "$@" -only-testing:"TurnkeeperUITests/$test"; d
 
 STATUS=0
 xcodebuild test "$@" > "$LOG" 2>&1 || STATUS=$?
-grep -E " error: |Test Case .*(passed|failed)|\*\* TEST" "$LOG" || tail -n 20 "$LOG"
+# Each test's result, and each failure's whole message: an assertion's message can run over many lines, such as an
+# element tree, which a line-by-line filter would cut after the first.
+SUMMARY=$(awk '/^Test Case |\*\* TEST/ { inError = 0; print; next }
+               / error: / { inError = 1 }
+               inError { print }' "$LOG" | head -n 3000)
+if [ -n "$SUMMARY" ]; then echo "$SUMMARY"; else tail -n 20 "$LOG"; fi
 if [ "$STATUS" -ne 0 ]; then
     echo "Why the run failed, as xcodebuild tells it:"
     sed -n '/^Failing tests:/,/^\*\* TEST/p; /^Testing failed:/,/^\*\* TEST/p' "$LOG" | head -n 60
