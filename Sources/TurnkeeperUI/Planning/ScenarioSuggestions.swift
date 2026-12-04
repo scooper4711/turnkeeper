@@ -15,6 +15,8 @@ struct ScenarioSuggestions: View {
     @State private var answer = Answer()
     /// The text the field opened with.
     @State private var openingText: String?
+    /// The title of the match last picked here, for an adventure that brings no code or cover to mark it picked.
+    @State private var pickedHere = ""
 
     /// Warhorn's answer, with the text it answers.
     private struct Answer {
@@ -26,7 +28,12 @@ struct ScenarioSuggestions: View {
     var body: some View {
         Group {
             ForEach(shown, id: \.self) { adventure in
-                Button { pick(adventure) } label: { SuggestionRow(adventure: adventure) }
+                Button {
+                    pickedHere = adventure.title
+                    pick(adventure)
+                } label: {
+                    SuggestionRow(adventure: adventure)
+                }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("scenarioSuggestion")
             }
@@ -37,7 +44,7 @@ struct ScenarioSuggestions: View {
         .task(id: text) { await lookUp() }
     }
 
-    private var isPicked: Bool { !pickedTitle.isEmpty && text == pickedTitle }
+    private var isPicked: Bool { [pickedTitle, pickedHere].contains { !$0.isEmpty && $0 == text } }
 
     private var shown: [PublishedAdventure] {
         isPicked ? [] : Array(answer.results.adventures.prefix(ScenarioSearch.shownMatches))

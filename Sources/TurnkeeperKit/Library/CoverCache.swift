@@ -4,11 +4,12 @@ import OrganizedPlay
 
 /// Scenario covers on this device. Only a cover's address syncs: each device downloads it once, on first display,
 /// into a folder of its own, named by a hash of the address. A cover is decoration, so one that can't be had is
-/// nil, with no message, and isn't asked for again until the app restarts.
+/// nil, with no message. One the server refused isn't asked for again until the app restarts; one that couldn't be
+/// reached (offline) is asked for again on its next display.
 public actor CoverCache {
     private let folder: URL
     private let http: any HTTPClient
-    private var loading: [URL: Task<Data?, Never>] = [:]
+    private var loading: [URL: Task<Download, Never>] = [:]
     private var failed: Set<URL> = []
 
     public init(folder: URL, http: any HTTPClient = URLSessionHTTPClient()) {
@@ -28,13 +29,27 @@ public actor CoverCache {
         guard CoverHost.isAllowed(url), !failed.contains(url) else { return nil }
         let file = fileURL(for: url)
         if let saved = try? Data(contentsOf: file) { return saved }
-        if let running = loading[url] { return await running.value }
+        if let running = loading[url] { return await running.value.data }
         let download = Task { await self.download(url, to: file) }
         loading[url] = download
-        let data = await download.value
+        let result = await download.value
         loading[url] = nil
-        if data == nil { failed.insert(url) }
-        return data
+        if case .refused = result { failed.insert(url) }
+        return result.data
+    }
+
+    /// How a download went.
+    enum Download {
+        case saved(Data)
+        /// The server answered, but not with a cover.
+        case refused
+        /// No answer, as when offline.
+        case unreachable
+
+        var data: Data? {
+            if case .saved(let data) = self { return data }
+            return nil
+        }
     }
 
     /// The file the cover is kept in, once it is on this device; nil as for `data(for:)`.
@@ -50,11 +65,11 @@ public actor CoverCache {
         return folder.appendingPathComponent(digest.map { String(format: "%02x", $0) }.joined())
     }
 
-    private func download(_ url: URL, to file: URL) async -> Data? {
-        guard let response = try? await http.send(URLRequest(url: url)),
-              (200..<300).contains(response.statusCode), !response.data.isEmpty else { return nil }
+    private func download(_ url: URL, to file: URL) async -> Download {
+        guard let response = try? await http.send(URLRequest(url: url)) else { return .unreachable }
+        guard (200..<300).contains(response.statusCode), !response.data.isEmpty else { return .refused }
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try? response.data.write(to: file, options: .atomic)
-        return response.data
+        return .saved(response.data)
     }
 }

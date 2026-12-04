@@ -17,11 +17,12 @@ struct CoverImage: View {
                     .resizable()
                     .scaledToFit()
                     .clipShape(RoundedRectangle(cornerRadius: 3))
+                    .frame(height: height)
             } else {
-                Image(systemName: "map").foregroundStyle(.secondary)
+                // Drawn as a Label's symbol always was, so a row without a cover looks as it did.
+                Image(systemName: "map")
             }
         }
-        .frame(height: height)
         .accessibilityHidden(true)
         .task(id: url) { image = await load() }
     }

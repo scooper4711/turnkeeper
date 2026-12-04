@@ -563,8 +563,9 @@ Ported from the pf2e system, with tests.
   which a 2.4.0 build would save without them; every other scenario stays at 2.
 - **Covers.** `CoverCache` (TurnkeeperKit, an actor) keeps each cover in `Caches/Covers/<SHA-256 of the address>`,
   fetched on first display with the kit's ephemeral `URLSessionHTTPClient`, and drawn through `ArtLoader`'s cache. A
-  miss, a refused host or an image that won't decode is silent: the row shows the map symbol, and a failed address
-  isn't asked for again until the app restarts. `CoverImage` draws it, in `ScenarioView`'s header (up to 160 pt tall)
+  miss, a refused host or an image that won't decode is silent: the row shows the map symbol, drawn as before. An address
+  the server refused isn't asked for again until the app restarts; one that couldn't be reached is tried again on its
+  next display. `CoverImage` draws it, in `ScenarioView`'s header (up to 160 pt tall)
   and in `ScenarioRows` (28 pt).
 
 ## Testing on devices

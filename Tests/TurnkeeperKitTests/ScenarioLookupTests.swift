@@ -133,9 +133,11 @@ struct ScenarioLookupTests {
 struct ScenarioSearchTests {
     private struct StubHTTP: HTTPClient {
         let status: Int
+        var isOffline = false
         let counter = Counter()
         func send(_ request: URLRequest) async throws -> HTTPResponse {
             await counter.add()
+            if isOffline { throw URLError(.notConnectedToInternet) }
             return HTTPResponse(data: Data("cover".utf8), statusCode: status)
         }
     }
@@ -185,5 +187,14 @@ struct ScenarioSearchTests {
         #expect(await http.counter.count == 1)
         #expect(await cache.data(for: URL(string: "https://example.com/c.jpg")!) == nil)
         #expect(await http.counter.count == 1)
+    }
+
+    @Test("A cover that couldn't be reached is asked for again on its next display")
+    func offlineCover() async {
+        let http = StubHTTP(status: 200, isOffline: true)
+        let cache = CoverCache(folder: folder(), http: http)
+        #expect(await cache.data(for: cover) == nil)
+        #expect(await cache.data(for: cover) == nil)
+        #expect(await http.counter.count == 2)
     }
 }

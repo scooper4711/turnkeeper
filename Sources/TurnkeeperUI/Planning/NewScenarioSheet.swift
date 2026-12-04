@@ -3,7 +3,8 @@ import TurnkeeperKit
 import SwiftUI
 
 /// Asks for a scenario's name and, in Society play, its difficulty scheme. A Society scenario's name is looked up
-/// on Warhorn as it is typed (R12).
+/// on Warhorn as it is typed (R12). A name typed over after picking a match drops the match, so its code can't
+/// come with a different name.
 struct NewScenarioSheet: View {
     let campaign: Campaign
     @Environment(AppModel.self) private var model
@@ -51,7 +52,7 @@ struct NewScenarioSheet: View {
         let parsed = labels.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         let fallbackName = "New \(campaign.scenarioTitle.lowercased())"
         model.addScenario(to: campaign.id, name: name.isEmpty ? fallbackName : name, labels: parsed,
-                          adventure: picked)
+                          adventure: picked?.title == name ? picked : nil)
         dismiss()
     }
 }
