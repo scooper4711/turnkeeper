@@ -572,6 +572,65 @@ Ported from the pf2e system, with tests.
   on its next display. `CoverImage` draws it, in `ScenarioView`'s header (up to 160 pt tall) and in `ScenarioRows` (28
   pt).
 
+## Reporting to Paizo (R13)
+- **Record.** `SessionReport` (`LibraryRecord`): `scenarioID`, `partyID`, `day` ("2026-12-04", a calendar day with no
+  time zone), `gmSocietyID`, `gmCharacterNumber`, `tableReputation`, `flags` (A to D), `players` (`ReportedPlayer`:
+  the member's ID, name, Society ID, character number, slow track, replay, died, and whether paizo.com knew the
+  character), the scenario's name as sent, and `reportedAt`. `Library.reports` holds them;
+  `Library.lastReport(scenarioID:partyID:)` is the newest live one. They merge whole (no conflict copies), retire with
+  a deleted scenario, and `ExportSelection` leaves them out. CloudKit type `TurnkeeperSessionReport`, to deploy to
+  Production before a release.
+- **Event.** `Campaign.defaultGMID`, decoded with `decodeIfPresent` and encoded only when it isn't empty, so a
+  campaign without one is written byte for byte as before and its sync digest doesn't change.
+- **Format.** `StoredFormat` 5 (`reporting`): asked of a `SessionReport` and of a campaign with a `defaultGMID`, which
+  an older build would save without it.
+- **Draft.** `ReportDraft` (TurnkeeperKit, pure) is what the sheet edits: built by
+  `ReportDraft(campaign:scenario:party:)` from the members who aren't away, with the event's default GM ID. `problems`
+  lists what Submit still needs (R13.6). `submission` is the `ReportSubmission` the form is filled from: the session
+  type ("4" Pathfinder, "5" Starfinder), the scenario's needle (its code and a colon, or its whole name), the date as
+  MM/DD/YYYY, the GM, the flags and each player with the reputation to send
+  (`ReportDraft.reputation(table:slowTrack:)`; none for a death or for Starfinder). `report(knownCharacters:)` makes
+  the record.
+- **Engine.** A target of its own, `PaizoReporting` (like `CharacterImport`), so it has tests: TurnkeeperUI has none.
+  `PaizoReporter` is the state machine; it talks to the site through `ReportPage` (load an address, run one function
+  of the script, wait for a page to load), which `WebReportPage` implements on a `WKWebView` and tests on a fake. The
+  JavaScript is one Swift string, `PaizoScript`, not a bundled file: the Mac app is assembled by
+  `scripts/build-app.sh`, and a string needs no resource bundle on either platform. Each step is one
+  `callAsyncJavaScript` that returns JSON; Swift keeps the state and JavaScript only reads and writes the page.
+  Values, the password among them, go in as arguments, never spliced into the script.
+- **The steps.** (1) Load the Coordinator page; if it shows the sign-in form (`input[name=zzz]`), fill it in, press
+  Sign In and load it again: a form still there means the password was refused (the page's own message is shown), and
+  a CAPTCHA marker means something unexpected. (2) Find the `tr` whose "# 8,538,127", commas removed, is the Event ID,
+  and follow its `reportEvent` link. (3) Wait for `form[name=editObject]`, set the session type, and let the page post
+  back. (4) Choose the one scenario option that contains the needle, and post back; none or several is a
+  `scenarioNotListed` stop. (5) Fill in the date, flags and GM, then the players one row at a time, firing `change` on
+  each ID and waiting until `jQuery.active` is 0: filling them all at once made paizo.com open an alert. More than six
+  players press Add Extra Character first, a postback each. (6) Read each filled row: an empty name means paizo.com
+  doesn't know the character (R13.10). (7) Press Save This Session and read the page that comes back: the small-print
+  row under each row the report filled, and anything styled as an error. Empty rows always read "Missing character
+  number.", so only filled rows count.
+- **Outcomes.** `ReportOutcome`: `.reported`, `.needsCredentials(message)`, `.unknownCharacters([names])` (the one
+  warning with Submit Anyway, a case of `ReportWarning`), `.stopped(ReportStop)` for the rest (`notAuthorized`,
+  `scenarioNotListed`, `siteMessages`, `unexpectedPage`, `network`), each with the text to show. The page stays loaded
+  after a stop, so Open Browser shows that same web view.
+- **Alerts.** `WebReportPage` is the web view's `WKUIDelegate`: a JavaScript alert is recorded and dismissed, a
+  confirm is refused, so the page never waits on a dialog no one can see. A recorded alert while filling stops the
+  report with its text.
+- **Credentials.** The kit's `CredentialStore`: `KeychainCredentialStore` in the app, `InMemoryCredentialStore` in
+  tests and the demo. The web view uses a `WKWebsiteDataStore` of its own for paizo.com, so Sign Out can clear it. The
+  Mac mini has no login Keychain (see the CI rule): no test touches the real one.
+- **UI.** `ReportSessionSheet` (the draft's form), `PaizoSignInSheet` (email and password,
+  `.textContentType(.username)` and `.password`), a progress overlay named by `ReportStep`, `ReportStopSheet` (the
+  messages, Open Browser, Cancel, and Submit Anyway for unknown characters) and `PaizoWebSheet` (the web view, in a
+  `UIViewRepresentable` or `NSViewRepresentable`). The sheet's footer shows the Paizo account's email with Sign Out.
+  `ScenarioView` and the scenario row's menu open the sheet; `CampaignSheet` has the Default GM Org Play ID.
+- **Tests.** `ReportDraft`, the record's coding, merging and format, and the campaign's unchanged bytes in
+  TurnkeeperKitTests. `PaizoReporter`'s steps against a fake `ReportPage`. `PaizoScript` against saved pages in a real
+  `WKWebView` (`Tests/PaizoReportingTests/Fixtures`: the sign-in page, the Coordinator page, and the form blank, with
+  its type chosen and with its scenario chosen, each with names, numbers and session IDs replaced), with navigation
+  and the network refused, and a time limit on every wait. Nothing in a test reaches paizo.com. What paizo.com shows
+  after a save isn't known yet: the first live report, Stephen's, settles it.
+
 ## Testing on devices
 - `scripts/run-ipad-uitests.sh` runs the UI tests on an iPad, or with `DEVICE_KIND=iPhone` on an iPhone
   (`make iphone-uitest`). `TestDevice.isPhone` and the `XCUIApplication` helpers in `ios/UITests/DeviceSupport.swift`
