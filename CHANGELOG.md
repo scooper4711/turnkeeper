@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Society scenarios: type a scenario's name or number to look it up on Warhorn, and pick it to fill in its title,
+  code, levels and cover. The cover shows on the scenario and in the list
 - Painted boards: carved stone and parchment for Pathfinder, a starship console for Starfinder. Style, in the board's
   menu, switches back to Flat
 - Victory Point encounters: track a subsystem's rounds, each player's turn and the party's points beside your fights
