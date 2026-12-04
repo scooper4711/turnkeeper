@@ -589,8 +589,9 @@ Ported from the pf2e system, with tests.
   lists what Submit still needs (R13.6). `submission` is the `ReportSubmission` the form is filled from: the session
   type ("4" Pathfinder, "5" Starfinder), the scenario's needle (its code and a colon, or its whole name), the date as
   MM/DD/YYYY, the GM, the flags and each player with the reputation to send
-  (`ReportDraft.reputation(table:slowTrack:)`; none for a death or for Starfinder). `report(knownCharacters:)` makes
-  the record.
+  (`ReportDraft.reputation(table:slowTrack:)`; none for a death or for Starfinder). `report(unknownPlayers:)` makes
+  the record. The date and the record's day are always Gregorian, in the device's time zone: paizo.com takes no other
+  calendar.
 - **Engine.** A target of its own, `PaizoReporting` (like `CharacterImport`), so it has tests: TurnkeeperUI has none.
   `PaizoReporter` is the state machine; it talks to the site through `ReportPage` (load an address, run one function
   of the script, wait for a page to load), which `WebReportPage` implements on a `WKWebView` and tests on a fake. The
@@ -599,10 +600,12 @@ Ported from the pf2e system, with tests.
   `callAsyncJavaScript` that returns JSON; Swift keeps the state and JavaScript only reads and writes the page.
   Values, the password among them, go in as arguments, never spliced into the script.
 - **The steps.** (1) Load the Coordinator page; if it shows the sign-in form (`input[name=zzz]`), fill it in, press
-  Sign In and load it again: a form still there means the password was refused (the page's own message is shown), and
-  a CAPTCHA marker means something unexpected. (2) Find the `tr` whose "# 8,538,127", commas removed, is the Event ID,
-  and follow its `reportEvent` link. (3) Wait for `form[name=editObject]`, set the session type, and let the page post
-  back. (4) Choose the one scenario option that contains the needle, and post back; none or several is a
+  Sign In and load it again. The email and password are filled in only on an https page whose host is paizo.com (or
+  ends in .paizo.com), checked on the page that is showing, after any redirect; a sign-in form anywhere else is
+  `unexpectedPage`. After that: a form still there means the password was refused (the page's own message is shown),
+  and a CAPTCHA marker means something unexpected. (2) Find the `tr` whose "# 8,538,127", commas removed, is the Event
+  ID, and follow its `reportEvent` link. (3) Wait for `form[name=editObject]`, set the session type, and let the page
+  post back. (4) Choose the one scenario option that contains the needle, and post back; none or several is a
   `scenarioNotListed` stop. (5) Fill in the date, flags and GM, then the players one row at a time, firing `change` on
   each ID and waiting until `jQuery.active` is 0: filling them all at once made paizo.com open an alert. More than six
   players press Add Extra Character first, a postback each. (6) Read each filled row: an empty name means paizo.com
@@ -623,7 +626,8 @@ Ported from the pf2e system, with tests.
   `.textContentType(.username)` and `.password`), a progress overlay named by `ReportStep`, `ReportStopSheet` (the
   messages, Open Browser, Cancel, and Submit Anyway for unknown characters) and `PaizoWebSheet` (the web view, in a
   `UIViewRepresentable` or `NSViewRepresentable`). The sheet's footer shows the Paizo account's email with Sign Out.
-  `ScenarioView` and the scenario row's menu open the sheet; `CampaignSheet` has the Default GM Org Play ID.
+  `ScenarioView` and the scenario row's menu open the sheet; `CampaignSheet` gains the Default GM Org Play ID with
+  them, not before: setting one raises the event to format 5.
 - **Tests.** `ReportDraft`, the record's coding, merging and format, and the campaign's unchanged bytes in
   TurnkeeperKitTests. `PaizoReporter`'s steps against a fake `ReportPage`. `PaizoScript` against saved pages in a real
   `WKWebView` (`Tests/PaizoReportingTests/Fixtures`: the sign-in page, the Coordinator page, and the form blank, with

@@ -28,11 +28,7 @@ struct ReportFixture {
 
     /// 4 December 2026, at noon in Stockholm.
     static let date = Date(timeIntervalSince1970: 1_796_382_000)
-    static var calendar: Calendar {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "Europe/Stockholm") ?? .gmt
-        return calendar
-    }
+    static let timeZone = TimeZone(identifier: "Europe/Stockholm") ?? .gmt
 }
 
 @Suite("Session reports: the record")
@@ -46,7 +42,7 @@ struct SessionReportTests {
         draft.flags["C"] = true
         draft.players[1].isSlowTrack = true
         return draft.report(unknownPlayers: [draft.players[2].id], at: ReportFixture.date,
-                            calendar: ReportFixture.calendar)
+                            timeZone: ReportFixture.timeZone)
     }
 
     @Test("The checkboxes keep their order, however they are checked")

@@ -74,25 +74,33 @@ public struct ReportDraft: Sendable, Hashable {
         slowTrack ? (table + 1) / 2 : table
     }
 
-    /// The date as paizo.com's form takes it, MM/DD/YYYY, in the calendar the GM picked it in.
-    public static func formDate(_ date: Date, calendar: Calendar = .current) -> String {
-        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+    /// The date as paizo.com's form takes it, MM/DD/YYYY.
+    public static func formDate(_ date: Date, timeZone: TimeZone = .current) -> String {
+        let parts = dayParts(of: date, timeZone: timeZone)
         return String(format: "%02d/%02d/%04d", parts.month ?? 1, parts.day ?? 1, parts.year ?? 1)
     }
 
     /// The date as the record keeps it, "2026-12-04".
-    public static func day(_ date: Date, calendar: Calendar = .current) -> String {
-        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+    public static func day(_ date: Date, timeZone: TimeZone = .current) -> String {
+        let parts = dayParts(of: date, timeZone: timeZone)
         return String(format: "%04d-%02d-%02d", parts.year ?? 1, parts.month ?? 1, parts.day ?? 1)
     }
 
+    /// The day a moment falls on where the GM is, always in the Gregorian calendar: paizo.com takes no other, and a
+    /// device set to the Buddhist or the Japanese calendar would otherwise send the year 2569 or 8.
+    private static func dayParts(of date: Date, timeZone: TimeZone) -> DateComponents {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return calendar.dateComponents([.year, .month, .day], from: date)
+    }
+
     /// What the form is filled from.
-    public func submission(calendar: Calendar = .current) -> ReportSubmission {
+    public func submission(timeZone: TimeZone = .current) -> ReportSubmission {
         ReportSubmission(
             eventID: SocietyNumber.digits(eventID, limit: .max),
             sessionType: game == .pathfinder ? "4" : "5",
             scenarioNeedle: scenarioCode.isEmpty ? scenarioName : scenarioCode + ":",
-            date: Self.formDate(date, calendar: calendar),
+            date: Self.formDate(date, timeZone: timeZone),
             gmNumber: gmSocietyID, gmCharacterNumber: gmCharacterNumber,
             gmReputation: reportsReputation ? String(tableReputation) : "",
             flags: ReportFlags.all.map { flags[$0] },
@@ -112,8 +120,8 @@ public struct ReportDraft: Sendable, Hashable {
     /// The record of the report, once paizo.com has taken it. `unknownPlayers` are the members paizo.com didn't
     /// know and the GM sent anyway.
     public func report(unknownPlayers: Set<UUID> = [], at time: Date = Date(),
-                       calendar: Calendar = .current) -> SessionReport {
-        var report = SessionReport(scenarioID: scenarioID, partyID: partyID, day: Self.day(date, calendar: calendar),
+                       timeZone: TimeZone = .current) -> SessionReport {
+        var report = SessionReport(scenarioID: scenarioID, partyID: partyID, day: Self.day(date, timeZone: timeZone),
                                    scenarioName: scenarioName, reportedAt: time)
         report.gmSocietyID = gmSocietyID
         report.gmCharacterNumber = gmCharacterNumber

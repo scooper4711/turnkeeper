@@ -605,7 +605,8 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 - R13.7 Turnkeeper signs in to paizo.com for each report, since a sign-in there lasts about ten minutes. The first
   time it asks for the Paizo email and password in its own sheet, which Passwords AutoFill can fill, and keeps them
   in the Keychain only when paizo.com accepts them. A password paizo.com no longer accepts is forgotten and asked
-  for again. Sign Out forgets it and clears paizo.com's cookies.
+  for again. Sign Out forgets it and clears paizo.com's cookies. The password is typed into paizo.com's own
+  sign-in page and nowhere else.
 - R13.8 Before filling anything in, it checks that the account may report the event: the Event ID must be among
   the events on My Organized Play's Coordinator page. If it isn't, it says so, and that an event marked completely
   reported can't be reported anymore.

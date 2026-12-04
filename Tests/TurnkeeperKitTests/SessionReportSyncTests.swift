@@ -10,7 +10,7 @@ struct SessionReportSyncTests {
     func syncs() throws {
         let (mac, ipad) = SyncDevice.pair()
         let fixture = ReportFixture()
-        let report = fixture.draft.report(at: ReportFixture.date, calendar: ReportFixture.calendar)
+        let report = fixture.draft.report(at: ReportFixture.date, timeZone: ReportFixture.timeZone)
         mac.host.library.save(report)
         let records = mac.upload()
         let sent = try #require(records.first { $0.recordID.recordName == "sessionReport-\(report.id.uuidString)" })

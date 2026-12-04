@@ -6,7 +6,7 @@ import Testing
 @Suite("Session reports: the draft")
 struct ReportDraftTests {
     private let fixture = ReportFixture()
-    private let calendar = ReportFixture.calendar
+    private let timeZone = ReportFixture.timeZone
 
     @Test("A draft starts from the players who aren't away and the event's default GM")
     func starts() {
@@ -27,10 +27,28 @@ struct ReportDraftTests {
 
     @Test("The date goes to the form as MM/DD/YYYY and into the record as a day")
     func dates() {
-        #expect(ReportDraft.formDate(ReportFixture.date, calendar: calendar) == "12/04/2026")
-        #expect(ReportDraft.day(ReportFixture.date, calendar: calendar) == "2026-12-04")
+        #expect(ReportDraft.formDate(ReportFixture.date, timeZone: timeZone) == "12/04/2026")
+        #expect(ReportDraft.day(ReportFixture.date, timeZone: timeZone) == "2026-12-04")
         let early = Date(timeIntervalSince1970: 1_767_222_000)
-        #expect(ReportDraft.formDate(early, calendar: calendar) == "01/01/2026")
+        #expect(ReportDraft.formDate(early, timeZone: timeZone) == "01/01/2026")
+    }
+
+    @Test("The year is the Gregorian one, whatever calendar the device uses, and the day is the GM's own")
+    func gregorianDates() throws {
+        // What a device's own calendar would say of the same moment, which must never reach the form.
+        for identifier in [Calendar.Identifier.buddhist, .japanese] {
+            var calendar = Calendar(identifier: identifier)
+            calendar.timeZone = timeZone
+            #expect(calendar.component(.year, from: ReportFixture.date) != 2026)
+        }
+        #expect(ReportDraft.formDate(ReportFixture.date, timeZone: timeZone) == "12/04/2026")
+        #expect(fixture.draft.submission(timeZone: timeZone).date == "12/04/2026")
+        #expect(fixture.draft.report(timeZone: timeZone).day == "2026-12-04")
+        // Late on 4 December in Stockholm is already the 5th in Tokyo.
+        let late = ReportFixture.date.addingTimeInterval(11 * 3600)
+        let tokyo = try #require(TimeZone(identifier: "Asia/Tokyo"))
+        #expect(ReportDraft.day(late, timeZone: timeZone) == "2026-12-04")
+        #expect(ReportDraft.day(late, timeZone: tokyo) == "2026-12-05")
     }
 
     @Test("Submit waits for the Event ID, the GM's ID and every player's numbers")
@@ -59,7 +77,7 @@ struct ReportDraftTests {
         draft.players[0].isSlowTrack = true
         draft.players[1].died = true
         draft.players[2].usesReplay = true
-        let sent = draft.submission(calendar: calendar)
+        let sent = draft.submission(timeZone: timeZone)
         #expect(sent.eventID == "8538127" && sent.sessionType == "4" && sent.scenarioNeedle == "#6-04:")
         #expect(sent.date == "12/04/2026")
         #expect(sent.gmNumber == "123456" && sent.gmCharacterNumber == "2001" && sent.gmReputation == "2")
@@ -77,10 +95,10 @@ struct ReportDraftTests {
         fixture.scenario.name = "Intro: Year of Boundless Wonder"
         let draft = fixture.draft
         #expect(!draft.reportsReputation)
-        let sent = draft.submission(calendar: calendar)
+        let sent = draft.submission(timeZone: timeZone)
         #expect(sent.sessionType == "5" && sent.scenarioNeedle == "Intro: Year of Boundless Wonder")
         #expect(sent.gmReputation.isEmpty && sent.players.allSatisfy { $0.reputation.isEmpty })
-        #expect(draft.report(calendar: calendar).tableReputation == 0)
+        #expect(draft.report(timeZone: timeZone).tableReputation == 0)
     }
 
     @Test("Choosing another table changes the players and keeps the rest")
@@ -104,7 +122,7 @@ struct ReportDraftTests {
         first.players[0].isSlowTrack = true
         first.players[1].usesReplay = true
         first.players[2].died = true
-        let last = first.report(calendar: calendar)
+        let last = first.report(timeZone: timeZone)
         var second = fixture.draft
         second.prefill(from: last)
         #expect(second.gmSocietyID == "123456", "the event's default GM wins")
