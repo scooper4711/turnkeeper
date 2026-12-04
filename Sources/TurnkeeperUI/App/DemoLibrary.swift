@@ -20,8 +20,8 @@ enum DemoLibrary {
         if ["starfinder", DemoSubsystems.starfinderChaseMode, DemoSubsystems.starfinderInfluenceMode].contains(mode) {
             return starfinder(model: model, bestiary: bestiary, mode: mode)
         }
-        let campaign = model.addCampaign(Campaign(name: "Demo: PFS Season 7", game: .pathfinder))
-        let party = pathfinderParty(campaignID: campaign.id, bestiary: bestiary, model: model)
+        let campaign = model.addCampaign(reportable(Campaign(name: "Demo: PFS Season 7", game: .pathfinder)))
+        let party = reportable(pathfinderParty(campaignID: campaign.id, bestiary: bestiary, model: model))
         model.library.save(party)
         model.addScenario(to: campaign.id, name: "#7-99: The Goblin Docks", labels: ["10–12 CP", "16–18 CP"])
         guard let scenario = model.library.scenarios(in: campaign.id).first else { return model }
@@ -44,6 +44,28 @@ enum DemoLibrary {
     }
 
     /// Valeros, linked to a character sheet, and three quick PCs; the store's pictures use iconic pregens.
+    /// `--demo-report` gives the demo's event an Event ID and its players made-up Org Play numbers, so a session
+    /// can be reported. The report runs on a stand-in for paizo.com and reaches nothing.
+    private static var isReportWanted: Bool { ProcessInfo.processInfo.arguments.contains("--demo-report") }
+
+    private static func reportable(_ campaign: Campaign) -> Campaign {
+        guard isReportWanted else { return campaign }
+        var event = campaign
+        event.eventID = "7654321"
+        event.defaultGMID = "123456"
+        return event
+    }
+
+    private static func reportable(_ party: Party) -> Party {
+        guard isReportWanted else { return party }
+        var table = party
+        for index in table.members.indices {
+            table.members[index].societyID = "20000\(index)"
+            table.members[index].characterNumber = "200\(index + 1)"
+        }
+        return table
+    }
+
     @MainActor
     private static func pathfinderParty(campaignID: UUID, bestiary: BestiaryStore, model: AppModel) -> Party {
         let party = Party(campaignID: campaignID, name: "Friday table", level: 3)
