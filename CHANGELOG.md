@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Report to Paizo: report a Society session from the scenario, on iPhone, iPad and Mac. Pick the table and the date,
+  check A to D, mark slow track, replays and deaths, and Turnkeeper signs in to paizo.com and fills in and saves its
+  reporting form. It warns about characters paizo.com doesn't know and shows anything paizo.com says, with the
+  filled-in page a tap away
+- Events have a Default GM Org Play ID, which a report starts from
 - Society scenarios: type a scenario's name or number to look it up on Warhorn, and pick it to fill in its title,
   levels and cover. The cover shows on the scenario and in the list
 - Painted boards: carved stone and parchment for Pathfinder, a starship console for Starfinder. Style, in the board's

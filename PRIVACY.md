@@ -10,6 +10,8 @@ scenario names you look up on Warhorn (see "Looking up Society scenarios").
 
 - **Your campaigns, parties, encounters and notes** are saved on your device, and in the files you export.
 - **Your settings** and the last campaign you had open are saved on your device.
+- **The sessions you report to Paizo** are saved with your campaigns, as sent. Your Paizo email and password, once
+  you report a session, are kept in your Keychain (see "Reporting sessions to Paizo").
 - **Voice initiative.** While the Voice Initiative screen is open, and only then, Turnkeeper listens through the
   microphone and turns what is said at the table into text with Apple's speech recognition, to pick out players'
   names and initiative totals. It runs on your device when it can; otherwise the audio goes to Apple's speech
@@ -34,6 +36,19 @@ developer of Turnkeeper also runs. Only the text you type is sent, with your int
 carries it: no name, party, character or other data from the app. Home campaigns, and scenarios you only open, send
 nothing. A scenario's cover is loaded from Paizo's or Warhorn's image servers, which see your internet address, and
 kept on your device; a cover anywhere else is left out.
+
+## Reporting sessions to Paizo
+
+When you choose Report to Paizo on a Society scenario and press Submit, Turnkeeper signs in to
+[paizo.com](https://paizo.com) for you and fills in and saves its session reporting form, as you would in a browser.
+It sends paizo.com your Paizo email and password, to sign in, and the report: the event, the scenario, the date, the
+GM's and each player's Organized Play number and character number, the reporting checkboxes, reputation, and whether
+a player replayed or their character died. Nothing is sent before you press Submit, and nothing goes anywhere but
+paizo.com, under Paizo's own privacy policy. The developer sees none of it.
+
+Your Paizo email and password are typed into paizo.com's own sign-in page and nowhere else. They are kept in your
+Keychain (and in iCloud Keychain, if you use it) only once paizo.com accepts them, and Sign Out in the report sheet
+forgets them. paizo.com's sign-in cookies are kept in memory while the report sheet is open and never saved.
 
 ## Syncing your devices
 

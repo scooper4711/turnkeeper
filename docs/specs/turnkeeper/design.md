@@ -610,30 +610,40 @@ Ported from the pf2e system, with tests.
   each ID and waiting until `jQuery.active` is 0: filling them all at once made paizo.com open an alert. More than six
   players press Add Extra Character first, a postback each. (6) Read each filled row: an empty name means paizo.com
   doesn't know the character (R13.10). (7) Press Save This Session and read the page that comes back: the small-print
-  row under each row the report filled, and anything styled as an error. Empty rows always read "Missing character
-  number.", so only filled rows count.
-- **Outcomes.** `ReportOutcome`: `.reported`, `.needsCredentials(message)`, `.unknownCharacters([names])` (the one
-  warning with Submit Anyway, a case of `ReportWarning`), `.stopped(ReportStop)` for the rest (`notAuthorized`,
-  `scenarioNotListed`, `siteMessages`, `unexpectedPage`, `network`), each with the text to show. The page stays loaded
-  after a stop, so Open Browser shows that same web view.
+  row under each row the report filled, and anything styled as an error that the page is showing (the form keeps a red
+  warning ready, hidden). Empty rows always read "Missing character number.", so only filled rows count. A saved
+  session's heading has its number ("Session # 8"); a heading that still says "New Session" isn't taken for a save.
+- **Outcomes.** `ReportOutcome`: `.reported(unknownPlayers:)`, `.needsCredentials(message:)`, `.unknownCharacters`
+  (the one warning a GM may send past, with `PaizoReporter.sendAnyway()`), and `.stopped(ReportStop)` for the rest
+  (`notAuthorized`, `scenarioNotListed`, `siteMessages`, `unexpectedPage`, `network`), each with the lines to show.
+  The page stays loaded after a stop, so Open Browser shows that same web view. `ReportRun` (`@Observable`, in the
+  engine so it has tests) is one sheet's run: its phase for the sheet to show, the names of the unknown characters,
+  and the `SessionReport` of a report paizo.com took.
 - **Alerts.** `WebReportPage` is the web view's `WKUIDelegate`: a JavaScript alert is recorded and dismissed, a
   confirm is refused, so the page never waits on a dialog no one can see. A recorded alert while filling stops the
   report with its text.
 - **Credentials.** The kit's `CredentialStore`: `KeychainCredentialStore` in the app, `InMemoryCredentialStore` in
-  tests and the demo. The web view uses a `WKWebsiteDataStore` of its own for paizo.com, so Sign Out can clear it. The
-  Mac mini has no login Keychain (see the CI rule): no test touches the real one.
-- **UI.** `ReportSessionSheet` (the draft's form), `PaizoSignInSheet` (email and password,
-  `.textContentType(.username)` and `.password`), a progress overlay named by `ReportStep`, `ReportStopSheet` (the
-  messages, Open Browser, Cancel, and Submit Anyway for unknown characters) and `PaizoWebSheet` (the web view, in a
-  `UIViewRepresentable` or `NSViewRepresentable`). The sheet's footer shows the Paizo account's email with Sign Out.
-  `ScenarioView` and the scenario row's menu open the sheet; `CampaignSheet` gains the Default GM Org Play ID with
-  them, not before: setting one raises the event to format 5.
+  tests and the demo. Each report sheet has a `WebReportPage` of its own with a non-persistent `WKWebsiteDataStore`,
+  so paizo.com's cookies never reach the disk and end with the sheet. The Mac mini has no login Keychain (see the CI
+  rule): no test touches the real one.
+- **UI.** `ReportSessionSheet` holds the draft and the run; `ReportForm` is its form, with the Paizo account's email
+  and Sign Out at the foot. While the run works, a progress overlay names the step. What needs the GM comes up in one
+  sheet over it, `ReportAttentionSheet`: the sign-in (email and password, `.textContentType(.username)` and
+  `.password`, so Passwords AutoFill offers the saved entry), the unknown characters with Submit Anyway, or a stop's
+  lines; Open Browser pushes `PaizoWebView` (the run's own `WKWebView` in a representable), with Mark as Reported for
+  a report finished by hand. `AppModel.reportTarget` opens the sheet from `ScenarioView`'s toolbar and the scenario
+  row's menu, both shown by `AppModel.canReport(_:)`; `ScenarioView` lists the tables reported
+  (`Library.reportedTables(of:)`). `CampaignSheet` gains the Default GM Org Play ID with them, not before: setting one
+  raises the event to format 5.
 - **Tests.** `ReportDraft`, the record's coding, merging and format, and the campaign's unchanged bytes in
-  TurnkeeperKitTests. `PaizoReporter`'s steps against a fake `ReportPage`. `PaizoScript` against saved pages in a real
-  `WKWebView` (`Tests/PaizoReportingTests/Fixtures`: the sign-in page, the Coordinator page, and the form blank, with
-  its type chosen and with its scenario chosen, each with names, numbers and session IDs replaced), with navigation
-  and the network refused, and a time limit on every wait. Nothing in a test reaches paizo.com. What paizo.com shows
-  after a save isn't known yet: the first live report, Stephen's, settles it.
+  TurnkeeperKitTests. In PaizoReportingTests: `PaizoReporter`'s every path and `ReportRun` against a scripted
+  `ReportPage`; `PaizoScript`'s every function against saved pages in a real `WKWebView` (`Fixtures`: the sign-in
+  page, the Coordinator page, and the form as it opens, with its type chosen, with its scenario chosen and saved, each
+  with names, numbers and session IDs replaced and a small script standing in for paizo.com's lookups); and a whole
+  report through the web view, with every page load answered from those pages and none from the network. Each web view
+  test has a time limit. `ReportSessionUITests` reports the demo scenario on `DemoReportPage` (`--demo-report`;
+  `careful` makes it ask to sign in and not know the first player), which reaches nothing. What paizo.com shows after
+  a save isn't known yet: the first live report, Stephen's, settles it.
 
 ## Testing on devices
 - `scripts/run-ipad-uitests.sh` runs the UI tests on an iPad, or with `DEVICE_KIND=iPhone` on an iPhone
