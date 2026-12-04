@@ -2,11 +2,13 @@ import OrganizedPlay
 import SwiftUI
 import TurnkeeperKit
 
-/// The published adventures whose code or title matches a Society scenario's name, from Warhorn's catalog, as rows
-/// under the name field (R12). Only typing searches: the name the field opened with isn't sent. Typing cancels a
-/// search that is out of date. Shows nothing outside Society play.
-struct ScenarioSuggestions: View {
-    let text: String
+/// A scenario's Name field, with the published adventures whose code or title matches it, from Warhorn's catalog, as
+/// rows under it (R12). Only typing searches: the name the field opened with isn't sent. Typing cancels a search that
+/// is out of date. Outside Society play it is the plain field. The search runs from the field itself: in a Form, an
+/// empty row never appears, so a task on the matches alone would never start.
+struct ScenarioNameField: View {
+    @Binding var text: String
+    var prompt: String?
     let campaign: Campaign?
     /// The title of the adventure already picked: a field that shows it doesn't search again.
     var pickedTitle = ""
@@ -27,6 +29,8 @@ struct ScenarioSuggestions: View {
 
     var body: some View {
         Group {
+            TextField("Name", text: $text, prompt: prompt.map { Text($0) }).titleEntry()
+                .task(id: text) { await lookUp() }
             ForEach(shown, id: \.self) { adventure in
                 Button {
                     pickedHere = adventure.title
@@ -41,7 +45,6 @@ struct ScenarioSuggestions: View {
                 Text(note).font(.footnote).foregroundStyle(.secondary)
             }
         }
-        .task(id: text) { await lookUp() }
     }
 
     private var isPicked: Bool { [pickedTitle, pickedHere].contains { !$0.isEmpty && $0 == text } }

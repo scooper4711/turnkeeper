@@ -17,8 +17,8 @@ struct NewScenarioSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Name", text: $name, prompt: Text(namePrompt)).titleEntry()
-                ScenarioSuggestions(text: name, campaign: campaign, pickedTitle: picked?.title ?? "") { adventure in
+                ScenarioNameField(text: $name, prompt: namePrompt, campaign: campaign,
+                                  pickedTitle: picked?.title ?? "") { adventure in
                     picked = adventure
                     name = adventure.title
                 }

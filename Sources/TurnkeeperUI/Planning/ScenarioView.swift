@@ -11,9 +11,8 @@ struct ScenarioView: View {
         Form {
             Section {
                 if let cover = current.coverURL { CoverImage(url: cover, height: 160).frame(maxWidth: .infinity) }
-                TextField("Name", text: binding(\.name)).titleEntry()
-                ScenarioSuggestions(text: current.name, campaign: model.campaign(scenario.campaignID),
-                                    pickedTitle: current.isLookedUp ? current.name : "") { adventure in
+                ScenarioNameField(text: binding(\.name), campaign: model.campaign(scenario.campaignID),
+                                  pickedTitle: current.isLookedUp ? current.name : "") { adventure in
                     update { $0.apply(adventure) }
                 }
                 .id(scenario.id)
