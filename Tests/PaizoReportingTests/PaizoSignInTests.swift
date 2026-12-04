@@ -46,7 +46,7 @@ struct PaizoSignInTests {
         let page = ScriptedPage.cooperative()
         page.answers["page"] = [ScriptedPage.signInForm]
         page.answers["signIn"] = [#"{"pressed":true}"#]
-        page.answers["signInMessage"] = [#"{"message":"That password is not right."}"#]
+        page.answers["signInMessage"] = [#"{"message":""}"#, #"{"message":"That password is not right."}"#]
         let (reporter, store) = reporter(page, keeping: account)
         #expect(await reporter.report(submission()) == .needsCredentials(message: "That password is not right."))
         #expect(store.load() == nil && reporter.keychainProblem == nil)
@@ -55,6 +55,23 @@ struct PaizoSignInTests {
         let again = await reporter.report(submission(), signingInWith: account)
         #expect(again == .needsCredentials(message: "paizo.com didn't accept the email and password."))
         #expect(store.load() == nil)
+    }
+
+    @Test("A notice the sign-in page shows before the attempt isn't taken for a refusal")
+    func standingNotice() async {
+        let page = ScriptedPage.cooperative()
+        page.answers["page"] = [ScriptedPage.signInForm]
+        page.answers["signIn"] = [#"{"pressed":true}"#]
+        page.answers["signInMessage"] = [#"{"message":"Scheduled maintenance tonight."}"#]
+        let (reporter, kept) = reporter(page, keeping: account)
+        let outcome = await reporter.report(submission())
+        #expect(stop(outcome)?.messages.first?.contains("didn't say why") == true)
+        #expect(kept.load() == account, "the notice was there before the password was typed")
+        // A different message afterward is paizo.com's answer.
+        page.answers["signInMessage"] = [#"{"message":"Scheduled maintenance tonight."}"#,
+                                         #"{"message":"That password is not right."}"#]
+        #expect(await reporter.report(submission()) == .needsCredentials(message: "That password is not right."))
+        #expect(kept.load() == nil)
     }
 
     @Test("A kept password isn't forgotten when paizo.com is slow, silent, or answers with a CAPTCHA")
@@ -73,7 +90,7 @@ struct PaizoSignInTests {
         // As the page opens, while paizo.com answers, and when it is loaded again.
         guarded.answers["page"] = [ScriptedPage.signInForm, ScriptedPage.signInForm, withCaptcha]
         guarded.answers["signIn"] = [#"{"pressed":true}"#]
-        guarded.answers["signInMessage"] = [#"{"message":"Prove you are human."}"#]
+        guarded.answers["signInMessage"] = [#"{"message":""}"#, #"{"message":"Prove you are human."}"#]
         let (second, alsoKept) = reporter(guarded, keeping: account)
         #expect(stop(await second.report(submission()))?.messages.first?.contains("CAPTCHA") == true)
         #expect(alsoKept.load() == account)
@@ -100,7 +117,7 @@ struct PaizoSignInTests {
         let refusing = ScriptedPage.cooperative()
         refusing.answers["page"] = [ScriptedPage.signInForm]
         refusing.answers["signIn"] = [#"{"pressed":true}"#]
-        refusing.answers["signInMessage"] = [#"{"message":"That password is not right."}"#]
+        refusing.answers["signInMessage"] = [#"{"message":""}"#, #"{"message":"That password is not right."}"#]
         let deleting = PaizoReporter(page: refusing, credentials: Locked(kept: account), patience: .none)
         #expect(await deleting.report(submission()) == .needsCredentials(message: "That password is not right."))
         #expect(deleting.keychainProblem?.contains("Removing") == true)

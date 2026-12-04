@@ -603,25 +603,26 @@ Ported from the pf2e system, with tests.
   Sign In and load it again. The email and password are filled in only on an https page whose host is paizo.com (or
   ends in .paizo.com), checked on the page that is showing, after any redirect; a sign-in form anywhere else is
   `unexpectedPage`. After that: a form still there means the sign-in wasn't taken. A kept password is forgotten only
-  when paizo.com said so in words, since the Keychain item syncs to the GM's other devices: a CAPTCHA in answer, or a
-  form still there with no message (a slow or troubled site), stops the report and keeps the account, and says to Sign
-  Out if the password has changed. A new password that isn't taken is asked for again. The script checks the page's
-  address itself, too, before it types. (2) Find the `tr` whose "# 8,538,127", commas removed, is the Event ID, and
-  follow its `reportEvent` link. (3) Wait for `form[name=editObject]`, set the session type, and let the page post
-  back. (4) Choose the one scenario option that contains the needle, and post back; none or several is a
-  `scenarioNotListed` stop. (5) Fill in the date, flags and GM, then the players one row at a time, failing closed: a
-  field or box the report has a value for and the form lacks, or a value the form didn't keep when read back, is named
-  and stops the report before anything is saved (a scenario that can be replayed has no Replay box, so a Replay
-  checked for it stops there too). Each row is filled firing `change` on each ID and waiting until `jQuery.active` is
-  0: filling them all at once made paizo.com open an alert. More than six players press Add Extra Character first, a
-  postback each. (6) Read each filled row: an empty name means paizo.com doesn't know the character (R13.10). (7)
-  Press Save This Session and read the page that comes back. From the press on the session may exist on paizo.com:
-  nothing is ever tried again (a sign-in that runs out is retried only before it), and whatever isn't a clean save, a
-  message, no session number, a sign-in page, a page that never loads, is a stop of its own, `afterSave`, which says
-  the session may have been saved and to check before reporting again. A clean save shows the small-print row under
-  each row the report filled, and anything styled as an error that the page is showing (the form keeps a red warning
-  ready, hidden). Empty rows always read "Missing character number.", so only filled rows count. A saved session's
-  heading has its number ("Session # 8"); a heading that still says "New Session" isn't taken for a save.
+  when paizo.com said so in words that weren't on the page before the attempt, since the Keychain item syncs to the
+  GM's other devices: a CAPTCHA in answer, or a form still there with no message (a slow or troubled site), stops the
+  report and keeps the account, and says to Sign Out if the password has changed. A new password that isn't taken is
+  asked for again. The script checks the page's address itself, too, before it types. (2) Find the `tr` whose "#
+  8,538,127", commas removed, is the Event ID, and follow its `reportEvent` link. (3) Wait for
+  `form[name=editObject]`, set the session type, and let the page post back. (4) Choose the one scenario option that
+  contains the needle, and post back; none or several is a `scenarioNotListed` stop. (5) Fill in the date, flags and
+  GM, then the players one row at a time, failing closed: a field or box the report has a value for and the form
+  lacks, or a value the form didn't keep when read back, is named and stops the report before anything is saved (a
+  scenario that can be replayed has no Replay box, so a Replay checked for it stops there too). Each row is filled
+  firing `change` on each ID and waiting until `jQuery.active` is 0: filling them all at once made paizo.com open an
+  alert. More than six players press Add Extra Character first, a postback each. (6) Read each filled row: an empty
+  name means paizo.com doesn't know the character (R13.10). (7) Press Save This Session and read the page that comes
+  back. From the press on the session may exist on paizo.com: nothing is ever tried again (a sign-in that runs out is
+  retried only before it), and whatever isn't a clean save, a message, no session number, a sign-in page, a page that
+  never loads, is a stop of its own, `afterSave`, which says the session may have been saved and to check before
+  reporting again. A clean save shows the small-print row under each row the report filled, and anything styled as an
+  error that the page is showing (the form keeps a red warning ready, hidden). Empty rows always read "Missing
+  character number.", so only filled rows count. A saved session's heading has its number ("Session # 8"); a heading
+  that still says "New Session" isn't taken for a save.
 - **Outcomes.** `ReportOutcome`: `.reported(unknownPlayers:)`, `.needsCredentials(message:)`, `.unknownCharacters`
   (the one warning a GM may send past, with `PaizoReporter.sendAnyway()`), and `.stopped(ReportStop)` for the rest
   (`notAuthorized`, `scenarioNotListed`, `siteMessages`, `unexpectedPage`, `network`, and `afterSave`, whose

@@ -17,12 +17,14 @@ extension PaizoReporter {
         guard let account = fresh ?? credentials.load(), account.isComplete else {
             throw Halt(outcome: .needsCredentials(message: ""))
         }
+        // Whatever the page says before the attempt isn't an answer to it.
+        let before: SignInMessage? = try? await page.call("signInMessage", NoInput())
         let input = SignInInput(email: account.email, password: account.password)
         let pressed: SignInPressed = try await page.call("signIn", input)
         guard pressed.pressed else {
             throw Halt(.unexpectedPage("paizo.com's sign-in page has changed. Open the page and sign in there."))
         }
-        let said = await signInAnswer()
+        let said = await signInAnswer(ignoring: before?.message ?? "")
         try await page.load(Self.coordinatorPage)
         state = try await page.call("page", NoInput())
         guard state.kind == .signIn else {
@@ -65,14 +67,15 @@ extension PaizoReporter {
         }
     }
 
-    /// Waits for paizo.com's answer to the sign-in: the form going away, or a message beside it. The page may be
-    /// loading while this asks, so a question that fails is asked again.
-    private func signInAnswer() async -> String {
+    /// Waits for paizo.com's answer to the sign-in: the form going away, or a message beside it that wasn't there
+    /// before. The page may be loading while this asks, so a question that fails is asked again.
+    private func signInAnswer(ignoring before: String) async -> String {
         for _ in 0..<patience.signInChecks {
             try? await Task.sleep(for: patience.interval)
             guard let state: PageState = try? await page.call("page", NoInput()) else { continue }
             guard state.kind == .signIn else { return "" }
-            if let said: SignInMessage = try? await page.call("signInMessage", NoInput()), !said.message.isEmpty {
+            if let said: SignInMessage = try? await page.call("signInMessage", NoInput()),
+               !said.message.isEmpty, said.message != before {
                 return said.message
             }
         }
