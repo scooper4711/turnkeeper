@@ -1,8 +1,8 @@
 import Foundation
 import TurnkeeperKit
 
-/// The demo's subsystem encounters: `--demo victory-points`, `--demo chase` and `--demo starfinder-chase` open one in
-/// round 1.
+/// The demo's subsystem encounters: `--demo victory-points`, `chase`, `influence`, `infiltration`, `research`,
+/// `starfinder-chase` and `starfinder-influence` open one in round 1.
 enum DemoSubsystems {
     static let victoryPointsMode = "victory-points"
     static let chaseMode = "chase"
@@ -26,6 +26,19 @@ enum DemoSubsystems {
         open(chase(in: scenario), in: scenario, party: party, model: model)
     }
 
+    /// Adds one encounter of each kind to a scenario, at both of its difficulties, without opening any.
+    @MainActor
+    static func addAll(to scenario: Scenario, model: AppModel) {
+        let encounters = [victoryPoints(in: scenario), chase(in: scenario), influence(in: scenario, model: model),
+                          infiltration(in: scenario), research(in: scenario)]
+        for var encounter in encounters {
+            for label in scenario.variantLabels where label != difficulty {
+                encounter.copyVariant(from: difficulty, to: label)
+            }
+            model.library.save(encounter)
+        }
+    }
+
     /// Opens the subsystem a demo mode names; false when the mode names none.
     @MainActor
     static func open(_ mode: String, in scenario: Scenario, party: Party, model: AppModel) -> Bool {
@@ -43,21 +56,37 @@ enum DemoSubsystems {
     /// Adds a dinner with two NPCs to win over and opens its board in round 1.
     @MainActor
     static func openInfluence(in scenario: Scenario, party: Party, model: AppModel) {
+        open(influence(in: scenario, model: model), in: scenario, party: party, model: model)
+    }
+
+    /// A dinner with NPCs to win over: two in the demo, four with the store's pictures.
+    @MainActor
+    private static func influence(in scenario: Scenario, model: AppModel) -> Encounter {
         var encounter = Encounter(scenarioID: scenario.id, name: "D: Dinner at the Guildhall")
         encounter.location = "The Guildhall"
         encounter.sortIndex = 3
         encounter.subsystemKind = .influence
         var variant = EncounterVariant(label: difficulty)
-        var plan = influencePlan()
-        plan.targets[0].pictureHandoutID = portrait(named: plan.targets[0].name, in: scenario, model: model)
+        var plan = DemoStoreArt.isWanted ? storeInfluencePlan() : influencePlan()
+        let pictured = DemoStoreArt.isWanted ? plan.targets.indices : plan.targets.indices.prefix(1)
+        for index in pictured {
+            plan.targets[index].pictureHandoutID = portrait(named: plan.targets[index].name, in: scenario,
+                                                            model: model)
+        }
         variant.subsystem = plan
         encounter.setVariant(variant)
-        open(encounter, in: scenario, party: party, model: model)
+        return encounter
     }
 
     /// Adds a heist with two objectives and opens its board in round 1.
     @MainActor
     static func openInfiltration(in scenario: Scenario, party: Party, model: AppModel) {
+        open(infiltration(in: scenario), in: scenario, party: party, model: model)
+    }
+
+    /// A heist with two objectives, a complication and an opportunity.
+    @MainActor
+    private static func infiltration(in scenario: Scenario) -> Encounter {
         var encounter = Encounter(scenarioID: scenario.id, name: "E: The Counting House")
         encounter.location = "The counting house"
         encounter.sortIndex = 4
@@ -65,59 +94,18 @@ enum DemoSubsystems {
         var variant = EncounterVariant(label: difficulty)
         variant.subsystem = infiltrationPlan()
         encounter.setVariant(variant)
-        open(encounter, in: scenario, party: party, model: model)
-    }
-
-    private static func infiltrationPlan() -> SubsystemPlan {
-        var plan = SubsystemPlan.starting(.infiltration)
-        plan.roundLength = "10 minutes"
-        plan.edgePointsFromPreparation = 2
-        let vault = Objective(name: "Into the vault", obstaclesNeeded: 2)
-        let out = Objective(name: "Out unseen", obstaclesNeeded: 1)
-        plan.objectives = [vault, out]
-        plan.targets = [
-            infiltrationObstacle("Locked Side Door", needs: (.individual, 1), in: vault,
-                                 checks: "DC 18 Thievery to pick the lock, DC 20 Athletics to force it"),
-            infiltrationObstacle("Clerks at Work", needs: (.group, 3), in: vault,
-                                 checks: "DC 17 Deception to pass as auditors, DC 19 Stealth"),
-            infiltrationObstacle("Rune-Locked Vault", needs: (.group, 4), in: vault,
-                                 checks: "DC 20 Arcana to unpick the runes"),
-            infiltrationObstacle("Roof Hatch", needs: (.individual, 2), in: out,
-                                 checks: "DC 16 Athletics to climb, DC 18 Acrobatics"),
-            infiltrationEvent("Do I Know You?", role: .complication,
-                              trigger: "The PCs reach 5 Awareness Points for the first time.",
-                              checks: "DC 18 Deception, Diplomacy, Performance or Stealth"),
-            infiltrationEvent("Talkative Porter", role: .opportunity, trigger: "Any time in the counting house.",
-                              checks: "DC 16 Diplomacy to learn the guard rotation")
-        ]
-        return plan
-    }
-
-    /// A complication or an opportunity, brought up by the GM when the story calls for it.
-    private static func infiltrationEvent(_ name: String, role: InfiltrationDetails.Role, trigger: String,
-                                          checks: String) -> SubsystemTarget {
-        var event = SubsystemPlan.newEvent(role)
-        event.name = name
-        event.infiltration?.trigger = trigger
-        event.checks = CheckOptionParser.options(from: checks)
-        return event
-    }
-
-    /// An obstacle of an objective: whether each player overcomes it or the party together, and its points.
-    private static func infiltrationObstacle(_ name: String, needs: (scope: InfiltrationDetails.Scope, points: Int),
-                                             in objective: Objective, checks: String) -> SubsystemTarget {
-        var target = SubsystemTarget(name: name, goal: needs.points)
-        target.checks = CheckOptionParser.options(from: checks)
-        var details = InfiltrationDetails()
-        details.scope = needs.scope
-        details.objectiveID = objective.id
-        target.infiltration = details
-        return target
+        return encounter
     }
 
     /// Adds a research into the docks' old charts, kept from session to session, and opens its board.
     @MainActor
     static func openResearch(in scenario: Scenario, party: Party, model: AppModel) {
+        open(research(in: scenario), in: scenario, party: party, model: model)
+    }
+
+    /// Research into the docks' old charts, kept from session to session.
+    @MainActor
+    private static func research(in scenario: Scenario) -> Encounter {
         var encounter = Encounter(scenarioID: scenario.id, name: "F: The Harbor Archive")
         encounter.location = "The harbor archive"
         encounter.sortIndex = 5
@@ -136,13 +124,14 @@ enum DemoSubsystems {
         plan.targets = [charts, ledgers]
         variant.subsystem = plan
         encounter.setVariant(variant)
-        open(encounter, in: scenario, party: party, model: model)
+        return encounter
     }
 
     /// A handout with a drawn figure, as a card's picture; nil without an art store.
     @MainActor
     private static func portrait(named name: String, in scenario: Scenario, model: AppModel) -> UUID? {
-        guard let store = model.artStore, let image = DemoArt.figure(hue: 0.62), let data = ImageFile.png(image),
+        guard let store = model.artStore,
+              let data = DemoStoreArt.image(named: name) ?? DemoArt.figure(hue: 0.62).flatMap(ImageFile.png),
               let stored = try? store.store(data) else { return nil }
         var handout = Handout(scenarioID: scenario.id, name: name)
         handout.fileName = stored.fileName
@@ -230,8 +219,8 @@ enum DemoSubsystems {
     }
 
     // swiftlint:disable:next function_parameter_count - a demo NPC reads best as its stat block, one argument a line
-    private static func npc(_ name: String, text: String, statistics: String, discovery: String, influence: String,
-                            thresholds: [(Int, String)], facts: [(Fact.Kind, String)]) -> SubsystemTarget {
+    static func npc(_ name: String, text: String, statistics: String, discovery: String, influence: String,
+                    thresholds: [(Int, String)], facts: [(Fact.Kind, String)]) -> SubsystemTarget {
         var target = SubsystemTarget(name: name)
         target.level = 4
         target.text = text
