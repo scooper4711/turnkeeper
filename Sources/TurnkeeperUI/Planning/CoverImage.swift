@@ -6,6 +6,9 @@ import TurnkeeperKit
 struct CoverImage: View {
     let url: URL?
     let height: CGFloat
+    /// Whether the map symbol takes the cover's height, so the view doesn't grow when the cover arrives. Off in the
+    /// planner's rows, whose symbol stays as a Label always drew it.
+    var holdsHeight = true
     @Environment(AppModel.self) private var model
     @Environment(\.displayScale) private var displayScale
     @State private var image: CGImage?
@@ -19,8 +22,8 @@ struct CoverImage: View {
                     .clipShape(RoundedRectangle(cornerRadius: 3))
                     .frame(height: height)
             } else {
-                // Drawn as a Label's symbol always was, so a row without a cover looks as it did.
                 Image(systemName: "map")
+                    .frame(height: holdsHeight ? height : nil)
             }
         }
         .accessibilityHidden(true)

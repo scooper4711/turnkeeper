@@ -108,7 +108,7 @@ private struct ScenarioRows: View {
             Label {
                 Text(scenario.name)
             } icon: {
-                CoverImage(url: scenario.coverURL, height: 28)
+                CoverImage(url: scenario.coverURL, height: 28, holdsHeight: false)
             }
             .font(.headline)
             Spacer()
