@@ -32,7 +32,7 @@ struct ReportRunTests {
         let run = run(on: ScriptedPage.cooperative())
         #expect(run.phase == .editing && run.record == nil && !run.isWorking && run.webPage == nil)
         await run.submit(draft)
-        #expect(run.phase == .reported)
+        #expect(run.phase == .reported && !run.needsAttention, "nothing came up over the sheet")
         let record = try #require(run.record)
         #expect(record.players.map(\.name) == ["Valeros", "Kyra", "Merisiel"])
         #expect(record.players.allSatisfy { $0.isKnownToPaizo } && record.gmSocietyID == "123456")
@@ -74,16 +74,24 @@ struct ReportRunTests {
         #expect(stopped.record == nil)
     }
 
-    @Test("A careful demo page asks to sign in and doesn't know the first player")
+    @Test("A demo page can ask to sign in and not know the first player, and the sheet stays up throughout")
     func carefulDemo() async throws {
-        let run = ReportRun(page: DemoReportPage(isCareful: true), credentials: InMemoryCredentialStore(),
-                            patience: .none)
+        let page = DemoReportPage(asksToSignIn: true, knowsEveryone: false)
+        let run = ReportRun(page: page, credentials: InMemoryCredentialStore(), patience: .none)
+        var shown: [Bool] = []
+        run.onPhase = { _ in shown.append(run.needsAttention) }
         await run.submit(draft)
         #expect(run.phase == .needsSignIn(message: ""))
+        // Work started from the sheet itself keeps the sheet up: every phase from the sign-in on.
+        #expect(shown.last == true && shown.first == false)
+        shown = []
         await run.submit(draft, signingInWith: Credentials(email: "gm@example.com", password: "any"))
         #expect(run.phase == .unknownCharacters(["Valeros"]))
         await run.sendAnyway()
-        #expect(run.phase == .reported)
+        #expect(run.phase == .reported && run.needsAttention)
+        #expect(!shown.isEmpty && shown.allSatisfy { $0 })
+        run.edit()
+        #expect(run.phase == .reported, "a report that was taken isn't edited again")
         #expect(try #require(run.record).players.map(\.isKnownToPaizo) == [false, true, true])
     }
 

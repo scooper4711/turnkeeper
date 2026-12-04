@@ -44,7 +44,9 @@ struct ReportSessionSheet: View {
         }
         .sheetFrame(minWidth: 480, minHeight: 600)
         .onAppear(perform: start)
-        .overlay { if case .working(let doing) = run?.phase { ReportProgress(doing: doing) } }
+        .overlay {
+            if case .working(let doing) = run?.phase, run?.needsAttention == false { ReportProgress(doing: doing) }
+        }
         .sheet(isPresented: needsAttention) {
             if let run {
                 ReportAttentionSheet(run: run, signIn: { account in send(signingInWith: account) },
@@ -66,16 +68,12 @@ struct ReportSessionSheet: View {
         draft.flatMap { model.library.lastReport(scenarioID: $0.scenarioID, partyID: $0.partyID) }
     }
 
-    /// Whether the run waits on the GM: a sign-in, a warning or a stop.
+    /// Whether the sheet over this one is up; closing it by hand goes back to the form.
     private var needsAttention: Binding<Bool> {
-        Binding(get: {
-            switch run?.phase {
-            case .needsSignIn, .unknownCharacters, .stopped: true
-            default: false
-            }
-        }, set: { isShown in
-            if !isShown { run?.edit() }
-        })
+        Binding(get: { run?.needsAttention ?? false },
+                set: { isShown in
+                    if !isShown { run?.edit() }
+                })
     }
 
     private func start() {
@@ -124,7 +122,7 @@ struct ReportSessionSheet: View {
 }
 
 /// What the report is doing, over the sheet while it runs.
-private struct ReportProgress: View {
+struct ReportProgress: View {
     let doing: String
 
     var body: some View {

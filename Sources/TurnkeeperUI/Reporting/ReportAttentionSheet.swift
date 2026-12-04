@@ -16,9 +16,16 @@ struct ReportAttentionSheet: View {
         NavigationStack {
             content
                 .formStyle(.grouped)
-                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") { dismiss() }.disabled(run.isWorking)
+                    }
+                }
         }
         .sheetFrame(minWidth: 440, minHeight: 360)
+        // Work started from here keeps the sheet up until it ends: closing and opening it again between two steps
+        // loses the second sheet on an iPad.
+        .interactiveDismissDisabled(run.isWorking)
     }
 
     @ViewBuilder
@@ -50,7 +57,9 @@ struct ReportAttentionSheet: View {
                 Section { openBrowser }
             }
             .navigationTitle("Report Stopped")
-        default:
+        case .working(let doing):
+            ReportProgress(doing: doing).navigationTitle("Report to Paizo")
+        case .editing, .reported:
             ProgressView()
         }
     }

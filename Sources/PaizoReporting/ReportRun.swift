@@ -23,12 +23,18 @@ public final class ReportRun {
         case reported
     }
 
-    public private(set) var phase = Phase.editing
+    public private(set) var phase = Phase.editing {
+        didSet { onPhase(phase) }
+    }
+    /// Told each phase as it begins. For tests.
+    @ObservationIgnored var onPhase: (Phase) -> Void = { _ in }
     /// The record of the report paizo.com took, to keep in the library.
     public private(set) var record: SessionReport?
     @ObservationIgnored private let page: any ReportPage
     @ObservationIgnored private let reporter: PaizoReporter
     @ObservationIgnored private var draft: ReportDraft?
+    /// Whether the work under way was started from the sheet that asked for the GM.
+    private var startedFromAttention = false
 
     public init(page: any ReportPage, credentials: any CredentialStore, patience: PaizoReporter.Patience = .standard) {
         self.page = page
@@ -44,10 +50,22 @@ public final class ReportRun {
         return false
     }
 
+    /// Whether the sheet over the report's own is up: for a sign-in, a warning or a stop, and for as long as work
+    /// started from it goes on, to its end. It doesn't close and open again between two steps, which an iPad's
+    /// sheets don't survive.
+    public var needsAttention: Bool {
+        switch phase {
+        case .needsSignIn, .unknownCharacters, .stopped: true
+        case .working, .reported: startedFromAttention
+        case .editing: false
+        }
+    }
+
     /// Sends the report. `fresh` is the account just typed in.
     public func submit(_ draft: ReportDraft, signingInWith fresh: Credentials? = nil) async {
         guard !isWorking else { return }
         self.draft = draft
+        startedFromAttention = needsAttention
         phase = .working(ReportStep.signingIn.title)
         take(await reporter.report(draft.submission(), signingInWith: fresh), of: draft)
     }
@@ -55,13 +73,16 @@ public final class ReportRun {
     /// Sends the report whose characters paizo.com didn't know.
     public func sendAnyway() async {
         guard case .unknownCharacters = phase, let draft else { return }
+        startedFromAttention = true
         phase = .working(ReportStep.saving.title)
         take(await reporter.sendAnyway(), of: draft)
     }
 
     /// Back to the sheet, after a stop or a warning the GM didn't send past.
     public func edit() {
-        if !isWorking { phase = .editing }
+        guard !isWorking, phase != .reported else { return }
+        startedFromAttention = false
+        phase = .editing
     }
 
     private func take(_ outcome: ReportOutcome, of draft: ReportDraft) {
@@ -83,18 +104,18 @@ public final class ReportRun {
     }
 }
 
-/// paizo.com for the demo and the UI tests: every step goes through at once and nothing leaves the device. A
-/// careful one first asks to sign in, taking any email and password, and doesn't know the first player's
-/// character, so the sheets for both can be seen.
+/// paizo.com for the demo and the UI tests: every step goes through at once and nothing leaves the device. It can
+/// be made to ask to sign in first, taking any email and password, and not to know the first player's character,
+/// so the sheets for both can be seen.
 @MainActor
 public final class DemoReportPage: ReportPage {
     public var url: URL? = PaizoReporter.coordinatorPage
-    private let isCareful: Bool
+    private let knowsEveryone: Bool
     private var isSignedIn: Bool
 
-    public init(isCareful: Bool = false) {
-        self.isCareful = isCareful
-        isSignedIn = !isCareful
+    public init(asksToSignIn: Bool = false, knowsEveryone: Bool = true) {
+        self.knowsEveryone = knowsEveryone
+        isSignedIn = !asksToSignIn
     }
 
     public func load(_ url: URL) async throws { self.url = url }
@@ -125,9 +146,9 @@ public final class DemoReportPage: ReportPage {
         }
     }
 
-    /// Whether a player's row is the first one, which a careful page doesn't know.
+    /// Whether a player's row is the first one, when the page doesn't know everyone.
     private func isUnknown(_ player: Data) -> Bool {
-        guard isCareful, let row = try? JSONDecoder().decode(Row.self, from: player) else { return false }
+        guard !knowsEveryone, let row = try? JSONDecoder().decode(Row.self, from: player) else { return false }
         return row.index == 0
     }
 
