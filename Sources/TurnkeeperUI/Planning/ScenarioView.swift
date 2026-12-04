@@ -11,12 +11,10 @@ struct ScenarioView: View {
         Form {
             Section {
                 if let cover = current.coverURL { CoverImage(url: cover, height: 160).frame(maxWidth: .infinity) }
-                ScenarioNameField(text: binding(\.name), campaign: model.campaign(scenario.campaignID),
-                                  pickedTitle: current.isLookedUp ? current.name : "") { adventure in
+                ScenarioNameField(text: nameBinding, campaign: model.campaign(scenario.campaignID)) { adventure in
                     update { $0.apply(adventure) }
                 }
                 .id(scenario.id)
-                if current.isLookedUp { codeRow }
                 TextField("Levels", text: binding(\.levelRange), prompt: Text("1–4"))
                 if isSociety { variantsRow }
                 TextField("Notes", text: binding(\.notes), axis: .vertical).lineLimit(3...8)
@@ -43,17 +41,9 @@ struct ScenarioView: View {
 
     private var current: Scenario { model.scenario(scenario.id) ?? scenario }
 
-    /// The code paizo.com knows the scenario by, from the Warhorn lookup, with Clear to forget it and the cover.
-    private var codeRow: some View {
-        LabeledContent("Code") {
-            HStack {
-                Text(current.code.isEmpty ? "None" : current.code)
-                    .accessibilityIdentifier("scenarioCode")
-                Button("Clear") { update { $0.clearLookup() } }
-                    .buttonStyle(.borderless)
-                    .accessibilityLabel("Clear the code and cover")
-            }
-        }
+    /// The name, which drops the cover when its code changes.
+    private var nameBinding: Binding<String> {
+        Binding(get: { current.name }, set: { name in update { $0.rename(to: name) } })
     }
 
     private var variantsRow: some View {

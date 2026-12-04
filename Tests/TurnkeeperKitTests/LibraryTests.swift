@@ -156,7 +156,7 @@ struct LibraryTests {
             try LibraryPackage.decode(try newer.encoded())
         }
         var scenario = Scenario(campaignID: UUID(), name: "#6-04: An Enkindled Carnival")
-        scenario.code = "#6-04"
+        scenario.coverURL = URL(string: "https://paizo.com/image/cover.jpg")
         library.save(scenario)
         #expect(LibraryPackage(library: library, bestiaryRevision: "").format == 3)
     }

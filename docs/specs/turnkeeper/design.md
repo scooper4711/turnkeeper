@@ -553,14 +553,18 @@ Ported from the pf2e system, with tests.
   catalog, so typing cancels a search that is out of date (Warhorn allows 300 requests in 5 minutes). A search skipped
   by the catalog (under 3 characters, no number) shows nothing. `ScenarioSearch.failureText` picks "Offline" over the
   catalog's own reason. It draws up to 8 matches as rows under the field, in New Scenario and in `ScenarioView`;
-  picking one calls `Scenario.apply(_:)`. Only typing searches: the name a field opens with isn't sent, and a scenario
-  that has a code doesn't search until Clear forgets it.
-- **Model.** `Scenario.code` (Paizo's prefix, empty when not set) and `Scenario.coverURL` (`URL?`), set by
-  `Scenario.apply(_: PublishedAdventure)`, which fills `levelRange` ("1–4", en dash) only when it is empty and keeps a
-  cover only `CoverHost.isAllowed`. `Scenario` decodes with `decodeIfPresent`, so records saved before them read as
-  empty. The code is what paizo.com's reporting form starts each scenario's name with (#200).
-- **Format.** `StoredFormat` 4 (`scenarioLookup`): `required(for:)` asks for it of a scenario with a code or a cover,
-  which a 2.4.0 build would save without them; every other scenario stays at 2.
+  picking one calls `Scenario.apply(_:)`. Only typing searches: the name a field opens with isn't sent, and nor is the
+  title just picked; typing anything else searches again.
+- **Model.** Only `Scenario.coverURL` (`URL?`) is stored, set by `Scenario.apply(_: PublishedAdventure)`, which also
+  sets the name and fills `levelRange` ("1–4", en dash) only when it is empty, and keeps a cover only
+  `CoverHost.isAllowed`. It decodes leniently, so records saved before it, or with an address that doesn't read, have
+  none. `Scenario.code` is computed from the name, by the rule of the kit's `PublishedAdventure.code`: the part before
+  the first ": " when it holds "#". paizo.com's reporting form starts each scenario's name with it (#200), and reading
+  it at report time lets the GM change the name freely until then. `ScenarioView` renames through
+  `Scenario.rename(to:)`, which drops the cover when the code changes.
+- **Format.** `StoredFormat` 4 (`scenarioLookup`): `required(for:)` asks for it of a scenario with a cover, which a
+  2.4.0 build would save without it; every other scenario stays at 2, and is written byte for byte as 2.4.0 wrote it,
+  so its sync digest doesn't change on upgrade.
 - **Covers.** `CoverCache` (TurnkeeperKit, an actor) keeps each cover in `Caches/Covers/<SHA-256 of the address>`,
   fetched on first display with the kit's ephemeral `URLSessionHTTPClient`, and drawn through `ArtLoader`'s cache. A
   miss, a refused host or an image that won't decode is silent: the row shows the map symbol, drawn as before. An

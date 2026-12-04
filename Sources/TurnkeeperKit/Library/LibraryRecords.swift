@@ -187,9 +187,6 @@ public struct Scenario: LibraryRecord, Hashable {
     /// fight doesn't edit the scenario (see `Library.lastRunVariantLabel(in:)`).
     public var lastVariantLabel = ""
     public var sortIndex = 0
-    /// The scenario's code as paizo.com writes it ("#6-04", "Bounty #10"), from the Warhorn lookup; empty when not
-    /// looked up. Reporting a session to Paizo finds the scenario by it.
-    public var code = ""
     /// The address of the scenario's cover, from the Warhorn lookup. Only the address syncs.
     public var coverURL: URL?
     public var modifiedAt = Date()
@@ -204,11 +201,11 @@ public struct Scenario: LibraryRecord, Hashable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, campaignID, name, notes, levelRange, variantLabels, lastVariantLabel, sortIndex, code, coverURL
+        case id, campaignID, name, notes, levelRange, variantLabels, lastVariantLabel, sortIndex, coverURL
         case modifiedAt, deletedAt, sharedVersion, sharedVersions
     }
 
-    /// Scenarios saved before the lookup have no code or cover.
+    /// Scenarios saved before the lookup have no cover.
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(UUID.self, forKey: .id)
@@ -219,7 +216,6 @@ public struct Scenario: LibraryRecord, Hashable {
         variantLabels = try container.decode([String].self, forKey: .variantLabels)
         lastVariantLabel = try container.decodeIfPresent(String.self, forKey: .lastVariantLabel) ?? ""
         sortIndex = try container.decodeIfPresent(Int.self, forKey: .sortIndex) ?? 0
-        code = try container.decodeIfPresent(String.self, forKey: .code) ?? ""
         // A cover address that doesn't read as one is dropped rather than losing the scenario: a cover is decoration.
         coverURL = (try? container.decodeIfPresent(URL.self, forKey: .coverURL)) ?? nil
         modifiedAt = try container.decode(Date.self, forKey: .modifiedAt)
@@ -228,8 +224,8 @@ public struct Scenario: LibraryRecord, Hashable {
         sharedVersions = try container.decodeIfPresent([Date].self, forKey: .sharedVersions)
     }
 
-    /// A scenario that was never looked up is written exactly as before the lookup, so its sync digest doesn't
-    /// change and an upgrade doesn't make conflict copies.
+    /// A scenario without a cover is written exactly as before the lookup, so its sync digest doesn't change and an
+    /// upgrade doesn't make conflict copies.
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(id, forKey: .id)
@@ -240,7 +236,6 @@ public struct Scenario: LibraryRecord, Hashable {
         try container.encode(variantLabels, forKey: .variantLabels)
         try container.encode(lastVariantLabel, forKey: .lastVariantLabel)
         try container.encode(sortIndex, forKey: .sortIndex)
-        if !code.isEmpty { try container.encode(code, forKey: .code) }
         try container.encodeIfPresent(coverURL, forKey: .coverURL)
         try container.encode(modifiedAt, forKey: .modifiedAt)
         try container.encodeIfPresent(deletedAt, forKey: .deletedAt)

@@ -10,7 +10,8 @@ struct ScenarioNameField: View {
     @Binding var text: String
     var prompt: String?
     let campaign: Campaign?
-    /// The title of the adventure already picked: a field that shows it doesn't search again.
+    /// The title of the adventure picked before the field opened, in New Scenario: a field that shows it doesn't search
+    /// again.
     var pickedTitle = ""
     let pick: (PublishedAdventure) -> Void
     @Environment(AppModel.self) private var model

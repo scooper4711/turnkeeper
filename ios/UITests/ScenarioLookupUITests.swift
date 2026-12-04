@@ -11,7 +11,7 @@ final class ScenarioLookupUITests: XCTestCase {
         app.launch()
     }
 
-    func testPickingAMatchSetsTheNameAndCode() {
+    func testPickingAMatchSetsTheNameAndLevels() {
         let scenario = app.staticTexts["#7-99: The Goblin Docks"].firstMatch
         XCTAssertTrue(scenario.waitForExistence(timeout: 10))
         scenario.tap()
@@ -28,14 +28,10 @@ final class ScenarioLookupUITests: XCTestCase {
 
         XCTAssertTrue(waitUntil { field.value as? String == "#7-98: Ashes of the Lantern Fair" },
                       "The pick didn't set the name: \(String(describing: field.value))")
-        // The Clear button exists only while the scenario has a code or cover, and the demo's adventures have no cover.
-        // A labeled row puts its label before each item's: "Code, Clear the code and cover, Clear", "Code, #7-98".
-        let clear = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Clear the code and cover'")).firstMatch
-        XCTAssertTrue(clear.waitForExistence(timeout: 5), "No code was stored: \(app.debugDescription)")
-        let code = app.descendants(matching: .any).matching(NSPredicate(
-            format: "identifier == 'scenarioCode' AND label CONTAINS '#7-98'")).firstMatch
-        XCTAssertTrue(code.waitForExistence(timeout: 5), "The code isn't shown: \(app.debugDescription)")
-        XCTAssertFalse(suggestion.exists, "The picked title searched again")
+        let levels = app.textFields["Levels"]
+        XCTAssertTrue(waitUntil { levels.value as? String == "3–6" },
+                      "The pick didn't fill in the levels: \(app.debugDescription)")
+        XCTAssertFalse(waitUntil(timeout: 2) { suggestion.exists }, "The picked title searched again")
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = "Looked up"
         attachment.lifetime = .keepAlways

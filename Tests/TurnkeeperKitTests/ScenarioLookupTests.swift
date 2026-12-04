@@ -24,7 +24,7 @@ struct ScenarioLookupTests {
         #expect(Campaign(name: "Home", game: .pathfinder, isSociety: false).societyCampaign == nil)
     }
 
-    @Test("Picking an adventure sets the name, code, levels and cover")
+    @Test("Picking an adventure sets the name, levels and cover, and the code is read from the name")
     func apply() {
         var picked = scenario()
         picked.apply(carnival(cover: cover))
@@ -32,7 +32,16 @@ struct ScenarioLookupTests {
         #expect(picked.code == "#6-04")
         #expect(picked.levelRange == "1–4")
         #expect(picked.coverURL == cover)
-        #expect(picked.isLookedUp)
+    }
+
+    @Test("The code is the name's part before its colon when that holds a number, else empty")
+    func codeFromName() {
+        var named = scenario()
+        for (name, code) in [("#6-04: An Enkindled Carnival", "#6-04"), ("Bounty #10: Hillcross Roundup", "Bounty #10"),
+                             ("Chapter 1: The Docks", ""), ("#6-04 without a colon", ""), ("", "")] {
+            named.name = name
+            #expect(named.code == code, "\(name)")
+        }
     }
 
     @Test("Levels already typed are kept, and an adventure without levels leaves them")
@@ -54,27 +63,30 @@ struct ScenarioLookupTests {
         var picked = scenario()
         picked.apply(carnival(cover: URL(string: "https://example.com/cover.jpg")))
         #expect(picked.coverURL == nil)
-        #expect(picked.isLookedUp, "the code is still set")
+        #expect(picked.code == "#6-04")
     }
 
-    @Test("Clearing forgets the code and cover and keeps the name")
-    func clear() {
+    @Test("A rename that changes the code drops the cover; editing the title after the colon keeps it")
+    func rename() {
         var picked = scenario()
         picked.apply(carnival(cover: cover))
-        picked.clearLookup()
-        #expect(!picked.isLookedUp)
-        #expect(picked.name == "#6-04: An Enkindled Carnival")
+        picked.rename(to: "#6-04: The Enkindled Carnival")
+        #expect(picked.coverURL == cover)
+        picked.rename(to: "#6-05: Something Else")
+        #expect(picked.coverURL == nil)
+        #expect(picked.name == "#6-05: Something Else")
     }
 
-    @Test("The code and cover round-trip, and a scenario saved before them reads without them")
+    @Test("The cover round-trips, and a scenario saved before it reads without it")
     func coding() throws {
         var picked = scenario()
         picked.apply(carnival(cover: cover))
         #expect(try JSONDecoder().decode(Scenario.self, from: JSONEncoder().encode(picked)) == picked)
         var saved = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(picked)) as? [String: Any])
-        for key in ["code", "coverURL", "notes", "levelRange", "lastVariantLabel", "sortIndex"] { saved[key] = nil }
+        #expect(saved["code"] == nil, "the code is never stored")
+        for key in ["coverURL", "notes", "levelRange", "lastVariantLabel", "sortIndex"] { saved[key] = nil }
         let old = try JSONDecoder().decode(Scenario.self, from: JSONSerialization.data(withJSONObject: saved))
-        #expect(old.code.isEmpty && old.coverURL == nil && old.notes.isEmpty && old.sortIndex == 0)
+        #expect(old.coverURL == nil && old.notes.isEmpty && old.sortIndex == 0)
         #expect(old.name == picked.name)
     }
 
@@ -85,7 +97,7 @@ struct ScenarioLookupTests {
         var deletedAt: Date?, sharedVersion: Date?, sharedVersions: [Date]?
     }
 
-    @Test("A scenario never looked up is written byte for byte as 2.4.0 wrote it, so its sync digest is unchanged")
+    @Test("A scenario without a cover is written byte for byte as 2.4.0 wrote it, so its sync digest is unchanged")
     func plainEncodingUnchanged() throws {
         var plain = scenario()
         plain.notes = "Docks"
@@ -114,7 +126,7 @@ struct ScenarioLookupTests {
         #expect(read.coverURL == nil)
     }
 
-    @Test("A looked-up scenario needs format 4, so an older build holds it; any other stays at 2")
+    @Test("A scenario with a cover needs format 4, so an older build holds it; any other stays at 2")
     func format() {
         var library = Library()
         var picked = scenario()
@@ -122,6 +134,8 @@ struct ScenarioLookupTests {
         #expect(StoredFormat.required(for: picked) == 2)
         #expect(StoredFormat.required(for: library) == 2)
         picked.apply(carnival())
+        #expect(StoredFormat.required(for: picked) == 2, "a name and levels alone are what 2.4.0 stores")
+        picked.apply(carnival(cover: cover))
         library.save(picked)
         #expect(StoredFormat.required(for: picked) == 4)
         #expect(StoredFormat.required(for: library) == 4)

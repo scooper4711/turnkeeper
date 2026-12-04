@@ -15,24 +15,31 @@ public extension Campaign {
 }
 
 public extension Scenario {
-    /// Whether the scenario has a code or a cover from the Warhorn lookup.
-    var isLookedUp: Bool { !code.isEmpty || coverURL != nil }
+    /// The scenario's code as paizo.com writes it ("#6-04", "Bounty #10"): the part of its name before the first colon,
+    /// when that holds a number; else empty. Read from the name when it is needed, so the name can change freely until
+    /// then. Reporting a session to Paizo finds the scenario by it, as paizo.com starts each one's name with it.
+    var code: String {
+        guard let colon = name.firstRange(of: ": ") else { return "" }
+        let prefix = String(name[..<colon.lowerBound])
+        return prefix.contains("#") ? prefix : ""
+    }
 
-    /// Takes the name, code and cover of a published adventure, and its levels when the scenario has none. A cover
-    /// from a server outside `CoverHost`'s list is left out.
+    /// Takes the name and cover of a published adventure, and its levels when the scenario has none. A cover from a
+    /// server outside `CoverHost`'s list is left out.
     mutating func apply(_ adventure: PublishedAdventure) {
         name = adventure.title
-        code = adventure.code
         coverURL = adventure.coverArt.flatMap { CoverHost.isAllowed($0) ? $0 : nil }
         if levelRange.trimmingCharacters(in: .whitespaces).isEmpty, let levels = adventure.levelRange {
             levelRange = Self.levelText(levels)
         }
     }
 
-    /// Forgets the code and cover, leaving the name as it is.
-    mutating func clearLookup() {
-        code = ""
-        coverURL = nil
+    /// Changes the name. A cover belongs to the scenario its code names, so a new code drops it; editing the title
+    /// after the colon keeps it.
+    mutating func rename(to newName: String) {
+        let oldCode = code
+        name = newName
+        if code != oldCode { coverURL = nil }
     }
 
     /// "1–4", with an en dash, as the Levels field's prompt shows; "3" for one level.

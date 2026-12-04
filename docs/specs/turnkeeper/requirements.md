@@ -566,19 +566,20 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   Warhorn's catalog of published adventures for the event's game: Pathfinder Society (2nd edition) or Starfinder
   Society (2nd edition). A number such as "6-04" or "#6-04" finds that scenario; text of 3 or more characters finds
   titles that contain it. Matches show under the field, each with its cover, title and levels.
-- R12.2 Picking a match sets the scenario's name to the title as paizo.com spells it ("#6-04: An Enkindled
-  Carnival", "Bounty #10: Hillcross Roundup"), its code ("#6-04", "Bounty #10"), its levels when they are empty, and
-  its cover. In a scenario's Name field, typing over the name afterward keeps the code and cover; Clear, beside the
-  code, removes them and lets the name search again. In New Scenario, a name typed over before Add drops the match.
-- R12.3 Without a connection, or with no match, the name stays free text, and the scenario has no code or cover.
-  A search that fails says so in one line under the field, and never stops the typing.
-- R12.4 The cover shows in the scenario's header and as a small picture in the scenario's row. Only its address
-  syncs; each device downloads and keeps its own copy. A cover that can't be loaded shows the map symbol, as a
-  scenario without a cover does.
+- R12.2 Picking a match sets the scenario's name to the title as paizo.com spells it ("#6-04: An Enkindled Carnival",
+  "Bounty #10: Hillcross Roundup"), its levels when they are empty, and its cover. The name can be changed, or another
+  match picked, as often as the GM likes: the scenario's code ("#6-04", "Bounty #10") isn't stored but read from the
+  name when it's needed, as when reporting a session to Paizo (#200). Changing the name's code drops the cover;
+  editing the title after the colon keeps it. In New Scenario, a name typed over before Add drops the match.
+- R12.3 Without a connection, or with no match, the name stays free text, and the scenario has no cover. A search that
+  fails says so in one line under the field, and never stops the typing.
+- R12.4 The cover shows in the scenario's header and as a small picture in the scenario's row. Only its address syncs;
+  each device downloads and keeps its own copy. A cover that can't be loaded shows the map symbol, as a scenario
+  without a cover does.
 - R12.5 Covers come only from Paizo's and Warhorn's image servers (tabletop-kit's `CoverHost`). Covers are Paizo art,
   shown under Paizo's Community Use Policy.
 - R12.6 Home campaigns, and their adventures, never search Warhorn.
 - R12.7 Only the text typed is sent to Warhorn, and only while a Society scenario's name is being typed: opening a
   scenario sends nothing. The demo never searches. The privacy policy says so.
-- R12.8 The code and the cover sync with the scenario. A version from before them holds such a scenario in iCloud
-  and asks for an update, rather than saving it without them.
+- R12.8 The cover syncs with the scenario. A version from before it holds a scenario with a cover in iCloud and asks
+  for an update, rather than saving it without its cover.
