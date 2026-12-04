@@ -198,13 +198,4 @@ final class PlanningUITests: XCTestCase {
         search.typeText("goblin warrior\n")
         XCTAssertTrue(waitUntil { found.label != before }, "Still \(found.label) after searching")
     }
-
-    private func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) -> Bool {
-        let deadline = Date().addingTimeInterval(timeout)
-        while Date() < deadline {
-            if condition() { return true }
-            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
-        }
-        return condition()
-    }
 }

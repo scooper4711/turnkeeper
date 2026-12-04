@@ -541,6 +541,37 @@ Ported from the pf2e system, with tests.
 - `scripts/import-bestiary.sh` copies the skins' art with the kit's `SkinArtImport` and `skin-pieces.json` into
   `Generated/SkinArt`. CI reads the packs from the `Artwork` submodule.
 
+## Society scenario lookup (R12)
+- **Catalog.** Tabletop Kit's `OrganizedPlay` library (1.29.0): `WarhornCatalog` behind `AdventureSearching`, which
+  returns `PublishedAdventure`s (`title` in Paizo's spelling, `code`, `levelRange`, `coverArt`). The app makes one
+  `WarhornCatalog` and keeps it in `AppModel`: each one opens its own ephemeral `URLSession`. Tests and the demo pass
+  `NoAdventureSearch`, which finds nothing, so neither reaches Warhorn.
+- **Game.** `Campaign.societyCampaign` maps `.pathfinder` to `.pathfinder2` and `.starfinder` to `.starfinder2`, and
+  is nil for a home campaign. First editions aren't offered until a campaign records its edition.
+- **Searching.** `ScenarioNameField` (TurnkeeperUI), the Name field with its matches as rows under it, holds them and
+  a failure line for the text they answer, and runs the search with `.task(id: text)`: it waits 400 ms, then asks the
+  catalog, so typing cancels a search that is out of date (Warhorn allows 300 requests in 5 minutes). A search skipped
+  by the catalog (under 3 characters, no number) shows nothing. `ScenarioSearch.failureText` picks "Offline" over the
+  catalog's own reason. It draws up to 8 matches as rows under the field, in New Scenario and in `ScenarioView`;
+  picking one calls `Scenario.apply(_:)`. Only typing searches: the name a field opens with isn't sent, and nor is the
+  title just picked; typing anything else searches again.
+- **Model.** Only `Scenario.coverURL` (`URL?`) is stored, set by `Scenario.apply(_: PublishedAdventure)`, which also
+  sets the name and fills `levelRange` ("1–4", en dash) only when it is empty, and keeps a cover only
+  `CoverHost.isAllowed`. It decodes leniently, so records saved before it, or with an address that doesn't read, have
+  none. `Scenario.code` is computed from the name, by the rule of the kit's `PublishedAdventure.code`: the part before
+  the first ": " when it holds "#". paizo.com's reporting form starts each scenario's name with it (#200), and reading
+  it at report time lets the GM change the name freely until then. `ScenarioView` renames through
+  `Scenario.rename(to:)`, which keeps the cover only while the name keeps a code and it is unchanged.
+- **Format.** `StoredFormat` 4 (`scenarioLookup`): `required(for:)` asks for it of a scenario with a cover, which a
+  2.4.0 build would save without it; every other scenario stays at 2, and is written byte for byte as 2.4.0 wrote it,
+  so its sync digest doesn't change on upgrade.
+- **Covers.** `CoverCache` (TurnkeeperKit, an actor) keeps each cover in `Caches/Covers/<SHA-256 of the address>`,
+  fetched on first display with the kit's ephemeral `URLSessionHTTPClient`, and drawn through `ArtLoader`'s cache. A
+  miss, a refused host or an image that won't decode is silent: the row shows the map symbol, drawn as before. An
+  address the server refused isn't asked for again until the app restarts; one that couldn't be reached is tried again
+  on its next display. `CoverImage` draws it, in `ScenarioView`'s header (up to 160 pt tall) and in `ScenarioRows` (28
+  pt).
+
 ## Testing on devices
 - `scripts/run-ipad-uitests.sh` runs the UI tests on an iPad, or with `DEVICE_KIND=iPhone` on an iPhone
   (`make iphone-uitest`). `TestDevice.isPhone` and the `XCUIApplication` helpers in `ios/UITests/DeviceSupport.swift`

@@ -11,12 +11,13 @@ let package = Package(
         .executable(name: "BestiaryImport", targets: ["BestiaryImport"])
     ],
     dependencies: [
-        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.28.0")
+        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.29.0")
     ],
     targets: [
         .target(name: "TurnkeeperKit", dependencies: [
             .product(name: "Bestiary", package: "tabletop-kit"),
             .product(name: "CreatureArt", package: "tabletop-kit"),
+            .product(name: "OrganizedPlay", package: "tabletop-kit"),
             .product(name: "SharedLibraries", package: "tabletop-kit"),
             .product(name: "TablesideShared", package: "tabletop-kit"),
             .product(name: "TablesideSync", package: "tabletop-kit")
@@ -28,6 +29,7 @@ let package = Package(
             .product(name: "PaintedSkins", package: "tabletop-kit"),
             .product(name: "CreatureArt", package: "tabletop-kit"),
             .product(name: "AppNotices", package: "tabletop-kit"),
+            .product(name: "OrganizedPlay", package: "tabletop-kit"),
             .product(name: "SharedLibraries", package: "tabletop-kit"),
             .product(name: "TablesideShared", package: "tabletop-kit"),
             .product(name: "TablesideSync", package: "tabletop-kit")
@@ -42,6 +44,7 @@ let package = Package(
         .testTarget(
             name: "TurnkeeperKitTests",
             dependencies: ["TurnkeeperKit", .product(name: "TablesideShared", package: "tabletop-kit"),
+                           .product(name: "OrganizedPlay", package: "tabletop-kit"),
                            .product(name: "SharedLibraries", package: "tabletop-kit"),
                            .product(name: "TablesideSync", package: "tabletop-kit")]
         ),

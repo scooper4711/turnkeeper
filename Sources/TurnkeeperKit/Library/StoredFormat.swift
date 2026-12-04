@@ -9,15 +9,18 @@ import Foundation
 /// `StoredFormatTests` fails to compile when a stored enum gains a case, as a reminder.
 public enum StoredFormat {
     /// 2 came with the Society setting and Society numbers: a build from before them would save a record without them,
-    /// and so undo them on every device. 3 came with the Victory Point subsystems, for the same reason.
-    public static let current: Int64 = subsystems
+    /// and so undo them on every device. 3 came with the Victory Point subsystems, and 4 with a scenario's cover from
+    /// Warhorn, for the same reason.
+    public static let current: Int64 = scenarioLookup
     static let beforeSubsystems: Int64 = 2
     static let subsystems: Int64 = 3
+    static let scenarioLookup: Int64 = 4
 
-    /// The oldest format that holds everything in the record: 3 for an encounter that is a subsystem and a session
-    /// that runs one, 2 for the rest.
+    /// The oldest format that holds everything in the record: 4 for a scenario with a cover, 3 for an
+    /// encounter that is a subsystem and a session that runs one, 2 for the rest.
     public static func required(for record: any LibraryRecord) -> Int64 {
         switch record {
+        case let scenario as Scenario: scenario.coverURL != nil ? scenarioLookup : beforeSubsystems
         case let encounter as Encounter: encounter.hasSubsystem ? subsystems : beforeSubsystems
         case let session as CombatSession: session.subsystem != nil ? subsystems : beforeSubsystems
         default: beforeSubsystems
@@ -26,7 +29,7 @@ public enum StoredFormat {
 
     /// The oldest format that holds every record in the library.
     public static func required(for library: Library) -> Int64 {
-        let records: [any LibraryRecord] = library.encounters + library.sessions
+        let records: [any LibraryRecord] = library.scenarios + library.encounters + library.sessions
         return records.map(required(for:)).max() ?? beforeSubsystems
     }
 }

@@ -187,6 +187,8 @@ public struct Scenario: LibraryRecord, Hashable {
     /// fight doesn't edit the scenario (see `Library.lastRunVariantLabel(in:)`).
     public var lastVariantLabel = ""
     public var sortIndex = 0
+    /// The address of the scenario's cover, from the Warhorn lookup. Only the address syncs.
+    public var coverURL: URL?
     public var modifiedAt = Date()
     public var deletedAt: Date?
     public var sharedVersion: Date?
@@ -196,6 +198,49 @@ public struct Scenario: LibraryRecord, Hashable {
         self.campaignID = campaignID
         self.name = name
         self.variantLabels = variantLabels.isEmpty ? VariantScheme.single.labels : variantLabels
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, campaignID, name, notes, levelRange, variantLabels, lastVariantLabel, sortIndex, coverURL
+        case modifiedAt, deletedAt, sharedVersion, sharedVersions
+    }
+
+    /// Scenarios saved before the lookup have no cover.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        campaignID = try container.decode(UUID.self, forKey: .campaignID)
+        name = try container.decode(String.self, forKey: .name)
+        notes = try container.decodeIfPresent(String.self, forKey: .notes) ?? ""
+        levelRange = try container.decodeIfPresent(String.self, forKey: .levelRange) ?? ""
+        variantLabels = try container.decode([String].self, forKey: .variantLabels)
+        lastVariantLabel = try container.decodeIfPresent(String.self, forKey: .lastVariantLabel) ?? ""
+        sortIndex = try container.decodeIfPresent(Int.self, forKey: .sortIndex) ?? 0
+        // A cover address that doesn't read as one is dropped rather than losing the scenario: a cover is decoration.
+        coverURL = (try? container.decodeIfPresent(URL.self, forKey: .coverURL)) ?? nil
+        modifiedAt = try container.decode(Date.self, forKey: .modifiedAt)
+        deletedAt = try container.decodeIfPresent(Date.self, forKey: .deletedAt)
+        sharedVersion = try container.decodeIfPresent(Date.self, forKey: .sharedVersion)
+        sharedVersions = try container.decodeIfPresent([Date].self, forKey: .sharedVersions)
+    }
+
+    /// A scenario without a cover is written exactly as before the lookup, so its sync digest doesn't change and an
+    /// upgrade doesn't make conflict copies.
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(campaignID, forKey: .campaignID)
+        try container.encode(name, forKey: .name)
+        try container.encode(notes, forKey: .notes)
+        try container.encode(levelRange, forKey: .levelRange)
+        try container.encode(variantLabels, forKey: .variantLabels)
+        try container.encode(lastVariantLabel, forKey: .lastVariantLabel)
+        try container.encode(sortIndex, forKey: .sortIndex)
+        try container.encodeIfPresent(coverURL, forKey: .coverURL)
+        try container.encode(modifiedAt, forKey: .modifiedAt)
+        try container.encodeIfPresent(deletedAt, forKey: .deletedAt)
+        try container.encodeIfPresent(sharedVersion, forKey: .sharedVersion)
+        try container.encodeIfPresent(sharedVersions, forKey: .sharedVersions)
     }
 
     /// The difficulty an encounter opens at, when the party's challenge points pick none: Base for a new

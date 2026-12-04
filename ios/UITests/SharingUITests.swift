@@ -96,13 +96,4 @@ final class SharingUITests: XCTestCase {
         // Typing the fourth digit follows; no tap on Follow, which the on-screen keyboard would take first.
         XCTAssertTrue(waitUntil { !field.exists }, "Typing the code didn't follow")
     }
-
-    private func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) -> Bool {
-        let deadline = Date().addingTimeInterval(timeout)
-        while Date() < deadline {
-            if condition() { return true }
-            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
-        }
-        return condition()
-    }
 }

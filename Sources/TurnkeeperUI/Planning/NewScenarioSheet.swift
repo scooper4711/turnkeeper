@@ -1,7 +1,10 @@
+import OrganizedPlay
 import TurnkeeperKit
 import SwiftUI
 
-/// Asks for a scenario's name and, in Society play, its difficulty scheme.
+/// Asks for a scenario's name and, in Society play, its difficulty scheme. A Society scenario's name is looked up
+/// on Warhorn as it is typed (R12). A name typed over after picking a match drops the match, so its code can't
+/// come with a different name.
 struct NewScenarioSheet: View {
     let campaign: Campaign
     @Environment(AppModel.self) private var model
@@ -9,11 +12,16 @@ struct NewScenarioSheet: View {
     @State private var name = ""
     @State private var scheme = VariantScheme.easierBaseHarder
     @State private var labels = ""
+    @State private var picked: PublishedAdventure?
 
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Name", text: $name, prompt: Text(namePrompt)).titleEntry()
+                ScenarioNameField(text: $name, prompt: namePrompt, campaign: campaign,
+                                  pickedTitle: picked?.title ?? "") { adventure in
+                    picked = adventure
+                    name = adventure.title
+                }
                 if campaign.allowsDifficultyVariants { variantFields }
             }
             .formStyle(.grouped)
@@ -43,7 +51,8 @@ struct NewScenarioSheet: View {
     private func add() {
         let parsed = labels.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         let fallbackName = "New \(campaign.scenarioTitle.lowercased())"
-        model.addScenario(to: campaign.id, name: name.isEmpty ? fallbackName : name, labels: parsed)
+        model.addScenario(to: campaign.id, name: name.isEmpty ? fallbackName : name, labels: parsed,
+                          adventure: picked?.title == name ? picked : nil)
         dismiss()
     }
 }
