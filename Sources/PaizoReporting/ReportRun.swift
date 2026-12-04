@@ -83,27 +83,34 @@ public final class ReportRun {
     }
 }
 
-/// paizo.com for the demo and the UI tests: every step goes through at once, every character is known, and nothing
-/// leaves the device.
+/// paizo.com for the demo and the UI tests: every step goes through at once and nothing leaves the device. A
+/// careful one first asks to sign in, taking any email and password, and doesn't know the first player's
+/// character, so the sheets for both can be seen.
 @MainActor
 public final class DemoReportPage: ReportPage {
     public var url: URL? = PaizoReporter.coordinatorPage
-    private var isSaved = false
+    private let isCareful: Bool
+    private var isSignedIn: Bool
 
-    public init() {}
+    public init(isCareful: Bool = false) {
+        self.isCareful = isCareful
+        isSignedIn = !isCareful
+    }
 
     public func load(_ url: URL) async throws { self.url = url }
 
     public func run(_ function: String, input: Data, loads: Bool) async throws -> Data {
-        if function == "save" { isSaved = true }
-        return Data(answer(to: function).utf8)
+        if function == "signIn" { isSignedIn = true }
+        return Data(answer(to: function, input: input).utf8)
     }
 
     public func takeAlerts() -> [String] { [] }
 
-    private func answer(to function: String) -> String {
+    private func answer(to function: String, input: Data) -> String {
         switch function {
-        case "page": #"{"kind":"other","captcha":false,"title":"Demo"}"#
+        case "page": #"{"kind":"\#(isSignedIn ? "other" : "signIn")","captcha":false,"title":"Demo"}"#
+        case "signIn": #"{"pressed":true}"#
+        case "signInMessage": #"{"message":""}"#
         case "findEvent": #"{"found":true,"href":"https://paizo.com/demo"}"#
         case "formState":
             """
@@ -112,9 +119,19 @@ public final class DemoReportPage: ReportPage {
             """
         case "matchScenario": #"{"matches":1,"value":"0"}"#
         case "fillHeader": #"{"filled":true}"#
-        case "fillPlayer": #"{"filled":true,"name":"Known"}"#
+        case "fillPlayer": #"{"filled":true,"name":"\#(isUnknown(input) ? "" : "Known")"}"#
         case "result": #"{"hasForm":true,"heading":"Demo Session # 1","messages":[]}"#
         default: "{}"
         }
+    }
+
+    /// Whether a player's row is the first one, which a careful page doesn't know.
+    private func isUnknown(_ player: Data) -> Bool {
+        guard isCareful, let row = try? JSONDecoder().decode(Row.self, from: player) else { return false }
+        return row.index == 0
+    }
+
+    private struct Row: Decodable {
+        var index: Int
     }
 }

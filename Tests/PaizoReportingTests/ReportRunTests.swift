@@ -74,6 +74,19 @@ struct ReportRunTests {
         #expect(stopped.record == nil)
     }
 
+    @Test("A careful demo page asks to sign in and doesn't know the first player")
+    func carefulDemo() async throws {
+        let run = ReportRun(page: DemoReportPage(isCareful: true), credentials: InMemoryCredentialStore(),
+                            patience: .none)
+        await run.submit(draft)
+        #expect(run.phase == .needsSignIn(message: ""))
+        await run.submit(draft, signingInWith: Credentials(email: "gm@example.com", password: "any"))
+        #expect(run.phase == .unknownCharacters(["Valeros"]))
+        await run.sendAnyway()
+        #expect(run.phase == .reported)
+        #expect(try #require(run.record).players.map(\.isKnownToPaizo) == [false, true, true])
+    }
+
     @Test("The demo's page takes a report without leaving the device, and a web page can be shown")
     func demo() async throws {
         let run = run(on: DemoReportPage())
