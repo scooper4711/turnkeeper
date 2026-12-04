@@ -17,8 +17,9 @@ public final class ReportRun {
         case needsSignIn(message: String)
         /// paizo.com doesn't know these characters; the filled-in form waits for the GM's word.
         case unknownCharacters([String])
-        /// The report stopped, with what to tell the GM.
-        case stopped([String])
+        /// The report stopped, with what to tell the GM. `mayBeSaved`: it stopped after Save was pressed, so the
+        /// session may exist on paizo.com.
+        case stopped([String], mayBeSaved: Bool)
         /// paizo.com took the report.
         case reported
     }
@@ -44,6 +45,9 @@ public final class ReportRun {
 
     /// The page as a web view, for Open Browser; nil for a stand-in page, which has nothing to show.
     public var webPage: WebReportPage? { page as? WebReportPage }
+
+    /// What the Keychain said when it couldn't keep or forget the Paizo account.
+    public var keychainProblem: String? { reporter.keychainProblem }
 
     public var isWorking: Bool {
         if case .working = phase { return true }
@@ -99,60 +103,7 @@ public final class ReportRun {
         case .unknownCharacters(let rows):
             phase = .unknownCharacters(players(rows).map(\.name))
         case .stopped(let stop):
-            phase = .stopped(stop.messages)
+            phase = .stopped(stop.messages, mayBeSaved: stop.mayBeSaved)
         }
-    }
-}
-
-/// paizo.com for the demo and the UI tests: every step goes through at once and nothing leaves the device. It can
-/// be made to ask to sign in first, taking any email and password, and not to know the first player's character,
-/// so the sheets for both can be seen.
-@MainActor
-public final class DemoReportPage: ReportPage {
-    public var url: URL? = PaizoReporter.coordinatorPage
-    private let knowsEveryone: Bool
-    private var isSignedIn: Bool
-
-    public init(asksToSignIn: Bool = false, knowsEveryone: Bool = true) {
-        self.knowsEveryone = knowsEveryone
-        isSignedIn = !asksToSignIn
-    }
-
-    public func load(_ url: URL) async throws { self.url = url }
-
-    public func run(_ function: String, input: Data, loads: Bool) async throws -> Data {
-        if function == "signIn" { isSignedIn = true }
-        return Data(answer(to: function, input: input).utf8)
-    }
-
-    public func takeAlerts() -> [String] { [] }
-
-    private func answer(to function: String, input: Data) -> String {
-        switch function {
-        case "page": #"{"kind":"\#(isSignedIn ? "other" : "signIn")","captcha":false,"title":"Demo"}"#
-        case "signIn": #"{"pressed":true}"#
-        case "signInMessage": #"{"message":""}"#
-        case "findEvent": #"{"found":true,"href":"https://paizo.com/demo"}"#
-        case "formState":
-            """
-            {"hasForm":true,"heading":"Demo New Session","sessionType":"4","sessionTypes":["4","5"],\
-            "scenario":"Demo","rows":12,"canAddRow":true,"canSave":true}
-            """
-        case "matchScenario": #"{"matches":1,"value":"0"}"#
-        case "fillHeader": #"{"filled":true}"#
-        case "fillPlayer": #"{"filled":true,"name":"\#(isUnknown(input) ? "" : "Known")"}"#
-        case "result": #"{"hasForm":true,"heading":"Demo Session # 1","messages":[]}"#
-        default: "{}"
-        }
-    }
-
-    /// Whether a player's row is the first one, when the page doesn't know everyone.
-    private func isUnknown(_ player: Data) -> Bool {
-        guard !knowsEveryone, let row = try? JSONDecoder().decode(Row.self, from: player) else { return false }
-        return row.index == 0
-    }
-
-    private struct Row: Decodable {
-        var index: Int
     }
 }

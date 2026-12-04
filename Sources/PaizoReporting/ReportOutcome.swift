@@ -44,6 +44,14 @@ public enum ReportStop: Sendable, Equatable {
     case unexpectedPage(String)
     /// paizo.com couldn't be reached.
     case network(String)
+    /// Something went wrong after Save This Session was pressed, so the session may exist on paizo.com.
+    case afterSave([String])
+
+    /// Whether the session may have been saved on paizo.com, so reporting again could make a second one.
+    public var mayBeSaved: Bool {
+        if case .afterSave = self { return true }
+        return false
+    }
 
     /// What to tell the GM, a line each.
     public var messages: [String] {
@@ -59,6 +67,9 @@ public enum ReportStop: Sendable, Equatable {
         case .siteMessages(let messages): messages
         case .unexpectedPage(let what): [what]
         case .network(let what): ["paizo.com couldn't be reached.", what]
+        case .afterSave(let what):
+            ["paizo.com may have saved this session. Look at the page, or at the event's Sessions on paizo.com, "
+             + "before reporting it again."] + what
         }
     }
 }

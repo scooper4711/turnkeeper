@@ -4,12 +4,13 @@ import Testing
 @testable import PaizoReporting
 @testable import TurnkeeperKit
 
+/// What the reporter's tests share: a report of a few players, a reporter on a scripted page, and a stop read out of
+/// an outcome.
 @MainActor
-@Suite("Reporting a session, step by step")
-struct PaizoReporterTests {
-    private let account = Credentials(email: "gm@example.com", password: "correct horse")
+enum ReporterFixture {
+    static let account = Credentials(email: "gm@example.com", password: "correct horse")
 
-    private func submission(players: Int = 3) -> ReportSubmission {
+    static func submission(players: Int = 3) -> ReportSubmission {
         let names = ["Valeros", "Kyra", "Merisiel", "Ezren", "Amiri", "Harsk", "Lini", "Seoni"]
         return ReportSubmission(
             eventID: "7654321", sessionType: "4", scenarioNeedle: "#6-04:", date: "12/04/2026", gmNumber: "123456",
@@ -20,16 +21,31 @@ struct PaizoReporterTests {
             })
     }
 
-    private func reporter(_ page: ScriptedPage, keeping kept: Credentials? = nil)
+    static func reporter(_ page: ScriptedPage, keeping kept: Credentials? = nil)
         -> (reporter: PaizoReporter, store: InMemoryCredentialStore) {
         let store = InMemoryCredentialStore(kept)
         return (PaizoReporter(page: page, credentials: store, patience: .none), store)
     }
 
-    private func stop(_ outcome: ReportOutcome) -> ReportStop? {
+    static func stop(_ outcome: ReportOutcome) -> ReportStop? {
         if case .stopped(let stop) = outcome { return stop }
         return nil
     }
+}
+
+@MainActor
+@Suite("Reporting a session, step by step")
+struct PaizoReporterTests {
+    private let account = ReporterFixture.account
+
+    private func submission(players: Int = 3) -> ReportSubmission { ReporterFixture.submission(players: players) }
+
+    private func reporter(_ page: ScriptedPage, keeping kept: Credentials? = nil)
+        -> (reporter: PaizoReporter, store: InMemoryCredentialStore) {
+        ReporterFixture.reporter(page, keeping: kept)
+    }
+
+    private func stop(_ outcome: ReportOutcome) -> ReportStop? { ReporterFixture.stop(outcome) }
 
     @Test("A report goes through: event, type, scenario, GM, players, save")
     func reports() async throws {
@@ -52,73 +68,6 @@ struct PaizoReporterTests {
         #expect(second.contains(#""characterNumber":"2002""#) && second.contains(#""reputation":"4""#))
         #expect(page.inputs["result"] == [#"{"rows":3}"#])
         #expect(page.count(of: "signIn") == 0, "already signed in")
-    }
-
-    @Test("Without a kept password, the report asks for one before anything is typed")
-    func needsCredentials() async {
-        let page = ScriptedPage.cooperative()
-        page.answers["page"] = [ScriptedPage.signInForm]
-        #expect(await reporter(page).reporter.report(submission()) == .needsCredentials(message: ""))
-        #expect(page.count(of: "signIn") == 0)
-    }
-
-    @Test("A new password paizo.com accepts is kept, and the report goes on")
-    func signsIn() async throws {
-        let page = ScriptedPage.cooperative()
-        // The sign-in form, still there while paizo.com answers, then gone.
-        page.answers["page"] = [ScriptedPage.signInForm, ScriptedPage.signInForm, ScriptedPage.signedIn]
-        page.answers["signIn"] = [#"{"pressed":true}"#]
-        page.answers["signInMessage"] = [#"{"message":""}"#]
-        let (reporter, store) = reporter(page)
-        #expect(await reporter.report(submission(), signingInWith: account) == .reported(unknownPlayers: []))
-        #expect(store.load() == account)
-        let typed = try #require(page.inputs["signIn"]?.first)
-        #expect(typed.contains("gm@example.com") && typed.contains("correct horse"))
-        #expect(page.loaded.prefix(2).allSatisfy { $0 == PaizoReporter.coordinatorPage })
-    }
-
-    @Test("A kept password paizo.com refuses is forgotten, with what paizo.com said")
-    func refused() async {
-        let page = ScriptedPage.cooperative()
-        page.answers["page"] = [ScriptedPage.signInForm]
-        page.answers["signIn"] = [#"{"pressed":true}"#]
-        page.answers["signInMessage"] = [#"{"message":"That password is not right."}"#]
-        let (reporter, store) = reporter(page, keeping: account)
-        #expect(await reporter.report(submission()) == .needsCredentials(message: "That password is not right."))
-        #expect(store.load() == nil)
-        // A new one that is refused too was never kept, and paizo.com's silence gets words of its own.
-        page.answers["signInMessage"] = [#"{"message":""}"#]
-        let again = await reporter.report(submission(), signingInWith: account)
-        #expect(again == .needsCredentials(message: "paizo.com didn't accept the email and password."))
-        #expect(store.load() == nil)
-    }
-
-    @Test("The password is typed only on paizo.com's own https page, and never past a CAPTCHA")
-    func guardsThePassword() async throws {
-        for address in ["https://paizo.com.example.net/signIn", "http://paizo.com/signIn", "https://example.com/"] {
-            let page = ScriptedPage.cooperative()
-            page.answers["page"] = [ScriptedPage.signInForm]
-            page.redirect = URL(string: address)
-            let outcome = await reporter(page, keeping: account).reporter.report(submission())
-            #expect(stop(outcome)?.messages.first?.contains("doesn't know") == true, "\(address)")
-            #expect(page.count(of: "signIn") == 0, "\(address)")
-        }
-        let page = ScriptedPage.cooperative()
-        page.answers["page"] = [#"{"kind":"signIn","captcha":true,"title":"Sign In"}"#]
-        let outcome = await reporter(page, keeping: account).reporter.report(submission())
-        #expect(stop(outcome)?.messages.first?.contains("CAPTCHA") == true)
-        #expect(page.count(of: "signIn") == 0)
-        #expect(PaizoReporter.isPaizo(URL(string: "https://secure.paizo.com/x")))
-        #expect(!PaizoReporter.isPaizo(nil))
-    }
-
-    @Test("A sign-in page without the form the app knows stops the report")
-    func signInChanged() async {
-        let page = ScriptedPage.cooperative()
-        page.answers["page"] = [ScriptedPage.signInForm]
-        page.answers["signIn"] = [#"{"pressed":false}"#]
-        let outcome = await reporter(page, keeping: account).reporter.report(submission())
-        #expect(stop(outcome)?.messages.first?.contains("has changed") == true)
     }
 
     @Test("An event the account can't report stops the report, as does a Report link that leaves paizo.com")
@@ -175,11 +124,67 @@ struct PaizoReporterTests {
         let complaining = ScriptedPage.cooperative()
         complaining.answers["result"] = [ScriptedPage.saved(messages: ["Player 2: Has already played this scenario."])]
         let outcome = await reporter(complaining).reporter.report(submission())
-        #expect(outcome == .stopped(.siteMessages(["Player 2: Has already played this scenario."])))
+        #expect(outcome == .stopped(.afterSave(["Player 2: Has already played this scenario."])))
+        #expect(stop(outcome)?.mayBeSaved == true)
+        #expect(stop(outcome)?.messages.first?.contains("may have saved this session") == true)
+    }
+
+    @Test("After Save is pressed nothing is tried again, and whatever follows says the session may be saved")
+    func afterSave() async {
+        // paizo.com asks to sign in right after the save: no second report.
+        let signedOut = ScriptedPage.cooperative()
+        let chosen = ScriptedPage.form(type: "4", scenario: "#6-04: An Enkindled Carnival")
+        signedOut.answers["formState"] = [ScriptedPage.form(), ScriptedPage.form(), ScriptedPage.form(type: "4"),
+                                          chosen, chosen, chosen, ScriptedPage.noForm]
+        signedOut.answers["page"] = [ScriptedPage.signedIn, ScriptedPage.signInForm]
+        let first = await reporter(signedOut).reporter.report(submission())
+        #expect(first == .stopped(.afterSave(["paizo.com asked to sign in again right after the save."])))
+        #expect(signedOut.count(of: "save") == 1 && signedOut.count(of: "findEvent") == 1)
+        #expect(signedOut.loaded.filter { $0 == PaizoReporter.coordinatorPage }.count == 1)
+        // The page after the save never loads.
+        let timedOut = ScriptedPage.cooperative()
+        timedOut.failing["save"] = ReportPageError(operation: "Waiting for paizo.com (save)",
+                                                   reason: "paizo.com didn't answer")
+        let second = await reporter(timedOut).reporter.report(submission())
+        #expect(stop(second)?.mayBeSaved == true && timedOut.count(of: "save") == 1)
+        #expect(stop(second)?.messages.last?.contains("didn't answer") == true)
+        // No message, but no session number either.
         let silent = ScriptedPage.cooperative()
         silent.answers["result"] = [ScriptedPage.saved(heading: "Otari Game Day New Session")]
-        let unnumbered = await reporter(silent).reporter.report(submission())
-        #expect(stop(unnumbered)?.messages.first?.contains("no number") == true)
+        let third = await reporter(silent).reporter.report(submission())
+        #expect(stop(third)?.mayBeSaved == true)
+        #expect(stop(third)?.messages.last?.contains("no number") == true)
+        // Something else where the form should be.
+        let elsewhere = ScriptedPage.cooperative()
+        elsewhere.answers["formState"] = [ScriptedPage.form(), ScriptedPage.form(), ScriptedPage.form(type: "4"),
+                                          chosen, chosen, chosen, ScriptedPage.noForm]
+        let fourth = await reporter(elsewhere).reporter.report(submission())
+        #expect(stop(fourth)?.mayBeSaved == true)
+        #expect(stop(fourth)?.messages.last?.contains("where its reporting form should be") == true)
+        // A stop before the save says nothing of the kind.
+        #expect(ReportStop.notAuthorized(eventID: "1").mayBeSaved == false)
+    }
+
+    @Test("A value the form has no place for, or didn't keep, stops the report before the save")
+    func failsClosed() async {
+        let noDate = ScriptedPage.cooperative()
+        noDate.answers["fillHeader"] = [#"{"filled":false,"problem":"the date"}"#]
+        let first = await reporter(noDate).reporter.report(submission())
+        #expect(stop(first)?.messages == ["paizo.com's form didn't take the date. Nothing was saved."])
+        #expect(noDate.count(of: "fillPlayer") == 0 && noDate.count(of: "save") == 0)
+        let noDied = ScriptedPage.cooperative()
+        noDied.answers["fillPlayer"] = [ScriptedPage.row(name: "Valeros"),
+                                        #"{"filled":false,"problem":"Died","name":""}"#]
+        let second = await reporter(noDied).reporter.report(submission())
+        #expect(stop(second)?.messages == ["paizo.com's form didn't take Died for player 2. Nothing was saved."])
+        #expect(noDied.count(of: "save") == 0)
+        let noName = ScriptedPage.cooperative()
+        noName.answers["fillPlayer"] = [ScriptedPage.row(name: "")]
+        noName.answers["setName"] = [#"{"set":false}"#]
+        let (third, _) = reporter(noName)
+        #expect(await third.report(submission(players: 1)) == .unknownCharacters([0]))
+        #expect(stop(await third.sendAnyway())?.messages.first?.contains("no name field for player 1") == true)
+        #expect(noName.count(of: "save") == 0)
     }
 
     @Test("More than six players add rows first")
@@ -212,9 +217,9 @@ struct PaizoReporterTests {
         #expect(stop(await reporter(stuck).reporter.report(submission()))?.messages.first?
             .contains("didn't take the session type") == true)
         let noGM = ScriptedPage.cooperative()
-        noGM.answers["fillHeader"] = [#"{"filled":false,"gmName":""}"#]
+        noGM.answers["fillHeader"] = [#"{"filled":false,"problem":"the GM"}"#]
         #expect(stop(await reporter(noGM).reporter.report(submission()))?.messages.first?
-            .contains("no place for the GM") == true)
+            .contains("didn't take the GM") == true)
     }
 
     @Test("A sign-in that runs out partway starts the report again, once")

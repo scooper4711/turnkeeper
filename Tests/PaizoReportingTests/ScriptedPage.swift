@@ -18,6 +18,8 @@ final class ScriptedPage: ReportPage {
     /// Where a load ends up, when not where it was asked to go.
     var redirect: URL?
     var loadError: (any Error)?
+    /// Functions that fail when run, as when a page never loads.
+    var failing: [String: any Error] = [:]
 
     func load(_ url: URL) async throws {
         if let loadError { throw loadError }
@@ -28,6 +30,7 @@ final class ScriptedPage: ReportPage {
     func run(_ function: String, input: Data, loads: Bool) async throws -> Data {
         calls.append(function)
         alerts += alertsDuring[function] ?? []
+        if let failure = failing[function] { throw failure }
         inputs[function, default: []].append(String(bytes: input, encoding: .utf8) ?? "")
         guard var queue = answers[function], let next = queue.first else {
             throw ReportPageError(operation: function, reason: "the test has no answer for it")
@@ -65,7 +68,7 @@ extension ScriptedPage {
         return #"{"hasForm":true,"heading":"\#(heading)","messages":[\#(list)]}"#
     }
 
-    static func row(name: String) -> String { #"{"filled":true,"name":"\#(name)","replayOffered":true}"# }
+    static func row(name: String) -> String { #"{"filled":true,"problem":"","name":"\#(name)"}"# }
 
     /// A page on which a report of three known players goes through.
     static func cooperative() -> ScriptedPage {
@@ -78,7 +81,7 @@ extension ScriptedPage {
             "formState": [form(), form(), form(type: "4"), chosen],
             "chooseSessionType": ["{}"], "chooseScenario": ["{}"], "addRow": ["{}"], "setName": [#"{"set":true}"#],
             "matchScenario": [#"{"matches":1,"value":"137","entry":"6-04: An Enkindled Carnival"}"#],
-            "fillHeader": [#"{"filled":true,"gmName":"Game Master"}"#],
+            "fillHeader": [#"{"filled":true,"problem":""}"#],
             "fillPlayer": [row(name: "Valeros"), row(name: "Kyra"), row(name: "Merisiel")],
             "save": ["{}"],
             "result": [saved()]

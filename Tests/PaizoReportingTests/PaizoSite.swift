@@ -51,9 +51,10 @@ final class PaizoSite {
     }
 
     /// Shows a saved page as if paizo.com had served it.
-    func show(_ fixture: Fixture, changing change: (String) -> String = { $0 }) async throws {
+    func show(_ fixture: Fixture, from address: URL = PaizoReporter.coordinatorPage,
+              changing change: (String) -> String = { $0 }) async throws {
         isServing = true
-        try await page.show(change(try fixture.html), baseURL: PaizoReporter.coordinatorPage)
+        try await page.show(change(try fixture.html), baseURL: address)
     }
 
     /// A value read from the page, for checking what a function did.

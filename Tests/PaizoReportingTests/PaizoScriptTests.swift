@@ -50,6 +50,18 @@ struct PaizoScriptTests {
         #expect(!absent.pressed)
     }
 
+    @Test("The script itself won't type a password on a page that isn't paizo.com's own, over https")
+    func signInElsewhere() async throws {
+        let input = SignInInput(email: "gm@example.com", password: "correct horse")
+        for address in ["https://paizo.com.example.net/signIn", "http://paizo.com/signIn"] {
+            try await site.show(.signIn, from: try #require(URL(string: address)))
+            let pressed: SignInPressed = try await site.page.call("signIn", input)
+            #expect(!pressed.pressed, "\(address)")
+            #expect(try await site.read("document.querySelector('input[name=zzz]').value").isEmpty, "\(address)")
+            #expect(try await site.read("window.fixtureSignInPressed") != "true", "\(address)")
+        }
+    }
+
     @Test("A refused sign-in's message is read from beside the form")
     func signInMessage() async throws {
         try await site.show(.signIn) {
@@ -168,6 +180,36 @@ struct PaizoScriptTests {
         #expect(try await site.read("document.querySelector('[name$=\"43.1.1.7\"]').checked") == "false")
         #expect(try await site.read("document.querySelector('[name$=\"43.1.1.9.1.1\"]').checked") == "false")
         #expect(try await site.read("document.getElementById('1prestigePoints').value") == "4")
+    }
+
+    @Test("A control the report needs and the form lacks is named, and nothing more is filled in")
+    func missingControls() async throws {
+        let header = HeaderInput(.init(eventID: "", sessionType: "4", scenarioNeedle: "", date: "12/04/2026",
+                                       gmNumber: "123456", gmCharacterNumber: "2001", gmReputation: "4",
+                                       flags: [true, false, false, false], players: []))
+        let headerCases = [("id=\"sessionDate\"", "the date"), ("name=\"17.2.1.3.1.1.1.27.5\"", "checkbox C"),
+                           ("id=\"gameMasterNumber\"", "the GM"),
+                           ("name=\"17.2.1.3.1.1.1.35.15.5\"", "the GM's reputation")]
+        for (control, problem) in headerCases {
+            try await site.show(.formScenario) { $0.replacingOccurrences(of: control, with: "data-gone") }
+            let filled: HeaderFilled = try await site.page.call("fillHeader", header)
+            #expect(!filled.filled && filled.problem == problem, "\(control)")
+        }
+        let rowCases = [("id=\"0prestigePoints\"", "reputation"), ("name=\"17.2.1.3.1.1.1.43.0.1.7\"", "Died"),
+                        ("name=\"17.2.1.3.1.1.1.43.0.1.9.1.1\"", "Replay"), ("id=\"0characterNumber\"", "a row")]
+        for (control, problem) in rowCases {
+            try await site.show(.formScenario) { $0.replacingOccurrences(of: control, with: "data-gone") }
+            let died = problem == "Died"
+            let filled: PlayerFilled = try await site.page.call(
+                "fillPlayer", player(0, "200000", "2001", reputation: died ? "" : "4", replay: true, died: died))
+            #expect(!filled.filled && filled.problem.hasPrefix(problem), "\(control)")
+        }
+        // A row without a Replay box is fine when no replay is asked for: a scenario that can be replayed has none.
+        try await site.show(.formScenario) {
+            $0.replacingOccurrences(of: "name=\"17.2.1.3.1.1.1.43.0.1.9.1.1\"", with: "data-gone")
+        }
+        let plain: PlayerFilled = try await site.page.call("fillPlayer", player(0, "200000", "2001"))
+        #expect(plain.filled && plain.problem.isEmpty && plain.name == "Valeros")
     }
 
     @Test("After a save, only the filled rows' messages count, and the heading has the session's number")

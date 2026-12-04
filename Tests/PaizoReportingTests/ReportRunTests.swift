@@ -66,12 +66,21 @@ struct ReportRunTests {
         refused.answers["findEvent"] = [#"{"found":false,"href":""}"#]
         let stopped = run(on: refused)
         await stopped.submit(draft)
-        guard case .stopped(let messages) = stopped.phase else {
+        guard case .stopped(let messages, let mayBeSaved) = stopped.phase else {
             Issue.record("expected a stop, got \(stopped.phase)")
             return
         }
         #expect(messages.first == "This Paizo account can't report event 7654321.")
-        #expect(stopped.record == nil)
+        #expect(!mayBeSaved && stopped.record == nil && stopped.keychainProblem == nil)
+        let complaining = ScriptedPage.cooperative()
+        complaining.answers["result"] = [ScriptedPage.saved(messages: ["Player 1: Missing character number."])]
+        let unsure = run(on: complaining)
+        await unsure.submit(draft)
+        guard case .stopped(_, let afterSave) = unsure.phase else {
+            Issue.record("expected a stop, got \(unsure.phase)")
+            return
+        }
+        #expect(afterSave && unsure.record == nil, "a session that may be saved isn't recorded by itself")
     }
 
     @Test("A demo page can ask to sign in and not know the first player, and the sheet stays up throughout")

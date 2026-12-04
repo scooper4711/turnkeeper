@@ -45,6 +45,9 @@ enum PaizoScript {
 
         // Fills in paizo.com's own sign-in form and presses its Sign In button.
         signIn({ email, password }) {
+          // The password is typed on paizo.com's own https page and nowhere else. Swift checks the address too.
+          const host = location.hostname.toLowerCase();
+          if (location.protocol !== 'https:' || !(host === 'paizo.com' || host.endsWith('.paizo.com'))) return { pressed: false };
           const field = passwordField();
           const owner = field && field.form;
           const emailField = owner && owner.querySelector('input[name="e"], input[type="text"], input[type="email"]');
@@ -124,31 +127,42 @@ enum PaizoScript {
           return { done: true };
         },
 
-        // The date, the checkboxes and the GM. Changing the GM's number makes paizo.com look the GM up.
+        // The date, the checkboxes and the GM. Changing the GM's number makes paizo.com look the GM up. Every
+        // value is read back: one the form has no place for, or didn't keep, is named and nothing more is done.
         async fillHeader({ date, flags, gmNumber, gmCharacterNumber, gmReputation }) {
+          const failed = problem => ({ filled: false, problem });
           const dateField = byId('sessionDate');
-          if (dateField) { dateField.value = date; change(dateField); }
-          FLAGS.forEach((selector, index) => {
-            const box = document.querySelector(selector);
-            if (box) box.checked = !!flags[index];
-          });
+          if (!dateField) return failed('the date');
+          dateField.value = date;
+          change(dateField);
+          for (let index = 0; index < FLAGS.length; index++) {
+            const box = document.querySelector(FLAGS[index]);
+            if (!box) return failed('checkbox ' + 'ABCD'[index]);
+            box.checked = !!flags[index];
+          }
           const number = byId('gameMasterNumber'), character = byId('gameMasterCharacterNumber');
-          if (!number || !character) return { filled: false, gmName: '' };
+          if (!number || !character) return failed('the GM');
           character.value = gmCharacterNumber;
           number.value = gmNumber;
           change(number);
           await idle();
           const reputation = document.querySelector('[name*="35.15.5"]');
+          if (gmReputation !== '' && !reputation) return failed("the GM's reputation");
           if (reputation) reputation.value = gmReputation;
-          return { filled: true, gmName: (byId('gameMasterName') || {}).value || '' };
+          if (dateField.value !== date) return failed('the date');
+          if (number.value !== gmNumber || character.value !== gmCharacterNumber) return failed('the GM');
+          if (reputation && reputation.value !== gmReputation) return failed("the GM's reputation");
+          return { filled: true, problem: '' };
         },
 
         // One player's row. paizo.com fills in the character's name and faction from the two numbers; a name
         // left empty means it doesn't know the character. Rows are filled one at a time: several lookups at once
-        // made the page open an alert.
+        // made the page open an alert. A box or field the report needs and the row doesn't have is named, as is a
+        // value the row didn't keep. A scenario that can be replayed has no Replay box.
         async fillPlayer({ index, number, characterNumber, reputation, usesReplay, died }) {
+          const failed = problem => ({ filled: false, problem, name: '' });
           const player = byId(index + 'playerNumber'), character = byId(index + 'characterNumber');
-          if (!player || !character) return { filled: false, name: '', replayOffered: false };
+          if (!player || !character) return failed('a row');
           character.value = characterNumber;
           player.value = number;
           change(player);
@@ -158,10 +172,15 @@ enum PaizoScript {
           const diedBox = boxes.find(b => /\.1\.7$/.test(b.name));
           const replayBox = boxes.find(b => /\.1\.9\.1\.1$/.test(b.name));
           const prestige = byId(index + 'prestigePoints');
+          if (reputation !== '' && !prestige) return failed('reputation');
+          if (died && !diedBox) return failed('Died');
+          if (usesReplay && !replayBox) return failed('Replay (a scenario that can be replayed has no Replay box)');
           if (prestige) prestige.value = reputation;
           if (diedBox && diedBox.checked !== !!died) { diedBox.checked = !!died; change(diedBox); }
           if (replayBox) replayBox.checked = !!usesReplay;
-          return { filled: true, name: (byId(index + 'characterName') || {}).value || '', replayOffered: !!replayBox };
+          if (player.value !== number || character.value !== characterNumber) return failed('the numbers');
+          if (prestige && !died && prestige.value !== reputation) return failed('reputation');
+          return { filled: true, problem: '', name: (byId(index + 'characterName') || {}).value || '' };
         },
 
         // Turnkeeper's name for a character paizo.com doesn't know, when the GM sends the report anyway.

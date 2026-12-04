@@ -79,6 +79,8 @@ struct HeaderInput: Encodable {
 
 struct HeaderFilled: Decodable {
     var filled: Bool
+    /// What the form had no place for, or didn't keep, when not filled: "the date".
+    var problem: String
 }
 
 struct PlayerInput: Encodable {
@@ -101,8 +103,14 @@ struct PlayerInput: Encodable {
 
 struct PlayerFilled: Decodable {
     var filled: Bool
+    /// What the row had no place for, or didn't keep, when not filled: "Died".
+    var problem: String
     /// The character's name as paizo.com filled it in; empty when it doesn't know the character.
     var name: String
+}
+
+struct NameSet: Decodable {
+    var set: Bool
 }
 
 struct NameInput: Encodable {
