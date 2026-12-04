@@ -187,6 +187,11 @@ public struct Scenario: LibraryRecord, Hashable {
     /// fight doesn't edit the scenario (see `Library.lastRunVariantLabel(in:)`).
     public var lastVariantLabel = ""
     public var sortIndex = 0
+    /// The scenario's code as paizo.com writes it ("#6-04", "Bounty #10"), from the Warhorn lookup; empty when not
+    /// looked up. Reporting a session to Paizo finds the scenario by it.
+    public var code = ""
+    /// The address of the scenario's cover, from the Warhorn lookup. Only the address syncs.
+    public var coverURL: URL?
     public var modifiedAt = Date()
     public var deletedAt: Date?
     public var sharedVersion: Date?
@@ -196,6 +201,30 @@ public struct Scenario: LibraryRecord, Hashable {
         self.campaignID = campaignID
         self.name = name
         self.variantLabels = variantLabels.isEmpty ? VariantScheme.single.labels : variantLabels
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, campaignID, name, notes, levelRange, variantLabels, lastVariantLabel, sortIndex, code, coverURL
+        case modifiedAt, deletedAt, sharedVersion, sharedVersions
+    }
+
+    /// Scenarios saved before the lookup have no code or cover.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        campaignID = try container.decode(UUID.self, forKey: .campaignID)
+        name = try container.decode(String.self, forKey: .name)
+        notes = try container.decodeIfPresent(String.self, forKey: .notes) ?? ""
+        levelRange = try container.decodeIfPresent(String.self, forKey: .levelRange) ?? ""
+        variantLabels = try container.decode([String].self, forKey: .variantLabels)
+        lastVariantLabel = try container.decodeIfPresent(String.self, forKey: .lastVariantLabel) ?? ""
+        sortIndex = try container.decodeIfPresent(Int.self, forKey: .sortIndex) ?? 0
+        code = try container.decodeIfPresent(String.self, forKey: .code) ?? ""
+        coverURL = try container.decodeIfPresent(URL.self, forKey: .coverURL)
+        modifiedAt = try container.decode(Date.self, forKey: .modifiedAt)
+        deletedAt = try container.decodeIfPresent(Date.self, forKey: .deletedAt)
+        sharedVersion = try container.decodeIfPresent(Date.self, forKey: .sharedVersion)
+        sharedVersions = try container.decodeIfPresent([Date].self, forKey: .sharedVersions)
     }
 
     /// The difficulty an encounter opens at, when the party's challenge points pick none: Base for a new

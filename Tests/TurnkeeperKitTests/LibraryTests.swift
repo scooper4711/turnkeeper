@@ -152,7 +152,13 @@ struct LibraryTests {
         #expect(read.library.encounters[0].subsystemKind == .chase)
         var newer = package
         newer.format = LibraryPackage.currentFormat + 1
-        #expect(throws: LibraryError.newerFormat(3)) { try LibraryPackage.decode(try newer.encoded()) }
+        #expect(throws: LibraryError.newerFormat(LibraryPackage.currentFormat + 1)) {
+            try LibraryPackage.decode(try newer.encoded())
+        }
+        var scenario = Scenario(campaignID: UUID(), name: "#6-04: An Enkindled Carnival")
+        scenario.code = "#6-04"
+        library.save(scenario)
+        #expect(LibraryPackage(library: library, bestiaryRevision: "").format == 3)
     }
 
     @Test("Custom creatures are found by key and outlive the campaign they were made in")

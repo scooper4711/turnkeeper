@@ -1,0 +1,93 @@
+import Foundation
+import OrganizedPlay
+import Testing
+@testable import TurnkeeperKit
+
+@Suite("Scenario lookup")
+struct ScenarioLookupTests {
+    private let cover = URL(string: "https://paizo.com/image/content/PathfinderSociety/PZO25604-Carnival.jpg")
+
+    private func carnival(levels: ClosedRange<Int>? = 1...4, cover: URL? = nil) -> PublishedAdventure {
+        var adventure = PublishedAdventure(campaign: .pathfinder2, title: "#6-04: An Enkindled Carnival")
+        adventure.levelRange = levels
+        adventure.coverArt = cover
+        return adventure
+    }
+
+    private func scenario() -> Scenario { Scenario(campaignID: UUID(), name: "carnival") }
+
+    @Test("A Society event searches its game's second edition; a home campaign searches nothing")
+    func societyCampaign() {
+        #expect(Campaign(name: "PFS", game: .pathfinder).societyCampaign == .pathfinder2)
+        #expect(Campaign(name: "SFS", game: .starfinder).societyCampaign == .starfinder2)
+        #expect(Campaign(name: "Home", game: .pathfinder, isSociety: false).societyCampaign == nil)
+    }
+
+    @Test("Picking an adventure sets the name, code, levels and cover")
+    func apply() {
+        var picked = scenario()
+        picked.apply(carnival(cover: cover))
+        #expect(picked.name == "#6-04: An Enkindled Carnival")
+        #expect(picked.code == "#6-04")
+        #expect(picked.levelRange == "1–4")
+        #expect(picked.coverURL == cover)
+        #expect(picked.isLookedUp)
+    }
+
+    @Test("Levels already typed are kept, and an adventure without levels leaves them")
+    func keepsLevels() {
+        var typed = scenario()
+        typed.levelRange = "3–6"
+        typed.apply(carnival())
+        #expect(typed.levelRange == "3–6")
+        var none = scenario()
+        none.apply(carnival(levels: nil))
+        #expect(none.levelRange.isEmpty)
+        var single = scenario()
+        single.apply(carnival(levels: 5...5))
+        #expect(single.levelRange == "5")
+    }
+
+    @Test("A cover from a server outside the allowed list is left out")
+    func refusesOtherHosts() {
+        var picked = scenario()
+        picked.apply(carnival(cover: URL(string: "https://example.com/cover.jpg")))
+        #expect(picked.coverURL == nil)
+        #expect(picked.isLookedUp, "the code is still set")
+    }
+
+    @Test("Clearing forgets the code and cover and keeps the name")
+    func clear() {
+        var picked = scenario()
+        picked.apply(carnival(cover: cover))
+        picked.clearLookup()
+        #expect(!picked.isLookedUp)
+        #expect(picked.name == "#6-04: An Enkindled Carnival")
+    }
+
+    @Test("The code and cover round-trip, and a scenario saved before them reads without them")
+    func coding() throws {
+        var picked = scenario()
+        picked.apply(carnival(cover: cover))
+        #expect(try JSONDecoder().decode(Scenario.self, from: JSONEncoder().encode(picked)) == picked)
+        var saved = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(picked)) as? [String: Any])
+        for key in ["code", "coverURL", "notes", "levelRange", "lastVariantLabel", "sortIndex"] { saved[key] = nil }
+        let old = try JSONDecoder().decode(Scenario.self, from: JSONSerialization.data(withJSONObject: saved))
+        #expect(old.code.isEmpty && old.coverURL == nil && old.notes.isEmpty && old.sortIndex == 0)
+        #expect(old.name == picked.name)
+    }
+
+    @Test("A looked-up scenario needs format 4, so an older build holds it; any other stays at 2")
+    func format() {
+        var library = Library()
+        var picked = scenario()
+        library.save(picked)
+        #expect(StoredFormat.required(for: picked) == 2)
+        #expect(StoredFormat.required(for: library) == 2)
+        picked.apply(carnival())
+        library.save(picked)
+        #expect(StoredFormat.required(for: picked) == 4)
+        #expect(StoredFormat.required(for: library) == 4)
+        #expect(StoredFormat.current == 4)
+    }
+}

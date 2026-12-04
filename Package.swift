@@ -17,6 +17,7 @@ let package = Package(
         .target(name: "TurnkeeperKit", dependencies: [
             .product(name: "Bestiary", package: "tabletop-kit"),
             .product(name: "CreatureArt", package: "tabletop-kit"),
+            .product(name: "OrganizedPlay", package: "tabletop-kit"),
             .product(name: "SharedLibraries", package: "tabletop-kit"),
             .product(name: "TablesideShared", package: "tabletop-kit"),
             .product(name: "TablesideSync", package: "tabletop-kit")
@@ -28,6 +29,7 @@ let package = Package(
             .product(name: "PaintedSkins", package: "tabletop-kit"),
             .product(name: "CreatureArt", package: "tabletop-kit"),
             .product(name: "AppNotices", package: "tabletop-kit"),
+            .product(name: "OrganizedPlay", package: "tabletop-kit"),
             .product(name: "SharedLibraries", package: "tabletop-kit"),
             .product(name: "TablesideShared", package: "tabletop-kit"),
             .product(name: "TablesideSync", package: "tabletop-kit")
@@ -42,6 +44,7 @@ let package = Package(
         .testTarget(
             name: "TurnkeeperKitTests",
             dependencies: ["TurnkeeperKit", .product(name: "TablesideShared", package: "tabletop-kit"),
+                           .product(name: "OrganizedPlay", package: "tabletop-kit"),
                            .product(name: "SharedLibraries", package: "tabletop-kit"),
                            .product(name: "TablesideSync", package: "tabletop-kit")]
         ),

@@ -196,6 +196,20 @@ struct CampaignSyncTests {
         #expect(try #require(mac.upload().first)["format"] as? Int64 == 2)
     }
 
+    @Test("A scenario with a code from Warhorn goes up in format 4 and reaches the other device with its cover")
+    func lookedUpScenario() throws {
+        let (mac, ipad) = SyncDevice.pair()
+        var scenario = Scenario(campaignID: UUID(), name: "#6-04: An Enkindled Carnival")
+        scenario.code = "#6-04"
+        scenario.coverURL = URL(string: "https://paizo.com/image/cover.jpg")
+        mac.host.library.save(scenario)
+        let records = mac.upload()
+        let sent = try #require(records.first { $0.recordID.recordName.contains(scenario.id.uuidString) })
+        #expect(sent["format"] as? Int64 == 4)
+        ipad.download(records)
+        #expect(ipad.host.library.scenarios.first { $0.id == scenario.id }?.coverURL == scenario.coverURL)
+    }
+
     @Test("An encounter's plan and a session's run reach the other device unchanged")
     func subsystems() throws {
         let (mac, ipad) = SyncDevice.pair()
