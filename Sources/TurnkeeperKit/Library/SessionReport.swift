@@ -88,6 +88,16 @@ public extension Library {
         reports(of: scenarioID).first { $0.partyID == partyID }
     }
 
+    /// A line for each table that has reported the scenario, with the day of its newest report: "Friday table,
+    /// 2026-12-04". A table since deleted keeps its line, as "A deleted table".
+    func reportedTables(of scenarioID: UUID) -> [String] {
+        var seen = Set<UUID>()
+        return reports(of: scenarioID).filter { seen.insert($0.partyID).inserted }.map { report in
+            let party = parties.first { $0.id == report.partyID && !$0.isDeleted }
+            return "\(party?.name ?? "A deleted table"), \(report.day)"
+        }
+    }
+
     /// A scenario's reports, newest first.
     func reports(of scenarioID: UUID) -> [SessionReport] {
         reports.filter { $0.scenarioID == scenarioID && !$0.isDeleted }.sorted { $0.reportedAt > $1.reportedAt }
