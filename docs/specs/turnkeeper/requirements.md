@@ -604,9 +604,10 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   says what is missing.
 - R13.7 Turnkeeper signs in to paizo.com for each report, since a sign-in there lasts about ten minutes. The first
   time it asks for the Paizo email and password in its own sheet, which Passwords AutoFill can fill, and keeps them in
-  the Keychain only when paizo.com accepts them. A password paizo.com no longer accepts is forgotten and asked for
-  again. Sign Out, in the report sheet, forgets it. paizo.com's cookies are kept in memory only and end with the
-  sheet. The password is typed into paizo.com's own sign-in page and nowhere else.
+  the Keychain only when paizo.com accepts them. A password paizo.com says it no longer accepts is forgotten and asked
+  for again; one it merely didn't take, without saying why, is kept. Sign Out, in the report sheet, forgets it.
+  paizo.com's cookies are kept in memory only and end with the sheet. The password is typed into paizo.com's own
+  sign-in page and nowhere else.
 - R13.8 Before filling anything in, it checks that the account may report the event: the Event ID must be among the
   events on My Organized Play's Coordinator page. If it isn't, it says so, and that an event marked completely
   reported can't be reported anymore.
@@ -616,9 +617,12 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   Turnkeeper's name for the character), Open Browser and Cancel. Submit Anyway exists for this case only.
 - R13.11 A scenario paizo.com doesn't list, or lists more than once, any message paizo.com shows after saving, and
   anything Turnkeeper doesn't expect (a CAPTCHA, a terms page) stop the report and show what happened, with Open
-  Browser and Cancel. Open Browser shows the same page, filled in as far as it got, with paizo.com's own buttons,
-  inside the app: Safari doesn't share the sign-in or the page's state. Turnkeeper never gets past a CAPTCHA itself. A
-  GM who finishes the report on that page marks the table reported with Mark as Reported.
+  Browser and Cancel. A value the form has no place for stops it before anything is saved. Once Save This Session is
+  pressed, Turnkeeper never tries again by itself: if what comes back isn't a clean save, it says the session may have
+  been saved and to check paizo.com before reporting again. A report under way can't be closed. Open Browser shows the
+  same page, filled in as far as it got, with paizo.com's own buttons, inside the app: Safari doesn't share the
+  sign-in or the page's state. Turnkeeper never gets past a CAPTCHA itself. A GM who finishes the report on that page
+  marks the table reported with Mark as Reported.
 - R13.12 A report paizo.com took without a message is recorded: the table, the date, the GM, the checkboxes, and each
   player as sent. The scenario shows when a table was reported, and reporting the same table again asks first. Reports
   sync, aren't exported, and go with their scenario when it is deleted.
