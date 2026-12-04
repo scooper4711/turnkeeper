@@ -35,6 +35,7 @@ public enum LibraryMerger {
         merge(incoming.customArt, into: &local.customArt, summary: &summary)
         merge(incoming.handouts, into: &local.handouts, summary: &summary)
         merge(incoming.creatureNotes, into: &local.creatureNotes, summary: &summary)
+        merge(incoming.reports, into: &local.reports, summary: &summary)
         return summary
     }
 

@@ -151,7 +151,7 @@ struct ScenarioLookupTests {
         library.save(picked)
         #expect(StoredFormat.required(for: picked) == 4)
         #expect(StoredFormat.required(for: library) == 4)
-        #expect(StoredFormat.current == 4)
+        #expect(StoredFormat.current >= 4)
     }
 }
 

@@ -1,0 +1,142 @@
+import Bestiary
+import Foundation
+import Testing
+@testable import TurnkeeperKit
+
+/// A Society event with a scenario and a table of four, one of them away.
+struct ReportFixture {
+    var campaign = Campaign(name: "Uppsala Society Play", game: .pathfinder)
+    var scenario: Scenario
+    var party: Party
+
+    init(game: Game = .pathfinder) {
+        campaign.game = game
+        campaign.eventID = "8,538,127"
+        campaign.defaultGMID = "123456"
+        scenario = Scenario(campaignID: campaign.id, name: "#6-04: An Enkindled Carnival")
+        var members = ["Valeros", "Kyra", "Merisiel", "Ezren"].enumerated().map { index, name in
+            var member = PartyMember(name: name)
+            member.societyID = "20000\(index)"
+            member.characterNumber = "200\(index + 1)"
+            return member
+        }
+        members[3].isAway = true
+        party = Party(campaignID: campaign.id, name: "Friday table", level: 3, members: members)
+    }
+
+    var draft: ReportDraft { ReportDraft(campaign: campaign, scenario: scenario, party: party, date: Self.date) }
+
+    /// 4 December 2026, at noon in Stockholm.
+    static let date = Date(timeIntervalSince1970: 1_796_382_000)
+    static var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Stockholm") ?? .gmt
+        return calendar
+    }
+}
+
+@Suite("Session reports: the record")
+struct SessionReportTests {
+    private let fixture = ReportFixture()
+
+    private func report() -> SessionReport {
+        var draft = fixture.draft
+        draft.gmCharacterNumber = "2001"
+        draft.flags["A"] = true
+        draft.flags["C"] = true
+        draft.players[1].isSlowTrack = true
+        return draft.report(unknownPlayers: [draft.players[2].id], at: ReportFixture.date,
+                            calendar: ReportFixture.calendar)
+    }
+
+    @Test("The checkboxes keep their order, however they are checked")
+    func flags() {
+        var flags = ReportFlags()
+        flags["D"] = true
+        flags["A"] = true
+        #expect(flags.letters == "AD")
+        flags["D"] = false
+        #expect(flags.letters == "A" && flags["A"] && !flags["D"])
+    }
+
+    @Test("A report keeps what was sent, and reads back")
+    func coding() throws {
+        let report = report()
+        #expect(report.day == "2026-12-04")
+        #expect(report.scenarioName == "#6-04: An Enkindled Carnival")
+        #expect(report.gmSocietyID == "123456" && report.gmCharacterNumber == "2001")
+        #expect(report.flags.letters == "AC" && report.tableReputation == 4)
+        #expect(report.players.map(\.name) == ["Valeros", "Kyra", "Merisiel"])
+        #expect(report.players.map(\.isKnownToPaizo) == [true, true, false])
+        #expect(report.players[1].isSlowTrack)
+        #expect(try JSONDecoder().decode(SessionReport.self, from: JSONEncoder().encode(report)) == report)
+    }
+
+    @Test("The library reads its reports back, and one saved before them has none")
+    func library() throws {
+        var library = Library()
+        library.save(report())
+        #expect(try JSONDecoder().decode(Library.self, from: JSONEncoder().encode(library)).reports.count == 1)
+        #expect(try JSONDecoder().decode(Library.self, from: Data(#"{"campaigns":[]}"#.utf8)).reports.isEmpty)
+    }
+
+    @Test("The last report of a table is the newest live one")
+    func lastReport() {
+        var library = Library()
+        var first = report()
+        first.reportedAt = ReportFixture.date.addingTimeInterval(-3600)
+        var second = report()
+        second.gmCharacterNumber = "2002"
+        library.save(first)
+        library.save(second)
+        let scenarioID = fixture.scenario.id, partyID = fixture.party.id
+        #expect(library.lastReport(scenarioID: scenarioID, partyID: partyID)?.gmCharacterNumber == "2002")
+        #expect(library.lastReport(scenarioID: scenarioID, partyID: UUID()) == nil)
+        #expect(library.reports(of: scenarioID).count == 2)
+    }
+
+    @Test("Reports go with their scenario, deleted here or on another device")
+    func deletedWithScenario() {
+        var library = Library()
+        library.save(fixture.campaign)
+        library.save(fixture.scenario)
+        library.save(report())
+        var elsewhere = library
+        library.deleteScenario(fixture.scenario.id)
+        #expect(library.reports(of: fixture.scenario.id).isEmpty)
+        var gone = fixture.scenario
+        gone.deletedAt = Date()
+        elsewhere.scenarios = [gone]
+        let retired = elsewhere.retireOrphans(keepingSession: nil)
+        #expect(retired)
+        #expect(elsewhere.reports.allSatisfy { $0.isDeleted })
+        var whole = Library()
+        whole.save(fixture.campaign)
+        whole.save(fixture.scenario)
+        whole.save(report())
+        whole.deleteCampaign(fixture.campaign.id)
+        #expect(whole.reports.allSatisfy { $0.isDeleted })
+    }
+
+    @Test("A report needs format 5, and so does an event with a default GM; any other event stays at 2")
+    func format() {
+        #expect(StoredFormat.required(for: report()) == 5)
+        #expect(StoredFormat.required(for: fixture.campaign) == 5)
+        let plain = Campaign(name: "Home", game: .pathfinder, isSociety: false)
+        #expect(StoredFormat.required(for: plain) == 2)
+        var library = Library()
+        library.save(plain)
+        #expect(StoredFormat.required(for: library) == 2)
+        library.save(report())
+        #expect(StoredFormat.required(for: library) == 5)
+        #expect(StoredFormat.current == 5)
+    }
+
+    @Test("A file import brings a report across")
+    func merge() {
+        var incoming = Library(), local = Library()
+        incoming.save(report())
+        let summary = LibraryMerger.merge(incoming.sending(), into: &local)
+        #expect(local.reports.count == 1 && summary.added == 1)
+    }
+}
