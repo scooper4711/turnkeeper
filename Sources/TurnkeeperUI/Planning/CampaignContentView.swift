@@ -105,7 +105,12 @@ private struct ScenarioRows: View {
             }
             .buttonStyle(.borderless)
             .accessibilityLabel(isExpanded ? "Collapse \(scenario.name)" : "Expand \(scenario.name)")
-            Label(scenario.name, systemImage: "map").font(.headline)
+            Label {
+                Text(scenario.name)
+            } icon: {
+                CoverImage(url: scenario.coverURL, height: 28)
+            }
+            .font(.headline)
             Spacer()
             if !isExpanded {
                 Text("\(model.library.encounters(in: scenario.id).count)").foregroundStyle(.secondary)
