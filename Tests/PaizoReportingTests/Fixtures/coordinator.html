@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>paizo.com - Organized Play / My Organized Play</title>
+<script>
+// A stand-in for paizo.com's own scripts, for tests: it knows two players and one GM, and answers a lookup a
+// moment later, counting it in jQuery.active as the real page does.
+window.jQuery = { active: 0 };
+window.fixtureKnown = { '200000-2001': ['Valeros', '1'], '200001-2002': ['Kyra', '4'], '123456-2001': ['Game Master', '2'] };
+window.fixtureLookup = function (numberId, characterId, nameId, factionId) {
+  window.jQuery.active += 1;
+  setTimeout(function () {
+    var known = window.fixtureKnown[document.getElementById(numberId).value + '-' + document.getElementById(characterId).value];
+    document.getElementById(nameId).value = known ? known[0] : '';
+    var faction = document.getElementById(factionId);
+    if (faction) faction.value = known ? known[1] : 'WONoSelectionString';
+    window.jQuery.active -= 1;
+  }, 30);
+};
+window.getCharacterInfo = function (n) { window.fixtureLookup(n + 'playerNumber', n + 'characterNumber', n + 'characterName', n + 'FactionSelect'); };
+window.getGameMasterInfo = function () { window.fixtureLookup('gameMasterNumber', 'gameMasterCharacterNumber', 'gameMasterName', 'gmFactionSelect'); };
+window.getGameMasterCharacterInfo = function () {};
+window.ASB = { update: function () { window.fixtureSignInPressed = true; } };
+</script>
+</head>
+<body>
+<div class="bb-content">
+<p align="center"><a class="button" href="/cgi-bin/WebObjects/Store.woa/1/wo/SESSION/0.1">Refresh Points</a></p>
+<table>
+<tr><td colspan="7"><h3>Events I'm Organizing<br><hr></h3>
+<p class="tiny" align="right"><a href="/cgi-bin/WebObjects/Store.woa/1/wo/SESSION/0.2">Show Completely Reported Events</a></p></td></tr>
+<tr>
+<td></td><td align="center"># 1,234,567</td><td></td>
+<td><a title="Otari, Starfall" href="https://paizo.com/events/v5748fixture01"><b>Otari Winter Convention</b></a>
+<span class="tiny" title="You are authorized to report PFS sessions for this event.">(reporter)</span>
+<span class="tiny"><br><i>Otari Town Hall</i></span></td>
+<td class="tiny"></td><td class="tiny" align="left"></td>
+<td class="tiny" align="right"><a title="View the sessions that have been reported for this event" href="https://paizo.com/events/v5748fixture01/sessions">Sessions</a> |
+<a href="/cgi-bin/WebObjects/Store.woa/wa/PathfinderSociety/reportEvent?event=v5748fixture01&amp;destinationPath=organizedplay%2FmyAccount">Report</a></td>
+</tr>
+<tr><td></td><td colspan="6"><hr></td></tr>
+<tr>
+<td></td><td align="center"># 7,654,321</td><td></td>
+<td><a href="https://paizo.com/events/v5748fixture02"><b>Otari Game Day</b></a>
+<span class="tiny"><br><i>No location specified</i></span></td>
+<td class="tiny"></td><td class="tiny" align="left"></td>
+<td class="tiny" align="right"><a href="https://paizo.com/events/v5748fixture02/sessions">Sessions</a> |
+<a href="/cgi-bin/WebObjects/Store.woa/1/wo/SESSION/0.3">Clone</a> |
+<a href="/cgi-bin/WebObjects/Store.woa/1/wo/SESSION/0.4">Edit</a> |
+<a href="/cgi-bin/WebObjects/Store.woa/wa/PathfinderSociety/reportEvent?event=v5748fixture02&amp;destinationPath=organizedplay%2FmyAccount">Report</a></td>
+</tr>
+</table>
+</div>
+</body>
+</html>
