@@ -57,8 +57,7 @@ final class ReportSessionUITests: XCTestCase {
         XCTAssertNotEqual(changed, "123456", "The GM's ID didn't take the digit")
         XCTAssertTrue(waitUntil { self.app.staticTexts["reportGMNote"].label.hasPrefix("Changed from the event's") },
                       "The sheet doesn't say the GM was changed: \(app.debugDescription)")
-        app.navigationBars["Report to Paizo"].buttons["Cancel"].tap()
-        XCTAssertTrue(waitUntil { !submit.exists }, "Cancel didn't close the sheet")
+        cancelSheet(submit)
 
         pressReport()
         XCTAssertEqual(gmField.value as? String, changed, "The changed GM wasn't kept: \(app.debugDescription)")
@@ -87,6 +86,16 @@ final class ReportSessionUITests: XCTestCase {
 
         pressReport().tap()
         assertReported(submit)
+    }
+
+    /// Cancels the report sheet after typing in a number field. With a hardware keyboard, as the CI Macs' simulators
+    /// have, an iPad shows that field's number pad in a popover, and the first tap outside it only closes the
+    /// popover; with the keyboard on screen, the first tap is Cancel.
+    private func cancelSheet(_ submit: XCUIElement) {
+        let cancel = app.navigationBars["Report to Paizo"].buttons["Cancel"]
+        cancel.tap()
+        if !waitUntil(timeout: 2, { !submit.exists }) && cancel.exists { cancel.tap() }
+        XCTAssertTrue(waitUntil { !submit.exists }, "Cancel didn't close the sheet: \(app.debugDescription)")
     }
 
     /// The GM's Org Play ID in the sheet. A field with a prompt has only its placeholder to be found by.
