@@ -49,14 +49,23 @@ struct PlayerScreen: View {
     @State private var display = PlayerDisplay.shared
 
     var body: some View {
-        ZStack {
-            Color.black.ignoresSafeArea()
+        Group {
             if let model = display.model {
-                content.battleCardEnvironment(model).boardSkin(for: model.game).environment(model)
+                ZStack {
+                    // A fight is drawn on the board's own surface (R4.14.1); a handout and a dark screen on black.
+                    if showsFight { PadBackground() } else { Color.black.ignoresSafeArea() }
+                    content.battleCardEnvironment(model)
+                }
+                .boardSkin(for: model.game)
+                .environment(model)
+            } else {
+                Color.black.ignoresSafeArea()
             }
         }
         .animation(.easeInOut, value: display.fight?.activeKey)
     }
+
+    private var showsFight: Bool { display.handout == nil && display.isPlayerScreenOn && display.fight != nil }
 
     @ViewBuilder
     private var content: some View {

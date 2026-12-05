@@ -281,6 +281,10 @@ Ported from the pf2e system, with tests.
   and disappearing set it too); on the iPad without a second screen it presents `PlayerScreen` in a
   `fullScreenCover`. `PlayerScreen`, the root of the external-display scene and the Players window, uses
   the app's own `AppModel` and lays the order and art side by side, or stacked when taller than wide.
+  Its strips (`PlayerStrip`) draw through the skin as the board's `MagnetTile` does: `skinFace(.strip` or
+  `.stripCurrent`, tinted by `stripTint`), `PlateNameStyle`, the health estimate in `skinNumberBox`, and
+  `PadBackground` behind them. `TableViewer` puts the skin of the fight's game (from its card backs) on a following
+  device's screen.
 - **Glossary links.** `BestiaryStore.glossaryEntry(_:)` loads `glossary.json` on first use. Linked words are
   `CardSegment.link` runs, drawn as `Text` links (`tabletop-glossary:<id>`) with a dotted underline in the
   card's ink. `CardLineView` handles the link with an `OpenURLAction` and shows a `GlossaryPopover`
