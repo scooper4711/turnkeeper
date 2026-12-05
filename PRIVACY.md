@@ -1,10 +1,9 @@
 # Turnkeeper Privacy Policy
 
-Effective December 4, 2026. This policy covers Turnkeeper for iPad, iPhone and Mac.
+Effective December 5, 2026. This policy covers Turnkeeper for iPad, iPhone and Mac.
 
 **Turnkeeper collects no data.** It has no account of its own, no analytics, no advertising, no tracking and no
-third-party code that reports anything. Nothing you do in the app is sent to the developer, except the Society
-scenario names you look up on Warhorn (see "Looking up Society scenarios").
+third-party code that reports anything. Nothing you do in the app is sent to the developer.
 
 ## What is saved on your device
 
@@ -33,9 +32,11 @@ Demiplane's own privacy policy. The developer sees none of it.
 ## Looking up Society scenarios
 
 While you type the name of a scenario in a Pathfinder Society or Starfinder Society event, Turnkeeper looks it up in
-the catalog of published adventures at [Warhorn](https://warhorn.net), a website for organizing games that the
-developer of Turnkeeper also runs. Only the text you type is sent, with your internet address, as any request
-carries it: no name, party, character or other data from the app. Home campaigns, and scenarios you only open, send
+the catalog of published adventures at [Warhorn](https://warhorn.net), a website for organizing games run by the
+Organized Play Foundation, under its own privacy policy. Only the text you type is sent, with your internet address,
+as any request carries it: no name, party, character or other data from the app, and nothing that ties the lookup
+to you or to Turnkeeper. The developer of Turnkeeper volunteers for the Organized Play Foundation, but can't tell a
+lookup from Turnkeeper apart from any other visit to Warhorn. Home campaigns, and scenarios you only open, send
 nothing. A scenario's cover is loaded from Paizo's or Warhorn's image servers, which see your internet address, and
 kept on your device; a cover anywhere else is left out.
 
