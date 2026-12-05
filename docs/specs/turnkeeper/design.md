@@ -588,8 +588,9 @@ Ported from the pf2e system, with tests.
   `SessionReport.keepNames(gm:players:)`, by row. They are text from a web page: kept as one line, cut to 80
   characters, and dropped when empty. `Library.reportedTables(of:)` gives each line its GM ("GM Name (123456)", or
   "GM 123456") and its characters (`ReportedPlayer.reportedName`: paizo.com's name, else Turnkeeper's). No new
-  stored format: format 5 has only been in development builds, and a report isn't edited after it is made, so an
-  older build has no occasion to write one back without the names.
+  stored format: format 5 has only been in development builds, so no released build reads these reports. A
+  development build from before the names does drop them when it saves the library, since `library.json` is
+  rewritten whole without the keys a build doesn't know; the line then falls back to the ID and the names sent.
 - **Event.** `Campaign.defaultGMID`, decoded with `decodeIfPresent` and encoded only when it isn't empty, so a
   campaign without one is written byte for byte as before and its sync digest doesn't change.
 - **Format.** `StoredFormat` 5 (`reporting`): asked of a `SessionReport` and of a campaign with a `defaultGMID`, which
