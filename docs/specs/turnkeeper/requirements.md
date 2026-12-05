@@ -653,5 +653,6 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   - R13.14.2 A report that goes through, and Mark as Reported, forget what was kept for that table.
   - R13.14.3 What is kept stays on the device: it doesn't sync and isn't exported. A player who has left the table
     since is passed over; one who joined has a fresh row.
-  - R13.14.4 Choosing another table in the sheet shows what is kept for that table; when nothing is, the date, the
-    GM and the checkboxes stay as they are, and are kept for the table now shown.
+  - R13.14.4 Each table remembers its own. Choosing another table in the sheet shows what is kept for that table,
+    or a fresh sheet when nothing is; nothing entered for one table is carried to another, so looking at a second
+    table and coming back can't put its GM or date on the first.

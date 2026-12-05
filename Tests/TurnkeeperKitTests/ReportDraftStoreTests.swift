@@ -76,6 +76,29 @@ struct ReportDraftStoreTests {
         #expect(store.kept(scenarioID: fresh.scenarioID, partyID: fresh.partyID) == nil)
     }
 
+    @Test("Each table has its own: looking at a table with something kept leaves the others fresh")
+    func tables() throws {
+        var sundayFixture = fixture
+        sundayFixture.party = Party(campaignID: fixture.campaign.id, name: "Sunday table", level: 1,
+                                    members: [PartyMember(name: "Amiri")])
+        let friday = fixture.draft, sunday = sundayFixture.draft
+        var kept = sunday
+        kept.gmSocietyID = "654321"
+        kept.date = ReportFixture.date.addingTimeInterval(-7 * 86_400)
+        kept.flags["C"] = true
+        var store = ReportDraftStore()
+        try store.remember(kept.entry, unless: sunday.entry)
+
+        // The sheet opens on Friday's table, the GM looks at Sunday's, and comes back.
+        #expect(store.opening(from: friday) == friday)
+        #expect(store.opening(from: sunday) == kept)
+        let back = store.opening(from: friday)
+        #expect(back == friday, "Sunday's GM, date and checkboxes stay with Sunday's table")
+        try store.remember(back.entry, unless: friday.entry)
+        #expect(store.kept(scenarioID: friday.scenarioID, partyID: friday.partyID) == nil)
+        #expect(store.kept(scenarioID: sunday.scenarioID, partyID: sunday.partyID)?.entry == kept.entry)
+    }
+
     @Test("A report that went through forgets its table's entry and no other")
     func forget() throws {
         var store = ReportDraftStore()

@@ -87,9 +87,8 @@ struct ReportSessionSheet: View {
 
     private func start() {
         guard draft == nil, let party = parties.first(where: { $0.id == target.partyID }) ?? parties.first,
-              var opening = fresh(for: party.id) else { return }
-        restoreKept(into: &opening)
-        draft = opening
+              let fresh = fresh(for: party.id) else { return }
+        draft = model.reportDrafts.opening(from: fresh)
         startRun()
     }
 
@@ -115,11 +114,6 @@ struct ReportSessionSheet: View {
         return model.library.reportDraft(scenario: scenario, party: party, date: openedAt)
     }
 
-    private func restoreKept(into draft: inout ReportDraft) {
-        guard let kept = model.reportDrafts.kept(scenarioID: draft.scenarioID, partyID: draft.partyID) else { return }
-        draft.restore(kept.entry)
-    }
-
     /// Keeps what the draft holds for its table, or nothing when it is as a fresh one.
     private func remember(_ draft: ReportDraft) {
         guard let fresh = fresh(for: draft.partyID) else { return }
@@ -141,16 +135,11 @@ struct ReportSessionSheet: View {
         }
     }
 
-    /// Another table: its players, with the date, the GM and the checkboxes as they are, unless something is kept
-    /// for that table, which comes back instead.
+    /// Another table: what is kept for it, else its fresh draft. Nothing is carried over from the table shown and
+    /// nothing is written (R13.14.4): each table remembers its own.
     private func choose(_ party: Party) {
-        guard var next = draft else { return }
-        next.choose(party)
-        if let last = model.library.lastReport(scenarioID: next.scenarioID, partyID: party.id) {
-            next.prefill(from: last)
-        }
-        restoreKept(into: &next)
-        remembered.wrappedValue = next
+        guard let fresh = fresh(for: party.id) else { return }
+        draft = model.reportDrafts.opening(from: fresh)
     }
 
     /// Forgets what is kept for the table and shows a fresh draft.

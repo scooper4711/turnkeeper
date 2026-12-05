@@ -87,7 +87,7 @@ struct ReportForm: View {
         model.reportDrafts.kept(scenarioID: draft.scenarioID, partyID: draft.partyID)
     }
 
-    /// Choosing another table changes the players and keeps the rest.
+    /// Choosing another table shows that table's own sheet: what is kept for it, or a fresh one.
     private var table: Binding<UUID> {
         Binding(get: { draft.partyID },
                 set: { id in

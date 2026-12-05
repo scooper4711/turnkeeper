@@ -31,6 +31,16 @@ public struct ReportDraftStore: Sendable {
         drafts.first { $0.entry.scenarioID == scenarioID && $0.entry.partyID == partyID }
     }
 
+    /// The draft a sheet shows for a table: the fresh one, with what is kept for that table put back. Each table
+    /// has its own: nothing entered for one table reaches another, so looking at a second table and coming back
+    /// can't put that table's GM or date on the first.
+    public func opening(from fresh: ReportDraft) -> ReportDraft {
+        guard let kept = kept(scenarioID: fresh.scenarioID, partyID: fresh.partyID) else { return fresh }
+        var draft = fresh
+        draft.restore(kept.entry)
+        return draft
+    }
+
     /// Keeps an entry in place of the table's last one. An entry equal to `fresh`, what a sheet opens with when
     /// nothing is kept, is forgotten instead: a sheet that was only looked at leaves nothing behind.
     public mutating func remember(_ entry: ReportEntry, unless fresh: ReportEntry, at time: Date = Date()) throws {

@@ -597,7 +597,9 @@ Ported from the pf2e system, with tests.
   It is not part of the library, so it neither syncs nor exports, and an older build ignores the file. The sheet's
   draft binding calls `remember(_:unless:)` on every change with the fresh draft's entry: an entry equal to the
   fresh one is forgotten rather than kept, so a sheet that was only looked at leaves nothing, and a stale date can't
-  come back from it. A file that can't be read counts as empty; one that can't be written is reported once per
+  come back from it. `opening(from:)` is the draft the sheet shows for a table, at its start and when another
+  table is chosen: the fresh one with that table's entry put back, and nothing from the table shown before. A file
+  that can't be read counts as empty; one that can't be written is reported once per
   sheet. Entries of scenarios and tables that are gone are dropped at launch (`prune(to:)`).
 - **Removing a line (R13.12.1).** `Library.reportedTables(of:)` gives each line with its table's ID
   (`ReportedTable`); `Library.deleteReports(scenarioID:partyID:)` marks all of that table's reports of the scenario

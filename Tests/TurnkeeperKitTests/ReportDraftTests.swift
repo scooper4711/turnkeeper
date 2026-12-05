@@ -213,19 +213,6 @@ struct ReportDraftTests {
         #expect(draft.report(timeZone: timeZone).tableReputation == 0)
     }
 
-    @Test("Choosing another table changes the players and keeps the rest")
-    func chooseTable() {
-        var draft = fixture.draft
-        draft.gmCharacterNumber = "2001"
-        var other = Party(campaignID: fixture.campaign.id, name: "Sunday table", level: 1,
-                          members: [PartyMember(name: "Amiri")])
-        other.members[0].societyID = "300000"
-        draft.choose(other)
-        #expect(draft.partyID == other.id && draft.players.map(\.name) == ["Amiri"])
-        #expect(draft.gmCharacterNumber == "2001")
-        #expect(draft.problems == ["Missing an Org Play ID or character number: Amiri."])
-    }
-
     @Test("A second report starts from the first one's GM and slow tracks, not its replays or deaths")
     func prefill() {
         var first = fixture.draft

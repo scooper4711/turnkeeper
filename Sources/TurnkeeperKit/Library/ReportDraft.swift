@@ -16,7 +16,7 @@ public struct ReportDraft: Sendable, Hashable {
     public let eventID: String
     /// The event's Default GM Org Play ID, which the GM's ID starts from.
     public let defaultGMID: String
-    public var partyID: UUID
+    public let partyID: UUID
     public var date: Date
     public var gmSocietyID: String
     public var gmCharacterNumber = ""
@@ -34,12 +34,6 @@ public struct ReportDraft: Sendable, Hashable {
         self.date = date
         defaultGMID = campaign.defaultGMID
         gmSocietyID = campaign.defaultGMID
-        players = Self.players(of: party)
-    }
-
-    /// Switches to another table, keeping the date, the GM and the checkboxes.
-    public mutating func choose(_ party: Party) {
-        partyID = party.id
         players = Self.players(of: party)
     }
 
