@@ -52,7 +52,13 @@ struct WholeReportTests {
         #expect(try await site.read("document.getElementById('0characterName').value") == "Valeros")
         #expect(try await site.read("document.getElementById('gameMasterName').value") == "Game Master")
         #expect(try await site.read("document.getElementById('sessionDate').value") == "12/04/2026")
-        #expect(await reporter.sendAnyway() == .reported(unknownPlayers: [2]))
+        guard case .reported(let receipt) = await reporter.sendAnyway() else {
+            Issue.record("Submit Anyway didn't report")
+            return
+        }
+        // What the form showed when it was filled in: the GM and the two characters the stand-in knows.
+        #expect(receipt.unknownPlayers == [2] && receipt.gmName == "Game Master")
+        #expect(receipt.playerNames.count == 3 && receipt.playerNames[0] == "Valeros" && receipt.playerNames[2].isEmpty)
         // The Coordinator tab twice (signed out, then in), the event's form, and a post each for the type, the
         // scenario and the save.
         #expect(site.requests.map { String($0.prefix(4)) } == ["GET ", "GET ", "GET ", "POST", "POST", "POST"])

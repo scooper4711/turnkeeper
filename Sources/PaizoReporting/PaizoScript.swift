@@ -127,8 +127,9 @@ enum PaizoScript {
           return { done: true };
         },
 
-        // The date, the checkboxes and the GM. Changing the GM's number makes paizo.com look the GM up. Every
-        // value is read back: one the form has no place for, or didn't keep, is named and nothing more is done.
+        // The date, the checkboxes and the GM. Changing the GM's number makes paizo.com look the GM up, and the
+        // name it fills in is returned. Every value is read back: one the form has no place for, or didn't keep,
+        // is named and nothing more is done.
         async fillHeader({ date, flags, gmNumber, gmCharacterNumber, gmReputation }) {
           const failed = problem => ({ filled: false, problem });
           const dateField = byId('sessionDate');
@@ -152,7 +153,7 @@ enum PaizoScript {
           if (dateField.value !== date) return failed('the date');
           if (number.value !== gmNumber || character.value !== gmCharacterNumber) return failed('the GM');
           if (reputation && reputation.value !== gmReputation) return failed("the GM's reputation");
-          return { filled: true, problem: '' };
+          return { filled: true, problem: '', gmName: (byId('gameMasterName') || {}).value || '' };
         },
 
         // One player's row. paizo.com fills in the character's name and faction from the two numbers; a name

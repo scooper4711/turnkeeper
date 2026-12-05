@@ -24,7 +24,7 @@ public final class PaizoReporter {
 
     private struct Waiting {
         let submission: ReportSubmission
-        let unknown: [Int]
+        let receipt: ReportReceipt
     }
 
     public init(page: any ReportPage, credentials: any CredentialStore, patience: Patience = .standard) {
@@ -38,19 +38,19 @@ public final class PaizoReporter {
     public func report(_ submission: ReportSubmission, signingInWith fresh: Credentials? = nil) async -> ReportOutcome {
         waiting = nil
         return await outcome {
-            let unknown: [Int]
+            let receipt: ReportReceipt
             do {
-                unknown = try await self.prepare(submission, fresh: fresh)
+                receipt = try await self.prepare(submission, fresh: fresh)
             } catch is SignedOut {
                 // The sign-in ran out before anything was saved, and the form's state with it: once more from the
                 // start. After Save is pressed nothing is ever tried again.
-                unknown = try await self.prepare(submission, fresh: fresh)
+                receipt = try await self.prepare(submission, fresh: fresh)
             }
-            guard unknown.isEmpty else {
-                self.waiting = Waiting(submission: submission, unknown: unknown)
-                return .unknownCharacters(unknown)
+            guard receipt.unknownPlayers.isEmpty else {
+                self.waiting = Waiting(submission: submission, receipt: receipt)
+                return .unknownCharacters(receipt.unknownPlayers)
             }
-            return try await self.save(submission, unknown: [])
+            return try await self.save(submission, receipt: receipt)
         }
     }
 
@@ -59,7 +59,7 @@ public final class PaizoReporter {
         guard let waiting else { return .stopped(.unexpectedPage("There is no report waiting to be sent.")) }
         self.waiting = nil
         return await outcome {
-            for index in waiting.unknown {
+            for index in waiting.receipt.unknownPlayers {
                 let name = waiting.submission.players[index].name
                 let named: NameSet = try await self.page.call("setName", NameInput(index: index, name: name))
                 guard named.set else {
@@ -67,15 +67,15 @@ public final class PaizoReporter {
                                                + "Nothing was saved."))
                 }
             }
-            return try await self.save(waiting.submission, unknown: waiting.unknown)
+            return try await self.save(waiting.submission, receipt: waiting.receipt)
         }
     }
 
     // MARK: The steps
 
-    /// Everything up to the filled-in form. Nothing is saved on paizo.com here, so it can be done again. Returns the
-    /// rows whose character paizo.com doesn't know.
-    private func prepare(_ submission: ReportSubmission, fresh: Credentials?) async throws -> [Int] {
+    /// Everything up to the filled-in form. Nothing is saved on paizo.com here, so it can be done again. Returns
+    /// what the form showed: the rows whose character paizo.com doesn't know, and its names for the rest.
+    private func prepare(_ submission: ReportSubmission, fresh: Credentials?) async throws -> ReportReceipt {
         onStep(.signingIn)
         try await signIn(fresh)
         onStep(.findingEvent(submission.eventID))
@@ -137,31 +137,33 @@ public final class PaizoReporter {
         }
     }
 
-    /// Fills in the form and returns the rows whose character paizo.com doesn't know. A value the form has no place
-    /// for, or didn't keep, stops the report here, before anything is saved.
-    private func fillForm(_ submission: ReportSubmission) async throws -> [Int] {
+    /// Fills in the form and returns what it showed: the GM's name and each character's as paizo.com filled them
+    /// in, and the rows whose character it doesn't know. A value the form has no place for, or didn't keep, stops
+    /// the report here, before anything is saved.
+    private func fillForm(_ submission: ReportSubmission) async throws -> ReportReceipt {
         _ = page.takeAlerts()
         let header: HeaderFilled = try await page.call("fillHeader", HeaderInput(submission))
         guard header.filled else {
             throw Halt(.unexpectedPage("paizo.com's form didn't take \(header.problem). Nothing was saved."))
         }
-        var unknown: [Int] = []
+        var receipt = ReportReceipt(gmName: header.gmName ?? "")
         for (index, player) in submission.players.enumerated() {
             let row: PlayerFilled = try await page.call("fillPlayer", PlayerInput(index: index, player: player))
             guard row.filled else {
                 throw Halt(.unexpectedPage(
                     "paizo.com's form didn't take \(row.problem) for player \(index + 1). Nothing was saved."))
             }
-            if row.name.isEmpty { unknown.append(index) }
+            receipt.playerNames.append(row.name)
+            if row.name.isEmpty { receipt.unknownPlayers.append(index) }
         }
         let alerts = page.takeAlerts()
         guard alerts.isEmpty else { throw Halt(.siteMessages(alerts)) }
-        return unknown
+        return receipt
     }
 
     /// Presses Save This Session and reads what comes back. From the press on, the session may exist on paizo.com:
     /// nothing is tried again, and whatever isn't a clean save is told as one that may have been saved.
-    private func save(_ submission: ReportSubmission, unknown: [Int]) async throws -> ReportOutcome {
+    private func save(_ submission: ReportSubmission, receipt: ReportReceipt) async throws -> ReportOutcome {
         onStep(.saving)
         guard try await waitForForm().canSave else {
             throw Halt(.unexpectedPage("paizo.com's form has no Save This Session button. Nothing was saved."))
@@ -176,7 +178,7 @@ public final class PaizoReporter {
             guard result.heading.contains("Session #") else {
                 return .stopped(.afterSave(["paizo.com showed no message, but gave the session no number either."]))
             }
-            return .reported(unknownPlayers: unknown)
+            return .reported(receipt)
         } catch is SignedOut {
             return .stopped(.afterSave(["paizo.com asked to sign in again right after the save."]))
         } catch let halt as Halt {

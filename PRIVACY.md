@@ -10,9 +10,10 @@ scenario names you look up on Warhorn (see "Looking up Society scenarios").
 
 - **Your campaigns, parties, encounters and notes** are saved on your device, and in the files you export.
 - **Your settings** and the last campaign you had open are saved on your device.
-- **The sessions you report to Paizo** are saved with your campaigns, as sent. A report you started and didn't send
-  is kept on that device only, until you send it or choose Start Over. Your Paizo email and password, once you
-  report a session, are kept in your Keychain (see "Reporting sessions to Paizo").
+- **The sessions you report to Paizo** are saved with your campaigns, as sent, with the names paizo.com's form
+  showed for the GM and the characters. A report you started and didn't send is kept on that device only, until
+  you send it or choose Start Over. Your Paizo email and password, once you report a session, are kept in your
+  Keychain (see "Reporting sessions to Paizo").
 - **Voice initiative.** While the Voice Initiative screen is open, and only then, Turnkeeper listens through the
   microphone and turns what is said at the table into text with Apple's speech recognition, to pick out players'
   names and initiative totals. It runs on your device when it can; otherwise the audio goes to Apple's speech

@@ -95,8 +95,10 @@ public final class ReportRun {
             rows.filter(draft.players.indices.contains).map { draft.players[$0] }
         }
         switch outcome {
-        case .reported(let unknown):
-            record = draft.report(unknownPlayers: Set(players(unknown).map(\.id)))
+        case .reported(let receipt):
+            var report = draft.report(unknownPlayers: Set(players(receipt.unknownPlayers).map(\.id)))
+            report.keepNames(gm: receipt.gmName, players: receipt.playerNames)
+            record = report
             phase = .reported
         case .needsCredentials(let message):
             phase = .needsSignIn(message: message)

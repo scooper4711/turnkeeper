@@ -110,6 +110,65 @@ struct SessionReportTests {
         #expect(library.reportedTables(of: UUID()).isEmpty)
     }
 
+    @Test("A line names who was reported: paizo.com's names where it gave them, else what Turnkeeper sent")
+    func reportedPeople() {
+        var library = Library()
+        library.save(fixture.party)
+        var named = report()
+        named.keepNames(gm: "Jane Doe", players: ["Valeros the Bold", "", "Merisiel Sillvari", "one too many"])
+        library.save(named)
+        var table = library.reportedTables(of: fixture.scenario.id)[0]
+        #expect(table.gm == "GM Jane Doe (123456)")
+        #expect(table.players == "Valeros the Bold, Kyra, Merisiel Sillvari")
+        // The table changes afterward; the line doesn't.
+        var later = fixture.party
+        later.members.removeFirst()
+        later.members[0].name = "Kyra the Renamed"
+        library.save(later)
+        table = library.reportedTables(of: fixture.scenario.id)[0]
+        #expect(table.players == "Valeros the Bold, Kyra, Merisiel Sillvari")
+        // A report kept by hand, or from before names were kept, has the ID and the names sent.
+        var other = Library()
+        other.save(report())
+        let plain = other.reportedTables(of: fixture.scenario.id)[0]
+        #expect(plain.gm == "GM 123456" && plain.players == "Valeros, Kyra, Merisiel")
+    }
+
+    @Test("Names from paizo.com's page are kept as one short line, and an empty one not at all")
+    func cleanedNames() {
+        var report = report()
+        let long = String(repeating: "x", count: 200)
+        report.keepNames(gm: "  Jane\n\tDoe\u{0} ", players: [long, " \n "])
+        #expect(report.gmName == "Jane Doe")
+        #expect(report.players[0].paizoName?.count == SessionReport.nameLimit)
+        #expect(report.players[1].paizoName == nil && report.players[2].paizoName == nil)
+        report.keepNames(gm: "", players: [])
+        #expect(report.gmName == nil && report.gmLine == "GM 123456")
+    }
+
+    @Test("A report without paizo.com's names is written as before, and one from before reads back")
+    func namesAreLeftOutWhenThereAreNone() throws {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        func keys(_ value: some Encodable) throws -> [String] {
+            let object = try JSONSerialization.jsonObject(with: encoder.encode(value)) as? [String: Any]
+            return (object ?? [:]).keys.sorted()
+        }
+        // The keys every report has had since format 5: a new one here changes each report's bytes and digest.
+        let plain = report()
+        #expect(try keys(plain) == ["day", "flags", "gmCharacterNumber", "gmSocietyID", "id", "modifiedAt", "partyID",
+                                    "players", "reportedAt", "scenarioID", "scenarioName", "tableReputation"])
+        #expect(try keys(plain.players[0]) == ["characterNumber", "died", "id", "isKnownToPaizo", "isSlowTrack",
+                                               "name", "societyID", "usesReplay"])
+        var named = plain
+        named.keepNames(gm: "Jane Doe", players: ["Valeros the Bold"])
+        #expect(try keys(named).contains("gmName") && keys(named.players[0]).contains("paizoName"))
+        #expect(try !keys(named.players[1]).contains("paizoName"))
+        #expect(try JSONDecoder().decode(SessionReport.self, from: encoder.encode(named)) == named)
+        let before = try JSONDecoder().decode(SessionReport.self, from: encoder.encode(plain))
+        #expect(before == plain && before.gmName == nil && before.players.allSatisfy { $0.paizoName == nil })
+    }
+
     @Test("Removing a table's line forgets every report of it, and leaves other tables and scenarios alone")
     func deleteReports() {
         var library = Library()

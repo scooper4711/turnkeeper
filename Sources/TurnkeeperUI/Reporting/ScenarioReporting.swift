@@ -53,7 +53,20 @@ private struct ReportedTableRow: View {
 
     var body: some View {
         HStack {
-            Label(table.line, systemImage: "checkmark.seal")
+            Label {
+                // Who was reported, in paizo.com's words: the table's members may have changed since (R13.12.2).
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(table.line)
+                    Group {
+                        Text(table.gm)
+                        Text(table.players)
+                    }
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                }
+            } icon: {
+                Image(systemName: "checkmark.seal")
+            }
             #if os(macOS)
             Spacer()
             Button("Remove…", systemImage: "trash", action: ask)

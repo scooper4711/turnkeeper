@@ -11,6 +11,10 @@ public struct SessionReport: LibraryRecord, Hashable {
     /// The scenario's name when it was reported.
     public var scenarioName: String
     public var gmSocietyID: String
+    /// The GM's name as paizo.com's form filled it in from the ID. Nil when it gave none, and for a report kept
+    /// without paizo.com's answer: one marked as reported by hand, or made before names were kept. Optional so
+    /// that a report without it is written as it always was.
+    public var gmName: String?
     /// The GM's character that got the credit.
     public var gmCharacterNumber: String
     /// The reputation the table earned, in Pathfinder Society. Starfinder Society reports none.
@@ -73,6 +77,11 @@ public struct ReportedPlayer: Codable, Sendable, Hashable, Identifiable {
     public var died = false
     /// Whether paizo.com knew the character. It doesn't know a new player's card that isn't claimed yet.
     public var isKnownToPaizo = true
+    /// The character's name as paizo.com's form filled it in from the numbers; nil where `SessionReport.gmName` is.
+    public var paizoName: String?
+
+    /// The name to show for who was reported: paizo.com's, else the character's in Turnkeeper when it was sent.
+    public var reportedName: String { paizoName ?? name }
 
     public init(id: UUID, name: String, societyID: String, characterNumber: String) {
         self.id = id
@@ -82,12 +91,41 @@ public struct ReportedPlayer: Codable, Sendable, Hashable, Identifiable {
     }
 }
 
-/// A table that has reported a scenario: its line under Reported to Paizo, and the table to forget it for.
+/// A table that has reported a scenario: its line under Reported to Paizo, who its newest report named (R13.12.2),
+/// and the table to forget it for.
 public struct ReportedTable: Identifiable, Hashable, Sendable {
     public let partyID: UUID
     public let line: String
+    /// "GM Jane Doe (123456)", or "GM 123456" when paizo.com gave no name.
+    public let gm: String
+    /// "Valeros, Kyra, Merisiel": the characters reported, by paizo.com's names where it gave them.
+    public let players: String
 
     public var id: UUID { partyID }
+}
+
+public extension SessionReport {
+    /// The longest name kept from paizo.com's page.
+    static let nameLimit = 80
+
+    /// Keeps what paizo.com called the GM and each character, by row, in the order the players were sent. The
+    /// names are text from a web page: each is kept as one line of at most `nameLimit` characters, and an empty
+    /// one isn't kept.
+    mutating func keepNames(gm: String, players names: [String]) {
+        gmName = Self.cleaned(gm)
+        for (index, name) in names.enumerated() where players.indices.contains(index) {
+            players[index].paizoName = Self.cleaned(name)
+        }
+    }
+
+    private static func cleaned(_ name: String) -> String? {
+        let words = name.components(separatedBy: .whitespacesAndNewlines.union(.controlCharacters))
+        let line = String(words.filter { !$0.isEmpty }.joined(separator: " ").prefix(nameLimit))
+        return line.isEmpty ? nil : line
+    }
+
+    /// The GM a line shows: by paizo.com's name and Org Play ID, or the ID alone.
+    var gmLine: String { gmName.map { "GM \($0) (\(gmSocietyID))" } ?? "GM \(gmSocietyID)" }
 }
 
 public extension Library {
@@ -102,7 +140,9 @@ public extension Library {
         var seen = Set<UUID>()
         return reports(of: scenarioID).filter { seen.insert($0.partyID).inserted }.map { report in
             let party = parties.first { $0.id == report.partyID && !$0.isDeleted }
-            return ReportedTable(partyID: report.partyID, line: "\(party?.name ?? "A deleted table"), \(report.day)")
+            return ReportedTable(partyID: report.partyID, line: "\(party?.name ?? "A deleted table"), \(report.day)",
+                                 gm: report.gmLine,
+                                 players: report.players.map(\.reportedName).joined(separator: ", "))
         }
     }
 

@@ -29,13 +29,19 @@ struct ReportRunTests {
 
     @Test("A report that goes through leaves its record, with every character known")
     func reported() async throws {
-        let run = run(on: ScriptedPage.cooperative())
+        let page = ScriptedPage.cooperative()
+        page.answers["fillHeader"] = [#"{"filled":true,"problem":"","gmName":"Jane Doe"}"#]
+        page.answers["fillPlayer"] = ["Valeros the Bold", "Kyra", "Merisiel"].map(ScriptedPage.row)
+        let run = run(on: page)
         #expect(run.phase == .editing && run.record == nil && !run.isWorking && run.webPage == nil)
         await run.submit(draft)
         #expect(run.phase == .reported && !run.needsAttention, "nothing came up over the sheet")
         let record = try #require(run.record)
         #expect(record.players.map(\.name) == ["Valeros", "Kyra", "Merisiel"])
         #expect(record.players.allSatisfy { $0.isKnownToPaizo } && record.gmSocietyID == "123456")
+        // What paizo.com called them is kept beside what was sent.
+        #expect(record.gmName == "Jane Doe" && record.gmLine == "GM Jane Doe (123456)")
+        #expect(record.players.map(\.reportedName) == ["Valeros the Bold", "Kyra", "Merisiel"])
     }
 
     @Test("Unknown characters are named, and sending anyway records them as unknown")
@@ -50,7 +56,12 @@ struct ReportRunTests {
         #expect(run.phase == .unknownCharacters(["Kyra"]) && run.record == nil)
         await run.sendAnyway()
         #expect(run.phase == .reported)
-        #expect(try #require(run.record).players.map(\.isKnownToPaizo) == [true, false, true])
+        let record = try #require(run.record)
+        #expect(record.players.map(\.isKnownToPaizo) == [true, false, true])
+        // The one paizo.com didn't know has no name of its, and is shown by the name Turnkeeper sent.
+        #expect(record.players.map(\.paizoName) == ["Valeros", nil, "Merisiel"])
+        #expect(record.players.map(\.reportedName) == ["Valeros", "Kyra", "Merisiel"])
+        #expect(record.gmName == nil && record.gmLine == "GM 123456", "the scripted header names no GM")
     }
 
     @Test("A missing password and a stop are shown, and the GM can go back to the sheet")
