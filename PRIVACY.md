@@ -65,10 +65,14 @@ under iCloud storage in your Apple Account settings.
 ## Sharing the player screen
 
 When you choose Share with Players, devices on the same network that enter your code are sent what a player
-screen shows: the names in the initiative order, how hurt each enemy looks, handouts you show, and the art of the
-creatures in the fight. Stat blocks, hit points and your notes are not sent. It goes directly from your device to
-theirs, not through a server. A device that follows a table keeps that art only while it is following, and sends
-the sharing device its name.
+screen shows: the names in the initiative order, how hurt each enemy looks, their conditions, handouts you show,
+and the art of the creatures in the fight. Stat blocks, hit points and your notes are not sent. It goes directly
+from your device to theirs, not through a server. A device that follows a table keeps that art only while it is
+following, and sends the sharing device its name.
+
+Copy Player Screen and Share Player Screen make a picture of what the player screen shows, including the acting
+creature's art. It goes only where you paste or send it, such as a Discord channel, and Turnkeeper sends it nowhere
+else.
 
 ## Other apps
 
