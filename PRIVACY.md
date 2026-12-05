@@ -33,11 +33,11 @@ Demiplane's own privacy policy. The developer sees none of it.
 
 While you type the name of a scenario in a Pathfinder Society or Starfinder Society event, Turnkeeper looks it up in
 the catalog of published adventures at [Warhorn](https://warhorn.net), a website for organizing games run by the
-Organized Play Foundation, under its own privacy policy. Only the text you type is sent, with your internet address,
-as any request carries it, and the app's name, as the system names it on every request: no name, party, character
-or other data from the app, and nothing that ties the lookup to you. The developer of Turnkeeper volunteers for the
-Organized Play Foundation, but can't tell who a lookup came from. Home campaigns, and scenarios you only open, send
-nothing. A scenario's cover is loaded from Paizo's or Warhorn's image servers, which see your internet address, and
+Organized Play Foundation. Only the text you type is sent, with the app's name, as the system names it on every
+request: no name, party, character or other data from the app. Warhorn, like any website, sees your internet address
+and handles it under the Organized Play Foundation's privacy policy. Turnkeeper sends it nothing else that identifies
+you. The developer of Turnkeeper is also a volunteer developer of Warhorn for the Organized Play Foundation. Home
+campaigns, and scenarios you only open, send nothing. A scenario's cover is loaded from Paizo's or Warhorn's image servers, which see your internet address, and
 kept on your device; a cover anywhere else is left out.
 
 ## Reporting sessions to Paizo
