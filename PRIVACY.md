@@ -3,7 +3,8 @@
 Effective December 5, 2026. This policy covers Turnkeeper for iPad, iPhone and Mac.
 
 **Turnkeeper collects no data.** It has no account of its own, no analytics, no advertising, no tracking and no
-third-party code that reports anything. Nothing you do in the app is sent to the developer.
+third-party code that reports anything. Nothing you do in the app is sent to the developer. The scenario names you
+look up go to Warhorn (see "Looking up Society scenarios").
 
 ## What is saved on your device
 
