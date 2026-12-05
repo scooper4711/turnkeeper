@@ -81,6 +81,8 @@ struct HeaderFilled: Decodable {
     var filled: Bool
     /// What the form had no place for, or didn't keep, when not filled: "the date".
     var problem: String
+    /// The GM's name as paizo.com filled it in; absent when not filled, empty when it doesn't know the GM.
+    var gmName: String?
 }
 
 struct PlayerInput: Encodable {

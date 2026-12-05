@@ -139,7 +139,7 @@ struct PaizoScriptTests {
                                       gmNumber: "123456", gmCharacterNumber: "2001", gmReputation: "4",
                                       flags: [true, false, true, false], players: []))
         let filled: HeaderFilled = try await site.page.call("fillHeader", input)
-        #expect(filled.filled)
+        #expect(filled.filled && filled.gmName == "Game Master", "the GM's name comes back with the header")
         #expect(try await site.read("document.getElementById('sessionDate').value") == "12/04/2026")
         #expect(try await site.read("document.getElementById('gameMasterName').value") == "Game Master")
         #expect(try await site.read("document.querySelector('[name*=\"35.15.5\"]').value") == "4")
