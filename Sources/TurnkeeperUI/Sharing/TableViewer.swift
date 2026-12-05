@@ -1,4 +1,5 @@
 import BattleCards
+import Bestiary
 import TurnkeeperKit
 import SwiftUI
 #if os(iOS)
@@ -15,10 +16,12 @@ struct TableViewer: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            if case .fight = following.content { PadBackground() } else { Color.black.ignoresSafeArea() }
             content
             if let card = shownCard { enlarged(card) }
         }
+        // This device's own style, for the game of the fight it follows (R9).
+        .boardSkin(for: game)
         .overlay(alignment: .top) { statusBar }
         .environment(\.artPictureLoader, ArtPictureLoader { id in await TableFollowing.shared.picture(for: id) })
         .animation(.easeInOut, value: shown)
@@ -56,6 +59,12 @@ struct TableViewer: View {
         case let .subsystem(screen):
             SubsystemPlayerScreen(screen: screen) { AnyView(RemotePicture(id: $0)) }.padding(.top, 28)
         }
+    }
+
+    /// The game of the fight followed, read from its card backs; Pathfinder when none has one.
+    private var game: Game {
+        guard case let .fight(lines) = following.content else { return .pathfinder }
+        return lines.lazy.compactMap(\.card?.game).first ?? .pathfinder
     }
 
     /// The tapped strip's card, while that combatant is still in the fight.

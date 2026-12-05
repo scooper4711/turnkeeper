@@ -1,4 +1,5 @@
 import Bestiary
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -86,32 +87,50 @@ private struct PlayerOrder: View {
     }
 }
 
+/// One strip of the order, drawn as the board draws its own (`MagnetTile`): the skin's plate in the side's tint
+/// when Painted, the magnet's color when Flat (R4.14.1).
 private struct PlayerStrip: View {
     let line: PlayerScreenLine
+    @Environment(\.skin) private var skin
+
+    private var slot: SkinSlot { line.isActive ? .stripCurrent : .strip }
+    private var ink: SkinInk? { skin.face(slot)?.ink(skin.stripTint(line.magnet)) }
 
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: line.isDelaying ? "hourglass" : "arrowtriangle.right.fill")
-                .foregroundStyle(.yellow)
+                .foregroundStyle(ink?.accent.color ?? .yellow)
                 .opacity(line.isActive || line.isDelaying ? 1 : 0)
-            Text(line.name).font(.title2.bold()).lineLimit(1).minimumScaleFactor(0.6)
+            Text(line.name).modifier(PlateNameStyle(flat: .title2.bold())).lineLimit(1).minimumScaleFactor(0.6)
             Spacer(minLength: 8)
-            if let health = line.health {
-                Text(health.label)
-                    .font(.headline)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 4)
-                    .background(health.color, in: Capsule())
+            if let health = line.health { HealthChip(health: health) }
+        }
+        .foregroundStyle(ink?.primary.color ?? .white)
+        .padding(.vertical, 12)
+        .padding(.horizontal, 16 + skin.plateInset)
+        .skinFace(slot, tint: skin.stripTint(line.magnet)) {
+            $0.background(line.magnet.color, in: RoundedRectangle(cornerRadius: 10))
+        }
+        .overlay {
+            // A painted strip shows that it is acting by its face.
+            if line.isActive, skin.id == .flat { RoundedRectangle(cornerRadius: 10).stroke(.yellow, lineWidth: 4) }
+        }
+    }
+}
+
+/// How hurt an enemy looks: in the skin's number box when Painted, a colored capsule when Flat.
+private struct HealthChip: View {
+    let health: HealthEstimate
+
+    var body: some View {
+        Text(health.label)
+            .font(.headline)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 4)
+            .skinNumberBox {
+                $0.background(health.color, in: Capsule())
                     .overlay { Capsule().strokeBorder(.white.opacity(0.5)) }
             }
-        }
-        .foregroundStyle(.white)
-        .padding(.vertical, 12)
-        .padding(.horizontal, 16)
-        .background(line.magnet.color, in: RoundedRectangle(cornerRadius: 10))
-        .overlay {
-            if line.isActive { RoundedRectangle(cornerRadius: 10).stroke(.yellow, lineWidth: 4) }
-        }
     }
 }
 
