@@ -53,7 +53,7 @@ struct PaizoReporterTests {
         let (reporter, _) = reporter(page)
         var steps: [ReportStep] = []
         reporter.onStep = { steps.append($0) }
-        #expect(await reporter.report(submission()) == .reported(unknownPlayers: []))
+        #expect(await reporter.report(submission()) == .reported(ScriptedPage.knownReceipt))
         #expect(page.loaded.map(\.absoluteString) == [
             PaizoReporter.coordinatorPage.absoluteString, "https://paizo.com/cgi-bin/report?event=abc"
         ])
@@ -102,7 +102,9 @@ struct PaizoReporterTests {
         let (reporter, _) = reporter(page)
         #expect(await reporter.report(submission()) == .unknownCharacters([1, 2]))
         #expect(page.count(of: "save") == 0, "nothing is saved until the GM says so")
-        #expect(await reporter.sendAnyway() == .reported(unknownPlayers: [1, 2]))
+        // paizo.com's own names for those it knows; none for the two sent with Turnkeeper's.
+        let receipt = ReportReceipt(unknownPlayers: [1, 2], playerNames: ["Valeros", "", ""])
+        #expect(await reporter.sendAnyway() == .reported(receipt))
         #expect(page.inputs["setName"] == [#"{"index":1,"name":"Kyra"}"#, #"{"index":2,"name":"Merisiel"}"#])
         #expect(page.count(of: "save") == 1)
         let nothingWaits = await reporter.sendAnyway()
@@ -115,7 +117,7 @@ struct PaizoReporterTests {
         let leftover = ScriptedPage.cooperative()
         let (first, _) = reporter(leftover)
         first.onStep = { if $0 == .fillingIn { leftover.alerts = ["An earlier page said this."] } }
-        #expect(await first.report(submission()) == .reported(unknownPlayers: []))
+        #expect(await first.report(submission()) == .reported(ScriptedPage.knownReceipt))
         let alerting = ScriptedPage.cooperative()
         alerting.alertsDuring["fillPlayer"] = ["Player number not found."]
         let alerted = await reporter(alerting).reporter.report(submission(players: 1))
@@ -196,7 +198,11 @@ struct PaizoReporterTests {
         page.answers["formState"] = [ScriptedPage.form(), ScriptedPage.form(), ScriptedPage.form(type: "4"),
                                      chosen, chosen, seven, eight]
         page.answers["fillPlayer"] = [ScriptedPage.row(name: "Known")]
-        #expect(await reporter(page).reporter.report(submission(players: 8)) == .reported(unknownPlayers: []))
+        guard case .reported(let receipt) = await reporter(page).reporter.report(submission(players: 8)) else {
+            Issue.record("a report of eight players didn't go through")
+            return
+        }
+        #expect(receipt.unknownPlayers.isEmpty && receipt.playerNames.count == 8)
         #expect(page.count(of: "addRow") == 2 && page.count(of: "fillPlayer") == 8)
     }
 

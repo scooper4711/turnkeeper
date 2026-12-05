@@ -21,8 +21,8 @@ public enum ReportStep: Sendable, Equatable {
 
 /// How a report ended, or what it needs before it can go on.
 public enum ReportOutcome: Sendable, Equatable {
-    /// paizo.com took the report. `unknownPlayers` are the rows sent although paizo.com didn't know the character.
-    case reported(unknownPlayers: [Int])
+    /// paizo.com took the report.
+    case reported(ReportReceipt)
     /// The Paizo email and password are needed: none are kept, or paizo.com refused them, with what it said.
     case needsCredentials(message: String)
     /// paizo.com doesn't know the characters in these rows. The form is filled in and waits: the one warning a
@@ -30,6 +30,22 @@ public enum ReportOutcome: Sendable, Equatable {
     case unknownCharacters([Int])
     /// The report stopped. The page stays as it is, so the GM can open it.
     case stopped(ReportStop)
+}
+
+/// What paizo.com's form showed of a report it took: who it didn't know, and what it called the rest.
+public struct ReportReceipt: Sendable, Equatable {
+    /// The rows sent although paizo.com didn't know the character.
+    public var unknownPlayers: [Int]
+    /// The GM's name as paizo.com filled it in from the ID; empty when it gave none.
+    public var gmName: String
+    /// Each row's character name as paizo.com filled it in, in the order sent; empty for one it didn't know.
+    public var playerNames: [String]
+
+    public init(unknownPlayers: [Int] = [], gmName: String = "", playerNames: [String] = []) {
+        self.unknownPlayers = unknownPlayers
+        self.gmName = gmName
+        self.playerNames = playerNames
+    }
 }
 
 /// Why a report stopped.

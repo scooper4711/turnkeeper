@@ -26,7 +26,7 @@ public final class DemoReportPage: ReportPage {
     private func answer(to function: String, input: Data) -> String {
         switch function {
         case "page": #"{"kind":"\#(isSignedIn ? "other" : "signIn")","captcha":false,"title":"Demo"}"#
-        case "fillPlayer": #"{"filled":true,"problem":"","name":"\#(isUnknown(input) ? "" : "Known")"}"#
+        case "fillPlayer": #"{"filled":true,"problem":"","name":"\#(name(ofRow: input))"}"#
         default: Self.fixedAnswers[function] ?? "{}"
         }
     }
@@ -41,15 +41,16 @@ public final class DemoReportPage: ReportPage {
             "scenario":"Demo","rows":12,"canAddRow":true,"canSave":true}
             """,
         "matchScenario": #"{"matches":1,"value":"0"}"#,
-        "fillHeader": #"{"filled":true,"problem":""}"#,
+        "fillHeader": #"{"filled":true,"problem":"","gmName":"Demo GM"}"#,
         "setName": #"{"set":true}"#,
         "result": #"{"hasForm":true,"heading":"Demo Session # 1","messages":[]}"#
     ]
 
-    /// Whether a player's row is the first one, when the page doesn't know everyone.
-    private func isUnknown(_ player: Data) -> Bool {
-        guard !knowsEveryone, let row = try? JSONDecoder().decode(Row.self, from: player) else { return false }
-        return row.index == 0
+    /// The stand-in's name for a row's character, "Demo PC 2": none for the first row when the page doesn't know
+    /// everyone.
+    private func name(ofRow player: Data) -> String {
+        guard let row = try? JSONDecoder().decode(Row.self, from: player) else { return "" }
+        return row.index == 0 && !knowsEveryone ? "" : "Demo PC \(row.index + 1)"
     }
 
     private struct Row: Decodable {

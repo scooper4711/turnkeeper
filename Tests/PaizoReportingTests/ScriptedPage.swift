@@ -70,6 +70,10 @@ extension ScriptedPage {
 
     static func row(name: String) -> String { #"{"filled":true,"problem":"","name":"\#(name)"}"# }
 
+    /// What the cooperative page's report leaves: three characters by paizo.com's names, and no name for the GM,
+    /// whose lookup the scripted header leaves out.
+    static let knownReceipt = ReportReceipt(playerNames: ["Valeros", "Kyra", "Merisiel"])
+
     /// A page on which a report of three known players goes through.
     static func cooperative() -> ScriptedPage {
         let page = ScriptedPage()

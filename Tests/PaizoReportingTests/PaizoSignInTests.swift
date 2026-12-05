@@ -34,7 +34,7 @@ struct PaizoSignInTests {
         page.answers["signIn"] = [#"{"pressed":true}"#]
         page.answers["signInMessage"] = [#"{"message":""}"#]
         let (reporter, store) = reporter(page)
-        #expect(await reporter.report(submission(), signingInWith: account) == .reported(unknownPlayers: []))
+        #expect(await reporter.report(submission(), signingInWith: account) == .reported(ScriptedPage.knownReceipt))
         #expect(store.load() == account)
         let typed = try #require(page.inputs["signIn"]?.first)
         #expect(typed.contains("gm@example.com") && typed.contains("correct horse"))
@@ -112,7 +112,7 @@ struct PaizoSignInTests {
         page.answers["signIn"] = [#"{"pressed":true}"#]
         page.answers["signInMessage"] = [#"{"message":""}"#]
         let saving = PaizoReporter(page: page, credentials: Locked(kept: nil), patience: .none)
-        #expect(await saving.report(submission(), signingInWith: account) == .reported(unknownPlayers: []))
+        #expect(await saving.report(submission(), signingInWith: account) == .reported(ScriptedPage.knownReceipt))
         #expect(saving.keychainProblem?.contains("Saving") == true)
         let refusing = ScriptedPage.cooperative()
         refusing.answers["page"] = [ScriptedPage.signInForm]
