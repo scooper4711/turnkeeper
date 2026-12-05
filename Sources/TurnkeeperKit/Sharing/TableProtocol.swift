@@ -58,7 +58,28 @@ public struct TableLine: Codable, Sendable, Hashable, Identifiable {
         isDead = line.isDead
         health = line.health?.rawValue
         self.card = card
-        conditions = line.conditions.isEmpty ? nil : line.conditions
+        // Filtered here too, so a GM's reminder is never on the wire, whatever built the line.
+        let shown = line.conditions.filter(\.isShownToPlayers)
+        conditions = shown.isEmpty ? nil : shown
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, name, magnet, isActive, isDelaying, isDead, health, card, conditions
+    }
+
+    /// Reads a strip leniently where it may meet something newer: a condition this build can't read is skipped,
+    /// rather than losing the strip and so the whole fight.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        name = try container.decode(String.self, forKey: .name)
+        magnet = try container.decode(Magnet.self, forKey: .magnet)
+        isActive = try container.decode(Bool.self, forKey: .isActive)
+        isDelaying = try container.decode(Bool.self, forKey: .isDelaying)
+        isDead = try container.decodeIfPresent(Bool.self, forKey: .isDead)
+        health = try container.decodeIfPresent(String.self, forKey: .health)
+        card = try container.decodeIfPresent(TableCard.self, forKey: .card)
+        conditions = container.contains(.conditions) ? try container.lossyArray(forKey: .conditions) : nil
     }
 
     /// The strip as the player screen draws it.
