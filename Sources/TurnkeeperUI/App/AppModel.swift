@@ -101,6 +101,9 @@ final class AppModel {
 
     /// The scenario whose report sheet is open.
     var reportTarget: ReportTarget?
+    /// What was entered in report sheets that closed without a report (R13.14): a file beside the library's in the
+    /// app, memory in the demo.
+    var reportDrafts = ReportDraftStore()
     /// The Paizo account for reporting sessions (R13): the Keychain in the app, memory in the demo.
     @ObservationIgnored var paizoCredentials: any CredentialStore = InMemoryCredentialStore()
     /// The page a report runs on: paizo.com in a web view in the app; in the demo a stand-in that reaches nothing.
@@ -149,6 +152,7 @@ final class AppModel {
             model.adventureSearch = WarhornCatalog()
             model.paizoCredentials = KeychainCredentialStore()
             model.makeReportPage = { WebReportPage() }
+            model.openReportDrafts(beside: file)
             model.startFollowingSharedLibrary()
             model.startCloudSync()
             Task { await model.refreshCreatureArt(addingNew: true) }

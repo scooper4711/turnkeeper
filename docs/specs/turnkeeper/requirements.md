@@ -586,18 +586,28 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   for an update, rather than saving it without its cover.
 
 ## R13 Reporting a Society session to Paizo (#200)
-- R13.1 A Society scenario whose event has an Event ID offers Report to Paizo…, in its toolbar and in its row's menu.
-  It fills in and saves paizo.com's session reporting form, on iPhone, iPad and Mac. Paizo has no reporting API, so
-  Turnkeeper drives the form itself, in a web view it controls.
+- R13.1 A Society scenario offers Report to Paizo…: a button on its page, under the party it reports, and an item in
+  its row's menu. It fills in and saves paizo.com's session reporting form, on iPhone, iPad and Mac. Paizo has no
+  reporting API, so Turnkeeper drives the form itself, in a web view it controls.
+  - R13.1.1 The button is off, with what is missing under it, while the event has no Event ID, no party is chosen,
+    no player of the party is present, or a player lacks an Org Play ID or a character number (paizo.com needs
+    both). Players who are away aren't reported and don't count. The GM's ID isn't asked for here: it is entered in
+    the sheet.
+  - R13.1.2 The row's menu item is there for every Society scenario and opens the sheet for the event's first table.
+    The sheet says what is missing (R13.6).
 - R13.2 The report sheet has: the table (preselected to the scenario's party), the date (today), the GM's Org Play ID
   (from the event's Default GM Org Play ID) and the character getting GM credit, checkboxes A to D, and one row for
   each player who isn't away, with their name, their ID and character number, and Slow track, Replay and Died. A Table
-  Buddy isn't a player's character and isn't reported.
+  Buddy without an Org Play ID is a pregen filling out the table, no one's character, and isn't reported. One with an
+  Org Play ID is a player's (a new player with an iconic pregen, say) and is reported like any other.
+  - R13.2.1 Under the GM's Org Play ID the sheet says whether it is the event's default GM or was changed from it, so
+    a report doesn't go in under the wrong GM unseen.
 - R13.3 Pathfinder Society has one Reputation for the table: 4, 2, 1 or 0, starting at 4. The GM's credit gets it.
   Slow track halves a player's, rounding up (4 gives 2, 2 gives 1, 1 gives 1). Died sends none. Starfinder Society
   reports no reputation, and the sheet doesn't show it.
 - R13.4 The event has a Default GM Org Play ID, beside its Event ID. The GM's ID and the credit character are typed in
-  the sheet and kept only in the report, so a host can report for another GM.
+  the sheet and kept in the report (and, until it is sent, in what the sheet remembers, R13.14), so a host can report
+  for another GM.
 - R13.5 The scenario is found on paizo.com by its code, read from its name when the report is sent (R12.2), or by its
   whole name when it has none. The game picks the session type: Pathfinder Society (second edition) or Starfinder
   Society (second edition).
@@ -627,5 +637,22 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 - R13.12 A report paizo.com took without a message is recorded: the table, the date, the GM, the checkboxes, and each
   player as sent. The scenario shows when a table was reported, and reporting the same table again asks first. Reports
   sync, aren't exported, and go with their scenario when it is deleted.
+  - R13.12.1 A table's line under Reported to Paizo can be removed, for a report that went wrong: a trash button on
+    the Mac, a swipe or the row's menu on iPad and iPhone. It asks first, and says that Turnkeeper forgets it
+    reported the table and that the session on paizo.com isn't deleted. Every report of that table for the scenario
+    is then marked deleted, on every device, and the table can be reported again without being asked.
 - R13.13 Nothing is sent to paizo.com until Submit, and nothing but the report and the sign-in. The privacy policy
   says so.
+- R13.14 The sheet remembers what was entered. When it closes without a report, everything the GM changed in it (the
+  date, the GM's ID and credit character, A to D, the reputation, and each player's Slow track, Replay and Died) is
+  kept for that scenario and table and is there when the sheet opens again, also after the app was quit. A sheet in
+  which nothing was changed keeps nothing, so it opens with today's date the next time.
+  - R13.14.1 While something is kept for the table, the sheet says so, with the day it was last changed, and
+    offers Start Over, which forgets it and shows the sheet as new. So a date or a checkbox from another day doesn't
+    come back unseen.
+  - R13.14.2 A report that goes through, and Mark as Reported, forget what was kept for that table.
+  - R13.14.3 What is kept stays on the device: it doesn't sync and isn't exported. A player who has left the table
+    since is passed over; one who joined has a fresh row.
+  - R13.14.4 Each table remembers its own. Choosing another table in the sheet shows what is kept for that table,
+    or a fresh sheet when nothing is; nothing entered for one table is carried to another, so looking at a second
+    table and coming back can't put its GM or date on the first.

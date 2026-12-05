@@ -104,9 +104,38 @@ struct SessionReportTests {
         other.partyID = UUID()
         other.reportedAt = ReportFixture.date.addingTimeInterval(-60)
         library.save(other)
-        #expect(library.reportedTables(of: fixture.scenario.id) == ["Friday table, 2026-12-04",
-                                                                    "A deleted table, 2026-12-04"])
+        let tables = library.reportedTables(of: fixture.scenario.id)
+        #expect(tables.map(\.line) == ["Friday table, 2026-12-04", "A deleted table, 2026-12-04"])
+        #expect(tables.map(\.partyID) == [fixture.party.id, other.partyID])
         #expect(library.reportedTables(of: UUID()).isEmpty)
+    }
+
+    @Test("Removing a table's line forgets every report of it, and leaves other tables and scenarios alone")
+    func deleteReports() {
+        var library = Library()
+        library.save(fixture.party)
+        var older = report()
+        older.day = "2026-11-27"
+        older.reportedAt = ReportFixture.date.addingTimeInterval(-7 * 86_400)
+        var other = report()
+        other.partyID = UUID()
+        var elsewhere = report()
+        elsewhere.scenarioID = UUID()
+        let newer = report()
+        for report in [older, newer, other, elsewhere] { library.save(report) }
+        let scenarioID = fixture.scenario.id, partyID = fixture.party.id
+        // Another device, which has the reports as they were before the line was removed.
+        var device = library
+
+        library.deleteReports(scenarioID: scenarioID, partyID: partyID)
+        #expect(library.lastReport(scenarioID: scenarioID, partyID: partyID) == nil, "no older report takes its place")
+        #expect(library.reportedTables(of: scenarioID).map(\.line) == ["A deleted table, 2026-12-04"])
+        #expect(library.lastReport(scenarioID: elsewhere.scenarioID, partyID: partyID) != nil)
+        // They are marked, not dropped, so the removal reaches the GM's other devices.
+        let removed = library.reports.filter { $0.scenarioID == scenarioID && $0.partyID == partyID }
+        #expect(removed.count == 2 && removed.allSatisfy { $0.isDeleted && $0.modifiedAt == $0.deletedAt })
+        LibraryMerger.merge(library.sending(), into: &device)
+        #expect(device.reportedTables(of: scenarioID).map(\.line) == ["A deleted table, 2026-12-04"])
     }
 
     @Test("Reports go with their scenario, deleted here or on another device")

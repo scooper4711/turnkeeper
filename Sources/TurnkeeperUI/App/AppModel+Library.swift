@@ -91,10 +91,17 @@ extension AppModel {
         isSociety(scenario.campaignID) ? scenario.variantLabels : [scenario.baseVariantLabel]
     }
 
-    /// Whether a scenario's session can be reported to Paizo: a Society event with an Event ID (R13.1).
-    func canReport(_ scenario: Scenario) -> Bool {
-        guard let campaign = campaign(scenario.campaignID) else { return false }
-        return campaign.isSociety && !campaign.eventID.isEmpty
+    /// Whether a scenario offers Report to Paizo: it belongs to a Society event (R13.1). What a report still needs
+    /// is said beside the button and in the sheet.
+    func offersReport(_ scenario: Scenario) -> Bool {
+        campaign(scenario.campaignID)?.isSociety == true
+    }
+
+    /// Opens what report sheets kept (R13.14), dropping the entries of scenarios and tables deleted since. A file
+    /// that can't be written now says so when a sheet next keeps something.
+    func openReportDrafts(beside file: LibraryFile) {
+        reportDrafts = ReportDraftStore.standard(beside: file)
+        try? reportDrafts.prune(to: library)
     }
 
     /// The party used for budgets: the campaign's first party, if any.

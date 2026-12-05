@@ -25,6 +25,7 @@ struct ScenarioView: View {
                 if isSociety {
                     ChallengePointsLine(scenario: scenario, party: model.party(partyID))
                 }
+                if model.offersReport(scenario) { ReportButtonRow(scenario: scenario, partyID: partyID) }
                 ScenarioGrid(scenario: scenario, party: model.party(partyID))
             } header: {
                 Text("Encounters by difficulty")
@@ -34,12 +35,6 @@ struct ScenarioView: View {
         .navigationTitle(scenario.name)
         .toolbar {
             AddEncounterMenu(scenarioID: scenario.id)
-            if model.canReport(scenario) {
-                Button("Report to Paizo…", systemImage: "paperplane") {
-                    model.reportTarget = ReportTarget(scenarioID: scenario.id, partyID: partyID)
-                }
-                .accessibilityIdentifier("reportToPaizo")
-            }
         }
         .onAppear { partyID = partyID ?? model.defaultParty(for: scenario.campaignID)?.id }
     }
@@ -82,22 +77,6 @@ struct ScenarioView: View {
                     let labels = text.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
                     update { $0.variantLabels = labels.filter { !$0.isEmpty } }
                 })
-    }
-}
-
-/// The tables whose session of the scenario has been reported to Paizo, and when; nothing until one has.
-private struct ReportedTablesSection: View {
-    let scenarioID: UUID
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        let lines = model.library.reportedTables(of: scenarioID)
-        if !lines.isEmpty {
-            Section("Reported to Paizo") {
-                ForEach(lines, id: \.self) { Label($0, systemImage: "checkmark.seal") }
-            }
-            .accessibilityIdentifier("reportedTables")
-        }
     }
 }
 

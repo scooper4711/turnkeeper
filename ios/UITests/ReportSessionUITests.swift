@@ -45,6 +45,64 @@ final class ReportSessionUITests: XCTestCase {
         XCTAssertFalse(reported.exists, "A report was recorded without signing in")
     }
 
+    /// What the GM enters is kept when the sheet closes without a report (R13.14): a changed GM is there when it
+    /// opens again, the sheet says it isn't the event's default, and Start Over puts the default back.
+    func testAChangedGMIsKeptWhenTheSheetCloses() {
+        let submit = openReportSheet()
+        XCTAssertEqual(app.staticTexts["reportGMNote"].label, "The event's default GM.")
+        XCTAssertFalse(app.buttons["reportStartOver"].exists, "An untouched sheet says something is kept")
+        gmField.tap()
+        gmField.typeText("7")
+        let changed = gmField.value as? String
+        XCTAssertNotEqual(changed, "123456", "The GM's ID didn't take the digit")
+        XCTAssertTrue(waitUntil { self.app.staticTexts["reportGMNote"].label.hasPrefix("Changed from the event's") },
+                      "The sheet doesn't say the GM was changed: \(app.debugDescription)")
+        cancelSheet(submit)
+
+        pressReport()
+        XCTAssertEqual(gmField.value as? String, changed, "The changed GM wasn't kept: \(app.debugDescription)")
+        let startOver = app.buttons["reportStartOver"]
+        XCTAssertTrue(startOver.exists, "Nothing says the entries are kept: \(app.debugDescription)")
+        startOver.tap()
+        XCTAssertTrue(waitUntil { self.gmField.value as? String == "123456" }, "Start Over kept the changed GM")
+        XCTAssertTrue(waitUntil { !startOver.exists }, "Start Over is still offered")
+    }
+
+    /// A reported table's line can be removed (R13.12.1): the question says paizo.com keeps its session, and the
+    /// table is then reported again without the question a second report gets.
+    func testRemovingAReportedLineLetsTheTableBeReportedAgain() {
+        let submit = openReportSheet()
+        submit.tap()
+        assertReported(submit)
+        let line = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Friday table, '")).firstMatch
+        line.swipeLeft()
+        app.buttons["Remove"].firstMatch.tap()
+        let question = app.alerts["Remove this line?"]
+        XCTAssertTrue(question.waitForExistence(timeout: 5), "Removing didn't ask first: \(app.debugDescription)")
+        let says = question.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "paizo.com isn't deleted"))
+        XCTAssertTrue(says.firstMatch.exists, "The question doesn't say what stays on paizo.com")
+        question.buttons["Remove"].tap()
+        XCTAssertTrue(waitUntil { !line.exists }, "The line is still there: \(app.debugDescription)")
+
+        pressReport().tap()
+        assertReported(submit)
+    }
+
+    /// Cancels the report sheet after typing in a number field. With a hardware keyboard, as the CI Macs' simulators
+    /// have, an iPad shows that field's number pad in a popover, and the first tap outside it only closes the
+    /// popover; with the keyboard on screen, the first tap is Cancel.
+    private func cancelSheet(_ submit: XCUIElement) {
+        let cancel = app.navigationBars["Report to Paizo"].buttons["Cancel"]
+        cancel.tap()
+        if !waitUntil(timeout: 2, { !submit.exists }) && cancel.exists { cancel.tap() }
+        XCTAssertTrue(waitUntil { !submit.exists }, "Cancel didn't close the sheet: \(app.debugDescription)")
+    }
+
+    /// The GM's Org Play ID in the sheet. A field with a prompt has only its placeholder to be found by.
+    private var gmField: XCUIElement {
+        app.textFields.matching(NSPredicate(format: "placeholderValue == 'Org Play ID'")).firstMatch
+    }
+
     /// Opens the demo scenario's report sheet and returns its Submit button, ready to press.
     private func openReportSheet(_ arguments: [String] = []) -> XCUIElement {
         app.launchArguments = ["--demo", "planner", "--demo-report"] + arguments
@@ -52,6 +110,12 @@ final class ReportSessionUITests: XCTestCase {
         let scenario = app.staticTexts["#7-99: The Goblin Docks"].firstMatch
         XCTAssertTrue(scenario.waitForExistence(timeout: 10))
         scenario.tap()
+        return pressReport()
+    }
+
+    /// Presses Report to Paizo on the scenario's page and returns the sheet's Submit button, ready to press.
+    @discardableResult
+    private func pressReport() -> XCUIElement {
         let report = app.buttons["reportToPaizo"]
         XCTAssertTrue(report.waitForExistence(timeout: 5), "No Report to Paizo button: \(app.debugDescription)")
         report.tap()

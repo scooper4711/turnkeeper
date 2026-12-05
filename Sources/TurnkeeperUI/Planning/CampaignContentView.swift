@@ -123,7 +123,7 @@ private struct ScenarioRows: View {
             PawnSheetItem(scenario: scenario, encounters: model.library.encounters(in: scenario.id),
                           title: scenario.name)
             ExportButton(item: .scenario(scenario.id), campaignID: scenario.campaignID)
-            if model.canReport(scenario) {
+            if model.offersReport(scenario) {
                 Button("Report to Paizo…", systemImage: "paperplane") {
                     model.reportTarget = ReportTarget(scenarioID: scenario.id)
                 }
