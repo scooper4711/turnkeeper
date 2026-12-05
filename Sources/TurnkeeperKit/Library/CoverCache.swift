@@ -59,6 +59,14 @@ public actor CoverCache {
         return await data(for: url) == nil ? nil : file
     }
 
+    /// Keeps a cover that is already at hand, as the demo's drawn one is, so it is never downloaded. Nothing is
+    /// kept for an address outside `CoverHost`'s list, which would never be read back.
+    public nonisolated func keep(_ data: Data, for url: URL) throws {
+        guard CoverHost.isAllowed(url) else { return }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try data.write(to: fileURL(for: url), options: .atomic)
+    }
+
     /// Where the cover at this address is kept.
     nonisolated func fileURL(for url: URL) -> URL {
         let digest = SHA256.hash(data: Data(url.absoluteString.utf8))

@@ -569,8 +569,18 @@ Ported from the pf2e system, with tests.
   fetched on first display with the kit's ephemeral `URLSessionHTTPClient`, and drawn through `ArtLoader`'s cache. A
   miss, a refused host or an image that won't decode is silent: the row shows the map symbol, drawn as before. An
   address the server refused isn't asked for again until the app restarts; one that couldn't be reached is tried again
-  on its next display. `CoverImage` draws it, in `ScenarioView`'s header (up to 160 pt tall) and in `ScenarioRows` (28
-  pt).
+  on its next display. `CoverImage` draws it, on the scenario's page and in `ScenarioRows` (28 pt).
+- **The scenario's details (R12.4.1).** `ScenarioDetailsSection` is the page's first section: one row, the fields
+  in a column with dividers of their own, and the cover in an `AnyLayout` around them. `ScenarioView` reads the
+  Form's width (`onGeometryChange`): from 560 pt with a cover it is an `HStackLayout`, the cover at the left in a
+  box of 150 by 200 pt (covers are portrait, and the box keeps the fields still while the cover loads); below
+  that it is a `VStackLayout`, the cover centered above the fields at up to 160 pt. The fields are never separate
+  Form rows, because the arrangement changes while the GM types (a new code in the name drops the cover, R12.2),
+  and rows rebuilt then would take the keyboard away; with one row and a changing layout they keep their identity.
+  `ViewThatFits` can't choose here: text fields take any width, so the wide arrangement always "fits".
+- **A cover in the demo.** `--demo-cover` gives the demo's scenario a cover drawn in code (`DemoCover`), put into
+  the cache under a paizo.com address with `CoverCache.keep(_:for:)`, so the demo and the UI tests show the layout
+  without downloading anything.
 
 ## Reporting to Paizo (R13)
 - **Record.** `SessionReport` (`LibraryRecord`): `scenarioID`, `partyID`, `day` ("2026-12-04", a calendar day with no

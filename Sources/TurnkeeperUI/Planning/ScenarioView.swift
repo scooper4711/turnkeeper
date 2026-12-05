@@ -6,19 +6,12 @@ struct ScenarioView: View {
     let scenario: Scenario
     @Environment(AppModel.self) private var model
     @State private var partyID: UUID?
+    /// The page's width, which decides whether the cover stands beside the fields (R12.4.1).
+    @State private var width: CGFloat = 0
 
     var body: some View {
         Form {
-            Section {
-                if let cover = current.coverURL { CoverImage(url: cover, height: 160).frame(maxWidth: .infinity) }
-                ScenarioNameField(text: nameBinding, campaign: model.campaign(scenario.campaignID)) { adventure in
-                    update { $0.apply(adventure) }
-                }
-                .id(scenario.id)
-                TextField("Levels", text: binding(\.levelRange), prompt: Text("1–4"))
-                if isSociety { variantsRow }
-                TextField("Notes", text: binding(\.notes), axis: .vertical).lineLimit(3...8)
-            }
+            ScenarioDetailsSection(scenario: scenario, isWide: width >= ScenarioDetailsSection.wideWidth)
             ReportedTablesSection(scenarioID: scenario.id)
             Section {
                 PartyPicker(campaignID: scenario.campaignID, partyID: $partyID)
@@ -32,6 +25,7 @@ struct ScenarioView: View {
             }
         }
         .formStyle(.grouped)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .navigationTitle(scenario.name)
         .toolbar {
             AddEncounterMenu(scenarioID: scenario.id)
@@ -40,44 +34,6 @@ struct ScenarioView: View {
     }
 
     private var isSociety: Bool { model.isSociety(scenario.campaignID) }
-
-    private var current: Scenario { model.scenario(scenario.id) ?? scenario }
-
-    /// The name, which drops the cover when its code changes.
-    private var nameBinding: Binding<String> {
-        Binding(get: { current.name }, set: { name in update { $0.rename(to: name) } })
-    }
-
-    private var variantsRow: some View {
-        HStack {
-            TextField("Variants, comma separated", text: labelsBinding)
-            Menu("Presets") {
-                ForEach(VariantScheme.societyChoices, id: \.self) { scheme in
-                    Button(scheme.title) { update { $0.variantLabels = scheme.labels } }
-                }
-            }
-            .fixedSize()
-        }
-    }
-
-    private func update(_ change: (inout Scenario) -> Void) {
-        var edited = current
-        change(&edited)
-        model.library.save(edited)
-    }
-
-    private func binding(_ path: WritableKeyPath<Scenario, String>) -> Binding<String> {
-        Binding(get: { current[keyPath: path] },
-                set: { value in update { $0[keyPath: path] = value } })
-    }
-
-    private var labelsBinding: Binding<String> {
-        Binding(get: { scenario.variantLabels.joined(separator: ", ") },
-                set: { text in
-                    let labels = text.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
-                    update { $0.variantLabels = labels.filter { !$0.isEmpty } }
-                })
-    }
 }
 
 /// Picks the party whose level and size the budgets use.

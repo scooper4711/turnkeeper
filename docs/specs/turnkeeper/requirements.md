@@ -574,9 +574,13 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   picking the match again brings it back. In New Scenario, a name typed over before Add drops the match.
 - R12.3 Without a connection, or with no match, the name stays free text, and the scenario has no cover. A search that
   fails says so in one line under the field, and never stops the typing.
-- R12.4 The cover shows in the scenario's header and as a small picture in the scenario's row. Only its address syncs;
+- R12.4 The cover shows on the scenario's page and as a small picture in the scenario's row. Only its address syncs;
   each device downloads and keeps its own copy. A cover that can't be loaded shows the map symbol, as a scenario
   without a cover does.
+  - R12.4.1 Where the page is wide enough (the Mac, an iPad's detail column, an iPhone on its side), the cover
+    stands at the left of Name, Levels, Variants and Notes, about as tall as they are, and the matches still list
+    under the Name. Where it is narrow, the cover is above them. The page's width decides, not the kind of device,
+    and it follows the window as it is resized. A scenario without a cover has the plain rows.
 - R12.5 Covers come only from Paizo's and Warhorn's image servers (tabletop-kit's `CoverHost`). Covers are Paizo art,
   shown under Paizo's Community Use Policy.
 - R12.6 Home campaigns, and their adventures, never search Warhorn.
