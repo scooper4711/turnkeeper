@@ -172,6 +172,12 @@ public struct Library: Codable, Sendable, Hashable {
     public mutating func save(_ report: SessionReport) { upsert(report, into: \.reports) }
     public mutating func deleteHandout(_ id: UUID) { mark(\.handouts, ChangeClock.now()) { $0.id == id } }
 
+    /// Forgets that a table reported a scenario: every report of it, since the newest of those left would take the
+    /// removed one's place. The session on paizo.com isn't touched.
+    public mutating func deleteReports(scenarioID: UUID, partyID: UUID) {
+        mark(\.reports, ChangeClock.now()) { $0.scenarioID == scenarioID && $0.partyID == partyID }
+    }
+
     public mutating func deleteCustomArt(for subject: String) {
         mark(\.customArt, ChangeClock.now()) { $0.subject == subject }
     }

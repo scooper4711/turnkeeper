@@ -82,19 +82,27 @@ public struct ReportedPlayer: Codable, Sendable, Hashable, Identifiable {
     }
 }
 
+/// A table that has reported a scenario: its line under Reported to Paizo, and the table to forget it for.
+public struct ReportedTable: Identifiable, Hashable, Sendable {
+    public let partyID: UUID
+    public let line: String
+
+    public var id: UUID { partyID }
+}
+
 public extension Library {
     /// The newest report of this table for this scenario; nil when it hasn't been reported.
     func lastReport(scenarioID: UUID, partyID: UUID) -> SessionReport? {
         reports(of: scenarioID).first { $0.partyID == partyID }
     }
 
-    /// A line for each table that has reported the scenario, with the day of its newest report: "Friday table,
-    /// 2026-12-04". A table since deleted keeps its line, as "A deleted table".
-    func reportedTables(of scenarioID: UUID) -> [String] {
+    /// Each table that has reported the scenario, with the day of its newest report: "Friday table, 2026-12-04".
+    /// A table since deleted keeps its line, as "A deleted table".
+    func reportedTables(of scenarioID: UUID) -> [ReportedTable] {
         var seen = Set<UUID>()
         return reports(of: scenarioID).filter { seen.insert($0.partyID).inserted }.map { report in
             let party = parties.first { $0.id == report.partyID && !$0.isDeleted }
-            return "\(party?.name ?? "A deleted table"), \(report.day)"
+            return ReportedTable(partyID: report.partyID, line: "\(party?.name ?? "A deleted table"), \(report.day)")
         }
     }
 
