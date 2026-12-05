@@ -108,8 +108,10 @@ private struct KeptEntryRow: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             Spacer()
+            // Bordered: a borderless button is plain text on the Mac, and nobody would press it.
             Button("Start Over", action: startOver)
-                .buttonStyle(.borderless)
+                .buttonStyle(.bordered)
+                .controlSize(.small)
                 .accessibilityIdentifier("reportStartOver")
         }
     }
