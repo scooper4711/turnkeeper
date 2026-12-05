@@ -580,6 +580,16 @@ Ported from the pf2e system, with tests.
   `Library.lastReport(scenarioID:partyID:)` is the newest live one. They merge whole (no conflict copies), retire with
   a deleted scenario, and `ExportSelection` leaves them out. CloudKit type `TurnkeeperSessionReport`, to deploy to
   Production before a release.
+- **Who was reported (R13.12.2).** `SessionReport.gmName` and `ReportedPlayer.paizoName` are paizo.com's names,
+  optional, so the synthesized coding leaves them out when there are none: a report without them is written byte
+  for byte as before, its sync digest doesn't change, and one from before reads back. `fillHeader` returns the
+  GM's name field after the lookup, `fillPlayer` already returned each row's; `PaizoReporter` carries both in the
+  `ReportReceipt` of `.reported`, through `sendAnyway()` too, and `ReportRun` puts them into the record with
+  `SessionReport.keepNames(gm:players:)`, by row. They are text from a web page: kept as one line, cut to 80
+  characters, and dropped when empty. `Library.reportedTables(of:)` gives each line its GM ("GM Name (123456)", or
+  "GM 123456") and its characters (`ReportedPlayer.reportedName`: paizo.com's name, else Turnkeeper's). No new
+  stored format: format 5 has only been in development builds, and a report isn't edited after it is made, so an
+  older build has no occasion to write one back without the names.
 - **Event.** `Campaign.defaultGMID`, decoded with `decodeIfPresent` and encoded only when it isn't empty, so a
   campaign without one is written byte for byte as before and its sync digest doesn't change.
 - **Format.** `StoredFormat` 5 (`reporting`): asked of a `SessionReport` and of a campaign with a `defaultGMID`, which

@@ -637,6 +637,12 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 - R13.12 A report paizo.com took without a message is recorded: the table, the date, the GM, the checkboxes, and each
   player as sent. The scenario shows when a table was reported, and reporting the same table again asks first. Reports
   sync, aren't exported, and go with their scenario when it is deleted.
+  - R13.12.2 The record also keeps what paizo.com called the people it was given: the GM's name and each
+    character's, as its form filled them in from the numbers. Under the table's line the scenario shows who was
+    reported: the GM, by that name and Org Play ID, and the characters, by those names. A table's members change
+    afterward, so the line is what was reported, not who sits at the table now. Where paizo.com gave no name (a
+    character it didn't know, a report finished by hand and kept with Mark as Reported, a report from before names
+    were kept), the line has the GM's ID alone and the character's name in Turnkeeper when it was sent.
   - R13.12.1 A table's line under Reported to Paizo can be removed, for a report that went wrong: a trash button on
     the Mac, a swipe or the row's menu on iPad and iPhone. It asks first, and says that Turnkeeper forgets it
     reported the table and that the session on paizo.com isn't deleted. Every report of that table for the scenario
