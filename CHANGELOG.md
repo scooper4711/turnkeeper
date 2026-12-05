@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- The player screen shows each combatant's conditions, such as Frightened 2 or Off-Guard, as the board does
 - Report to Paizo: report a Society session from the scenario, on iPhone, iPad and Mac. Pick the table and the date,
   check A to D, mark slow track, replays and deaths, and Turnkeeper signs in to paizo.com and fills in and saves its
   reporting form. It warns about characters paizo.com doesn't know and shows anything paizo.com says, with the

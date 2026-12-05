@@ -12,24 +12,36 @@ struct ConditionChips: View {
 
     var body: some View {
         Button(action: edit) {
-            FlowLayout(spacing: 4) {
-                ForEach(combatant.conditions) { condition in
-                    Text(ConditionLabel.short(condition))
-                        .font(.caption2.bold())
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .skinChip(.color(condition.chipHex)) {
-                            $0.background(ConditionLabel.color(condition).opacity(0.9), in: Capsule())
-                                .overlay { Capsule().strokeBorder(.white.opacity(0.5)) }
-                        }
-                }
-                if combatant.conditions.isEmpty {
-                    Image(systemName: "plus.circle").font(.caption).opacity(0.6)
-                }
+            if combatant.conditions.isEmpty {
+                Image(systemName: "plus.circle").font(.caption).opacity(0.6)
+            } else {
+                ConditionChipRow(conditions: combatant.conditions)
             }
         }
         .buttonStyle(.plain)
         .help("Conditions")
+    }
+}
+
+/// Conditions as chips that wrap: "Frightened 2", "Off-Guard". The board's strips and the player screen's draw them
+/// alike, in the skin's chip when Painted.
+struct ConditionChipRow: View {
+    let conditions: [AppliedCondition]
+    var font: Font = .caption2.bold()
+
+    var body: some View {
+        FlowLayout(spacing: 4) {
+            ForEach(conditions) { condition in
+                Text(ConditionLabel.short(condition))
+                    .font(font)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .skinChip(.color(condition.chipHex)) {
+                        $0.background(ConditionLabel.color(condition).opacity(0.9), in: Capsule())
+                            .overlay { Capsule().strokeBorder(.white.opacity(0.5)) }
+                    }
+            }
+        }
     }
 }
 

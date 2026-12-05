@@ -101,7 +101,10 @@ private struct PlayerStrip: View {
             Image(systemName: line.isDelaying ? "hourglass" : "arrowtriangle.right.fill")
                 .foregroundStyle(ink?.accent.color ?? .yellow)
                 .opacity(line.isActive || line.isDelaying ? 1 : 0)
-            Text(line.name).modifier(PlateNameStyle(flat: .title2.bold())).lineLimit(1).minimumScaleFactor(0.6)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(line.name).modifier(PlateNameStyle(flat: .title2.bold())).lineLimit(1).minimumScaleFactor(0.6)
+                if !line.conditions.isEmpty { ConditionChipRow(conditions: line.conditions, font: .callout.bold()) }
+            }
             Spacer(minLength: 8)
             if let health = line.health { HealthChip(health: health) }
         }
