@@ -1,4 +1,5 @@
 import OrganizedPlay
+import PaizoReporting
 import Bestiary
 import TurnkeeperKit
 import Foundation
@@ -95,6 +96,16 @@ extension AppModel {
     /// is said beside the button and in the sheet.
     func offersReport(_ scenario: Scenario) -> Bool {
         campaign(scenario.campaignID)?.isSociety == true
+    }
+
+    /// What the app uses in place of the demo's stand-ins: Warhorn, the Keychain, paizo.com, the clipboard, and the
+    /// report sheets' file beside the library.
+    func useTheSystem(beside file: LibraryFile) {
+        adventureSearch = WarhornCatalog()
+        paizoCredentials = KeychainCredentialStore()
+        makeReportPage = { WebReportPage() }
+        pasteboard = SystemImagePasteboard()
+        openReportDrafts(beside: file)
     }
 
     /// Opens what report sheets kept (R13.14), dropping the entries of scenarios and tables deleted since. A file

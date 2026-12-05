@@ -9,11 +9,13 @@ import SwiftUI
 struct PlayerScreenLayout<Art: View>: View {
     let lines: [PlayerScreenLine]
     var select: ((PlayerScreenLine) -> Void)?
+    /// Whether the order scrolls. A picture of the screen can't draw a scroll view, so it lays the order out whole.
+    var scrolls = true
     @ViewBuilder let art: () -> Art
 
     var body: some View {
         PlayerScreenHalves {
-            PlayerOrder(lines: lines, select: select)
+            PlayerOrder(lines: lines, select: select, scrolls: scrolls)
         } second: {
             art()
         }
@@ -54,25 +56,42 @@ struct LocalPlayerScreen: View {
     }
 }
 
+/// The order alone, laid out whole: for a picture of the player screen, which can't draw a scroll view.
+struct PlayerScreenOrder: View {
+    let lines: [PlayerScreenLine]
+
+    var body: some View {
+        PlayerOrder(lines: lines, select: nil, scrolls: false)
+    }
+}
+
 /// The initiative order, top to bottom, the acting strip outlined and delaying strips shifted right, as on the
 /// GM's ladder.
 private struct PlayerOrder: View {
     let lines: [PlayerScreenLine]
     let select: ((PlayerScreenLine) -> Void)?
+    let scrolls: Bool
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 8) {
-                ForEach(lines) { line in
-                    strip(line)
-                        .grayscale(line.isDead ? 1 : 0)
-                        .opacity(line.isDead ? 0.5 : line.isDelaying ? 0.7 : 1)
-                        .padding(.leading, line.isDelaying ? 32 : 0)
-                }
+        Group {
+            if scrolls {
+                ScrollView { strips }.scrollIndicators(.hidden)
+            } else {
+                strips
             }
         }
-        .scrollIndicators(.hidden)
         .animation(.easeInOut, value: lines)
+    }
+
+    private var strips: some View {
+        VStack(spacing: 8) {
+            ForEach(lines) { line in
+                strip(line)
+                    .grayscale(line.isDead ? 1 : 0)
+                    .opacity(line.isDead ? 0.5 : line.isDelaying ? 0.7 : 1)
+                    .padding(.leading, line.isDelaying ? 32 : 0)
+            }
+        }
     }
 
     @ViewBuilder
