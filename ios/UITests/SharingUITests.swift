@@ -20,6 +20,7 @@ final class SharingUITests: XCTestCase {
         XCTAssertTrue(warrior.waitForExistence(timeout: 15), "The follower never showed the fight")
         XCTAssertTrue(warrior.label.contains("Bloodied"), "The strip reads \(warrior.label)")
         XCTAssertFalse(warrior.label.contains("2/6"), "The strip gives away hit points: \(warrior.label)")
+        XCTAssertTrue(warrior.label.contains("Frightened 2"), "The strip has no conditions: \(warrior.label)")
 
         let chanter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Goblin War Chanter'")).firstMatch
         chanter.tap()
@@ -38,6 +39,21 @@ final class SharingUITests: XCTestCase {
     }
 
     /// A follower of a subsystem sees its round, total and players, and who has acted.
+    /// Copy Player Screen, for a table that plays by Discord (R4.16): the board's Fight menu has it, and it says so.
+    /// The demo copies into memory, not the clipboard, which the CI Macs don't have.
+    func testCopyingThePlayerScreen() {
+        app.launchArguments = ["--demo", "board"]
+        app.launch()
+        let fight = app.buttons["Fight"]
+        XCTAssertTrue(fight.waitForExistence(timeout: 15), "No board: \(app.debugDescription)")
+        fight.tap()
+        let copy = app.buttons["copyPlayerScreen"]
+        XCTAssertTrue(copy.waitForExistence(timeout: 5), "No Copy Player Screen: \(app.debugDescription)")
+        copy.tap()
+        let said = app.staticTexts["The player screen is on the clipboard."]
+        XCTAssertTrue(said.waitForExistence(timeout: 15), "Copying didn't say so: \(app.debugDescription)")
+    }
+
     func testFollowingShowsASubsystemsRoundAndPlayers() {
         app.launchArguments = ["--demo", "victory-points", "--share-table", "1234",
                                "--follow-table", "self", "1234"]

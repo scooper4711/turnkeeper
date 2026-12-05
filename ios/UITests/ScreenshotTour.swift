@@ -43,13 +43,21 @@ final class ScreenshotTour: XCTestCase {
         tap(app.buttons["Next"])
         save("board-next")
         tap(app.buttons["Got It"])
-        tap(app.switches["Player Screen"])
-        save("board-player-screen")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        showAndCopyPlayerScreen()
         XCUIDevice.shared.orientation = .landscapeLeft
         save("board-landscape")
         tapStrip("Goblin Warrior 2")
         save("board-landscape-strip-tapped")
+    }
+
+    /// The player screen, then Copy Player Screen: a Debug demo also writes the picture to its temporary folder.
+    private func showAndCopyPlayerScreen() {
+        tap(app.switches["Player Screen"])
+        save("board-player-screen")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        tap(app.buttons["Fight"])
+        tap(app.buttons["copyPlayerScreen"])
+        save("board-copied")
     }
 
     func testSetup() {

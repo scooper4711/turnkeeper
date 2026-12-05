@@ -130,6 +130,7 @@ struct FightMenu<Additions: View>: View {
             PlayerNamesToggle()
             BoardStylePicker()
             ShareWithPlayersButton()
+            PlayerScreenPictureItems(controller: controller)
             Divider()
             Button("Reset Combat…", systemImage: "arrow.counterclockwise") { isConfirmingReset = true }
             Button("End Combat", systemImage: "flag.checkered") { controller.endCombat() }

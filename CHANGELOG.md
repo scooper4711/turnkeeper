@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Play by Discord: Copy Player Screen, in the board's menu, puts a picture of the player screen on the clipboard to
+  paste into Discord, and on iPad and iPhone Share Player Screen sends it straight to the Discord app
 - The player screen shows each combatant's conditions, such as Frightened 2 or Off-Guard, as the board does
 - Report to Paizo: report a Society session from the scenario, on iPhone, iPad and Mac. Pick the table and the date,
   check A to D, mark slow track, replays and deaths, and Turnkeeper signs in to paizo.com and fills in and saves its

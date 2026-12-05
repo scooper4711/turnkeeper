@@ -99,6 +99,9 @@ final class AppModel {
     /// The scenarios' covers on this device.
     @ObservationIgnored let covers = CoverCache.standard()
 
+    /// Where Copy Player Screen puts its picture: the system clipboard in the app, memory in the demo.
+    @ObservationIgnored var pasteboard: any ImagePasteboard = InMemoryImagePasteboard()
+
     /// The scenario whose report sheet is open.
     var reportTarget: ReportTarget?
     /// What was entered in report sheets that closed without a report (R13.14): a file beside the library's in the
@@ -149,10 +152,7 @@ final class AppModel {
             let model = AppModel(library: library, bestiary: bestiary ?? BestiaryStore(), file: file,
                                  artStore: artStore, creatureArt: opening.art, sharedCreatures: opening.creatures)
             model.errorMessage = opening.failure
-            model.adventureSearch = WarhornCatalog()
-            model.paizoCredentials = KeychainCredentialStore()
-            model.makeReportPage = { WebReportPage() }
-            model.openReportDrafts(beside: file)
+            model.useTheSystem(beside: file)
             model.startFollowingSharedLibrary()
             model.startCloudSync()
             Task { await model.refreshCreatureArt(addingNew: true) }

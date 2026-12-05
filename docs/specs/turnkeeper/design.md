@@ -285,6 +285,13 @@ Ported from the pf2e system, with tests.
   `.stripCurrent`, tinted by `stripTint`), `PlateNameStyle`, the health estimate in `skinNumberBox`, and
   `PadBackground` behind them. `TableViewer` puts the skin of the fight's game (from its card backs) on a following
   device's screen.
+  `PlayerScreenPicture.png(of:model:)` draws the player screen with `ImageRenderer` at 1600 by 900: a
+  `PlayerScreenPage` (`PadBackground`, the caption, `PlayerScreenLayout`) in the board's skin. A rendering runs no
+  `.task`, so the acting combatant's art is loaded first (`AppModel.artPicture`) and drawn in the card back as an
+  image, not through `ArtPicture`. `PlayerScreenPictureItems` adds Copy (through `AppModel.pasteboard`, an
+  `ImagePasteboard`: the system clipboard in the app, `InMemoryImagePasteboard` in the demo and UI tests, since the CI
+  Macs have no clipboard) and, on iOS, a `ShareLink` of a `Transferable` that draws the picture when a destination is
+  picked. A Debug demo also writes the copy to its temporary folder, as `player-screen.png`, to look at.
   `PlayerScreenLine.conditions` are the combatant's conditions without custom reminders
   (`AppliedCondition.isShownToPlayers`), drawn by `ConditionChipRow`, the board's chips without their button. They
   travel to followers as `TableLine.conditions`, optional: a follower from before ignores the key, and a host from
