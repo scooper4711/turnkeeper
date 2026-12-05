@@ -314,6 +314,8 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   Unharmed (full HP), Healthy (over 75%), Injured (over 50%), Bloodied (over 25%), Near Death, or Down (0 HP,
   dying or dead). PCs and allies show no health. The other half shows the acting combatant's card back (R5.5)
   around its portrait. It never shows a stat block or a number.
+  - R4.14.2 Each strip shows its conditions as chips under its name, with their values ("Frightened 2", "Off-Guard",
+    "Bleed 1d6"), on PCs and enemies alike, colored as on the board (#210). A GM's custom reminder is never shown.
   - R4.14.1 The player screen is drawn in the board's style (#209): Painted, its strips are the board's plates in
     each side's tint, with the board's painted surface behind them; Flat, as before. A following device draws in
     its own style (R9).

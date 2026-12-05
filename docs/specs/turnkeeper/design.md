@@ -285,6 +285,10 @@ Ported from the pf2e system, with tests.
   `.stripCurrent`, tinted by `stripTint`), `PlateNameStyle`, the health estimate in `skinNumberBox`, and
   `PadBackground` behind them. `TableViewer` puts the skin of the fight's game (from its card backs) on a following
   device's screen.
+  `PlayerScreenLine.conditions` are the combatant's conditions without custom reminders
+  (`AppliedCondition.isShownToPlayers`), drawn by `ConditionChipRow`, the board's chips without their button. They
+  travel to followers as `TableLine.conditions`, optional: a follower from before ignores the key, and a host from
+  before sends none. So it needs no new `TableProtocolVersion`.
 - **Glossary links.** `BestiaryStore.glossaryEntry(_:)` loads `glossary.json` on first use. Linked words are
   `CardSegment.link` runs, drawn as `Text` links (`tabletop-glossary:<id>`) with a dotted underline in the
   card's ink. `CardLineView` handles the link with an `OpenURLAction` and shows a `GlossaryPopover`
