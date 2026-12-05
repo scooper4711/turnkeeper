@@ -11,10 +11,15 @@ final class ReportSessionUITests: XCTestCase {
         app = XCUIApplication()
     }
 
+    /// The line under Reported to Paizo names who was reported, in the stand-in's words for them (R13.12.2).
     func testReportingATableMarksItReported() {
         let submit = openReportSheet()
         submit.tap()
         assertReported(submit)
+        for words in ["GM Demo GM (123456)", "Demo PC 1, Demo PC 2"] {
+            let shown = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
+            XCTAssertTrue(shown.exists, "The line doesn't say “\(words)”: \(app.debugDescription)")
+        }
     }
 
     /// The stand-in doesn't know the first player: the warning names them, and Submit Anyway reports the table.
