@@ -137,6 +137,8 @@ private struct PlayerStrip: View {
             // A painted strip shows that it is acting by its face.
             if line.isActive, skin.id == .flat { RoundedRectangle(cornerRadius: 10).stroke(.yellow, lineWidth: 4) }
         }
+        // The painted plate takes no taps, so on a following device the whole strip is made the place to tap.
+        .contentShape(Rectangle())
     }
 }
 
