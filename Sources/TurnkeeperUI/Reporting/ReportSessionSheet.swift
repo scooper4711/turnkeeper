@@ -13,7 +13,8 @@ struct ReportTarget: Identifiable, Hashable {
 
 /// Reports a Society session to Paizo (R13): the table, the date, the GM, the checkboxes and each player, then
 /// Submit, which fills in and saves paizo.com's form. What needs the GM along the way (a sign-in, characters
-/// paizo.com doesn't know, anything paizo.com says) comes up in a sheet over this one.
+/// paizo.com doesn't know, anything paizo.com says) comes up in a sheet over this one. What the GM enters is kept
+/// as it is entered, and is there again when the sheet closed without a report (R13.14).
 struct ReportSessionSheet: View {
     let target: ReportTarget
     @Environment(AppModel.self) private var model
@@ -21,12 +22,16 @@ struct ReportSessionSheet: View {
     @State private var draft: ReportDraft?
     @State private var run: ReportRun?
     @State private var isAskingToRepeat = false
+    /// When the sheet opened: the date of every fresh draft, so a draft nobody touched equals a fresh one.
+    @State private var openedAt = Date()
+    /// Whether the GM has been told that what they enter can't be kept, which is said once.
+    @State private var hasToldOfKeeping = false
 
     var body: some View {
         NavigationStack {
             Group {
-                if let draft = Binding($draft) {
-                    ReportForm(draft: draft, parties: parties, lastReport: lastReport, signedOut: startRun)
+                if let draft = Binding(remembered) {
+                    ReportForm(draft: draft, parties: parties, actions: formActions)
                 } else {
                     ContentUnavailableView("Nothing to report", systemImage: "paperplane",
                                            description: Text("The scenario's event has no table."))
@@ -81,15 +86,81 @@ struct ReportSessionSheet: View {
     }
 
     private func start() {
-        guard draft == nil, let scenario, let campaign,
-              let party = parties.first(where: { $0.id == target.partyID }) ?? parties.first else { return }
-        var draft = ReportDraft(campaign: campaign, scenario: scenario, party: party)
-        if let last = model.library.lastReport(scenarioID: scenario.id, partyID: party.id) {
-            draft.prefill(from: last)
-        }
-        self.draft = draft
+        guard draft == nil, let party = parties.first(where: { $0.id == target.partyID }) ?? parties.first,
+              var opening = fresh(for: party.id) else { return }
+        restoreKept(into: &opening)
+        draft = opening
         startRun()
     }
+
+    // MARK: What the sheet remembers (R13.14)
+
+    /// The draft, kept on every change.
+    private var remembered: Binding<ReportDraft?> {
+        Binding(get: { draft },
+                set: { changed in
+                    draft = changed
+                    if let changed { remember(changed) }
+                })
+    }
+
+    private var formActions: ReportFormActions {
+        ReportFormActions(chooseTable: choose, startOver: startOver, signedOut: startRun)
+    }
+
+    /// What the sheet opens with for a table when nothing is kept: its players, the event's default GM, and the
+    /// GM and slow tracks of its last report.
+    private func fresh(for partyID: UUID) -> ReportDraft? {
+        guard let scenario, let party = parties.first(where: { $0.id == partyID }) else { return nil }
+        return model.library.reportDraft(scenario: scenario, party: party, date: openedAt)
+    }
+
+    private func restoreKept(into draft: inout ReportDraft) {
+        guard let kept = model.reportDrafts.kept(scenarioID: draft.scenarioID, partyID: draft.partyID) else { return }
+        draft.restore(kept.entry)
+    }
+
+    /// Keeps what the draft holds for its table, or nothing when it is as a fresh one.
+    private func remember(_ draft: ReportDraft) {
+        guard let fresh = fresh(for: draft.partyID) else { return }
+        keeping { try $0.remember(draft.entry, unless: fresh.entry) }
+    }
+
+    private func forgetKept() {
+        guard let draft else { return }
+        keeping { try $0.forget(scenarioID: draft.scenarioID, partyID: draft.partyID) }
+    }
+
+    /// Changes what is kept. A file that can't be written is said once, not on every key.
+    private func keeping(_ change: (inout ReportDraftStore) throws -> Void) {
+        do {
+            try change(&model.reportDrafts)
+        } catch {
+            if !hasToldOfKeeping { model.errorMessage = error.localizedDescription }
+            hasToldOfKeeping = true
+        }
+    }
+
+    /// Another table: its players, with the date, the GM and the checkboxes as they are, unless something is kept
+    /// for that table, which comes back instead.
+    private func choose(_ party: Party) {
+        guard var next = draft else { return }
+        next.choose(party)
+        if let last = model.library.lastReport(scenarioID: next.scenarioID, partyID: party.id) {
+            next.prefill(from: last)
+        }
+        restoreKept(into: &next)
+        remembered.wrappedValue = next
+    }
+
+    /// Forgets what is kept for the table and shows a fresh draft.
+    private func startOver() {
+        guard let partyID = draft?.partyID else { return }
+        forgetKept()
+        draft = fresh(for: partyID)
+    }
+
+    // MARK: Sending
 
     /// A run on a page of its own. Signing out starts a new one, so the old page's paizo.com sign-in goes with it.
     private func startRun() {
@@ -122,6 +193,7 @@ struct ReportSessionSheet: View {
         if let problem = run.keychainProblem { model.errorMessage = "The Paizo account: \(problem)" }
         guard run.phase == .reported, let record = run.record else { return }
         model.library.save(record)
+        forgetKept()
         dismiss()
     }
 
@@ -129,6 +201,7 @@ struct ReportSessionSheet: View {
     private func markReported() {
         guard let draft else { return }
         model.library.save(draft.report())
+        forgetKept()
         dismiss()
     }
 }

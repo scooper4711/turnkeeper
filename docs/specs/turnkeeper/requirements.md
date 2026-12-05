@@ -647,8 +647,11 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   date, the GM's ID and credit character, A to D, the reputation, and each player's Slow track, Replay and Died) is
   kept for that scenario and table and is there when the sheet opens again, also after the app was quit. A sheet in
   which nothing was changed keeps nothing, so it opens with today's date the next time.
-  - R13.14.1 A sheet that opens with something kept says so, with the day it was kept, and offers Start Over, which
-    forgets it.
+  - R13.14.1 While something is kept for the table, the sheet says so, with the day it was last changed, and
+    offers Start Over, which forgets it and shows the sheet as new. So a date or a checkbox from another day doesn't
+    come back unseen.
   - R13.14.2 A report that goes through, and Mark as Reported, forget what was kept for that table.
   - R13.14.3 What is kept stays on the device: it doesn't sync and isn't exported. A player who has left the table
     since is passed over; one who joined has a fresh row.
+  - R13.14.4 Choosing another table in the sheet shows what is kept for that table; when nothing is, the date, the
+    GM and the checkboxes stay as they are, and are kept for the table now shown.
