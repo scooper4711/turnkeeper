@@ -38,8 +38,7 @@ request: no name, party, character or other data from the app. Warhorn, like any
 and handles it under the Organized Play Foundation's privacy policy. Turnkeeper sends it nothing else that identifies
 you. The developer of Turnkeeper is also a volunteer developer of Warhorn for the Organized Play Foundation. Home
 campaigns, and scenarios you only open, send nothing. A scenario's cover is loaded from Paizo's or Warhorn's image
-servers, which see your internet address, and
-kept on your device; a cover anywhere else is left out.
+servers, which see your internet address, and kept on your device; a cover anywhere else is left out.
 
 ## Reporting sessions to Paizo
 
