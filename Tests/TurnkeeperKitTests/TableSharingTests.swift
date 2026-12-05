@@ -36,6 +36,20 @@ struct TableSharingTests {
         #expect(!json.isEmpty && !json.contains("goblin-warrior"))
     }
 
+    @Test("Conditions go to followers; a strip without any sends no key, and one from an older host reads as none")
+    func conditionsTravel() throws {
+        var original = line("Goblin Warrior 1")
+        original.conditions = [AppliedCondition(slug: "frightened", value: 2), .reminder("secret", at: .startOfTurn)]
+        let sent = TableLine(original, card: nil)
+        let received = try JSONDecoder().decode(TableLine.self, from: JSONEncoder().encode(sent))
+        #expect(received.playerLine.conditions.map(\.slug) == ["frightened"], "a reminder never shows")
+        #expect(received.playerLine.conditions.first?.value == 2)
+        let plain = String(bytes: try JSONEncoder().encode(TableLine(line("Kyra"), card: nil)), encoding: .utf8) ?? ""
+        #expect(!plain.contains("conditions"), "an older follower is sent nothing new")
+        let older = #"{"id":"\#(UUID().uuidString)","name":"Wolf","magnet":"red","isActive":false,"isDelaying":false}"#
+        #expect(try JSONDecoder().decode(TableLine.self, from: Data(older.utf8)).playerLine.conditions.isEmpty)
+    }
+
     @Test("A fight's strips get a card back only when they have a creature")
     func fightContent() {
         let lines = [line("Wolf", key: "wolf", isActive: true), line("Kyra")]

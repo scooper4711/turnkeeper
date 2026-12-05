@@ -45,6 +45,9 @@ public struct TableLine: Codable, Sendable, Hashable, Identifiable {
     /// A `HealthEstimate`, by its name; nil for PCs and allies.
     public var health: String?
     public var card: TableCard?
+    /// Its conditions as the player screen shows them. Optional, so a follower from before ignores it and a host
+    /// from before sends none: no new protocol version is needed.
+    public var conditions: [AppliedCondition]?
 
     public init(_ line: PlayerScreenLine, card: TableCard?) {
         id = line.id
@@ -55,6 +58,7 @@ public struct TableLine: Codable, Sendable, Hashable, Identifiable {
         isDead = line.isDead
         health = line.health?.rawValue
         self.card = card
+        conditions = line.conditions.isEmpty ? nil : line.conditions
     }
 
     /// The strip as the player screen draws it.
@@ -62,6 +66,7 @@ public struct TableLine: Codable, Sendable, Hashable, Identifiable {
         var line = PlayerScreenLine(id: id, name: name, magnet: magnet, isActive: isActive, isDelaying: isDelaying,
                                     health: health.flatMap(HealthEstimate.init(rawValue:)))
         line.isDead = isDead ?? false
+        line.conditions = (conditions ?? []).filter(\.isShownToPlayers)
         return line
     }
 }

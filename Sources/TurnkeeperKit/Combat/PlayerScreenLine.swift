@@ -14,6 +14,8 @@ public struct PlayerScreenLine: Identifiable, Hashable, Sendable {
     public var health: HealthEstimate?
     /// The combatant's creature key, for its art when the strip is tapped; empty when it has none.
     public var creatureKey = ""
+    /// Its conditions as the players see them, in the board's order: every one but the GM's custom reminders.
+    public var conditions: [AppliedCondition] = []
 
     public init(id: UUID, name: String, magnet: Magnet, isActive: Bool, isDelaying: Bool, health: HealthEstimate?,
                 creatureKey: String = "") {
@@ -49,6 +51,7 @@ public extension CombatState {
                 health: healthEstimate(of: combatant, maxHitPoints: maxHitPoints(combatant)),
                 creatureKey: combatant.creatureKey)
             line.isDead = combatant.isDead
+            line.conditions = combatant.conditions.filter(\.isShownToPlayers)
             return line
         }
     }
@@ -62,4 +65,9 @@ public extension CombatState {
         }
         return HealthEstimate(hitPoints: maxHitPoints - combatant.damageTaken, maxHitPoints: maxHitPoints)
     }
+}
+
+public extension AppliedCondition {
+    /// Whether the players may see it: every condition but a custom reminder, which is the GM's own note.
+    var isShownToPlayers: Bool { slug != ConditionSlug.customReminder }
 }

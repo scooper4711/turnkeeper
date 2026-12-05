@@ -21,6 +21,18 @@ struct PlayerScreenTests {
         #expect(result.map(\.magnet) == [.red, .blue, .red])
     }
 
+    @Test("Each strip shows its conditions with their values, but never the GM's custom reminders")
+    func conditions() {
+        var (state, ids) = fight()
+        state.addCondition(AppliedCondition(slug: "frightened", value: 2), to: ids[0])
+        state.addCondition(AppliedCondition(slug: "off-guard"), to: ids[0])
+        state.addCondition(.reminder("Ambush from the rafters", at: .startOfTurn), to: ids[0])
+        state.addCondition(AppliedCondition(slug: "prone"), to: ids[1])
+        let shown = lines(state).map { $0.conditions.map(\.slug) }
+        #expect(shown == [["frightened", "off-guard"], ["prone"], []])
+        #expect(lines(state)[0].conditions.first?.value == 2)
+    }
+
     @Test("Benched combatants are left out")
     func benchHidden() {
         var (state, ids) = fight()
