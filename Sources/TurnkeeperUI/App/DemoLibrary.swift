@@ -6,7 +6,8 @@ import Foundation
 /// `--demo planner` opens the planner, `--demo setup` a fight in setup, `--demo board` a fight in round 1,
 /// `--demo starfinder` a Starfinder fight in round 1, and `--demo victory-points` a Victory Points encounter in
 /// round 1, and `--demo scenario` the scenario with a fight and every subsystem. `--demo-art` gives the Pathfinder
-/// demo's creatures drawn stand-in art; `--store-art` gives the App Store's pictures their Community Use art.
+/// demo's creatures drawn stand-in art; `--store-art` gives the App Store's pictures their Community Use art;
+/// `--demo-cover` gives the Pathfinder demo's scenario a drawn cover.
 enum DemoLibrary {
     @MainActor
     static func model(mode: String, bestiary: BestiaryStore) -> AppModel {
@@ -24,6 +25,7 @@ enum DemoLibrary {
         let party = reportable(pathfinderParty(campaignID: campaign.id, bestiary: bestiary, model: model))
         model.library.save(party)
         model.addScenario(to: campaign.id, name: "#7-99: The Goblin Docks", labels: ["10–12 CP", "16–18 CP"])
+        if DemoCover.isWanted { DemoCover.add(to: model) }
         guard let scenario = model.library.scenarios(in: campaign.id).first else { return model }
         let encounter = encounter(in: scenario, bestiary: bestiary)
         model.library.save(encounter)

@@ -204,6 +204,19 @@ struct ScenarioSearchTests {
         #expect(await http.counter.count == 1)
     }
 
+    @Test("A cover kept at hand is read without a download, and one from outside the list isn't kept")
+    func keptCover() async throws {
+        let http = StubHTTP(status: 404)
+        let cache = CoverCache(folder: folder(), http: http)
+        try cache.keep(Data("drawn".utf8), for: cover)
+        #expect(await cache.data(for: cover) == Data("drawn".utf8))
+        #expect(await cache.file(for: cover) == cache.fileURL(for: cover))
+        let elsewhere = try #require(URL(string: "https://example.com/c.jpg"))
+        try cache.keep(Data("drawn".utf8), for: elsewhere)
+        #expect(!FileManager.default.fileExists(atPath: cache.fileURL(for: elsewhere).path))
+        #expect(await http.counter.count < 1, "nothing was downloaded")
+    }
+
     @Test("A cover that fails, or from a server outside the list, is nil and isn't asked for again")
     func missingCover() async throws {
         let http = StubHTTP(status: 404)
