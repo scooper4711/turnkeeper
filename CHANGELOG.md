@@ -51,6 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Other devices need this version to keep syncing
 
 ### Fixed
+- On the Mac, an encounter's Add Creature, Add Custom and Add Event buttons no longer look grayed out
 - A library saved by a newer version of Turnkeeper is no longer opened by an older one, which could lose what it
   couldn't read: it asks you to update instead
 - Dragging the grips between the battle card and the notes is smooth: nothing jumps or snaps until you let go
