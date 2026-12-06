@@ -51,6 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Other devices need this version to keep syncing
 
 ### Fixed
+- On the Mac, an encounter's Add Creature, Add Custom and Add Event buttons no longer look grayed out
 - Add Creature's level and rarity filters also apply to custom creatures from Pawn Shop that have no stat
   block: they count as level 0, common creatures
 - A library saved by a newer version of Turnkeeper is no longer opened by an older one, which could lose what it
