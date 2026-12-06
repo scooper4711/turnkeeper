@@ -580,7 +580,8 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   under it, and the Add rows on the ground in its accent. Starfinder's plates are the battle card's terminal plate:
   glowing cyan type on dark glass, the selected one lit and ending in a cursor. Painted rows are in Roboto Condensed,
   the type of the cards' stat blocks; Pathfinder's campaign names are in gold Cinzel Bold small capitals, after the
-  Second Edition trade dress. No planner text is in all capitals. The pages and sheets are painted in later steps;
+  Second Edition trade dress. A Society campaign shows the Pathfinder or Starfinder Society emblem in place of its
+  game's symbol, in Flat too. No planner text is in all capitals. The pages and sheets are painted in later steps;
   until then they are Flat.
 
 ## R12 Society scenario lookup (#199)

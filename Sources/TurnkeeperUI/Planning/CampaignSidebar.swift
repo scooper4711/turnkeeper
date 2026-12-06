@@ -90,7 +90,7 @@ private struct CampaignRow: View {
                 }
             }
         } icon: {
-            Image(systemName: campaign.game == .starfinder ? "sparkles" : "shield")
+            CampaignIcon(campaign: campaign)
         }
     }
 }
@@ -195,5 +195,27 @@ struct LibraryDocument: FileDocument {
 
     func fileWrapper(configuration _: WriteConfiguration) throws -> FileWrapper {
         FileWrapper(regularFileWithContents: data)
+    }
+}
+
+/// A campaign's icon: the Pathfinder or Starfinder Society emblem for Society play, else the game's symbol.
+private struct CampaignIcon: View {
+    let campaign: Campaign
+    /// The emblem grows with the text, as the symbols do.
+    @ScaledMetric(relativeTo: .body) private var emblemHeight: CGFloat = 18
+
+    var body: some View {
+        if campaign.isSociety, let emblem = SocietyEmblem.image(for: campaign.game) {
+            emblem
+                .renderingMode(.template)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(height: emblemHeight)
+                // Decorative: the row's name says which campaign it is.
+                .accessibilityHidden(true)
+        } else {
+            Image(systemName: campaign.game == .starfinder ? "sparkles" : "shield")
+        }
     }
 }
