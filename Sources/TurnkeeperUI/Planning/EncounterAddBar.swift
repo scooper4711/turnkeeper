@@ -32,10 +32,12 @@ struct EncounterAddBar: View {
         }
     }
 
-    /// One of the row's own buttons. Borderless: in a form, a tap anywhere in a row triggers every plain button in it.
+    /// One of the row's own buttons. Bordered: in a form, a tap anywhere in a row triggers every plain button in it,
+    /// and on the Mac a borderless one is drawn as plain gray text that looks disabled beside Paste (#217).
     private func add(_ button: some View) -> some View {
         button
-            .buttonStyle(.borderless)
+            .buttonStyle(.bordered)
+            .controlSize(.small)
             .labelStyle(.titleAndIcon)
             .font(.callout)
             .lineLimit(1)
