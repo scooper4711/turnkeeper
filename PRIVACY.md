@@ -1,10 +1,10 @@
 # Turnkeeper Privacy Policy
 
-Effective December 4, 2026. This policy covers Turnkeeper for iPad, iPhone and Mac.
+Effective December 5, 2026. This policy covers Turnkeeper for iPad, iPhone and Mac.
 
 **Turnkeeper collects no data.** It has no account of its own, no analytics, no advertising, no tracking and no
-third-party code that reports anything. Nothing you do in the app is sent to the developer, except the Society
-scenario names you look up on Warhorn (see "Looking up Society scenarios").
+third-party code that reports anything. Nothing you do in the app is sent to the developer. The scenario names you
+look up go to Warhorn (see "Looking up Society scenarios").
 
 ## What is saved on your device
 
@@ -33,11 +33,13 @@ Demiplane's own privacy policy. The developer sees none of it.
 ## Looking up Society scenarios
 
 While you type the name of a scenario in a Pathfinder Society or Starfinder Society event, Turnkeeper looks it up in
-the catalog of published adventures at [Warhorn](https://warhorn.net), a website for organizing games that the
-developer of Turnkeeper also runs. Only the text you type is sent, with your internet address, as any request
-carries it: no name, party, character or other data from the app. Home campaigns, and scenarios you only open, send
-nothing. A scenario's cover is loaded from Paizo's or Warhorn's image servers, which see your internet address, and
-kept on your device; a cover anywhere else is left out.
+the catalog of published adventures at [Warhorn](https://warhorn.net), a website for organizing games run by the
+Organized Play Foundation. Only the text you type is sent, with the app's name, as the system names it on every
+request: no name, party, character or other data from the app. Warhorn, like any website, sees your internet address
+and handles it under the Organized Play Foundation's privacy policy. Turnkeeper sends it nothing else that identifies
+you. The developer of Turnkeeper is also a volunteer developer of Warhorn for the Organized Play Foundation. Home
+campaigns, and scenarios you only open, send nothing. A scenario's cover is loaded from Paizo's or Warhorn's image
+servers, which see your internet address, and kept on your device; a cover anywhere else is left out.
 
 ## Reporting sessions to Paizo
 
@@ -63,10 +65,14 @@ under iCloud storage in your Apple Account settings.
 ## Sharing the player screen
 
 When you choose Share with Players, devices on the same network that enter your code are sent what a player
-screen shows: the names in the initiative order, how hurt each enemy looks, handouts you show, and the art of the
-creatures in the fight. Stat blocks, hit points and your notes are not sent. It goes directly from your device to
-theirs, not through a server. A device that follows a table keeps that art only while it is following, and sends
-the sharing device its name.
+screen shows: the names in the initiative order, how hurt each enemy looks, their conditions, handouts you show,
+and the art of the creatures in the fight. Stat blocks, hit points and your notes are not sent. It goes directly
+from your device to theirs, not through a server. A device that follows a table keeps that art only while it is
+following, and sends the sharing device its name.
+
+Copy Player Screen and Share Player Screen make a picture of what the player screen shows, including the acting
+creature's art. It goes only where you paste or send it, such as a Discord channel, and Turnkeeper sends it nowhere
+else.
 
 ## Other apps
 
