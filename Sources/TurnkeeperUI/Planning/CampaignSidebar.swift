@@ -84,7 +84,7 @@ private struct CampaignRow: View {
     var body: some View {
         Label {
             VStack(alignment: .leading, spacing: 1) {
-                Text(campaign.name)
+                CampaignName(name: campaign.name)
                 if campaign.isSociety && !campaign.eventID.isEmpty {
                     Text(campaign.eventID).font(.caption).quiet()
                 }

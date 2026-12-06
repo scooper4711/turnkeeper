@@ -40,6 +40,8 @@ echo "Converting fonts..."
 .venv/bin/python scripts/convert_fonts.py --fonts "$PF2E_REPO/static/fonts" --out Generated/Fonts
 # The action icons, copied unaltered as the Paizo Compatibility License requires; the pf2e font they replace goes.
 rm -f Generated/Fonts/pathfinder-2e-actions.ttf
+# Turnkeeper's own: Cinzel, for painted Pathfinder campaign names (SIL Open Font License).
+cp Resources/Fonts/* Generated/Fonts/
 if [ -f "$ARTWORK/pathfinder-icons/Pathfinder-Icons.ttf" ]; then
     cp "$ARTWORK/pathfinder-icons/Pathfinder-Icons.ttf" Generated/Fonts/
 else

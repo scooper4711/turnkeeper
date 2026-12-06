@@ -559,9 +559,16 @@ Ported from the pf2e system, with tests.
 - The planner (R11.7): `Skins/PlannerSkin.swift` holds its modifiers, after Chronicle Keeper's (`skinnedPage`,
   `neutralSidebar`, `plannerRow`, `plannerListTitle`, `plannerAddRow`, `gameHeader`, `quiet`). The root's
   `boardSkin(for: model.game)` paints the content column; the sidebar gives each game's section its own
-  `boardSkin(for:)`. Rows are `skinListRow`s, so the List keeps selection, context menus and VoiceOver. On the Mac a
-  row's background spans the whole row, so an encounter's plate isn't indented there, only its content. The detail
-  column and the planner's sheets stay Flat until their phases of #223.
+  `boardSkin(for:)`. Rows are List rows with a painted `listRowBackground`, so the List keeps selection, context
+  menus and VoiceOver. A row's background spans the whole row on the Mac, so an indented row draws its face inside
+  it, moved over, on the ground (`plannerRowGround`, the sidebar's neutral gray, else the background face's color),
+  which also hides the system's selection beside the plate. Starship rows are `TerminalRow`s
+  (`Skins/TerminalRow.swift`), drawn in SwiftUI after the kit's `TerminalPlate`; `PlannerName` puts the selected row's cursor inside the name's text,
+  so it follows the last letter when the name wraps. `CampaignName` sets Pathfinder's campaign names in Cinzel, which
+  the import copies from `Resources/Fonts` into `Generated/Fonts` (its license into `Generated/Licenses`); its lines
+  are tightened with `lineHeight` on iOS and macOS 26. The Mac's window toolbar spans all three columns and the
+  Campaigns column is neutral, so it isn't painted; on iOS the content column's bar stays clear (a filled one hides
+  the large title) in the dark scheme. The detail column and the planner's sheets stay Flat until their phases of #223.
 
 ## Society scenario lookup (R12)
 - **Catalog.** Tabletop Kit's `OrganizedPlay` library (1.29.0): `WarhornCatalog` behind `AdventureSearching`, which
