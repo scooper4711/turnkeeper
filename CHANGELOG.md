@@ -44,6 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Shop, or to another device, as a sheet
 
 ### Changed
+- Add Creature sets its level range from two menus in one row, as Field Guide does, each level with its
+  distance from the party's
 - Encounters by difficulty shows each fight's threat first, with its XP beneath
 - A fight's planner has Add Creature, Add Custom, Paste and Add Event in one row under the XP budget
 - In Flat, the result buttons of a Victory Point encounter are filled, so they no longer look disabled
