@@ -560,8 +560,8 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 
 ## R11 Painted boards (#152)
 - R11.1 The fight board and the subsystem board can be painted from the user's Rexard packs: carved stone and
-  parchment for Pathfinder, a starship console for Starfinder (tabletop-kit's painted skins). The planner and the
-  player screen are not painted.
+  parchment for Pathfinder, a starship console for Starfinder (tabletop-kit's painted skins). The planner is painted
+  as R11.7 says.
 - R11.2 Style, Painted or Flat, is in the board's menu and kept on each device; Painted is the default. Without the
   art a game's boards are Flat and the choice isn't offered.
 - R11.3 A combatant's strip is colored by side: enemies red, PCs blue, allies green, hazards gray. Whoever is up has a
@@ -572,6 +572,11 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 - R11.5 Painting changes no size, text or identifier, and every text on paint is readable (4.5 to 1).
 - R11.6 Painted, a Starfinder board lies on a star field; Flat, on a plain dark console. Flat result buttons are
   filled in their color, so that none looks disabled beside No Check.
+- R11.7 The planner follows the same Style (#223). Its Campaigns column groups the campaigns under a Pathfinder and a
+  Starfinder heading, in Flat too; painted, the column lies on a neutral dark ground and each game's heading and
+  campaigns wear that game's skin, whichever campaign is selected. The columns to its right wear the selected
+  campaign's: scenarios on banners, their encounters and handouts, parties and saved fights on plates, and the Add
+  rows on the ground in its accent. The pages and sheets are painted in later steps; until then they are Flat.
 
 ## R12 Society scenario lookup (#199)
 - R12.1 In a Society event, typing a scenario's name, in New Scenario and in the scenario's Name field, searches

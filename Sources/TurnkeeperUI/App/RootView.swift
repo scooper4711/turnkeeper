@@ -1,6 +1,5 @@
 import BattleCards
 import TurnkeeperKit
-import PaintedSkins
 import SwiftUI
 
 /// The planner, or a board while a fight or a subsystem is open.
@@ -23,8 +22,7 @@ struct RootView: View {
                     SubsystemBoardView(sessionID: session.id)
                 }
             } else {
-                // The planner isn't painted (R11.1), though its cards follow the style.
-                PlannerView().environment(\.skin, .flat)
+                PlannerView()
             }
         }
         .battleCardEnvironment(model)

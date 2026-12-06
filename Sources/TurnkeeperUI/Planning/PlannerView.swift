@@ -1,3 +1,4 @@
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -19,7 +20,8 @@ struct PlannerView: View {
                                        description: Text("Add a campaign to start planning."))
             }
         } detail: {
-            PlannerDetail()
+            // The pages are painted in later steps of #223; until then they are drawn as before.
+            PlannerDetail().environment(\.skin, .flat)
         }
         .alert(pendingTitle, isPresented: pendingBinding, presenting: model.pendingPlanChange) { pending in
             Button("Change and Reset", role: .destructive) { model.confirm(pending) }

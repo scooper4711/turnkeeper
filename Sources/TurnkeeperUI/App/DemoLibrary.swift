@@ -2,15 +2,35 @@ import Bestiary
 import TurnkeeperKit
 import Foundation
 
-/// A sample campaign for trying the app and for screenshots, used with the `--demo` launch argument:
-/// `--demo planner` opens the planner, `--demo setup` a fight in setup, `--demo board` a fight in round 1,
-/// `--demo starfinder` a Starfinder fight in round 1, and `--demo victory-points` a Victory Points encounter in
-/// round 1, and `--demo scenario` the scenario with a fight and every subsystem. `--demo-art` gives the Pathfinder
-/// demo's creatures drawn stand-in art; `--store-art` gives the App Store's pictures their Community Use art;
-/// `--demo-cover` gives the Pathfinder demo's scenario a drawn cover.
+/// A sample campaign for trying the app and for screenshots, used with the `--demo` launch argument: `--demo planner`
+/// opens the planner, `--demo setup` a fight in setup, `--demo board` a fight in round 1, `--demo starfinder` a
+/// Starfinder fight in round 1, `--demo starfinder-planner` its planner, and `--demo victory-points` a Victory Points
+/// encounter in round 1, and `--demo scenario` the scenario with a fight and every subsystem. `--demo-art` gives the
+/// Pathfinder demo's creatures drawn stand-in art; `--store-art` gives the App Store's pictures their Community Use
+/// art; `--demo-cover` gives the Pathfinder demo's scenario a drawn cover; `--demo-campaigns` adds campaigns of both
+/// games, to see the Campaigns column's two groups.
 enum DemoLibrary {
+    static let starfinderPlannerMode = "starfinder-planner"
+    private static let starfinderModes = ["starfinder", starfinderPlannerMode, DemoSubsystems.starfinderChaseMode,
+                                          DemoSubsystems.starfinderInfluenceMode]
+
     @MainActor
     static func model(mode: String, bestiary: BestiaryStore) -> AppModel {
+        let model = demo(mode: mode, bestiary: bestiary)
+        if ProcessInfo.processInfo.arguments.contains("--demo-campaigns") { addOtherCampaigns(to: model) }
+        return model
+    }
+
+    /// Campaigns of both games around the demo's own, saved without selecting them.
+    @MainActor
+    private static func addOtherCampaigns(to model: AppModel) {
+        model.library.save(Campaign(name: "Saturday Home Game", game: .pathfinder, isSociety: false))
+        model.library.save(Campaign(name: "Thursday Crew", game: .starfinder, isSociety: false))
+        model.library.save(Campaign(name: "Drift Run", game: .starfinder, isSociety: false))
+    }
+
+    @MainActor
+    private static func demo(mode: String, bestiary: BestiaryStore) -> AppModel {
         // Demos (and the UI tests that drive them) start from the default card and notes split.
         UserDefaults.standard.removeObject(forKey: "cardNotesSplit")
         // And with the voice initiative help showing, as on a first run.
@@ -18,7 +38,7 @@ enum DemoLibrary {
         let artFolder = FileManager.default.temporaryDirectory.appendingPathComponent("TurnkeeperDemoArt")
         let model = AppModel(bestiary: bestiary, artStore: ArtStore(directory: artFolder))
         model.adventureSearch = DemoAdventures()
-        if ["starfinder", DemoSubsystems.starfinderChaseMode, DemoSubsystems.starfinderInfluenceMode].contains(mode) {
+        if starfinderModes.contains(mode) {
             return starfinder(model: model, bestiary: bestiary, mode: mode)
         }
         let campaign = model.addCampaign(reportable(Campaign(name: "Demo: PFS Season 7", game: .pathfinder)))
@@ -109,17 +129,28 @@ enum DemoLibrary {
         encounter.setVariant(base)
         model.library.save(encounter)
         if DemoStoreArt.isWanted { DemoStoreArt.addCreatureArt(to: model) }
-        if mode == DemoSubsystems.starfinderChaseMode {
-            DemoSubsystems.openChase(in: scenario, party: party, model: model)
-            return model
-        }
-        if mode == DemoSubsystems.starfinderInfluenceMode {
-            DemoSubsystems.openInfluence(in: scenario, party: party, model: model)
-            return model
-        }
-        model.startCombat(encounter: encounter, variantLabel: "Base", party: party)
-        beginFight(in: model)
+        open(mode, encounter: encounter, party: party, model: model)
         return model
+    }
+
+    /// What a Starfinder demo opens: a subsystem, the planner, or else the fight in round 1.
+    @MainActor
+    private static func open(_ mode: String, encounter: Encounter, party: Party, model: AppModel) {
+        switch mode {
+        case DemoSubsystems.starfinderChaseMode:
+            if let scenario = model.scenario(encounter.scenarioID) {
+                DemoSubsystems.openChase(in: scenario, party: party, model: model)
+            }
+        case DemoSubsystems.starfinderInfluenceMode:
+            if let scenario = model.scenario(encounter.scenarioID) {
+                DemoSubsystems.openInfluence(in: scenario, party: party, model: model)
+            }
+        case starfinderPlannerMode:
+            model.selection = .encounter(encounter.id)
+        default:
+            model.startCombat(encounter: encounter, variantLabel: "Base", party: party)
+            beginFight(in: model)
+        }
     }
 
     private static func encounter(in scenario: Scenario, bestiary: BestiaryStore) -> Encounter {

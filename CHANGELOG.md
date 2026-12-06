@@ -51,6 +51,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In Flat, the result buttons of a Victory Point encounter are filled, so they no longer look disabled
 - The star field behind Starfinder boards is now part of the Painted style; Flat is a plain dark console
 - Other devices need this version to keep syncing
+- The planner's lists are painted too: campaigns under a Pathfinder and a Starfinder heading, each game in its own
+  style, and the selected campaign's scenarios, encounters and parties on its stone, banners or starship plates.
+  Flat keeps the plain lists, now with the two headings
 
 ### Fixed
 - On the Mac, an encounter's Add Creature, Add Custom and Add Event buttons no longer look grayed out
