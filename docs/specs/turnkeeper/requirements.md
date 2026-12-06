@@ -569,14 +569,19 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   card's type.
 - R11.4 Chosen Flat, battle cards on this device, the player screen's included, are drawn without the Rexard art. A
   card in an export keeps it: the other device decides.
-- R11.5 Painting changes no size, text or identifier, and every text on paint is readable (4.5 to 1).
+- R11.5 Painting a board changes no size, text or identifier, and every text on paint is readable (4.5 to 1). The
+  painted planner keeps the text and identifiers, but sets its own type (R11.7), and a long name wraps to two lines.
 - R11.6 Painted, a Starfinder board lies on a star field; Flat, on a plain dark console. Flat result buttons are
   filled in their color, so that none looks disabled beside No Check.
 - R11.7 The planner follows the same Style (#223). Its Campaigns column groups the campaigns under a Pathfinder and a
   Starfinder heading, in Flat too; painted, the column lies on a neutral dark ground and each game's heading and
   campaigns wear that game's skin, whichever campaign is selected. The columns to its right wear the selected
-  campaign's: scenarios on banners, their encounters and handouts, parties and saved fights on plates, and the Add
-  rows on the ground in its accent. The pages and sheets are painted in later steps; until then they are Flat.
+  campaign's: scenarios, parties and saved fights on plates, a scenario's encounters and handouts on banners indented
+  under it, and the Add rows on the ground in its accent. Starfinder's plates are the battle card's terminal plate:
+  glowing cyan type on dark glass, the selected one lit and ending in a cursor. Painted rows are in Roboto Condensed,
+  the type of the cards' stat blocks; Pathfinder's campaign names are in gold Cinzel Bold small capitals, after the
+  Second Edition trade dress. No planner text is in all capitals. The pages and sheets are painted in later steps;
+  until then they are Flat.
 
 ## R12 Society scenario lookup (#199)
 - R12.1 In a Society event, typing a scenario's name, in New Scenario and in the scenario's Name field, searches

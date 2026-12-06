@@ -52,7 +52,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The star field behind Starfinder boards is now part of the Painted style; Flat is a plain dark console
 - Other devices need this version to keep syncing
 - The planner's lists are painted too: campaigns under a Pathfinder and a Starfinder heading, each game in its own
-  style, and the selected campaign's scenarios, encounters and parties on its stone, banners or starship plates.
+  style, and the selected campaign's scenarios and parties on its stone or a starship's glowing terminal plates, with
+  each scenario's encounters and handouts indented under it. Pathfinder's campaign names are in gold Cinzel capitals.
   Flat keeps the plain lists, now with the two headings
 
 ### Fixed

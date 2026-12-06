@@ -23,7 +23,9 @@ struct CampaignContentView: View {
             }
             Section {
                 ForEach(shownParties) { party in
-                    Label("\(party.name) · level \(party.level)", systemImage: "person.3")
+                    Label { PlannerName("\(party.name) · level \(party.level)") } icon: {
+                        Image(systemName: "person.3")
+                    }
                         .partyIconInset()
                         .plannerRow(selected: model.selection == .party(party.id))
                         .tag(PlannerSelection.party(party.id))
@@ -61,6 +63,9 @@ struct CampaignContentView: View {
 }
 
 private extension View {
+    /// A scenario's name in the headline font; painted rows set the type of every row.
+    func scenarioNameFont() -> some View { modifier(ScenarioNameFont()) }
+
     /// The party icon is wider than most, and on the iPad it reaches past the rounded end of the row's selection
     /// highlight; a little room on the left keeps it inside.
     @ViewBuilder
@@ -116,17 +121,17 @@ private struct ScenarioRows: View {
             .buttonStyle(.borderless)
             .accessibilityLabel(isExpanded ? "Collapse \(scenario.name)" : "Expand \(scenario.name)")
             Label {
-                Text(scenario.name)
+                PlannerName(scenario.name)
             } icon: {
                 CoverImage(url: scenario.coverURL, height: 28, holdsHeight: false)
             }
-            .font(.headline)
+            .scenarioNameFont()
             Spacer()
             if !isExpanded {
                 Text("\(model.library.encounters(in: scenario.id).count)").quiet()
             }
         }
-        .plannerRow(selected: model.selection == .scenario(scenario.id), look: .banner)
+        .plannerRow(selected: model.selection == .scenario(scenario.id))
         .tag(PlannerSelection.scenario(scenario.id))
         .contextMenu {
             AddEncounterMenu(scenarioID: scenario.id)
@@ -149,8 +154,8 @@ private struct ScenarioRows: View {
     @ViewBuilder
     private var contents: some View {
         ForEach(model.library.encounters(in: scenario.id)) { encounter in
-            Label(encounter.name, systemImage: encounter.symbolName)
-                .plannerRow(selected: model.selection == .encounter(encounter.id), indent: 28)
+            Label { PlannerName(encounter.name) } icon: { Image(systemName: encounter.symbolName) }
+                .plannerRow(selected: model.selection == .encounter(encounter.id), look: .banner, indent: 28)
                 .tag(PlannerSelection.encounter(encounter.id))
                 .contextMenu {
                     // A subsystem has no creatures to make pawns of.
@@ -173,7 +178,7 @@ private struct ScenarioRows: View {
         .plannerAddRow(indent: 28)
         ForEach(model.library.handouts(in: scenario.id)) { handout in
             HandoutRow(handout: handout)
-                .plannerRow(selected: model.selection == .handout(handout.id), indent: 28)
+                .plannerRow(selected: model.selection == .handout(handout.id), look: .banner, indent: 28)
                 .tag(PlannerSelection.handout(handout.id))
         }
         Button("Add Handout", systemImage: "doc.badge.plus") { model.addHandout(to: scenario.id) }
@@ -203,7 +208,7 @@ private struct HandoutRow: View {
     }
 
     var body: some View {
-        Label(handout.name, systemImage: "doc.richtext")
+        Label { PlannerName(handout.name) } icon: { Image(systemName: "doc.richtext") }
             .contextMenu {
                 Button("Delete Handout", systemImage: "trash", role: .destructive) {
                     let found = model.library.pictureUses(of: handout.id)
@@ -249,12 +254,20 @@ private struct SavedFightsSection: View {
             LabeledContent {
                 Text(detail).quiet()
             } label: {
-                Text(session.name)
+                PlannerName(session.name)
             }
         }
         .plannerRow(selected: false)
         .contextMenu {
             Button("Delete", systemImage: "trash", role: .destructive) { model.library.deleteSession(session.id) }
         }
+    }
+}
+
+private struct ScenarioNameFont: ViewModifier {
+    @Environment(\.skin) private var skin
+
+    func body(content: Content) -> some View {
+        if skin.id == .flat { content.font(.headline) } else { content }
     }
 }

@@ -21,12 +21,30 @@ enum DemoLibrary {
         return model
     }
 
-    /// Campaigns of both games around the demo's own, saved without selecting them.
+    /// Campaigns of both games around the demo's own, saved without selecting them, and a second encounter in the
+    /// demo's first scenario, so the planner's lists show more than one row of each kind.
     @MainActor
     private static func addOtherCampaigns(to model: AppModel) {
         model.library.save(Campaign(name: "Saturday Home Game", game: .pathfinder, isSociety: false))
-        model.library.save(Campaign(name: "Thursday Crew", game: .starfinder, isSociety: false))
+        let crew = Campaign(name: "Thursday Crew", game: .starfinder, isSociety: false)
+        model.library.save(crew)
         model.library.save(Campaign(name: "Drift Run", game: .starfinder, isSociety: false))
+        let signal = Scenario(campaignID: crew.id, name: "#1-98: Signal from the Vast",
+                              variantLabels: VariantScheme.single.labels)
+        model.library.save(signal)
+        model.library.save(Encounter(scenarioID: signal.id, name: "A: Cargo Lift"))
+        model.library.save(Encounter(scenarioID: signal.id, name: "B: The Envoy"))
+        if model.game == .pathfinder, let campaign = model.selectedCampaign {
+            var lanterns = Scenario(campaignID: campaign.id, name: "#7-98: Lanterns over Absalom",
+                                    variantLabels: ["10–12 CP", "16–18 CP"])
+            lanterns.sortIndex = 99
+            model.library.save(lanterns)
+            model.library.save(Encounter(scenarioID: lanterns.id, name: "A: The Lamplighters' Guild"))
+        }
+        if let first = model.selectedCampaign.flatMap({ model.library.scenarios(in: $0.id).first }) {
+            let name = model.game == .starfinder ? "B: Cargo Bay" : "B: The Drowning Pit"
+            model.library.save(Encounter(scenarioID: first.id, name: name))
+        }
     }
 
     @MainActor
