@@ -150,7 +150,8 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   A custom creature's slot offers Edit Creature… and Delete Custom Creature… (which removes it from every
   encounter and from the other apps, with its art), and the editor's Paste button replaces it with a stat block
   copied from Pluck. A custom pawn made in Pawn Shop has a name, a size and art but no stat block: it is listed in
-  every campaign whatever the level filter says, can be added to an encounter, and takes the campaign and its game
+  every campaign's browser, counts as a level 0, common creature for the browser's filters (so a level range without
+  0 or a rarity other than common leaves it out), can be added to an encounter, and takes the campaign and its game
   when given a stat block. A name or size changed in Pawn Shop wins over the stat block's. A creature deleted in
   another app, here or on another device, leaves every encounter.
 - R3.5b Stat blocks copied or dragged from Pluck (or pasted as plain text) become custom creatures in the

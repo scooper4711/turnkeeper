@@ -33,11 +33,11 @@ public struct BestiaryFilter: Equatable, Sendable {
     }
 
     public func results(in entries: [BestiaryIndexEntry], defaultGame: Game,
-                 custom: CustomListing = CustomListing([])) -> [BestiaryIndexEntry] {
+                        custom: CustomListing = CustomListing([])) -> [BestiaryIndexEntry] {
         let query = text.lowercased().trimmingCharacters(in: .whitespaces)
         return entries.filter { entry in
             (games == .both || entry.game == defaultGame)
-                && (custom.isNameOnly(entry.key) || (minimumLevel...maximumLevel).contains(entry.level))
+                && (minimumLevel...maximumLevel).contains(entry.level)
                 && matchesKind(entry) && (rarity == "any" || entry.traits.rarity == rarity)
                 && matchesSource(entry)
                 && (query.isEmpty || entry.name.lowercased().contains(query) || entry.traits.traits.contains(query))
@@ -70,17 +70,14 @@ public struct BestiaryFilter: Equatable, Sendable {
     }
 }
 
-/// How the browser lists custom creatures: in the library's order, and those without a stat block, which have no
-/// level yet, whatever the level filter says.
+/// How the browser lists custom creatures: in the library's order. One without a stat block (a Pawn Shop pawn) is
+/// filtered as the level 0, common creature its entry says it is.
 public struct CustomListing: Sendable {
     private let ranks: [String: Int]
-    private let nameOnly: Set<String>
 
     public init(_ creatures: [CustomCreature]) {
         ranks = Dictionary(uniqueKeysWithValues: creatures.enumerated().map { ($1.key, $0) })
-        nameOnly = Set(creatures.filter { !$0.hasStatBlock }.map(\.key))
     }
 
     public func rank(_ key: String) -> Int { ranks[key] ?? .max }
-    public func isNameOnly(_ key: String) -> Bool { nameOnly.contains(key) }
 }
