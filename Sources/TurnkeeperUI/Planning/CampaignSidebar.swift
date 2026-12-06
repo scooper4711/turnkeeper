@@ -11,20 +11,34 @@ struct CampaignSidebar: View {
     var body: some View {
         @Bindable var model = model
         List(selection: $model.selectedCampaignID) {
-            ForEach(model.library.activeCampaigns) { campaign in
-                CampaignRow(campaign: campaign)
-                    .tag(campaign.id)
-                    .contextMenu { menu(for: campaign) }
+            ForEach(Game.allCases.filter { !campaigns(of: $0).isEmpty }, id: \.self) { game in
+                Section {
+                    ForEach(campaigns(of: game)) { campaign in
+                        CampaignRow(campaign: campaign)
+                            .plannerRow(selected: model.selectedCampaignID == campaign.id)
+                            .boardSkin(for: game)
+                            .tag(campaign.id)
+                            .contextMenu { menu(for: campaign) }
+                    }
+                } header: {
+                    Text(game.title).gameHeader().boardSkin(for: game)
+                }
             }
         }
+        .neutralSidebar()
         .navigationTitle("Campaigns")
         .toolbar {
             ToolbarItem { Button("Add Campaign", systemImage: "plus") { model.librarySheet = .newCampaign } }
             // The rest share one menu: a narrow sidebar hides toolbar buttons that don't fit, with no sign of them.
             ToolbarItem { moreMenu }
         }
-        .sheet(item: $renaming) { campaign in CampaignSheet(campaign: campaign) }
+        .sheet(item: $renaming) { campaign in CampaignSheet(campaign: campaign).unpaintedSheet() }
         .onChange(of: model.selectedCampaignID) { model.selection = nil }
+    }
+
+    /// A game's campaigns, under its header.
+    private func campaigns(of game: Game) -> [Campaign] {
+        model.library.activeCampaigns.filter { $0.game == game }
     }
 
     /// Importing, creature art and (on the iPad) About, in one menu that always fits the sidebar; the File
@@ -72,7 +86,7 @@ private struct CampaignRow: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(campaign.name)
                 if campaign.isSociety && !campaign.eventID.isEmpty {
-                    Text(campaign.eventID).font(.caption).foregroundStyle(.secondary)
+                    Text(campaign.eventID).font(.caption).quiet()
                 }
             }
         } icon: {

@@ -1,3 +1,4 @@
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -11,16 +12,20 @@ struct CampaignContentView: View {
     var body: some View {
         @Bindable var model = model
         List(selection: $model.selection) {
-            Section("\(campaign.scenarioTitle)s") {
+            Section {
                 ForEach(model.library.scenarios(in: campaign.id)) { scenario in
                     ScenarioRows(scenario: scenario, scenarioTitle: campaign.scenarioTitle)
                 }
                 Button("Add \(campaign.scenarioTitle)", systemImage: "plus") { isAddingScenario = true }
+                    .plannerAddRow()
+            } header: {
+                Text("\(campaign.scenarioTitle)s").plannerListTitle()
             }
-            Section(campaign.allowsMultipleParties ? "Parties" : "Party") {
+            Section {
                 ForEach(shownParties) { party in
                     Label("\(party.name) · level \(party.level)", systemImage: "person.3")
                         .partyIconInset()
+                        .plannerRow(selected: model.selection == .party(party.id))
                         .tag(PlannerSelection.party(party.id))
                         .contextMenu {
                             ExportButton(item: .party(party.id), campaignID: campaign.id)
@@ -31,12 +36,16 @@ struct CampaignContentView: View {
                 }
                 if campaign.allowsMultipleParties || shownParties.isEmpty {
                     Button("Add Party", systemImage: "plus") { model.addParty(to: campaign.id) }
+                        .plannerAddRow()
                 }
+            } header: {
+                Text(campaign.allowsMultipleParties ? "Parties" : "Party").plannerListTitle()
             }
             SavedFightsSection(campaignID: campaign.id)
         }
+        .skinnedPage()
         .renamableTitle(campaign.name, rename: rename)
-        .sheet(isPresented: $isAddingScenario) { NewScenarioSheet(campaign: campaign) }
+        .sheet(isPresented: $isAddingScenario) { NewScenarioSheet(campaign: campaign).unpaintedSheet() }
     }
 
     /// Outside Society play only the first party shows; any others are kept, not deleted.
@@ -100,6 +109,7 @@ private struct ScenarioRows: View {
                 toggle()
             } label: {
                 Image(systemName: "chevron.right")
+                    .skinInk(.primary) { $0 }
                     .rotationEffect(.degrees(isExpanded ? 90 : 0))
                     .frame(width: 20)
             }
@@ -113,9 +123,10 @@ private struct ScenarioRows: View {
             .font(.headline)
             Spacer()
             if !isExpanded {
-                Text("\(model.library.encounters(in: scenario.id).count)").foregroundStyle(.secondary)
+                Text("\(model.library.encounters(in: scenario.id).count)").quiet()
             }
         }
+        .plannerRow(selected: model.selection == .scenario(scenario.id), look: .banner)
         .tag(PlannerSelection.scenario(scenario.id))
         .contextMenu {
             AddEncounterMenu(scenarioID: scenario.id)
@@ -139,7 +150,7 @@ private struct ScenarioRows: View {
     private var contents: some View {
         ForEach(model.library.encounters(in: scenario.id)) { encounter in
             Label(encounter.name, systemImage: encounter.symbolName)
-                .padding(.leading, 28)
+                .plannerRow(selected: model.selection == .encounter(encounter.id), indent: 28)
                 .tag(PlannerSelection.encounter(encounter.id))
                 .contextMenu {
                     // A subsystem has no creatures to make pawns of.
@@ -159,14 +170,14 @@ private struct ScenarioRows: View {
         // The look of the plain button beside it.
         .menuStyle(.button)
         .menuIndicator(.hidden)
-        .padding(.leading, 28)
-        .foregroundStyle(.secondary)
+        .plannerAddRow(indent: 28)
         ForEach(model.library.handouts(in: scenario.id)) { handout in
-            HandoutRow(handout: handout).tag(PlannerSelection.handout(handout.id))
+            HandoutRow(handout: handout)
+                .plannerRow(selected: model.selection == .handout(handout.id), indent: 28)
+                .tag(PlannerSelection.handout(handout.id))
         }
         Button("Add Handout", systemImage: "doc.badge.plus") { model.addHandout(to: scenario.id) }
-            .padding(.leading, 28)
-            .foregroundStyle(.secondary)
+            .plannerAddRow(indent: 28)
     }
 
     private var collapsedIDs: Set<String> { Set(collapsed.split(separator: ",").map(String.init)) }
@@ -193,7 +204,6 @@ private struct HandoutRow: View {
 
     var body: some View {
         Label(handout.name, systemImage: "doc.richtext")
-            .padding(.leading, 28)
             .contextMenu {
                 Button("Delete Handout", systemImage: "trash", role: .destructive) {
                     let found = model.library.pictureUses(of: handout.id)
@@ -217,13 +227,17 @@ private struct SavedFightsSection: View {
         let unfinished = sessions.filter { !$0.isFinished }
         let finished = sessions.filter(\.isFinished).prefix(10)
         if !unfinished.isEmpty {
-            Section("Fights in progress") {
+            Section {
                 ForEach(unfinished) { session in row(session, detail: "round \(max(session.round, 1))") }
+            } header: {
+                Text("Fights in progress").plannerListTitle()
             }
         }
         if !finished.isEmpty {
-            Section("Finished fights") {
+            Section {
                 ForEach(Array(finished)) { session in row(session, detail: "over") }
+            } header: {
+                Text("Finished fights").plannerListTitle()
             }
         }
     }
@@ -232,8 +246,13 @@ private struct SavedFightsSection: View {
         Button {
             model.resumeCombat(session.id)
         } label: {
-            LabeledContent(session.name, value: detail)
+            LabeledContent {
+                Text(detail).quiet()
+            } label: {
+                Text(session.name)
+            }
         }
+        .plannerRow(selected: false)
         .contextMenu {
             Button("Delete", systemImage: "trash", role: .destructive) { model.library.deleteSession(session.id) }
         }

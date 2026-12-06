@@ -553,8 +553,15 @@ Ported from the pf2e system, with tests.
 - A strip's tint comes from its magnet through `Skin.stripTint`, and its ink from the face for that tint, so text and
   symbols agree with the paint. `StripShape` repeats the kit's plate geometry for the template border and the lifted
   preview; `plateInset` pads content clear of a hexagon's points.
-- `scripts/import-bestiary.sh` copies the skins' art with the kit's `SkinArtImport` and `skin-pieces.json` into
-  `Generated/SkinArt`. CI reads the packs from the `Artwork` submodule.
+- `scripts/import-bestiary.sh` copies the skins' art with the kit's `SkinArtImport --with edges,forms,levels` (the
+  kit's groups the planner paints with, `SkinTable.withPlanner`) and `skin-pieces.json` into `Generated/SkinArt`. CI
+  reads the packs from the `Artwork` submodule.
+- The planner (R11.7): `Skins/PlannerSkin.swift` holds its modifiers, after Chronicle Keeper's (`skinnedPage`,
+  `neutralSidebar`, `plannerRow`, `plannerListTitle`, `plannerAddRow`, `gameHeader`, `quiet`). The root's
+  `boardSkin(for: model.game)` paints the content column; the sidebar gives each game's section its own
+  `boardSkin(for:)`. Rows are `skinListRow`s, so the List keeps selection, context menus and VoiceOver. On the Mac a
+  row's background spans the whole row, so an encounter's plate isn't indented there, only its content. The detail
+  column and the planner's sheets stay Flat until their phases of #223.
 
 ## Society scenario lookup (R12)
 - **Catalog.** Tabletop Kit's `OrganizedPlay` library (1.29.0): `WarhornCatalog` behind `AdventureSearching`, which
