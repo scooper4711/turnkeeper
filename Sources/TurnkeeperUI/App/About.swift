@@ -21,6 +21,8 @@ extension AboutInfo {
             "The action icons are Paizo's Pathfinder-Icons font, used unaltered under the Paizo Compatibility "
                 + "License.",
             "The Roboto and Roboto Condensed fonts are by Google, used under the Apache License 2.0.",
+            "The Cinzel font is by Natanael Gama and the Cinzel Project Authors, used under the SIL Open Font "
+                + "License 1.1.",
             "The condition icons are from game-icons.net, by DarkZaitzev, Delapouite, Lorc, Sbed, Skoll and "
                 + "Zeromancer, used under the Creative Commons Attribution 3.0 license."
         ],
