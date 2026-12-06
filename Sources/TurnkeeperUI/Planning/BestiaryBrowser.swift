@@ -122,10 +122,7 @@ private struct FilterControls: View {
             ForEach(BestiaryFilter.KindChoice.allCases, id: \.self) { Text($0.rawValue).tag($0) }
         }
         .pickerStyle(.segmented)
-        Stepper("Lowest level \(filter.minimumLevel)\(offset(filter.minimumLevel))", value: $filter.minimumLevel,
-                in: EncounterBudget.lowestLevel...filter.maximumLevel)
-        Stepper("Highest level \(filter.maximumLevel)\(offset(filter.maximumLevel))", value: $filter.maximumLevel,
-                in: filter.minimumLevel...EncounterBudget.highestLevel)
+        LevelRangeRow(filter: $filter, partyLevel: partyLevel)
         if partyLevel != nil {
             Button("Party Range", systemImage: "arrow.uturn.backward") { filter.useLevels(around: partyLevel) }
         }
@@ -138,12 +135,58 @@ private struct FilterControls: View {
             ForEach(sources, id: \.self) { Text($0).tag($0) }
         }
     }
+}
 
-    /// " (PL −4)" next to a level, when there's a party.
-    private func offset(_ level: Int) -> String {
-        guard let partyLevel else { return "" }
-        let difference = level - partyLevel
-        return difference == 0 ? " (PL)" : " (PL \(difference > 0 ? "+" : "−")\(abs(difference)))"
+/// The level range as Field Guide sets it: one row, a menu for each end, the levels an end can't take grayed out.
+private struct LevelRangeRow: View {
+    @Binding var filter: BestiaryFilter
+    let partyLevel: Int?
+
+    var body: some View {
+        HStack {
+            Text("Level")
+            Spacer()
+            LevelMenu(title: "Lowest Level", value: $filter.minimumLevel, allowed: filter.lowestLevelChoices,
+                      partyLevel: partyLevel)
+            Text("–")
+            LevelMenu(title: "Highest Level", value: $filter.maximumLevel, allowed: filter.highestLevelChoices,
+                      partyLevel: partyLevel)
+        }
+    }
+}
+
+/// One end of the level range: a menu of every level, with each one's distance from the party's.
+private struct LevelMenu: View {
+    let title: String
+    @Binding var value: Int
+    let allowed: ClosedRange<Int>
+    let partyLevel: Int?
+
+    var body: some View {
+        Menu {
+            ForEach(Array(BestiaryFilter.levels), id: \.self) { level in
+                Button { value = level } label: {
+                    let text = BestiaryFilter.title(of: level, partyLevel: partyLevel)
+                    if level == value { Label(text, systemImage: "checkmark") } else { Text(text) }
+                }
+                .disabled(!allowed.contains(level))
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(BestiaryFilter.title(of: value, partyLevel: partyLevel)).monospacedDigit().lineLimit(1)
+                Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).opacity(0.7)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(.quaternary, in: Capsule())
+            .contentShape(Capsule())
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .accessibilityLabel(title)
+        .accessibilityValue(BestiaryFilter.title(of: value, partyLevel: partyLevel))
     }
 }
 
