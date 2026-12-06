@@ -34,7 +34,7 @@ swift run -c release CardArtImport "$REXARD_PACKS" Generated/CardArt
 # The painted skins' art and Turnkeeper's own pieces. A skin missing any piece isn't offered: the boards stay Flat.
 echo "Copying the painted skins' art from $REXARD_PACKS..."
 rm -rf Generated/SkinArt
-swift run -c release SkinArtImport "$REXARD_PACKS" Generated/SkinArt skin-pieces.json
+swift run -c release SkinArtImport --with edges,forms,levels "$REXARD_PACKS" Generated/SkinArt skin-pieces.json
 
 echo "Converting fonts..."
 .venv/bin/python scripts/convert_fonts.py --fonts "$PF2E_REPO/static/fonts" --out Generated/Fonts

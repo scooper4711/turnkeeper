@@ -31,7 +31,8 @@ extension SkinSlot {
 
 /// Turnkeeper's skins: the shared tables with its strip, and its icons.
 enum BoardSkins {
-    static let catalog = SkinCatalog(tables: [.parchment.adding(parchmentStrips), .starship.adding(starshipStrips)],
+    static let catalog = SkinCatalog(tables: [.parchment.withPlanner.adding(parchmentStrips),
+                                              .starship.withPlanner.adding(starshipStrips)],
                                      extraPieces: Set(OutcomeIcon.allCases.map(\.rawValue)))
 
     private static let light = SkinInk(primary: 0xFFFFFF, secondary: 0xFFF4DC, accent: 0xFFE27A)
@@ -187,4 +188,9 @@ struct BoardStylePicker: View {
             .pickerStyle(.menu)
         }
     }
+}
+
+extension SkinTable {
+    /// The kit's groups the planner paints with: edges for its sections, forms for its headers and fields, levels.
+    var withPlanner: SkinTable { adding(.edges).adding(.forms).adding(.levels) }
 }
