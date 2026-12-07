@@ -40,44 +40,17 @@ struct TerminalRow: ViewModifier {
 
     /// On the background's ground, which hides the list's own selection beside the plate and past its points.
     private var plate: some View {
-        TerminalPlateShape()
+        ElongatedHexagon()
             .fill(isSelected ? Color(red: 0.05, green: 0.17, blue: 0.21) : Color(red: 0.02, green: 0.07, blue: 0.08))
-            .overlay { TerminalScanlines().clipShape(TerminalPlateShape()) }
+            .overlay { Scanlines(color: Self.cyan).clipShape(ElongatedHexagon()) }
             .overlay {
-                TerminalPlateShape().stroke(Self.cyan.opacity(isSelected ? 1 : 0.55), lineWidth: 1.5)
+                ElongatedHexagon().stroke(Self.cyan.opacity(isSelected ? 1 : 0.55), lineWidth: 1.5)
                     .shadow(color: Self.cyan.opacity(isSelected ? 0.6 : 0), radius: 3)
             }
             .padding(.vertical, 3)
             .padding(.leading, 12 + indent)
             .padding(.trailing, 12)
             .background(ground ?? skin.rowGround)
-    }
-}
-
-/// A hexagon as wide as it needs to be, its ends pointed at half its height.
-struct TerminalPlateShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        let point = rect.height / 2
-        return Path { path in
-            path.addLines([CGPoint(x: rect.minX, y: rect.midY), CGPoint(x: rect.minX + point, y: rect.minY),
-                           CGPoint(x: rect.maxX - point, y: rect.minY), CGPoint(x: rect.maxX, y: rect.midY),
-                           CGPoint(x: rect.maxX - point, y: rect.maxY), CGPoint(x: rect.minX + point, y: rect.maxY)])
-            path.closeSubpath()
-        }
-    }
-}
-
-/// A screen's faint horizontal lines.
-private struct TerminalScanlines: View {
-    var body: some View {
-        Canvas { context, size in
-            var line: CGFloat = 0
-            while line < size.height {
-                context.fill(Path(CGRect(x: 0, y: line, width: size.width, height: 1)),
-                             with: .color(TerminalRow.cyan.opacity(0.08)))
-                line += 3
-            }
-        }
     }
 }
 

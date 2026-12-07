@@ -1,4 +1,5 @@
 import Bestiary
+import OrganizedPlay
 import TurnkeeperKit
 import SwiftUI
 import UniformTypeIdentifiers
@@ -205,9 +206,8 @@ private struct CampaignIcon: View {
     @ScaledMetric(relativeTo: .body) private var emblemHeight: CGFloat = 18
 
     var body: some View {
-        if campaign.isSociety, let emblem = SocietyEmblem.image(for: campaign.game) {
+        if campaign.isSociety, let emblem = SocietyEmblem(campaign.game).image {
             emblem
-                .renderingMode(.template)
                 .resizable()
                 .interpolation(.high)
                 .scaledToFit()
@@ -217,5 +217,12 @@ private struct CampaignIcon: View {
         } else {
             Image(systemName: campaign.game == .starfinder ? "sparkles" : "shield")
         }
+    }
+}
+
+private extension SocietyEmblem {
+    /// The emblem of the game's Society.
+    init(_ game: Game) {
+        self = game == .starfinder ? .starfinder : .pathfinder
     }
 }

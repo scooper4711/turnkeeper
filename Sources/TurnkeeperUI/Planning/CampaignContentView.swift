@@ -45,7 +45,7 @@ struct CampaignContentView: View {
             }
             SavedFightsSection(campaignID: campaign.id)
         }
-        .skinnedPage()
+        .plannerPage()
         .renamableTitle(campaign.name, rename: rename)
         .sheet(isPresented: $isAddingScenario) { NewScenarioSheet(campaign: campaign).unpaintedSheet() }
     }

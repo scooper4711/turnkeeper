@@ -35,12 +35,6 @@ public struct BestiaryFilter: Equatable, Sendable {
     /// Every level the range can be set to.
     public static let levels = EncounterBudget.lowestLevel...EncounterBudget.highestLevel
 
-    /// The levels the lowest end may take: it can't pass the highest, but both may be the same level.
-    public var lowestLevelChoices: ClosedRange<Int> { Self.levels.lowerBound...Self.levels.clamped(maximumLevel) }
-
-    /// The levels the highest end may take: it can't go below the lowest.
-    public var highestLevelChoices: ClosedRange<Int> { Self.levels.clamped(minimumLevel)...Self.levels.upperBound }
-
     /// A level with its distance from the party's, as "3 (PL −4)", "7 (PL)" or "9 (PL +2)"; just the level with no
     /// party.
     public static func title(of level: Int, partyLevel: Int?) -> String {
@@ -98,9 +92,4 @@ public struct CustomListing: Sendable {
     }
 
     public func rank(_ key: String) -> Int { ranks[key] ?? .max }
-}
-
-extension ClosedRange<Int> {
-    /// The value, or the end of the range nearest to it.
-    func clamped(_ value: Int) -> Int { Swift.min(Swift.max(value, lowerBound), upperBound) }
 }

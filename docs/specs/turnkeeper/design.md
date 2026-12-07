@@ -563,12 +563,12 @@ Ported from the pf2e system, with tests.
   menus and VoiceOver. A row's background spans the whole row on the Mac, so an indented row draws its face inside
   it, moved over, on the ground (`plannerRowGround`, the sidebar's neutral gray, else the background face's color),
   which also hides the system's selection beside the plate. Starship rows are `TerminalRow`s
-  (`Skins/TerminalRow.swift`), drawn in SwiftUI after the kit's `TerminalPlate`; `PlannerName` puts the selected row's cursor inside the name's text,
+  (`Skins/TerminalRow.swift`), drawn in SwiftUI with the kit's `ElongatedHexagon` and `Scanlines`; `PlannerName` puts the selected row's cursor inside the name's text,
   so it follows the last letter when the name wraps. `CampaignName` sets Pathfinder's campaign names in Cinzel, which
   the import copies from `Resources/Fonts` into `Generated/Fonts` (its license into `Generated/Licenses`); its lines
-  are tightened with `lineHeight` on iOS and macOS 26. A Society campaign's icon is its Society's emblem
-  (`SocietyEmblem`): Field Guide's template PNGs, kept in `Resources/Emblems` and copied by the import into
-  `Generated/Emblems`, loaded through NSImage or UIImage; without them the game's symbol stands in. The Mac's window toolbar spans all three columns and the
+  are tightened with `lineHeight` on iOS and macOS 26. A Society campaign's icon is its Society's emblem, the
+  kit's `SocietyEmblem` (OrganizedPlay's resource bundle, which the Mac build copies into `Contents/Resources`);
+  without the bundle the game's symbol stands in. The page's background is the kit's `skinnedPage(bar: .clear)`. The Mac's window toolbar spans all three columns and the
   Campaigns column is neutral, so it isn't painted; on iOS the content column's bar stays clear (a filled one hides
   the large title) in the dark scheme. The detail column and the planner's sheets stay Flat until their phases of #223.
 

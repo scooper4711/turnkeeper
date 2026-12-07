@@ -5,17 +5,13 @@ import SwiftUI
 
 // How the planner wears the skins (#223, R11.7). The Campaigns column lies on a neutral ground, each game's campaigns
 // in their own game's skin; the columns to its right take the selected campaign's. Flat is the system's own drawing.
-// Modeled on Chronicle Keeper's `Skins.swift`; the helpers both apps share move to the kit (tabletop-kit#152).
+// Modeled on Chronicle Keeper's `Skins.swift`; the helpers both apps share are the kit's (tabletop-kit#152).
 
 extension View {
-    /// Small, secondary text: the face's own quiet ink, as half of a painted ink isn't readable.
-    func quiet() -> some View {
-        skinInk(.secondary) { $0.foregroundStyle(.secondary) }
-    }
-
-    /// The skin's background behind a column, and its bar over it.
-    func skinnedPage() -> some View {
-        modifier(SkinnedPage())
+    /// The skin's background behind a column, as a plain list on iOS. The bar stays clear over it: a filled one covers
+    /// the iPad's large title, and the Mac's one toolbar spans the neutral Campaigns column too.
+    func plannerPage() -> some View {
+        modifier(PlannerPage())
     }
 
     /// The Campaigns column's ground: the same whichever campaign is selected.
@@ -77,7 +73,7 @@ private extension Skin {
     }
 }
 
-private struct SkinnedPage: ViewModifier {
+private struct PlannerPage: ViewModifier {
     @Environment(\.skin) private var skin
 
     func body(content: Content) -> some View {
@@ -85,14 +81,9 @@ private struct SkinnedPage: ViewModifier {
             content
         } else {
             content
-                .scrollContentBackground(.hidden)
-                .background { SkinBackground { Color.clear }.ignoresSafeArea() }
-                // The bar stays clear over the background: a filled one covers the iPad's large title. The Mac's
-                // window has one toolbar over all three columns, and the Campaigns column is neutral, so it isn't
-                // painted there either.
+                .skinnedPage(bar: .clear)
                 #if os(iOS)
                 .listStyle(.plain)
-                .toolbarColorScheme(.dark, for: .navigationBar)
                 #endif
         }
     }

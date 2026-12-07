@@ -1,6 +1,7 @@
 import AppNotices
 import Bestiary
 import Foundation
+import OrganizedPlay
 
 extension AboutInfo {
     /// Turnkeeper's About screen, with the licenses the import copied into `Generated/Licenses`.
@@ -21,7 +22,7 @@ extension AboutInfo {
             "The action icons are Paizo's Pathfinder-Icons font, used unaltered under the Paizo Compatibility "
                 + "License.",
             "The Roboto and Roboto Condensed fonts are by Google, used under the Apache License 2.0.",
-            "The Pathfinder Society and Starfinder Society emblems are trademarks of Paizo Inc.",
+            SocietyEmblem.credit,
             "The Cinzel font is by Natanael Gama and the Cinzel Project Authors, used under the SIL Open Font "
                 + "License 1.1.",
             "The condition icons are from game-icons.net, by DarkZaitzev, Delapouite, Lorc, Sbed, Skoll and "
