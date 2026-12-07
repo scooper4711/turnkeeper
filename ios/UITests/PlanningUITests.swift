@@ -116,6 +116,33 @@ final class PlanningUITests: XCTestCase {
         XCTAssertFalse(remove.exists)
     }
 
+    /// A link copied as Safari's Copy does it, a URL alone, goes into the Demiplane sheet's field through its one
+    /// Paste, which takes links and QR code pictures alike (#195).
+    func testPastingACopiedLinkIntoTheDemiplaneSheet() {
+        UIPasteboard.general.url = URL(
+            string: "https://app.demiplane.com/nexus/pathfinder2e/character-sheet/0f8fad5b-d9cb-469f-a165-70867728950e")
+        app.launchArguments = ["--demo", "planner"]
+        app.launch()
+        app.showCampaignList()
+        let party = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Friday table'")).firstMatch
+        XCTAssertTrue(party.waitForExistence(timeout: 10))
+        party.tap()
+        let add = app.buttons["Add from Demiplane…"]
+        app.scroll(to: add)
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        add.tap()
+        XCTAssertTrue(app.navigationBars["Add from Demiplane"].waitForExistence(timeout: 5))
+        // The sheet's own Paste, not the planner's behind it.
+        let pastes = app.buttons.matching(
+            NSPredicate(format: "label == 'Paste' AND identifier != 'encounter.pasteStatBlocks'"))
+        XCTAssertEqual(pastes.count, 1, "The sheet has more than one Paste")
+        let paste = pastes.firstMatch
+        Thread.sleep(forTimeInterval: 1)
+        paste.tap()
+        let importButton = app.navigationBars.buttons["Import"]
+        XCTAssertTrue(waitUntil { importButton.isEnabled }, "The pasted link didn't reach the field")
+    }
+
     /// A handout gets a pasted image and is shown to the players full screen with its name.
     func testHandoutShownToPlayers() {
         let renderer = UIGraphicsImageRenderer(size: CGSize(width: 80, height: 60))

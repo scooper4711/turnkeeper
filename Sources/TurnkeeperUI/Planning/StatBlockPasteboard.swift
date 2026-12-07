@@ -35,8 +35,9 @@ enum StatBlockPasteboard {
         return []
     }
 
+    /// The item's bytes of the type, or nil when it has none. Also the Demiplane sheet's.
     @MainActor
-    private static func data(from provider: NSItemProvider, type: String) async -> Data? {
+    static func data(from provider: NSItemProvider, type: String) async -> Data? {
         await withCheckedContinuation { continuation in
             _ = provider.loadDataRepresentation(forTypeIdentifier: type, completionHandler: resume(continuation))
         }

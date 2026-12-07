@@ -30,12 +30,14 @@ struct DemiplaneImportSheet: View {
                         .lineLimit(1...3)
                         .autocorrectionDisabled()
                     HStack {
-                        PasteButton(payloadType: String.self) { strings in text = strings.first ?? "" }
-                        PasteButton(supportedContentTypes: [.image]) { providers in readQRCode(providers) }
-                            .help("Paste a picture of the character sheet's QR code")
+                        // One button for a link and a picture alike: two read "Paste" the same (#195).
+                        PasteButton(supportedContentTypes: DemiplanePasteboard.types) { providers in paste(providers) }
+                            .help("Paste the character's link, or a picture of its QR code")
                         #if os(iOS)
                         if QRScannerView.isAvailable {
+                            // Borderless: in a Form row, buttons of another style all fire on a tap anywhere in it.
                             Button("Scan QR Code", systemImage: "qrcode.viewfinder") { isScanning = true }
+                                .buttonStyle(.borderless)
                         }
                         #endif
                     }
@@ -86,8 +88,8 @@ struct DemiplaneImportSheet: View {
 
     private var footer: String {
         reference == nil
-            ? "Paste the link from the character sheet's address bar or QR code. The player must share the "
-                + "character by link on Demiplane."
+            ? "Paste the link from the character sheet's address bar, or a picture of its QR code. Paste is "
+                + "grayed out until you copy one. The player must share the character by link on Demiplane."
             : "A character. Importing has Demiplane export its sheet and reads it."
     }
 
@@ -109,6 +111,17 @@ struct DemiplaneImportSheet: View {
         model.errorSheetURL = nil
     }
 
+    /// A pasted link or text goes in the field; a picture is read for its QR code.
+    private func paste(_ providers: [NSItemProvider]) {
+        Task {
+            if let pasted = await DemiplanePasteboard.text(from: providers) {
+                text = pasted
+            } else {
+                readQRCode(providers)
+            }
+        }
+    }
+
     private func readQRCode(_ providers: [NSItemProvider]) {
         Task {
             guard let data = await ArtworkPasteboard.imageData(from: providers),
@@ -121,5 +134,32 @@ struct DemiplaneImportSheet: View {
                 importError = "Reading the QR code failed: the image has no Demiplane QR code."
             }
         }
+    }
+}
+
+/// What the Demiplane sheet's Paste takes: a link (Safari's Copy puts only a URL on the pasteboard), text, or a
+/// picture of a QR code.
+enum DemiplanePasteboard {
+    static let types: [UTType] = [.url, .plainText, .image]
+
+    /// The first link or text in the items, or nil when they hold only pictures.
+    @MainActor
+    static func text(from providers: [NSItemProvider]) async -> String? {
+        for provider in providers {
+            if let link = await link(from: provider) { return link }
+            if provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier),
+               let data = await StatBlockPasteboard.data(from: provider, type: UTType.plainText.identifier),
+               let text = String(data: data, encoding: .utf8) {
+                return text
+            }
+        }
+        return nil
+    }
+
+    @MainActor
+    private static func link(from provider: NSItemProvider) async -> String? {
+        guard provider.hasItemConformingToTypeIdentifier(UTType.url.identifier),
+              let data = await StatBlockPasteboard.data(from: provider, type: UTType.url.identifier) else { return nil }
+        return URL(dataRepresentation: data, relativeTo: nil)?.absoluteString ?? String(data: data, encoding: .utf8)
     }
 }
