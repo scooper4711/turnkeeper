@@ -111,13 +111,19 @@ struct DemiplaneImportSheet: View {
         model.errorSheetURL = nil
     }
 
-    /// A pasted link or text goes in the field; a picture is read for its QR code.
+    /// A pasted Demiplane link goes in the field; else a picture is read for its QR code, and other text goes in the
+    /// field. A picture copied from a web page also carries its own address, which isn't the character's.
     private func paste(_ providers: [NSItemProvider]) {
         Task {
-            if let pasted = await DemiplanePasteboard.text(from: providers) {
+            let pasted = await DemiplanePasteboard.text(from: providers)
+            if let pasted, DemiplaneReference.parse(pasted) != nil {
+                text = pasted
+            } else if DemiplanePasteboard.hasImage(providers) {
+                readQRCode(providers)
+            } else if let pasted {
                 text = pasted
             } else {
-                readQRCode(providers)
+                importError = ArtworkPasteboard.unusableMessage(for: providers)
             }
         }
     }
@@ -126,7 +132,10 @@ struct DemiplaneImportSheet: View {
         Task {
             guard let data = await ArtworkPasteboard.imageData(from: providers),
                   let source = CGImageSourceCreateWithData(data as CFData, nil),
-                  let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return }
+                  let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
+                importError = ArtworkPasteboard.unusableMessage(for: providers)
+                return
+            }
             let payloads = (try? QRCodeReader.payloads(in: image)) ?? []
             if let payload = payloads.first(where: { DemiplaneReference.parse($0) != nil }) {
                 text = payload
@@ -141,6 +150,11 @@ struct DemiplaneImportSheet: View {
 /// picture of a QR code.
 enum DemiplanePasteboard {
     static let types: [UTType] = [.url, .plainText, .image]
+
+    /// Whether one of the items is a picture.
+    static func hasImage(_ providers: [NSItemProvider]) -> Bool {
+        providers.contains { $0.hasItemConformingToTypeIdentifier(UTType.image.identifier) }
+    }
 
     /// The first link or text in the items, or nil when they hold only pictures.
     @MainActor
