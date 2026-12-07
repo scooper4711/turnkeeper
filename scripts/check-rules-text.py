@@ -47,9 +47,13 @@ def missing(catalog: sqlite3.Connection, system: str, kind: str, page_name: str)
 def main() -> None:
     if len(sys.argv) < 3:
         sys.exit(__doc__)
-    with closing(sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True)) as catalog:
+    # The path as a file URI, escaped: a "?" or "#" in it could otherwise add options, such as another mode.
+    catalog_uri = Path(sys.argv[1]).resolve().as_uri() + "?mode=ro"
+    with closing(sqlite3.connect(catalog_uri, uri=True)) as catalog:
         for argument in sys.argv[2:]:
             kind, _, page_name = argument.partition("=")
+            if not re.fullmatch(r"\w+", kind):
+                sys.exit(f"{kind!r} is not a kind of rules text, such as victoryPoints")
             for system in FOLDERS:
                 absent = missing(catalog, system, kind, page_name or PAGES.get(kind, kind.capitalize()))
                 print(f"{FOLDERS[system]} {kind}: {len(absent)} missing")
