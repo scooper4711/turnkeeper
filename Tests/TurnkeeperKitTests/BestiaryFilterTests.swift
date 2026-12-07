@@ -57,20 +57,6 @@ struct BestiaryFilterTests {
         #expect(listed(4...8).map(\.name) == ["Grenka"])
     }
 
-    @Test("Each end of the level range can't pass the other, but both may be the same level")
-    func levelChoices() {
-        let range = filter(levels: 2...5)
-        #expect(range.lowestLevelChoices == BestiaryFilter.levels.lowerBound...5)
-        #expect(range.highestLevelChoices == 2...BestiaryFilter.levels.upperBound)
-    }
-
-    @Test("An end outside the bestiary's levels counts as the nearest level it has")
-    func levelChoicesClamp() {
-        let range = filter(levels: (BestiaryFilter.levels.lowerBound - 3)...(BestiaryFilter.levels.upperBound + 3))
-        #expect(range.lowestLevelChoices == BestiaryFilter.levels)
-        #expect(range.highestLevelChoices == BestiaryFilter.levels)
-    }
-
     @Test("A level's title shows its distance from the party's level", arguments: [
         (3, 7, "3 (PL −4)"), (7, 7, "7 (PL)"), (9, 7, "9 (PL +2)")
     ])

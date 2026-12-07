@@ -1,4 +1,5 @@
 import Bestiary
+import TablesideShared
 import TurnkeeperKit
 import SwiftUI
 
@@ -137,7 +138,7 @@ private struct FilterControls: View {
     }
 }
 
-/// The level range as Field Guide sets it: one row, a menu for each end, the levels an end can't take grayed out.
+/// The level range as Field Guide sets it: one row, the kit's menu for each end (tabletop-kit#150).
 private struct LevelRangeRow: View {
     @Binding var filter: BestiaryFilter
     let partyLevel: Int?
@@ -146,47 +147,9 @@ private struct LevelRangeRow: View {
         HStack {
             Text("Level")
             Spacer()
-            LevelMenu(title: "Lowest Level", value: $filter.minimumLevel, allowed: filter.lowestLevelChoices,
-                      partyLevel: partyLevel)
-            Text("–")
-            LevelMenu(title: "Highest Level", value: $filter.maximumLevel, allowed: filter.highestLevelChoices,
-                      partyLevel: partyLevel)
+            LevelRangeMenus(levels: BestiaryFilter.levels, lowest: $filter.minimumLevel,
+                            highest: $filter.maximumLevel) { BestiaryFilter.title(of: $0, partyLevel: partyLevel) }
         }
-    }
-}
-
-/// One end of the level range: a menu of every level, with each one's distance from the party's.
-private struct LevelMenu: View {
-    let title: String
-    @Binding var value: Int
-    let allowed: ClosedRange<Int>
-    let partyLevel: Int?
-
-    var body: some View {
-        Menu {
-            ForEach(Array(BestiaryFilter.levels), id: \.self) { level in
-                Button { value = level } label: {
-                    let text = BestiaryFilter.title(of: level, partyLevel: partyLevel)
-                    if level == value { Label(text, systemImage: "checkmark") } else { Text(text) }
-                }
-                .disabled(!allowed.contains(level))
-            }
-        } label: {
-            HStack(spacing: 4) {
-                Text(BestiaryFilter.title(of: value, partyLevel: partyLevel)).monospacedDigit().lineLimit(1)
-                Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).opacity(0.7)
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(.quaternary, in: Capsule())
-            .contentShape(Capsule())
-        }
-        .menuStyle(.button)
-        .buttonStyle(.plain)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .accessibilityLabel(title)
-        .accessibilityValue(BestiaryFilter.title(of: value, partyLevel: partyLevel))
     }
 }
 
