@@ -38,6 +38,12 @@ fi
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+# The SwiftPM resource bundles (the kit's Society emblems) sit next to the executable, beside the test targets'
+# own, which never ship: their fixtures include pages saved from paizo.com.
+for bundle in "$(dirname "$BINARY")"/*.bundle; do
+    case "$bundle" in *Tests.bundle) continue ;; esac
+    [ -d "$bundle" ] && ditto "$bundle" "$APP/Contents/Resources/$(basename "$bundle")"
+done
 cp "$BINARY" "$APP/Contents/MacOS/$EXECUTABLE"
 [ -f Resources/AppIcon.icns ] && cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp Resources/DocumentIcon.icns "$APP/Contents/Resources/DocumentIcon.icns"
