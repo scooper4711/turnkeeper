@@ -1,3 +1,5 @@
+import CoreImage
+import UniformTypeIdentifiers
 import XCTest
 import Bestiary
 
@@ -116,6 +118,54 @@ final class PlanningUITests: XCTestCase {
         XCTAssertFalse(remove.exists)
     }
 
+    /// A link copied as Safari's Copy does it, a URL alone, goes into the Demiplane sheet's field through its one
+    /// Paste, which takes links and QR code pictures alike (#195).
+    func testPastingACopiedLinkIntoTheDemiplaneSheet() {
+        UIPasteboard.general.url = URL(
+            string: "https://app.demiplane.com/nexus/pathfinder2e/character-sheet/0f8fad5b-d9cb-469f-a165-70867728950e")
+        openDemiplaneSheet()
+        // The sheet's own Paste, not the planner's behind it.
+        let pastes = app.buttons.matching(
+            NSPredicate(format: "label == 'Paste' AND identifier != 'encounter.pasteStatBlocks'"))
+        XCTAssertEqual(pastes.count, 1, "The sheet has more than one Paste")
+        let paste = pastes.firstMatch
+        Thread.sleep(forTimeInterval: 1)
+        paste.tap()
+        let importButton = app.navigationBars.buttons["Import"]
+        XCTAssertTrue(waitUntil { importButton.isEnabled }, "The pasted link didn't reach the field")
+    }
+
+    /// A QR code copied from a web page carries the picture's own address too: the picture is read, not the address
+    /// pasted.
+    func testPastingAQRCodeCopiedFromAWebPage() throws {
+        let link = "https://app.demiplane.com/nexus/pathfinder2e/character-sheet/0f8fad5b-d9cb-469f-a165-70867728950e"
+        let filter = CIFilter(name: "CIQRCodeGenerator", parameters: ["inputMessage": Data(link.utf8)])
+        let code = try XCTUnwrap(filter?.outputImage).transformed(by: CGAffineTransform(scaleX: 8, y: 8))
+        let picture = try XCTUnwrap(CIContext().createCGImage(code, from: code.extent))
+        // On white with a margin, as a sheet shows it: a reader needs the quiet zone around the code.
+        let side = CGFloat(picture.width) + 80
+        let png = UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).pngData { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: side, height: side))
+            UIImage(cgImage: picture).draw(at: CGPoint(x: 40, y: 40))
+        }
+        let address = "https://example.com/qr.png"
+        UIPasteboard.general.setItems([[UTType.png.identifier: png, UTType.url.identifier: address]])
+        openDemiplaneSheet()
+        let paste = app.buttons.matching(
+            NSPredicate(format: "label == 'Paste' AND identifier != 'encounter.pasteStatBlocks'")).firstMatch
+        Thread.sleep(forTimeInterval: 1)
+        paste.tap()
+        // The picture goes to the QR reader, never its address to the field. The Simulator's Vision finds no codes,
+        // so the reading itself is CharacterImportTests'; a device fills the field from the code.
+        let importButton = app.navigationBars.buttons["Import"]
+        let noCode = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Reading the QR code'")).firstMatch
+        XCTAssertTrue(waitUntil(timeout: 10) { importButton.isEnabled || noCode.exists }, "The picture wasn't read")
+        let field = app.textFields.matching(NSPredicate(format: "placeholderValue == 'Character link or ID'"))
+            .firstMatch
+        XCTAssertFalse((field.value as? String ?? "").contains("example.com"), "The picture's address was pasted")
+    }
+
     /// A handout gets a pasted image and is shown to the players full screen with its name.
     func testHandoutShownToPlayers() {
         let renderer = UIGraphicsImageRenderer(size: CGSize(width: 80, height: 60))
@@ -184,6 +234,21 @@ final class PlanningUITests: XCTestCase {
         XCTAssertTrue(delete.waitForExistence(timeout: 5), "Swiping the row offers no Delete")
         delete.tap()
         XCTAssertTrue(waitUntil { !warrior.exists }, "The Goblin Warrior row is still there after removing it")
+    }
+
+    /// Opens the demo party's Add from Demiplane sheet.
+    private func openDemiplaneSheet() {
+        app.launchArguments = ["--demo", "planner"]
+        app.launch()
+        app.showCampaignList()
+        let party = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Friday table'")).firstMatch
+        XCTAssertTrue(party.waitForExistence(timeout: 10))
+        party.tap()
+        let add = app.buttons["Add from Demiplane…"]
+        app.scroll(to: add)
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        add.tap()
+        XCTAssertTrue(app.navigationBars["Add from Demiplane"].waitForExistence(timeout: 5))
     }
 
     /// The search field sits below the filters, right above the results, and narrows them.
