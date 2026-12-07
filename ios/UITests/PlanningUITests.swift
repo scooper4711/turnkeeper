@@ -14,7 +14,7 @@ final class PlanningUITests: XCTestCase {
 
     /// Two buttons in one form row once both fired: closing the bestiary opened the custom NPC sheet.
     func testClosingTheBestiaryOpensNothingElse() {
-        app.launchArguments = ["--demo", "planner"]
+        app.launchArguments = UITestLaunch.arguments + ["--demo", "planner"]
         app.launch()
         XCTAssertTrue(app.navigationBars["A: Ambush on the Docks"].waitForExistence(timeout: 10))
         let addCreature = app.buttons["Add Creature…"]
@@ -37,7 +37,7 @@ final class PlanningUITests: XCTestCase {
     /// Without a second screen, the Player Screen toggle covers the whole screen, hiding the board behind it,
     /// and a tap closes it.
     func testPlayerScreenFillsTheScreen() {
-        app.launchArguments = ["--demo", "board"]
+        app.launchArguments = UITestLaunch.arguments + ["--demo", "board"]
         app.launch()
         let toggle = app.switches["Player Screen"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 10))
@@ -59,7 +59,7 @@ final class PlanningUITests: XCTestCase {
         Speed 25 feet
         Melee ◆ jaws +12 (agile), Damage 2d6+4 piercing
         """
-        app.launchArguments = ["--demo", "planner"]
+        app.launchArguments = UITestLaunch.arguments + ["--demo", "planner"]
         app.launch()
         XCTAssertTrue(app.navigationBars["A: Ambush on the Docks"].waitForExistence(timeout: 10))
         let paste = app.buttons["encounter.pasteStatBlocks"]
@@ -90,7 +90,7 @@ final class PlanningUITests: XCTestCase {
             UIColor.systemTeal.setFill()
             context.fill(CGRect(x: 0, y: 0, width: 64, height: 64))
         }
-        app.launchArguments = ["--demo", "planner"]
+        app.launchArguments = UITestLaunch.arguments + ["--demo", "planner"]
         app.launch()
         XCTAssertTrue(app.navigationBars["A: Ambush on the Docks"].waitForExistence(timeout: 10))
         let card = app.buttons["Card"].firstMatch
@@ -173,7 +173,7 @@ final class PlanningUITests: XCTestCase {
             UIColor.brown.setFill()
             context.fill(CGRect(x: 0, y: 0, width: 80, height: 60))
         }
-        app.launchArguments = ["--demo", "planner"]
+        app.launchArguments = UITestLaunch.arguments + ["--demo", "planner"]
         app.launch()
         app.showCampaignList()
         let add = app.buttons["Add Handout"].firstMatch
@@ -193,7 +193,7 @@ final class PlanningUITests: XCTestCase {
     /// Export… on an encounter opens the dialog with that encounter and its scenario checked, and nothing else
     /// (R1.2a). Checking a scenario checks what's in it, and with nothing checked there is nothing to export.
     func testExportStartsFromTheEncounterItWasChosenOn() {
-        app.launchArguments = ["--demo", "planner"]
+        app.launchArguments = UITestLaunch.arguments + ["--demo", "planner"]
         app.launch()
         app.showCampaignList()
         // The row in the campaign's list, not the encounter's title beside it.
@@ -222,7 +222,7 @@ final class PlanningUITests: XCTestCase {
 
     /// Swiping a creature row right to left offers Delete.
     func testRemovingACreatureFromTheEncounter() {
-        app.launchArguments = ["--demo", "planner"]
+        app.launchArguments = UITestLaunch.arguments + ["--demo", "planner"]
         app.launch()
         let warrior = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Goblin Warrior'")).firstMatch
         XCTAssertTrue(app.navigationBars["A: Ambush on the Docks"].waitForExistence(timeout: 10))
@@ -238,7 +238,7 @@ final class PlanningUITests: XCTestCase {
 
     /// Opens the demo party's Add from Demiplane sheet.
     private func openDemiplaneSheet() {
-        app.launchArguments = ["--demo", "planner"]
+        app.launchArguments = UITestLaunch.arguments + ["--demo", "planner"]
         app.launch()
         app.showCampaignList()
         let party = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Friday table'")).firstMatch

@@ -110,7 +110,7 @@ final class ReportSessionUITests: XCTestCase {
 
     /// Opens the demo scenario's report sheet and returns its Submit button, ready to press.
     private func openReportSheet(_ arguments: [String] = []) -> XCUIElement {
-        app.launchArguments = ["--demo", "planner", "--demo-report"] + arguments
+        app.launchArguments = UITestLaunch.arguments + ["--demo", "planner", "--demo-report"] + arguments
         app.launch()
         let scenario = app.staticTexts["#7-99: The Goblin Docks"].firstMatch
         XCTAssertTrue(scenario.waitForExistence(timeout: 10))

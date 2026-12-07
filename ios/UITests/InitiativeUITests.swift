@@ -5,7 +5,7 @@ import XCTest
 final class InitiativeUITests: XCTestCase {
     func testBeginCombatWarnsAboutMissingInitiative() {
         let app = XCUIApplication()
-        app.launchArguments = ["--demo", "setup"]
+        app.launchArguments = UITestLaunch.arguments + ["--demo", "setup"]
         app.launch()
         let begin = app.buttons["Begin Combat"]
         XCTAssertTrue(begin.waitForExistence(timeout: 10))
@@ -21,7 +21,8 @@ final class InitiativeUITests: XCTestCase {
     /// row, "nat 20" adds a linked PC's modifier, and only Done closes the screen.
     func testVoiceInitiativeScreen() {
         let app = XCUIApplication()
-        app.launchArguments = ["--demo", "setup", "--fake-voice", "nat 20,Merisiel,seventeen,twenty"]
+        app.launchArguments = UITestLaunch.arguments
+            + ["--demo", "setup", "--fake-voice", "nat 20,Merisiel,seventeen,twenty"]
         app.launch()
         let open = app.buttons["Voice Initiative"]
         XCTAssertTrue(open.waitForExistence(timeout: 10))
@@ -52,7 +53,7 @@ final class InitiativeUITests: XCTestCase {
     /// and closing it from there leaves the screen listening.
     func testVoiceInitiativeHelp() {
         let app = XCUIApplication()
-        app.launchArguments = ["--demo", "setup", "--fake-voice", "mumble"]
+        app.launchArguments = UITestLaunch.arguments + ["--demo", "setup", "--fake-voice", "mumble"]
         app.launch()
         let open = app.buttons["Voice Initiative"]
         XCTAssertTrue(open.waitForExistence(timeout: 10))

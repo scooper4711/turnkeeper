@@ -7,7 +7,7 @@ final class InfiltrationUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["--demo", "infiltration"]
+        app.launchArguments = UITestLaunch.arguments + ["--demo", "infiltration"]
         app.launch()
     }
 

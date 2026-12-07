@@ -91,7 +91,7 @@ final class StoreScreenshots: XCTestCase {
     /// Launches a demo in a style, Painted unless named.
     private func launch(_ demo: String, style: String = "painted", _ more: String...) {
         XCUIDevice.shared.orientation = .portrait
-        app.launchArguments = ["--demo", demo, "-boardStyle", style] + more
+        app.launchArguments = UITestLaunch.arguments + ["--demo", demo, "-boardStyle", style] + more
             + (art.isEmpty ? [] : ["--store-art", art])
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20))

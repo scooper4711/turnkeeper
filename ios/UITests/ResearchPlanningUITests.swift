@@ -7,7 +7,7 @@ final class ResearchPlanningUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["--demo", "planner"]
+        app.launchArguments = UITestLaunch.arguments + ["--demo", "planner"]
         app.launch()
     }
 

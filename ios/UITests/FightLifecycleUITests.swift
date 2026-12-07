@@ -4,7 +4,7 @@ import XCTest
 final class FightLifecycleUITests: XCTestCase {
     func testClosingAndResumingKeepsTheFight() {
         let app = XCUIApplication()
-        app.launchArguments = ["--demo", "board"]
+        app.launchArguments = UITestLaunch.arguments + ["--demo", "board"]
         app.launch()
         let next = app.buttons["Next"]
         XCTAssertTrue(next.waitForExistence(timeout: 10))

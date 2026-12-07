@@ -10,7 +10,7 @@ final class InfluenceUITests: XCTestCase {
     }
 
     private func launch(_ demo: String) {
-        app.launchArguments = ["--demo", demo]
+        app.launchArguments = UITestLaunch.arguments + ["--demo", demo]
         app.launch()
     }
 

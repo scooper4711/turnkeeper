@@ -13,7 +13,7 @@ final class SharingUITests: XCTestCase {
     /// A follower sees the order and how hurt the enemies look, a tap on a strip shows that creature's art large,
     /// and leaving goes back to the app underneath.
     func testFollowingShowsTheFightAndATappedCreaturesArt() {
-        app.launchArguments = ["--demo", "board", "--demo-art", "--share-table", "4321",
+        app.launchArguments = UITestLaunch.arguments + ["--demo", "board", "--demo-art", "--share-table", "4321",
                                "--follow-table", "self", "4321"]
         app.launch()
         let warrior = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Goblin Warrior 2'")).firstMatch
@@ -42,7 +42,7 @@ final class SharingUITests: XCTestCase {
     /// Copy Player Screen, for a table that plays by Discord (R4.16): the board's Fight menu has it, and it says so.
     /// The demo copies into memory, not the clipboard, which the CI Macs don't have.
     func testCopyingThePlayerScreen() {
-        app.launchArguments = ["--demo", "board"]
+        app.launchArguments = UITestLaunch.arguments + ["--demo", "board"]
         app.launch()
         let fight = app.buttons["Fight"]
         XCTAssertTrue(fight.waitForExistence(timeout: 15), "No board: \(app.debugDescription)")
@@ -55,7 +55,7 @@ final class SharingUITests: XCTestCase {
     }
 
     func testFollowingShowsASubsystemsRoundAndPlayers() {
-        app.launchArguments = ["--demo", "victory-points", "--share-table", "1234",
+        app.launchArguments = UITestLaunch.arguments + ["--demo", "victory-points", "--share-table", "1234",
                                "--follow-table", "self", "1234"]
         app.launch()
         let round = app.staticTexts["playerScreen.round"]
@@ -75,7 +75,7 @@ final class SharingUITests: XCTestCase {
     /// From the More menu: a wrong code is refused, the right one joins, and with no fight open the follower
     /// is told the GM hasn't started one.
     func testJoiningATableWithItsCode() {
-        app.launchArguments = ["--demo", "planner", "--share-table", "4321"]
+        app.launchArguments = UITestLaunch.arguments + ["--demo", "planner", "--share-table", "4321"]
         app.launch()
         follow(code: "0000")
         let refused = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'code doesn’t match' "

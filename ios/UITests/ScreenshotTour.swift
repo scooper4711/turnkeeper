@@ -181,7 +181,7 @@ final class ScreenshotTour: XCTestCase {
     }
 
     func launch(_ demo: String, _ more: String...) {
-        app.launchArguments = ["--demo", demo, "--fake-voice", "17,nineteen"] + more
+        app.launchArguments = UITestLaunch.arguments + ["--demo", demo, "--fake-voice", "17,nineteen"] + more
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20))
         sleep(2)

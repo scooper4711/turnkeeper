@@ -9,7 +9,7 @@ final class DelayUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["--demo", "board"]
+        app.launchArguments = UITestLaunch.arguments + ["--demo", "board"]
         app.launch()
     }
 

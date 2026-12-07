@@ -15,6 +15,12 @@ enum TestDevice {
     }
 }
 
+/// What every UI test launches the app with, before its own arguments.
+enum UITestLaunch {
+    /// Animations off: XCUITest otherwise waits for them after a menu closes, up to 60 seconds each time (#235).
+    static let arguments = ["-UITestNoAnimations"]
+}
+
 extension XCUIApplication {
     /// The acting combatant's battle card: beside the ladder on an iPad, opened from the Card button on an iPhone.
     func showBoardCard() {

@@ -46,7 +46,7 @@ final class PawnSheetUITests: XCTestCase {
     private var pawnShop: XCUIApplication { XCUIApplication(bundleIdentifier: "io.github.scooper4711.PawnShop") }
 
     private func openTheShareSheet() {
-        app.launchArguments = ["--demo", "planner"]
+        app.launchArguments = UITestLaunch.arguments + ["--demo", "planner"]
         app.launch()
         XCTAssertTrue(app.navigationBars[encounterName].waitForExistence(timeout: 10))
         app.showCampaignList()

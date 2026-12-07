@@ -30,7 +30,7 @@ final class ScenarioLookupUITests: XCTestCase {
     }
 
     private func openScenario(_ arguments: [String] = []) {
-        app.launchArguments = ["--demo", "planner"] + arguments
+        app.launchArguments = UITestLaunch.arguments + ["--demo", "planner"] + arguments
         app.launch()
         let scenario = app.staticTexts["#7-99: The Goblin Docks"].firstMatch
         XCTAssertTrue(scenario.waitForExistence(timeout: 10))
