@@ -256,7 +256,8 @@ private struct GameHeader: ViewModifier {
 /// trade dress: Cinzel Bold's inscriptional capitals and small capitals, in gold with open tracking (Stephen,
 /// 2026-12-07). Cinzel is Turnkeeper's own, in `Resources/Fonts`; without it the system's font stands in.
 struct CampaignName: View {
-    static let gold = Color(red: 0xE8 / 255, green: 0xCB / 255, blue: 0x86 / 255)
+    /// The Player Core's gold, as the kit's Parchment ink (tabletop-kit#153).
+    static let gold = Color(red: 0xDD / 255, green: 0xBC / 255, blue: 0x75 / 255)
     /// Cinzel's PostScript name: a variable font, set bold by weight.
     static let font = "Cinzel-Regular"
 

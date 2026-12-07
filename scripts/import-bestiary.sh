@@ -42,6 +42,8 @@ echo "Converting fonts..."
 rm -f Generated/Fonts/pathfinder-2e-actions.ttf
 # Turnkeeper's own: Cinzel, for painted Pathfinder campaign names (SIL Open Font License).
 cp Resources/Fonts/* Generated/Fonts/
+# The Society emblems, as Field Guide renders them (its scripts/render-emblems.swift), for Society campaigns.
+rm -rf Generated/Emblems && mkdir -p Generated/Emblems && cp Resources/Emblems/* Generated/Emblems/
 if [ -f "$ARTWORK/pathfinder-icons/Pathfinder-Icons.ttf" ]; then
     cp "$ARTWORK/pathfinder-icons/Pathfinder-Icons.ttf" Generated/Fonts/
 else

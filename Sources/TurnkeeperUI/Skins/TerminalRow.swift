@@ -29,8 +29,8 @@ struct TerminalRow: ViewModifier {
         .lineLimit(2)
         .fixedSize(horizontal: false, vertical: true)
         .foregroundStyle(Self.cyan)
-        .shadow(color: Self.cyan.opacity(isSelected ? 1 : 0.6), radius: 2)
-        .shadow(color: Self.cyan.opacity(isSelected ? 0.8 : 0.3), radius: 6)
+        .shadow(color: Self.cyan.opacity(isSelected ? 0.8 : 0.6), radius: 2)
+        .shadow(color: Self.cyan.opacity(isSelected ? 0.5 : 0.3), radius: 5)
         .padding(.vertical, 6)
         .padding(.horizontal, 14)
         .listRowInsets(EdgeInsets(top: 3, leading: 12 + indent, bottom: 3, trailing: 12))
@@ -45,7 +45,7 @@ struct TerminalRow: ViewModifier {
             .overlay { TerminalScanlines().clipShape(TerminalPlateShape()) }
             .overlay {
                 TerminalPlateShape().stroke(Self.cyan.opacity(isSelected ? 1 : 0.55), lineWidth: 1.5)
-                    .shadow(color: Self.cyan.opacity(isSelected ? 1 : 0), radius: 4)
+                    .shadow(color: Self.cyan.opacity(isSelected ? 0.6 : 0), radius: 3)
             }
             .padding(.vertical, 3)
             .padding(.leading, 12 + indent)

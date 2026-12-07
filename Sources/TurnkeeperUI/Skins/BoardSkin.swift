@@ -40,7 +40,8 @@ enum BoardSkins {
 
     static let parchmentStrips: [SkinSlot: SkinFace] = {
         let stone = SkinLayer(.tinted("parchment-row-stone", standard: 0x4C4A48), caps: .all(0.3), tallest: 80)
-        let gold = SkinLayer(.shaded("parchment-frame", 0xFFC83C), caps: .all(0.3), tallest: 80)
+        // The Player Core's gold, as the kit's selected rows (tabletop-kit#153).
+        let gold = SkinLayer(.shaded("parchment-frame", 0xDDBC75), caps: .all(0.3), tallest: 80)
         return [.strip: face([stone], shade: 1, color: 0x4C4A48, ink: light),
                 .stripCurrent: face([stone, gold], shade: 1.25, color: 0x4C4A48, ink: light)]
     }()
