@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Add Creature sets its level range from two menus in one row, as Field Guide does, each level with its
+  distance from the party's
+- The planner's lists are painted too: campaigns under a Pathfinder and a Starfinder heading, each game in its own
+  style, and the selected campaign's scenarios and parties on its stone or a starship's glowing terminal plates, with
+  each scenario's encounters and handouts indented under it. Pathfinder's campaign names are in gold Cinzel capitals,
+  and Society campaigns show the Pathfinder or Starfinder Society emblem.
+  Flat keeps the plain lists, now with the two headings
+
+### Fixed
+- Add from Demiplane has one Paste button, for the character's link or a picture of its QR code, and it now takes a
+  link copied from Safari's address bar. The note under it says Paste stays gray until you copy one
+- On the Mac, an encounter's Add Creature, Add Custom and Add Event buttons no longer look grayed out
+- Add Creature's level and rarity filters also apply to custom creatures from Pawn Shop that have no stat
+  block: they count as level 0, common creatures
+
+## [2.4.0] - 2026-12-08
+
 ### Added
 - Play by Discord: Copy Player Screen, in the board's menu, puts a picture of the player screen on the clipboard to
   paste into Discord, and on iPad and iPhone Share Player Screen sends it straight to the Discord app
@@ -44,25 +62,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Shop, or to another device, as a sheet
 
 ### Changed
-- Add Creature sets its level range from two menus in one row, as Field Guide does, each level with its
-  distance from the party's
 - Encounters by difficulty shows each fight's threat first, with its XP beneath
 - A fight's planner has Add Creature, Add Custom, Paste and Add Event in one row under the XP budget
 - In Flat, the result buttons of a Victory Point encounter are filled, so they no longer look disabled
 - The star field behind Starfinder boards is now part of the Painted style; Flat is a plain dark console
 - Other devices need this version to keep syncing
-- The planner's lists are painted too: campaigns under a Pathfinder and a Starfinder heading, each game in its own
-  style, and the selected campaign's scenarios and parties on its stone or a starship's glowing terminal plates, with
-  each scenario's encounters and handouts indented under it. Pathfinder's campaign names are in gold Cinzel capitals,
-  and Society campaigns show the Pathfinder or Starfinder Society emblem.
-  Flat keeps the plain lists, now with the two headings
 
 ### Fixed
-- Add from Demiplane has one Paste button, for the character's link or a picture of its QR code, and it now takes a
-  link copied from Safari's address bar. The note under it says Paste stays gray until you copy one
-- On the Mac, an encounter's Add Creature, Add Custom and Add Event buttons no longer look grayed out
-- Add Creature's level and rarity filters also apply to custom creatures from Pawn Shop that have no stat
-  block: they count as level 0, common creatures
 - A library saved by a newer version of Turnkeeper is no longer opened by an older one, which could lose what it
   couldn't read: it asks you to update instead
 - Dragging the grips between the battle card and the notes is smooth: nothing jumps or snaps until you let go
@@ -74,6 +80,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Saving a fight's event without changing it no longer asks to reset the fight
 - On the iPhone Duo, the players of a Victory Point encounter no longer run under the clock, and the bestiary's Done
   stays on screen
+
+[2.4.0]: https://github.com/scooper4711/turnkeeper/releases/tag/v2.4.0
 
 ## [2.3.0] - 2026-11-24
 
