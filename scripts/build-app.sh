@@ -45,6 +45,9 @@ for bundle in "$(dirname "$BINARY")"/*.bundle; do
     [ -d "$bundle" ] && ditto "$bundle" "$APP/Contents/Resources/$(basename "$bundle")"
 done
 cp "$BINARY" "$APP/Contents/MacOS/$EXECUTABLE"
+# Swift Build on Xcode 27 marks the binary with the deployment target where the SDK belongs, and macOS then gives the
+# app the look from before the current design (tabletop-kit#109). Before signing: the stamp changes the binary.
+.build/checkouts/tabletop-kit/scripts/stamp-sdk.sh "$APP/Contents/MacOS/$EXECUTABLE"
 [ -f Resources/AppIcon.icns ] && cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp Resources/DocumentIcon.icns "$APP/Contents/Resources/DocumentIcon.icns"
 cp Resources/container-migration.plist "$APP/Contents/Resources/container-migration.plist"
