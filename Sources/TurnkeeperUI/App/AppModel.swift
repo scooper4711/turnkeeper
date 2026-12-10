@@ -152,6 +152,7 @@ final class AppModel {
             let model = AppModel(library: library, bestiary: bestiary ?? BestiaryStore(), file: file,
                                  artStore: artStore, creatureArt: opening.art, sharedCreatures: opening.creatures)
             model.errorMessage = opening.failure
+            model.adoptOrgPlayRecords()
             model.useTheSystem(beside: file)
             model.startFollowingSharedLibrary()
             model.startCloudSync()
