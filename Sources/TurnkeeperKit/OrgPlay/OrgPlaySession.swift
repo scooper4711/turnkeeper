@@ -83,6 +83,8 @@ public struct Seat: Codable, Sendable, Hashable, Identifiable {
     public var usesReplay = false
     public var died = false
     public var gainedInfamy = false
+    /// The XP on the character's chronicle, usually 4, or 2 on slow track; nil until the GM enters it.
+    public var experience: Int?
 
     public init(player: OrgPlayPlayer, character: OrgPlayCharacter) {
         playerID = player.id

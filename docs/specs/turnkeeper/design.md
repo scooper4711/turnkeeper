@@ -749,7 +749,7 @@ Ported from the pf2e system, with tests.
   before this work therefore can't open the library once it has moved in.
 - **The fields are complete from the start.** A field added later to either record is a new field on an existing
   record, which needs format 7. So the session already holds what later phases fill in: `fightIDs`, `difficulty`,
-  `outcome` (A to D, reputation, bonus faction goal, treasure bundles), each seat's flags, `wrappedUpAt`, `handedInAt`, `reportID`
+  `outcome` (A to D, reputation, bonus faction goal, treasure bundles), each seat's flags and XP, `wrappedUpAt`, `handedInAt`, `reportID`
   and `formScans`.
 - **Links point one way.** The session points to its fights (`fightIDs`) and its report (`reportID`); neither points
   back, so `CombatSession` and `SessionReport` are unchanged.

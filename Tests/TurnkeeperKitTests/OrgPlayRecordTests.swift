@@ -14,6 +14,7 @@ struct OrgPlayRecordTests {
         session.outcome.metBonusFactionGoal = true
         session.outcome.treasureBundles = 8
         session.seats[0].isSlowTrack = true
+        session.seats[0].experience = 2
         session.formScans = [FormScan(fileName: "form.heic", scannedAt: Date(timeIntervalSinceReferenceDate: 9))]
         let data = try JSONEncoder().encode(session)
         #expect(try JSONDecoder().decode(OrgPlaySession.self, from: data) == session)

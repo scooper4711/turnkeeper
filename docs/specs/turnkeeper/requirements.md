@@ -709,12 +709,12 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     the ones that get GM credit, which is picked per session.
 - R14.4 A seat is a copy of a person and one of their characters as they sat down: name, Org Play ID, character
   name and number, and level. Later edits to the person never rewrite a played session. Each seat also has Slow
-  track, Replay, Died and Infamy for the wrap-up.
+  track, Replay, Died, Infamy and the XP earned for the wrap-up.
 - R14.5 The GM types only what combat needs: player name and character name, and the level. Org Play numbers can
   wait until the report. A number typed at report time is saved to the person.
 - R14.6 An Org Play ID and character number seen with two different character names warns, and never blocks play.
 - R14.7 Wrap Up Session is reachable at any time. The wrap-up is the record of the outcome: A to D, the reputation
-  and the bonus faction goal (Pathfinder), the treasure bundles earned (for the chronicles), and each seat's flags. No form scan is ever required.
+  and the bonus faction goal (Pathfinder), the treasure bundles earned (for the chronicles), and each seat's flags and XP. No form scan is ever required.
 - R14.8 A session can report for another GM by their Org Play ID and character; it starts as Me as GM.
 - R14.9 Reporting a session (sent, or marked reported by hand) deletes its fights; Handed to HQ doesn't.
 - R14.10 Older builds never lose data. New data goes only into the session and person records, which older builds
