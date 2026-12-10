@@ -23,9 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a party, starting on the one being played, so a fight started there runs for that session's table. No session
   (trial run) tries an encounter with four stand-ins at the scenario's lowest level, and the fight lands in Other
   fights
-- Export… no longer lists a Society event's tables, which are its sessions and People now
 
 ### Changed
+- Export… no longer lists a Society event's tables, which are its sessions and People now
 - Add Creature sets its level range from two menus in one row, as Field Guide does, each level with its
   distance from the party's
 - The planner's lists are painted too: campaigns under a Pathfinder and a Starfinder heading, each game in its own
