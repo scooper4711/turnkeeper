@@ -1,8 +1,8 @@
 import TurnkeeperKit
 import SwiftUI
 
-/// One run of a Society scenario (R14): its day and step, the GM, the seats, the scenario's encounters at the
-/// session's difficulty with its fights, and Wrap Up Session.
+/// One run of a Society scenario (R14): its start, which the GM can change, its step, the GM, the seats, the
+/// scenario's encounters at the session's difficulty with its fights, and Wrap Up Session.
 struct OrgPlaySessionView: View {
     let session: OrgPlaySession
     @Environment(AppModel.self) private var model
@@ -13,7 +13,8 @@ struct OrgPlaySessionView: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent("Day", value: OrgPlayDay.long(session.day))
+                DatePicker("Starts", selection: startsAt)
+                    .accessibilityIdentifier("sessionStartsAt")
                 LabeledContent("Scenario", value: scenario?.name ?? "Deleted scenario")
                 LabeledContent("Step", value: session.step.title)
                     .accessibilityIdentifier("sessionStep")
@@ -35,8 +36,20 @@ struct OrgPlaySessionView: View {
 
     private var scenario: Scenario? { model.scenario(session.scenarioID) }
 
+    /// The session's start, which moves its day; a session moved in from a report shows noon on its day until the GM
+    /// sets one. Writes only a change.
+    private var startsAt: Binding<Date> {
+        let shown = session.startsAt ?? ReportDraft.date(ofDay: session.day) ?? session.createdAt
+        return Binding {
+            shown
+        } set: { date in
+            guard date != shown else { return }
+            model.changeOrgPlaySession(session.id) { $0.start(at: date) }
+        }
+    }
+
     private var title: String {
-        "\(OrgPlayDay.short(session.day)) · \(scenario?.name ?? "Session")"
+        "\(session.label()) · \(scenario?.name ?? "Session")"
     }
 
     private var actions: some View {

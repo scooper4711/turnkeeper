@@ -21,14 +21,14 @@ struct ReportedTablesSection: View {
         }
     }
 
-    /// A session's report goes by its session, "Fri, Dec 4 · The Handmaiden's Gaze", since its table isn't saved;
-    /// a table's by the table's name and the day.
+    /// A session's report goes by its session, "Fri, Dec 4, 2:00 PM · The Handmaiden's Gaze", since its table isn't
+    /// saved; a table's by the table's name and the day.
     private func line(of table: ReportedTable) -> String {
         guard let session = model.library.orgPlaySession(reportedAs: table.partyID, scenarioID: scenarioID) else {
             return table.line
         }
         let scenarioName = model.scenario(session.scenarioID)?.name ?? "Deleted scenario"
-        return "\(OrgPlayDay.short(session.day)) · \(scenarioName)"
+        return "\(session.label()) · \(scenarioName)"
     }
 }
 

@@ -89,7 +89,7 @@ private struct DeleteSessionDialog: ViewModifier {
     }
 }
 
-/// "▶ Sat, Dec 12 · The Handmaiden's Gaze", with its step or the round of a fight in progress.
+/// "▶ Sat, Dec 12, 2:00 PM · The Handmaiden's Gaze", with its step or the round of a fight in progress.
 private struct OrgPlaySessionRow: View {
     let session: OrgPlaySession
     @Environment(AppModel.self) private var model
@@ -100,7 +100,7 @@ private struct OrgPlaySessionRow: View {
                 .accessibilityIdentifier("sessionRowStep")
         } label: {
             Label {
-                PlannerName("\(OrgPlayDay.short(session.day)) · \(scenarioName)")
+                PlannerName("\(session.label()) · \(scenarioName)")
             } icon: {
                 Image(systemName: session.step == .playing ? "play.fill" : "checkmark.circle")
             }
@@ -117,24 +117,19 @@ private struct OrgPlaySessionRow: View {
     }
 }
 
-/// A session's day, stored as "2026-12-04", as the planner shows it.
+/// How the board names a session, by its scenario and when it was played.
 enum OrgPlayDay {
-    /// "Fri, Dec 4"; the stored text when it isn't a day.
-    static func short(_ day: String) -> String {
-        guard let date = ReportDraft.date(ofDay: day) else { return day }
-        return date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
-    }
-
-    /// "#7-22 · Sat": the scenario's code, else its name, and the session's weekday, else its stored day.
+    /// "#7-22 · Sat 2:00 PM": the scenario's code, else its name, and the session's weekday and start, else its
+    /// weekday, else its stored day.
     static func sessionLabel(_ session: OrgPlaySession, scenario: Scenario?) -> String {
         let code = scenario.map { $0.code.isEmpty ? $0.name : $0.code } ?? "Session"
-        let day = ReportDraft.date(ofDay: session.day)?.formatted(.dateTime.weekday(.abbreviated)) ?? session.day
-        return "\(code) · \(day)"
+        return "\(code) · \(when(session))"
     }
 
-    /// "Friday, December 4, 2026"; the stored text when it isn't a day.
-    static func long(_ day: String) -> String {
-        guard let date = ReportDraft.date(ofDay: day) else { return day }
-        return date.formatted(date: .complete, time: .omitted)
+    private static func when(_ session: OrgPlaySession) -> String {
+        if let startsAt = session.startsAt {
+            return startsAt.formatted(.dateTime.weekday(.abbreviated).hour().minute())
+        }
+        return ReportDraft.date(ofDay: session.day)?.formatted(.dateTime.weekday(.abbreviated)) ?? session.day
     }
 }
