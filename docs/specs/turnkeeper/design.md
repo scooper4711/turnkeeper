@@ -733,6 +733,35 @@ Ported from the pf2e system, with tests.
   the password (which it will for a GM too, after the first sign-in: the price of fields that Passwords AutoFill can
   fill). What paizo.com shows after a save isn't known yet: the first live report, Stephen's, settles it.
 
+## Org Play sessions (R14)
+
+- **Records.** `OrgPlaySession` and `OrgPlayPlayer` (`Sources/TurnkeeperKit/OrgPlay/`) are library records like the
+  others, kept in `Library.orgPlaySessions` and `Library.orgPlayPlayers` (written only when not empty, so a library
+  without them is saved as before). The code's *session* is a fight (`CombatSession`); the new record is always
+  `OrgPlaySession`, and the UI never says "session" for a fight.
+- **Sync.** Two new `CampaignRecordKind`s, `orgPlaySession` and `orgPlayPlayer`, so the CloudKit record types are
+  `TurnkeeperOrgPlaySession` and `TurnkeeperOrgPlayPlayer` (`TurnkeeperSession` is already the fight's). An older
+  build can't read the record name's kind (`CampaignRecordReference(recordName:)` is nil), so it skips the record and
+  never deletes it. Both types must be deployed to CloudKit Production before the first TestFlight build that
+  writes them.
+- **Format.** `StoredFormat` 6 (`orgPlay`) is asked of both new records, and so of any library that holds one: an
+  older build on the same device refuses that `library.json` rather than saving it without them. A dev build from
+  before this work therefore can't open the library once it has moved in.
+- **The fields are complete from the start.** A field added later to either record is a new field on an existing
+  record, which needs format 7. So the session already holds what later phases fill in: `fightIDs`, `difficulty`,
+  `outcome` (A to D, reputation, bonus faction goal), each seat's flags, `wrappedUpAt`, `handedInAt`, `reportID`
+  and `formScans`.
+- **Links point one way.** The session points to its fights (`fightIDs`) and its report (`reportID`); neither points
+  back, so `CombatSession` and `SessionReport` are unchanged.
+- **Merging.** A session: the newer edit wins. A person: when both sides changed it, the newer one wins field by
+  field and the characters are combined by ID, less those either side removed (`removedCharacterIDs`), as a party's
+  members are.
+- **Moving in** (`Library.adoptOrgPlayRecords()`, R14.11) is idempotent and gives each record it makes an ID seeded
+  from its source (`UUID(seed:)`): a session from its report's ID, a person from their Org Play ID (else player
+  name and character name), Me as GM from a fixed seed. Two devices moving in on their own make the same records,
+  whose contents digest alike, so the sync sees no conflict. A seeded ID already present, deleted or not, is never
+  made again, so a removed record stays removed.
+
 ## Testing on devices
 - `scripts/run-ipad-uitests.sh` runs the UI tests on an iPad, or with `DEVICE_KIND=iPhone` on an iPhone
   (`make iphone-uitest`). `TestDevice.isPhone` and the `XCUIApplication` helpers in `ios/UITests/DeviceSupport.swift`
