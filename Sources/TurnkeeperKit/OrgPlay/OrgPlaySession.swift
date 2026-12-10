@@ -30,6 +30,10 @@ public struct OrgPlaySession: LibraryRecord, Hashable {
     public var reportID: UUID?
     /// The pictures of its reporting form.
     public var formScans: [FormScan] = []
+    /// What the GM notes for the organizer with the form, or for themselves.
+    public var notes = ""
+    /// When it was started, which tells two runs of a scenario on one day apart, as two con slots.
+    public var createdAt = Date()
     public var modifiedAt = Date()
     public var deletedAt: Date?
     public var sharedVersion: Date?

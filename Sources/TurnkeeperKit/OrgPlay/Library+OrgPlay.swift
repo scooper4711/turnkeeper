@@ -14,10 +14,10 @@ public extension Library {
     /// Deletes a person. Sessions keep their seats, which are copies.
     mutating func deleteOrgPlayPlayer(_ id: UUID) { mark(\.orgPlayPlayers, ChangeClock.now()) { $0.id == id } }
 
-    /// An event's sessions, newest day first.
+    /// An event's sessions, the newest day first, and on one day the one started last.
     func orgPlaySessions(in campaignID: UUID) -> [OrgPlaySession] {
         orgPlaySessions.filter { $0.campaignID == campaignID && !$0.isDeleted }
-            .sorted { ($0.day, $0.modifiedAt) > ($1.day, $1.modifiedAt) }
+            .sorted { ($0.day, $0.createdAt) > ($1.day, $1.createdAt) }
     }
 
     /// Everyone in People, by name.

@@ -120,6 +120,13 @@ struct OrgPlayRecordTests {
         library.save(OrgPlaySession(campaignID: UUID(), scenarioID: UUID(), day: "2026-12-11"))
         library.deleteOrgPlaySession(library.orgPlaySessions[0].id)
         #expect(library.orgPlaySessions(in: campaignID).map(\.day) == ["2026-12-10", "2026-12-07"])
+        var morning = OrgPlaySession(campaignID: campaignID, scenarioID: UUID(), day: "2026-12-10")
+        morning.createdAt = Date(timeIntervalSinceReferenceDate: 1)
+        morning.notes = "Slot 1"
+        library.save(morning)
+        morning.notes = "Slot 1, edited last"
+        library.save(morning)
+        #expect(library.orgPlaySessions(in: campaignID).map(\.notes) == ["", "Slot 1, edited last", ""])
     }
 
     @Test("Me as GM is the person marked as the device's owner")

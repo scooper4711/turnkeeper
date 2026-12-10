@@ -15,7 +15,9 @@ public extension Library {
         var adoption = OrgPlayAdoption(knownIDs: Set(orgPlayPlayers.map(\.id) + orgPlaySessions.map(\.id)))
         let me = adoptMe(into: &adoption)
         for party in societyParties { adoption.addTable(party) }
-        let sessions = reports.filter { !$0.isDeleted }.sorted { $0.id.uuidString < $1.id.uuidString }
+        let reportsWithSessions = Set(orgPlaySessions.compactMap(\.reportID))
+        let sessions = reports.filter { !$0.isDeleted && !reportsWithSessions.contains($0.id) }
+            .sorted { $0.id.uuidString < $1.id.uuidString }
             .compactMap { adoptedSession(from: $0, gmID: me?.societyID, adoption: &adoption) }
         for player in adoption.players { upsert(player, into: \.orgPlayPlayers) }
         for session in sessions { upsert(session, into: \.orgPlaySessions) }
@@ -43,8 +45,8 @@ extension Library {
             .sorted { $0.id.uuidString < $1.id.uuidString }
     }
 
-    /// The session a report records, Reported, with a seat for each player it named; nil when it has one already or
-    /// its scenario is gone.
+    /// The session a report records, Reported, with a seat for each player it named; nil when it was made already or
+    /// its scenario is gone. A report that a session points to isn't passed here.
     private func adoptedSession(
         from report: SessionReport, gmID: String?, adoption: inout OrgPlayAdoption
     ) -> OrgPlaySession? {
@@ -59,6 +61,7 @@ extension Library {
         session.creditCharacterNumber = report.gmCharacterNumber
         session.outcome.flags = report.flags
         session.outcome.tableReputation = report.tableReputation
+        session.createdAt = report.reportedAt
         session.wrappedUpAt = report.reportedAt
         session.reportID = report.id
         let fallbackLevel = party?.level ?? ChallengePoints.lowestLevel(in: scenario.levelRange) ?? 1
