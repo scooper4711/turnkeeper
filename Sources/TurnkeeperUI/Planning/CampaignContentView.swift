@@ -123,6 +123,12 @@ private struct ScenarioRows: View {
     /// Collapsed scenarios on this device, as comma-separated IDs. New scenarios start expanded.
     @AppStorage("collapsedScenarios") private var collapsed = ""
 
+    /// "3 sessions · 1 to report" in a Society event; empty elsewhere or without sessions.
+    private var sessionCount: String {
+        guard model.isSociety(scenario.campaignID) else { return "" }
+        return ScenarioSessionCount.text(model.orgPlaySessions(of: scenario))
+    }
+
     var body: some View {
         HStack {
             Button {
@@ -142,6 +148,9 @@ private struct ScenarioRows: View {
             }
             .scenarioNameFont()
             Spacer()
+            if !sessionCount.isEmpty {
+                Text(sessionCount).quiet().accessibilityIdentifier("scenarioSessionCount")
+            }
             if !isExpanded {
                 Text("\(model.library.encounters(in: scenario.id).count)").quiet()
             }

@@ -4,10 +4,14 @@ import Foundation
 /// Run for (R14.25): in a Society event a scenario's fights are run for one of its sessions, whose table the board
 /// shows, or as a trial run with stand-ins, which lands in Other fights. Elsewhere they are run for a party.
 extension AppModel {
+    /// A scenario's live sessions, the newest first.
+    func orgPlaySessions(of scenario: Scenario) -> [OrgPlaySession] {
+        library.orgPlaySessions(in: scenario.campaignID).filter { $0.scenarioID == scenario.id }
+    }
+
     /// The sessions a scenario's fights can be run for: its live sessions not yet reported, the newest first.
     func runForSessions(of scenario: Scenario) -> [OrgPlaySession] {
-        library.orgPlaySessions(in: scenario.campaignID)
-            .filter { $0.scenarioID == scenario.id && $0.reportID == nil }
+        orgPlaySessions(of: scenario).filter { $0.reportID == nil }
     }
 
     /// The table a scenario's page and its encounters start with: in a Society event the table of the newest
