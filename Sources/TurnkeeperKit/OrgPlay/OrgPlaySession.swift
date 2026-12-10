@@ -12,6 +12,9 @@ public struct OrgPlaySession: LibraryRecord, Hashable {
     public var scenarioID: UUID
     /// The day it was played, as "2026-12-04": a calendar day, the same in every time zone.
     public var day: String
+    /// When it starts, the quarter hour nearest its start until the GM changes it: at a con a GM may run the same
+    /// scenario twice in a day. Nil for a session moved in from a report.
+    public var startsAt: Date?
     /// Who reports it, when not Me as GM: a host reporting for a GM without reporting rights (R14.8).
     public var gmOverride: SessionGM?
     /// The GM's character that gets the credit, picked per session.

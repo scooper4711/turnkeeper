@@ -52,8 +52,7 @@ extension AppModel {
     /// Starts a session of a scenario today, and shows it.
     func startOrgPlaySession(scenarioID: UUID) {
         guard let scenario = scenario(scenarioID) else { return }
-        let session = OrgPlaySession(campaignID: scenario.campaignID, scenarioID: scenario.id,
-                                     day: ReportDraft.day(Date()))
+        let session = OrgPlaySession.starting(campaignID: scenario.campaignID, scenarioID: scenario.id)
         library.save(session)
         selection = .orgPlaySession(session.id)
     }

@@ -697,14 +697,20 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 ## R14 Org Play sessions and People (#243)
 In a Society event the session is the unit of play: one run of a scenario on one day, with the people seated, the GM
 and the outcome. It replaces the event's tables. Home campaigns keep their tables (R3) unchanged.
-- R14.1 A session is a synced record. It has a scenario (always), a day, when it was started, the GM, the seats, the
-  difficulty, the fights it ran, the outcome, the GM's notes, and its report to Paizo once there is one. An event's
+- R14.1 A session is a synced record. It has a scenario (always), a day, a start time (R14.1.4), when it was
+  started, the GM, the seats, the difficulty, the fights it ran, the outcome, the GM's notes, and its report to Paizo once there is one. An event's
   sessions are listed newest day first, and on one day the one started last first. Cons and store play are served alike,
   without asking which.
   - R14.1.1 The scenario can be changed until the session is reported, for the wrong one picked. After a report
     it is fixed.
   - R14.1.2 A session goes with its event when the event is deleted, and with its scenario, as a report does.
   - R14.1.3 Deleting a session asks first, and says when its fights go with it: they are deleted too.
+  - R14.1.4 A session has a start time: on Start Session the quarter hour nearest now (halfway rounds up, so 2:07
+    is 2:00, 2:08 and 2:07:30 are 2:15), which the GM can change on the session's page; changing it moves the day
+    with it. A session moved in from a report has none until the GM sets one. Wherever sessions are told apart (the
+    event's list, the scenario's page, Run for, the board's title, the scenario's Report to Paizo… and Reported to
+    Paizo) a session is named by its day and start, "Sat, Dec 12, 2:00 PM", or by its day alone without a start: at
+    a con a GM may run the same scenario back to back.
 - R14.2 A session's step is Playing, To report (wrapped up), Handed to HQ, or Reported.
 - R14.3 People: a person (in the code a player) has a name, an Org Play ID (optional), notes, and characters. A
   character has a name, a character number, a level, a faction, a Demiplane link with its sheet, and a max HP the
@@ -802,7 +808,7 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   on the session when the sheet closes, so it syncs, and the numbers go to the people (R14.12.4). A reported
   session's sheet changes nothing (R14.1.1).
 - R14.25 In a Society event the scenario's page and its encounters' pages pick Run for in place of a party: one of the
-  scenario's sessions not yet reported, shown by its day and step, or No session (trial run). It starts on the
+  scenario's sessions not yet reported, shown by its day, start (R14.1.4) and step, or No session (trial run). It starts on the
   newest session being played, else the newest one To report or Handed to HQ, so the page still reports a session
   after Wrap Up; the trial run only when there is none. A trial run reports nothing (R13.1.3). A fight started for a session uses its table and is recorded on
   it (R14.22), and Run goes back to that session's own unfinished fight. A trial run seats four stand-ins at the
