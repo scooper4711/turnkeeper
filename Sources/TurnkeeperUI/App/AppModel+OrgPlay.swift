@@ -117,7 +117,7 @@ extension AppModel {
                 seat.playerID == player.id || (!societyID.isEmpty && seat.societyID == societyID)
             }
         }
-        .sorted { ($0.day, $0.createdAt) > ($1.day, $1.createdAt) }
+        .sorted(by: { OrgPlaySession.isLater($0, than: $1) })
     }
 
     /// The people seated at an event's sessions, by name.

@@ -710,7 +710,11 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     with it. A session moved in from a report has none until the GM sets one. Wherever sessions are told apart (the
     event's list, the scenario's page, Run for, the board's title, the scenario's Report to Paizo… and Reported to
     Paizo) a session is named by its day and start, "Sat, Dec 12, 2:00 PM", or by its day alone without a start: at
-    a con a GM may run the same scenario back to back.
+    a con a GM may run the same scenario back to back. Sessions are listed by day, then start, then when they were
+    made, the latest first. Once a session is reported its start can't be changed, since its report went out with
+    its day. The start is kept in the device's time zone and shown in the one the device is in: after a con in
+    another zone the labels shift, which is accepted (Stephen: "The sessions will probably be deleted after the con
+    anyway"); the report uses the stored day.
 - R14.2 A session's step is Playing, To report (wrapped up), Handed to HQ, or Reported.
 - R14.3 People: a person (in the code a player) has a name, an Org Play ID (optional), notes, and characters. A
   character has a name, a character number, a level, a faction, a Demiplane link with its sheet, and a max HP the

@@ -46,6 +46,20 @@ struct OrgPlaySessionStartTests {
         #expect(session.day == "2026-12-19")
     }
 
+    @Test("On one day, the session that starts later comes first, whichever was made first")
+    func ordering() {
+        var morning = OrgPlayFixture.session()
+        morning.start(at: Self.time(19, 9, 0), timeZone: Self.zone)
+        var afternoon = OrgPlayFixture.session()
+        afternoon.start(at: Self.time(19, 14, 0), timeZone: Self.zone)
+        afternoon.createdAt = morning.createdAt.addingTimeInterval(-60)
+        #expect(OrgPlaySession.isLater(afternoon, than: morning))
+        #expect(!OrgPlaySession.isLater(morning, than: afternoon))
+        var later = OrgPlayFixture.session()
+        later.start(at: Self.time(20, 8, 0), timeZone: Self.zone)
+        #expect(OrgPlaySession.isLater(later, than: afternoon))
+    }
+
     @Test("A session is named by its day and start, or its day alone")
     func label() {
         var session = OrgPlaySession(campaignID: UUID(), scenarioID: UUID(), day: "2026-12-12")

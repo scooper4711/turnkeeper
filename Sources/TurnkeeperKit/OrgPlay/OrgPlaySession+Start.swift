@@ -15,6 +15,13 @@ public extension OrgPlaySession {
         day = ReportDraft.day(date, timeZone: timeZone)
     }
 
+    /// Whether `first` comes after `second`: a later day, then a later start, then the one made later. Lists of
+    /// sessions put the newest first by it, so two runs of one scenario on one day are in the order they start.
+    static func isLater(_ first: OrgPlaySession, than second: OrgPlaySession) -> Bool {
+        (first.day, first.startsAt ?? .distantPast, first.createdAt)
+            > (second.day, second.startsAt ?? .distantPast, second.createdAt)
+    }
+
     /// How the planner tells sessions apart: "Sat, Dec 12, 2:00 PM" with a start time, else "Sat, Dec 12"; the
     /// stored day when it isn't one.
     func label(timeZone: TimeZone = .current, locale: Locale = .current) -> String {

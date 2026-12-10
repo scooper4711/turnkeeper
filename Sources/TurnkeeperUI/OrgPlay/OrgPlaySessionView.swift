@@ -14,6 +14,7 @@ struct OrgPlaySessionView: View {
         Form {
             Section {
                 DatePicker("Starts", selection: startsAt)
+                    .disabled(session.reportID != nil)
                     .accessibilityIdentifier("sessionStartsAt")
                 LabeledContent("Scenario", value: scenario?.name ?? "Deleted scenario")
                 LabeledContent("Step", value: session.step.title)
