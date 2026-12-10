@@ -195,6 +195,21 @@ struct OrgPlaySessionStepTests {
         #expect(fixture.library.otherFights(in: fixture.campaign.id).map(\.id) == [trial])
     }
 
+    @Test("Deleting a session with its fights leaves other fights alone")
+    func deletingWithFights() {
+        var fixture = SessionFlowFixture()
+        let running = fixture.fight()
+        let over = fixture.fight(finished: true)
+        let trial = fixture.fight()
+        fixture.library.addFight(running, toOrgPlaySession: fixture.session.id)
+        fixture.library.addFight(over, toOrgPlaySession: fixture.session.id)
+        fixture.library.deleteOrgPlaySessionAndFights(fixture.session.id)
+        #expect(fixture.stored.isDeleted)
+        #expect(fixture.library.sessions(in: fixture.campaign.id).map(\.id) == [trial])
+        fixture.library.deleteOrgPlaySessionAndFights(UUID())
+        #expect(fixture.library.sessions(in: fixture.campaign.id).count == 1)
+    }
+
     @Test("A deleted session's fights are other fights")
     func deletedSessionFights() {
         var fixture = SessionFlowFixture()

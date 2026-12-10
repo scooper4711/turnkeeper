@@ -9,11 +9,12 @@ struct CampaignContentView: View {
     @Environment(AppModel.self) private var model
     @State private var isAddingScenario = false
     @State private var isShowingAllPeople = false
+    @State private var deletingSession: OrgPlaySession?
 
     var body: some View {
         @Bindable var model = model
         List(selection: $model.selection) {
-            if campaign.isSociety { OrgPlaySessionsSection(campaign: campaign) }
+            if campaign.isSociety { OrgPlaySessionsSection(campaign: campaign, deleting: $deletingSession) }
             Section {
                 ForEach(model.library.scenarios(in: campaign.id)) { scenario in
                     ScenarioRows(scenario: scenario, scenarioTitle: campaign.scenarioTitle)
@@ -36,6 +37,7 @@ struct CampaignContentView: View {
         .sheet(isPresented: $isAddingScenario) { NewScenarioSheet(campaign: campaign).unpaintedSheet() }
         // On the list, not on People: a sheet on a list's section closes itself on the iPad.
         .sheet(isPresented: $isShowingAllPeople) { AllPeopleSheet().unpaintedSheet() }
+        .asksBeforeDeletingSession($deletingSession)
     }
 
     private var partiesSection: some View {

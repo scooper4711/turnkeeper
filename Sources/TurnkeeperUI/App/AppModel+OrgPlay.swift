@@ -86,6 +86,14 @@ extension AppModel {
         library.markReported(orgPlaySession: id, with: report)
     }
 
+    /// Deletes a session and its fights. When the board shows one of them it is closed first, as End Combat does.
+    func deleteOrgPlaySession(_ id: UUID) {
+        if let fightID = activeSessionID, orgPlaySession(id)?.fightIDs.contains(fightID) == true {
+            closeBoard()
+        }
+        library.deleteOrgPlaySessionAndFights(id)
+    }
+
     /// Changes a live session and saves it.
     func changeOrgPlaySession(_ id: UUID, _ change: (inout OrgPlaySession) -> Void) {
         guard var session = orgPlaySession(id) else { return }

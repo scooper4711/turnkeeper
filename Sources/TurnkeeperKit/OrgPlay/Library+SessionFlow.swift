@@ -25,6 +25,14 @@ public extension Library {
         }
     }
 
+    /// Deletes a session and its fights, in progress or finished, as the GM does from the event's list. A session
+    /// deleted on its own, as a moved-in twin is, leaves its fights to Other fights.
+    mutating func deleteOrgPlaySessionAndFights(_ sessionID: UUID) {
+        guard let session = liveOrgPlaySession(sessionID) else { return }
+        for fightID in session.fightIDs { deleteSession(fightID) }
+        deleteOrgPlaySession(sessionID)
+    }
+
     /// The session's fights that aren't deleted, unfinished ones apart from finished ones.
     func fights(of session: OrgPlaySession) -> SessionFights {
         let fights = session.fightIDs.compactMap { id in sessions.first { $0.id == id && !$0.isDeleted } }

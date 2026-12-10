@@ -2,9 +2,11 @@ import TurnkeeperKit
 import SwiftUI
 
 /// A Society event's sessions (R14.2), the ones being played pinned first, then the newest day first, with
-/// + New Session, which first asks for one of the event's scenarios.
+/// + New Session, which first asks for one of the event's scenarios. Delete Session asks first, from the list
+/// (see `asksBeforeDeletingSession(_:)`).
 struct OrgPlaySessionsSection: View {
     let campaign: Campaign
+    @Binding var deleting: OrgPlaySession?
     @Environment(AppModel.self) private var model
     @State private var isPickingScenario = false
 
@@ -18,8 +20,8 @@ struct OrgPlaySessionsSection: View {
                         if session.reportID == nil {
                             Button("Report to Paizo…", systemImage: "paperplane") { model.report(session) }
                         }
-                        Button("Delete Session", systemImage: "trash", role: .destructive) {
-                            model.library.deleteOrgPlaySession(session.id)
+                        Button("Delete Session…", systemImage: "trash", role: .destructive) {
+                            deleting = session
                         }
                     }
             }
@@ -46,6 +48,44 @@ struct OrgPlaySessionsSection: View {
         .menuStyle(.button)
         .menuIndicator(.hidden)
         .disabled(model.library.scenarios(in: campaign.id).isEmpty)
+    }
+}
+
+extension View {
+    /// Asks before deleting a session, saying that its fights go too. On the list, not on its Sessions section,
+    /// where the dialog would close itself on the iPad when the section is made again.
+    func asksBeforeDeletingSession(_ session: Binding<OrgPlaySession?>) -> some View {
+        modifier(DeleteSessionDialog(session: session))
+    }
+}
+
+private struct DeleteSessionDialog: ViewModifier {
+    @Binding var session: OrgPlaySession?
+    @Environment(AppModel.self) private var model
+
+    func body(content: Content) -> some View {
+        content.confirmationDialog("Delete this session?", isPresented: isAsking, titleVisibility: .visible,
+                                   presenting: session) { session in
+            Button("Delete Session", role: .destructive) { model.deleteOrgPlaySession(session.id) }
+            Button("Cancel", role: .cancel) {}
+        } message: { session in
+            Text(message(for: session))
+        }
+    }
+
+    private var isAsking: Binding<Bool> {
+        Binding(get: { session != nil }, set: { isShown in if !isShown { session = nil } })
+    }
+
+    private func message(for session: OrgPlaySession) -> String {
+        let fights = model.library.fights(of: session)
+        let count = fights.inProgress.count + fights.finished.count
+        let seats = "Its seats and wrap-up are deleted"
+        switch count {
+        case 0: return seats + "."
+        case 1: return seats + ", and so is its fight."
+        default: return seats + ", and so are its \(count) fights."
+        }
     }
 }
 

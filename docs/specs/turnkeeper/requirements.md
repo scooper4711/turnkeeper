@@ -700,6 +700,7 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   - R14.1.1 The scenario can be changed until the session is reported, for the wrong one picked. After a report
     it is fixed.
   - R14.1.2 A session goes with its event when the event is deleted, and with its scenario, as a report does.
+  - R14.1.3 Deleting a session asks first, and says when its fights go with it: they are deleted too.
 - R14.2 A session's step is Playing, To report (wrapped up), Handed to HQ, or Reported.
 - R14.3 People: a person (in the code a player) has a name, an Org Play ID (optional), notes, and characters. A
   character has a name, a character number, a level, a faction, a Demiplane link with its sheet, and a max HP the
