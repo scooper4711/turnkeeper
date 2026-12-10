@@ -43,6 +43,31 @@ struct OrgPlaySeatingTests {
         #expect(typed.level == 5 && session.seats.count == 2)
     }
 
+    @Test("Seating a person already in the session returns their seat and adds no second one")
+    func seatTwice() {
+        var (library, session) = PeopleFixture.library()
+        let anna = OrgPlayFixture.player()
+        library.save(anna)
+        let first = library.seat(Seating(player: anna, character: anna.characters[0], level: 4), in: &session)
+        let seoni = OrgPlayCharacter(name: "Seoni", level: 5)
+        let again = library.seat(Seating(player: anna, character: seoni, level: 5), in: &session)
+        #expect(again == first && session.seats == [first])
+        #expect(library.orgPlayPlayers.first?.characters.map(\.name) == ["Kyra"])
+    }
+
+    @Test("Seating a deleted person seats a fresh copy under a new ID, and the deleted one stays deleted")
+    func seatDeleted() throws {
+        var (library, session) = PeopleFixture.library()
+        let anna = OrgPlayFixture.player()
+        library.save(anna)
+        library.deleteOrgPlayPlayer(anna.id)
+        let seat = library.seat(Seating(player: anna, character: anna.characters[0], level: 4), in: &session)
+        #expect(seat.playerID != anna.id && seat.societyID == "123456")
+        let live = try #require(library.activeOrgPlayPlayers.first)
+        #expect(live.id == seat.playerID && live.name == "Anna" && live.characters.map(\.name) == ["Kyra"])
+        #expect(library.orgPlayPlayers.first { $0.id == anna.id }?.isDeleted == true)
+    }
+
     @Test("A scenario without a level range starts new characters at level 1")
     func startingLevelFallback() {
         let library = Library()

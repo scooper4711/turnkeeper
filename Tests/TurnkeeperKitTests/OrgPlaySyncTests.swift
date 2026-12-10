@@ -62,6 +62,29 @@ struct OrgPlaySyncTests {
         }
     }
 
+    @Test("An Org Play ID typed on one device survives a seating on the other before they sync")
+    func idSurvivesSeating() throws {
+        let (mac, ipad) = SyncDevice.pair()
+        var anna = OrgPlayFixture.player()
+        anna.societyID = ""
+        mac.host.library.save(anna)
+        ipad.download(mac.upload())
+        var typed = mac.host.library.orgPlayPlayers[0]
+        typed.societyID = "123456"
+        typed.notes = "Discord: anna"
+        mac.host.library.save(typed)
+        var session = OrgPlayFixture.session()
+        let onPad = ipad.host.library.orgPlayPlayers[0]
+        ipad.host.library.seat(Seating(player: onPad, character: onPad.characters[0], level: 11), in: &session)
+        ipad.download(mac.upload())
+        mac.download(ipad.upload())
+        for library in [mac.host.library, ipad.host.library] {
+            let person = try #require(library.orgPlayPlayers.first)
+            #expect(person.societyID == "123456" && person.notes == "Discord: anna")
+            #expect(person.characters[0].level == 11)
+        }
+    }
+
     @Test("Merging keeps each character's newer edit, the events of both and the latest seating")
     func mergingDetails() {
         var older = OrgPlayFixture.player()

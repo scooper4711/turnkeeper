@@ -75,11 +75,13 @@ extension OrgPlayPlayer {
         return player
     }
 
-    /// Two devices' edits of the same person: `newer`'s name, ID and notes, each character's latest version,
-    /// characters added on either side, and characters removed on either side after their last edit left out. The
-    /// events and the last seating are combined.
+    /// Two devices' edits of the same person: `newer`'s name, ID and notes, else `older`'s where `newer`'s is empty
+    /// (seating saves the whole person, so a seating on one device must not wipe an ID typed on the other); each
+    /// character's latest version, characters added on either side, and characters removed on either side after
+    /// their last edit left out. The events and the last seating are combined.
     static func merging(newer: OrgPlayPlayer, older: OrgPlayPlayer) -> OrgPlayPlayer {
         var player = newer
+        player.fillEmptyDetails(from: older)
         let removals = Dictionary((newer.removedCharacters + older.removedCharacters).map { ($0.id, $0.removedAt) },
                                   uniquingKeysWith: max)
         let olderCharacters = Dictionary(older.characters.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -97,5 +99,17 @@ extension OrgPlayPlayer {
         player.campaignIDs = newer.campaignIDs + older.campaignIDs.filter { !newer.campaignIDs.contains($0) }
         player.lastSeatedAt = [newer.lastSeatedAt, older.lastSeatedAt].compactMap(\.self).max()
         return player
+    }
+
+    /// Fills an empty name, Org Play ID or notes from another copy or person; values already here are kept.
+    mutating func fillEmptyDetails(from other: OrgPlayPlayer) {
+        if name.isEmpty { name = other.name }
+        if societyID.isEmpty { societyID = other.societyID }
+        if notes.isEmpty { notes = other.notes }
+    }
+
+    /// Whether two people's Org Play IDs allow them to be one person: either is empty, or they are the same.
+    func societyIDAgrees(with other: OrgPlayPlayer) -> Bool {
+        societyID.isEmpty || other.societyID.isEmpty || societyID == other.societyID
     }
 }

@@ -735,22 +735,29 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   - R14.11.5 Two devices can each move in a report before the session that reported it arrives. A session moved in
     from a report is deleted once another live session points to the same report; every device decides alike.
 - R14.12 Who's here? seats people in a session. It offers the people seated at this event before, the one seated
-  last first; then those seated elsewhere within a year, the same way; then everyone else, by name. A search
-  matches a player name or any character name, ignoring case, accents and extra spaces. Me as GM is never offered.
+  last first; then those seated elsewhere within a year, the same way; then everyone else, by name. People seated
+  at the same time, or never, go by name. A search matches a player name or any character name, ignoring case,
+  accents and extra spaces. Me as GM and people already seated in the session are never offered.
   - R14.12.1 Seating copies the person and character into the session at the level shown, which goes back to the
-    character; the event and the time go back to the person. A new character is added to the person.
+    character; the event and the time go back to the person. A new character is added to the person. A person
+    already seated in the session keeps their one seat. A deleted person is seated as a fresh copy under a new ID,
+    so every seat points at someone in People.
   - R14.12.2 New player makes a person from a name, a character name and a level, which starts at the scenario's
     lowest level, else 1.
   - R14.12.3 A typed player name matches every person with that name. Two or more offer a choice; the app never
     guesses.
   - R14.12.4 A number typed at report time fills the person's empty Org Play ID or the character's empty number.
-    One they already have otherwise is kept, and the GM is told.
+    One they already have otherwise is kept, and the GM is told. When two devices change a person before they
+    sync, an empty name, Org Play ID or notes on the newer side takes the older side's, so a seating never wipes
+    a number typed on another device.
 - R14.13 Housekeeping in People:
   - R14.13.1 People not seated within a year, or never, fold into "Not seen lately".
   - R14.13.2 Merging is suggested for two people with the same Org Play ID, or the same player name and a
-    character name. A merge keeps one person with both's characters (one per character number, else per name),
-    events and latest seating, and the ID and notes it lacked, and deletes the other. Sessions keep their seats.
-    Me as GM is always the one kept.
+    character name, never for two with different Org Play IDs. A merge keeps one person with both's characters
+    (one per character number, else per name; per name only when their Org Play IDs differ, since each ID counts
+    its characters from 2001), events and latest seating, and the name, ID and notes it lacked, and deletes the
+    other. An Org Play ID dropped because the kept person has another is shown to the GM. Sessions keep their
+    seats. Me as GM is always the one kept.
   - R14.13.3 A person, or one of their characters, can be deleted; sessions keep their seats. Me as GM can't be
     deleted.
 - R14.20 A session's seats are its table for the board and the report: one character each, with the seat's name,
