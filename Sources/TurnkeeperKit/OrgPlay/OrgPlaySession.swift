@@ -68,6 +68,14 @@ public extension OrgPlaySession {
         }
         return session
     }
+
+    /// Reports for the GM with this Org Play ID (R14.8); an empty one is Me as GM. The ID it already reports for
+    /// keeps the name paizo.com gave for it.
+    mutating func reportFor(gmSocietyID societyID: String) {
+        let societyID = societyID.trimmingCharacters(in: .whitespaces)
+        guard societyID != gmOverride?.societyID ?? "" else { return }
+        gmOverride = societyID.isEmpty ? nil : SessionGM(societyID: societyID)
+    }
 }
 
 /// The GM a session reports for, by Org Play ID, with the name paizo.com gave for it once it has.

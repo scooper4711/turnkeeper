@@ -18,4 +18,16 @@ struct OrgPlaySessionEditTests {
         session.outcome.treasureBundles = 6
         #expect(session.fillingShownOutcome().outcome.treasureBundles == 6)
     }
+
+    @Test("Reporting for the same GM keeps paizo.com's name for them; another ID or none drops it")
+    func gmOverride() {
+        var session = OrgPlayFixture.session()
+        session.gmOverride = SessionGM(societyID: "654321", name: "A. Host")
+        session.reportFor(gmSocietyID: " 654321 ")
+        #expect(session.gmOverride == SessionGM(societyID: "654321", name: "A. Host"))
+        session.reportFor(gmSocietyID: "765432")
+        #expect(session.gmOverride == SessionGM(societyID: "765432"))
+        session.reportFor(gmSocietyID: "")
+        #expect(session.gmOverride == nil)
+    }
 }
