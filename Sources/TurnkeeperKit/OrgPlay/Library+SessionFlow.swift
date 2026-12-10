@@ -1,0 +1,110 @@
+import Foundation
+
+/// A session's fights, split as its page shows them.
+public struct SessionFights: Sendable, Hashable {
+    /// Fights that can still be resumed, in the order they started.
+    public var inProgress: [CombatSession]
+    /// Fights that are over, in the order they started.
+    public var finished: [CombatSession]
+
+    public var isEmpty: Bool { inProgress.isEmpty && finished.isEmpty }
+}
+
+public extension OrgPlaySession {
+    /// The ID of the session moved in from a report, the same on every device.
+    static func movedInID(reportID: UUID) -> UUID { UUID(seed: "org-play-session report \(reportID.uuidString)") }
+}
+
+public extension Library {
+    // MARK: Fights (R14.22)
+
+    /// Records that a fight was run for a session, once; nothing happens when the session is gone.
+    mutating func addFight(_ fightID: UUID, toOrgPlaySession sessionID: UUID) {
+        changeOrgPlaySession(sessionID) { session in
+            if !session.fightIDs.contains(fightID) { session.fightIDs.append(fightID) }
+        }
+    }
+
+    /// The session's fights that aren't deleted, unfinished ones apart from finished ones.
+    func fights(of session: OrgPlaySession) -> SessionFights {
+        let fights = session.fightIDs.compactMap { id in sessions.first { $0.id == id && !$0.isDeleted } }
+        return SessionFights(inProgress: fights.filter { !$0.isFinished }, finished: fights.filter(\.isFinished))
+    }
+
+    /// An event's fights that belong to none of its live sessions, newest first: trial runs during prep, and
+    /// fights from before sessions.
+    func otherFights(in campaignID: UUID) -> [CombatSession] {
+        let owned = Set(orgPlaySessions(in: campaignID).flatMap(\.fightIDs))
+        return sessions(in: campaignID).filter { !owned.contains($0.id) }
+    }
+
+    // MARK: Steps (R14.2, R14.9)
+
+    /// Wraps the session up (R14.7). Wrapping it up again keeps the first time, so editing the outcome later
+    /// doesn't move it.
+    mutating func wrapUp(orgPlaySession sessionID: UUID, at time: Date = Date()) {
+        changeOrgPlaySession(sessionID) { session in
+            if session.wrappedUpAt == nil { session.wrappedUpAt = time }
+        }
+    }
+
+    /// Marks the paper form handed to the event's organizer. The fights stay.
+    mutating func handIn(orgPlaySession sessionID: UUID, at time: Date = Date()) {
+        changeOrgPlaySession(sessionID) { session in
+            if session.handedInAt == nil { session.handedInAt = time }
+        }
+    }
+
+    /// Records the session as reported, sent or marked by hand: saves the report, points the session to it, and
+    /// deletes the session's fights, in progress or finished. Other sessions' fights are left alone (R14.9).
+    mutating func markReported(orgPlaySession sessionID: UUID, with report: SessionReport) {
+        guard let session = liveOrgPlaySession(sessionID) else { return }
+        save(report)
+        changeOrgPlaySession(sessionID) { session in
+            session.reportID = report.id
+            if session.wrappedUpAt == nil { session.wrappedUpAt = report.reportedAt }
+        }
+        for fightID in session.fightIDs { deleteSession(fightID) }
+    }
+
+    /// Forgets that a table reported a scenario (R13.12.1), as `deleteReports(scenarioID:partyID:)` does, and
+    /// also takes those reports off the sessions that pointed to them, so each can be reported again (R14.23).
+    mutating func forgetReports(scenarioID: UUID, partyID: UUID) {
+        let forgotten = Set(reports.filter { $0.scenarioID == scenarioID && $0.partyID == partyID }.map(\.id))
+        deleteReports(scenarioID: scenarioID, partyID: partyID)
+        for session in orgPlaySessions where !session.isDeleted && session.reportID.map(forgotten.contains) == true {
+            changeOrgPlaySession(session.id) { $0.reportID = nil }
+        }
+    }
+
+    // MARK: Moving in, twins (R14.11.5)
+
+    /// Deletes a session moved in from a report when another live session points to the same report: two devices
+    /// can each move in a report before the session that sent it arrives. Every device decides from the same
+    /// records, so all delete the same twin. Returns true when one was deleted.
+    @discardableResult
+    mutating func deleteMovedInTwins() -> Bool {
+        let twins = orgPlaySessions.filter { isMovedInTwin($0) }.map(\.id)
+        for id in twins { deleteOrgPlaySession(id) }
+        return !twins.isEmpty
+    }
+}
+
+extension Library {
+    private func isMovedInTwin(_ session: OrgPlaySession) -> Bool {
+        guard !session.isDeleted, let reportID = session.reportID,
+              session.id == OrgPlaySession.movedInID(reportID: reportID) else { return false }
+        return orgPlaySessions.contains { $0.id != session.id && $0.reportID == reportID && !$0.isDeleted }
+    }
+
+    private func liveOrgPlaySession(_ id: UUID) -> OrgPlaySession? {
+        orgPlaySessions.first { $0.id == id && !$0.isDeleted }
+    }
+
+    /// Changes a live session and saves it; nothing happens when it is gone.
+    private mutating func changeOrgPlaySession(_ id: UUID, _ change: (inout OrgPlaySession) -> Void) {
+        guard var session = liveOrgPlaySession(id) else { return }
+        change(&session)
+        save(session)
+    }
+}

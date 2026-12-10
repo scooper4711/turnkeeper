@@ -761,6 +761,17 @@ Ported from the pf2e system, with tests.
   name and character name), Me as GM from a fixed seed. Two devices moving in on their own make the same records,
   whose contents digest alike, so the sync sees no conflict. A seeded ID already present, deleted or not, is never
   made again, so a removed record stays removed.
+- **The seats as a table** (`Library.table(for:)`, R14.20): an in-memory `Party` whose ID is seeded from the
+  session's (`OrgPlaySession.tableID`) and whose members have the seats' IDs. It is what `startCombat` gets, what the
+  CP are counted from, and the report's `partyID`, so `deleteReports(scenarioID:partyID:)` finds a session's reports.
+  Use `forgetReports(scenarioID:partyID:)` instead, which also clears the sessions' `reportID` (R14.23).
+- **Reporting from a session** (`Library.reportDraft(for:)`, `keepEdits(of:onOrgPlaySession:)`, R14.24): the
+  draft is built from the seats' table with the event's Default GM swapped for Me as GM's ID, so the draft's
+  `defaultGMID` is Me's and an override equal to it is no override. `markReported(orgPlaySession:with:)` saves the
+  report, points the session to it and tombstones its fights (R14.9).
+- **Twins** (`deleteMovedInTwins()`, run at the end of `adoptOrgPlayRecords()`, R14.11.5): a session whose ID is
+  `OrgPlaySession.movedInID(reportID:)` is deleted while another live session has the same `reportID`. Call it
+  after a sync brings in sessions, too.
 
 ## Testing on devices
 - `scripts/run-ipad-uitests.sh` runs the UI tests on an iPad, or with `DEVICE_KIND=iPhone` on an iPhone

@@ -9,7 +9,8 @@ public extension Library {
     /// Moves a library into Society sessions and People (R14.11): Me as GM from the events' Default GM ID, a person
     /// for the members of each Society table, and a session for each report to Paizo. It only adds records, each
     /// with an ID seeded from its source, so every device makes the same ones; a record whose ID is already here,
-    /// deleted or not, isn't made again, and nothing already here is changed. Returns true when anything was made.
+    /// deleted or not, isn't made again, and nothing already here is changed, except that a moved-in session another
+    /// session points to the report of is deleted (R14.11.5). Returns true when anything was made or deleted.
     @discardableResult
     mutating func adoptOrgPlayRecords() -> Bool {
         var adoption = OrgPlayAdoption(knownIDs: Set(orgPlayPlayers.map(\.id) + orgPlaySessions.map(\.id)))
@@ -21,7 +22,8 @@ public extension Library {
             .compactMap { adoptedSession(from: $0, gmID: me?.societyID, adoption: &adoption) }
         for player in adoption.players { upsert(player, into: \.orgPlayPlayers) }
         for session in sessions { upsert(session, into: \.orgPlaySessions) }
-        return !adoption.players.isEmpty || !sessions.isEmpty
+        let deletedTwins = deleteMovedInTwins()
+        return !adoption.players.isEmpty || !sessions.isEmpty || deletedTwins
     }
 }
 
@@ -50,7 +52,7 @@ extension Library {
     private func adoptedSession(
         from report: SessionReport, gmID: String?, adoption: inout OrgPlayAdoption
     ) -> OrgPlaySession? {
-        let id = UUID(seed: "org-play-session report \(report.id.uuidString)")
+        let id = OrgPlaySession.movedInID(reportID: report.id)
         guard !adoption.knownIDs.contains(id),
               let scenario = scenarios.first(where: { $0.id == report.scenarioID && !$0.isDeleted }) else { return nil }
         let party = parties.first { $0.id == report.partyID && !$0.isDeleted }
