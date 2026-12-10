@@ -57,6 +57,7 @@ private struct OrgPlaySessionRow: View {
     var body: some View {
         LabeledContent {
             Text(detail).quiet()
+                .accessibilityIdentifier("sessionRowStep")
         } label: {
             Label {
                 PlannerName("\(OrgPlayDay.short(session.day)) · \(scenarioName)")

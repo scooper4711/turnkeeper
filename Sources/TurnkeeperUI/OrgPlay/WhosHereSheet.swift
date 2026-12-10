@@ -52,6 +52,7 @@ struct WhosHereSheet: View {
             TextField("Character name", text: $newPlayer.characterName)
             Stepper("Level \(newPlayerLevel)", value: newPlayerLevelBinding, in: 1...20)
             Button("Seat New Player", systemImage: "person.badge.plus", action: seatNewPlayer)
+                .accessibilityIdentifier("seatNewPlayer")
                 .disabled(newPlayer.name.trimmingCharacters(in: .whitespaces).isEmpty
                           || newPlayer.characterName.trimmingCharacters(in: .whitespaces).isEmpty)
         }

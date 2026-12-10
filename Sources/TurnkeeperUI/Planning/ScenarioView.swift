@@ -118,6 +118,7 @@ struct ScenarioGrid: View {
             }
             .buttonStyle(.borderless)
             .help("Run \(encounter.name) at \(label)")
+            .accessibilityIdentifier("runFight.\(encounter.name).\(label)")
         } else {
             Text(variant.slots.isEmpty ? "—" : "\(variant.slots.reduce(0) { $0 + $1.count }) creatures")
                 .foregroundStyle(.secondary)
