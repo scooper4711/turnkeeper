@@ -26,7 +26,7 @@ public protocol CampaignSyncHost: AnyObject {
 /// library's own, which syncs custom creatures and art.
 @MainActor
 public final class CampaignSync: SyncZoneHandler {
-    private weak var host: (any CampaignSyncHost)?
+    weak var host: (any CampaignSyncHost)?
     private let coder: CampaignRecordCoder
     private let stateFile: URL
     var state: CampaignSyncState

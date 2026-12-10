@@ -39,6 +39,13 @@ struct CampaignSyncRefetchTests {
         #expect(device.sync.zonesToRefetch().isEmpty)
     }
 
+    @Test("Nothing is refetched while syncing is paused")
+    func pausedAsksNothing() {
+        let device = SyncDevice()
+        device.host.isCloudSyncPaused = true
+        #expect(device.sync.zonesToRefetch().isEmpty)
+    }
+
     @Test("The refetch brings the skipped session and person, and an older copy of a known record changes nothing")
     func bringsSkippedRecords() throws {
         let mac = SyncDevice(), ipad = SyncDevice()
