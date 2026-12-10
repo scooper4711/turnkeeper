@@ -1,23 +1,23 @@
 import TurnkeeperKit
 import SwiftUI
 
-/// The people seated at a Society event's sessions, by name, and All People… for everyone (R14.3).
+/// The people seated at a Society event's sessions, by name, and All People… for everyone (R14.3). The list shows
+/// All People: a sheet on a list's section closes itself on the iPad when the section is made again.
 struct PeopleSection: View {
     let campaignID: UUID
+    let showAll: () -> Void
     @Environment(AppModel.self) private var model
-    @State private var isShowingAll = false
 
     var body: some View {
         Section {
             ForEach(model.orgPlayPeople(in: campaignID)) { player in
                 personRow(player)
             }
-            Button("All People…", systemImage: "person.2") { isShowingAll = true }
+            Button("All People…", systemImage: "person.2", action: showAll)
                 .plannerAddRow()
         } header: {
             Text("People").plannerListTitle()
         }
-        .sheet(isPresented: $isShowingAll) { AllPeopleSheet().unpaintedSheet() }
     }
 
     private func personRow(_ player: OrgPlayPlayer) -> some View {
@@ -28,7 +28,7 @@ struct PeopleSection: View {
 }
 
 /// Everyone in People; picking one shows them in the detail column.
-private struct AllPeopleSheet: View {
+struct AllPeopleSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
 

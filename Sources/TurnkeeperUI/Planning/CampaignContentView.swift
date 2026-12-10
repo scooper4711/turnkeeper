@@ -8,6 +8,7 @@ struct CampaignContentView: View {
     let campaign: Campaign
     @Environment(AppModel.self) private var model
     @State private var isAddingScenario = false
+    @State private var isShowingAllPeople = false
 
     var body: some View {
         @Bindable var model = model
@@ -23,7 +24,7 @@ struct CampaignContentView: View {
                 Text("\(campaign.scenarioTitle)s").plannerListTitle()
             }
             if campaign.isSociety {
-                PeopleSection(campaignID: campaign.id)
+                PeopleSection(campaignID: campaign.id) { isShowingAllPeople = true }
                 SavedFightsSection(fights: model.library.otherFights(in: campaign.id), title: "Other fights")
             } else {
                 partiesSection
@@ -33,6 +34,8 @@ struct CampaignContentView: View {
         .plannerPage()
         .renamableTitle(campaign.name, rename: rename)
         .sheet(isPresented: $isAddingScenario) { NewScenarioSheet(campaign: campaign).unpaintedSheet() }
+        // On the list, not on People: a sheet on a list's section closes itself on the iPad.
+        .sheet(isPresented: $isShowingAllPeople) { AllPeopleSheet().unpaintedSheet() }
     }
 
     private var partiesSection: some View {
