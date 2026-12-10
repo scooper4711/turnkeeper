@@ -64,6 +64,8 @@ private struct PlannerDetail: View {
             if let handout = model.handout(id) { HandoutView(handout: handout) } else { empty }
         case let .party(id):
             if let party = model.party(id) { PartyEditorView(party: party) } else { empty }
+        case .orgPlaySession, .orgPlayPlayer:
+            empty
         case nil:
             empty
         }

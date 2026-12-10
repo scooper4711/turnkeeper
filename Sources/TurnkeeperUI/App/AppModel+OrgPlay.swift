@@ -8,4 +8,87 @@ extension AppModel {
         var adopted = library
         if adopted.adoptOrgPlayRecords() { library = adopted }
     }
+
+    func orgPlaySession(_ id: UUID?) -> OrgPlaySession? {
+        library.orgPlaySessions.first { $0.id == id && !$0.isDeleted }
+    }
+
+    func orgPlayPlayer(_ id: UUID?) -> OrgPlayPlayer? {
+        library.orgPlayPlayers.first { $0.id == id && !$0.isDeleted }
+    }
+
+    /// The in-memory table of the session whose table has this ID.
+    func orgPlaySessionTable(_ id: UUID?) -> Party? {
+        guard let id else { return nil }
+        return library.orgPlaySessions.first { $0.tableID == id && !$0.isDeleted }.map(library.table(for:))
+    }
+
+    /// A seat of a live session, as the member its table shows on the board.
+    func orgPlaySessionMember(_ id: UUID) -> PartyMember? {
+        guard let session = library.orgPlaySessions.first(where: { session in
+            !session.isDeleted && session.seats.contains { $0.id == id }
+        }) else { return nil }
+        return library.table(for: session).members.first { $0.id == id }
+    }
+
+    /// Starts a session of a scenario today, and shows it.
+    func startOrgPlaySession(scenarioID: UUID) {
+        guard let scenario = scenario(scenarioID) else { return }
+        let session = OrgPlaySession(campaignID: scenario.campaignID, scenarioID: scenario.id,
+                                     day: ReportDraft.day(Date()))
+        library.save(session)
+        selection = .orgPlaySession(session.id)
+    }
+
+    /// Opens a fight of an encounter for a session at a difficulty, with the session's seats as the table, and
+    /// records it on the session.
+    /// The session's own unfinished fight of that encounter and difficulty is resumed instead.
+    func startFight(encounter: Encounter, variantLabel: String, for session: OrgPlaySession) {
+        let own = library.fights(of: session).inProgress
+            .first { $0.encounterID == encounter.id && $0.variantLabel == variantLabel }
+        if let own {
+            resumeCombat(own.id)
+            return
+        }
+        let before = activeSessionID
+        startSeparateCombat(encounter: encounter, variantLabel: variantLabel, party: library.table(for: session))
+        guard let fightID = activeSessionID, fightID != before else { return }
+        library.addFight(fightID, toOrgPlaySession: session.id)
+    }
+
+    /// Changes a live session and saves it.
+    func changeOrgPlaySession(_ id: UUID, _ change: (inout OrgPlaySession) -> Void) {
+        guard var session = orgPlaySession(id) else { return }
+        change(&session)
+        library.save(session)
+    }
+
+    /// The live sessions a person sat in, newest first: matched by person, else by Org Play ID.
+    func orgPlaySessions(of player: OrgPlayPlayer) -> [OrgPlaySession] {
+        let societyID = player.societyID.trimmingCharacters(in: .whitespaces)
+        return library.orgPlaySessions.filter { session in
+            !session.isDeleted && session.seats.contains { seat in
+                seat.playerID == player.id || (!societyID.isEmpty && seat.societyID == societyID)
+            }
+        }
+        .sorted { ($0.day, $0.createdAt) > ($1.day, $1.createdAt) }
+    }
+
+    /// The people seated at an event's sessions, by name.
+    func orgPlayPeople(in campaignID: UUID) -> [OrgPlayPlayer] {
+        let ids = Set(library.orgPlaySessions(in: campaignID).flatMap(\.seats).map(\.playerID))
+        return library.activeOrgPlayPlayers.filter { ids.contains($0.id) }
+    }
+}
+
+extension OrgPlaySession.Step {
+    /// The step as a session row and page name it.
+    var title: String {
+        switch self {
+        case .playing: "Playing"
+        case .toReport: "To report"
+        case .handedIn: "Handed to HQ"
+        case .reported: "Reported"
+        }
+    }
 }

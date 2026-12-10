@@ -23,6 +23,7 @@ extension AppModel {
         case let .encounter(id): encounter(id).map(ExportItem.encounter)
         case let .handout(id): handout(id).map(ExportItem.handout)
         case let .party(id): party(id).map(ExportItem.party)
+        case .orgPlaySession, .orgPlayPlayer: nil
         }
     }
 

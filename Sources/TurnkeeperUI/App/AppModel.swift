@@ -16,6 +16,8 @@ enum PlannerSelection: Hashable {
     case encounter(UUID)
     case party(UUID)
     case handout(UUID)
+    case orgPlaySession(UUID)
+    case orgPlayPlayer(UUID)
 }
 
 /// The app's state: the library, the bestiary, and what is selected or running. Every library change is

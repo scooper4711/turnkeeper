@@ -12,6 +12,7 @@ struct CampaignContentView: View {
     var body: some View {
         @Bindable var model = model
         List(selection: $model.selection) {
+            if campaign.isSociety { OrgPlaySessionsSection(campaign: campaign) }
             Section {
                 ForEach(model.library.scenarios(in: campaign.id)) { scenario in
                     ScenarioRows(scenario: scenario, scenarioTitle: campaign.scenarioTitle)
@@ -21,33 +22,42 @@ struct CampaignContentView: View {
             } header: {
                 Text("\(campaign.scenarioTitle)s").plannerListTitle()
             }
-            Section {
-                ForEach(shownParties) { party in
-                    Label { PlannerName("\(party.name) · level \(party.level)") } icon: {
-                        Image(systemName: "person.3")
-                    }
-                        .partyIconInset()
-                        .plannerRow(selected: model.selection == .party(party.id))
-                        .tag(PlannerSelection.party(party.id))
-                        .contextMenu {
-                            ExportButton(item: .party(party.id), campaignID: campaign.id)
-                            Button("Delete", systemImage: "trash", role: .destructive) {
-                                model.library.deleteParty(party.id)
-                            }
-                        }
-                }
-                if campaign.allowsMultipleParties || shownParties.isEmpty {
-                    Button("Add Party", systemImage: "plus") { model.addParty(to: campaign.id) }
-                        .plannerAddRow()
-                }
-            } header: {
-                Text(campaign.allowsMultipleParties ? "Parties" : "Party").plannerListTitle()
+            if campaign.isSociety {
+                PeopleSection(campaignID: campaign.id)
+                SavedFightsSection(fights: model.library.otherFights(in: campaign.id), title: "Other fights")
+            } else {
+                partiesSection
+                SavedFightsSection(fights: model.library.sessions(in: campaign.id))
             }
-            SavedFightsSection(campaignID: campaign.id)
         }
         .plannerPage()
         .renamableTitle(campaign.name, rename: rename)
         .sheet(isPresented: $isAddingScenario) { NewScenarioSheet(campaign: campaign).unpaintedSheet() }
+    }
+
+    private var partiesSection: some View {
+        Section {
+            ForEach(shownParties) { party in
+                Label { PlannerName("\(party.name) · level \(party.level)") } icon: {
+                    Image(systemName: "person.3")
+                }
+                    .partyIconInset()
+                    .plannerRow(selected: model.selection == .party(party.id))
+                    .tag(PlannerSelection.party(party.id))
+                    .contextMenu {
+                        ExportButton(item: .party(party.id), campaignID: campaign.id)
+                        Button("Delete", systemImage: "trash", role: .destructive) {
+                            model.library.deleteParty(party.id)
+                        }
+                    }
+            }
+            if campaign.allowsMultipleParties || shownParties.isEmpty {
+                Button("Add Party", systemImage: "plus") { model.addParty(to: campaign.id) }
+                    .plannerAddRow()
+            }
+        } header: {
+            Text(campaign.allowsMultipleParties ? "Parties" : "Party").plannerListTitle()
+        }
     }
 
     /// Outside Society play only the first party shows; any others are kept, not deleted.
@@ -139,6 +149,11 @@ private struct ScenarioRows: View {
             PawnSheetItem(scenario: scenario, encounters: model.library.encounters(in: scenario.id),
                           title: scenario.name)
             ExportButton(item: .scenario(scenario.id), campaignID: scenario.campaignID)
+            if model.isSociety(scenario.campaignID) {
+                Button("Start Session", systemImage: "play.circle") {
+                    model.startOrgPlaySession(scenarioID: scenario.id)
+                }
+            }
             if model.offersReport(scenario) {
                 Button("Report to Paizo…", systemImage: "paperplane") {
                     model.reportTarget = ReportTarget(scenarioID: scenario.id)
@@ -195,7 +210,6 @@ private struct ScenarioRows: View {
     }
 }
 
-/// Fights to continue, and finished ones to look back at.
 /// A handout in its scenario. Deleting one that a subsystem's card shows as its picture asks first, naming the cards.
 private struct HandoutRow: View {
     let handout: Handout
@@ -220,47 +234,6 @@ private struct HandoutRow: View {
             } message: {
                 Text(uses.warning)
             }
-    }
-}
-
-private struct SavedFightsSection: View {
-    let campaignID: UUID
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        let sessions = model.library.sessions(in: campaignID)
-        let unfinished = sessions.filter { !$0.isFinished }
-        let finished = sessions.filter(\.isFinished).prefix(10)
-        if !unfinished.isEmpty {
-            Section {
-                ForEach(unfinished) { session in row(session, detail: "round \(max(session.round, 1))") }
-            } header: {
-                Text("Fights in progress").plannerListTitle()
-            }
-        }
-        if !finished.isEmpty {
-            Section {
-                ForEach(Array(finished)) { session in row(session, detail: "over") }
-            } header: {
-                Text("Finished fights").plannerListTitle()
-            }
-        }
-    }
-
-    private func row(_ session: CombatSession, detail: String) -> some View {
-        Button {
-            model.resumeCombat(session.id)
-        } label: {
-            LabeledContent {
-                Text(detail).quiet()
-            } label: {
-                PlannerName(session.name)
-            }
-        }
-        .plannerRow(selected: false)
-        .contextMenu {
-            Button("Delete", systemImage: "trash", role: .destructive) { model.library.deleteSession(session.id) }
-        }
     }
 }
 
