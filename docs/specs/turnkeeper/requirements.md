@@ -715,6 +715,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
 - R14.6 An Org Play ID and character number seen with two different character names warns, and never blocks play.
 - R14.7 Wrap Up Session is reachable at any time. The wrap-up is the record of the outcome: A to D, the reputation
   and the bonus faction goal (Pathfinder), the treasure bundles earned (for the chronicles), and each seat's flags and XP. No form scan is ever required.
+  Until the GM enters them, a seat's XP shows as 4 (2 on slow track) and the treasure bundles as 0, and Done
+  records what the sheet shows.
 - R14.8 A session can report for another GM by their Org Play ID and character; it starts as Me as GM.
 - R14.9 Reporting a session (sent, or marked reported by hand) deletes its fights; Handed to HQ doesn't.
   Reporting it again deletes its earlier report, so no report is left without its session.

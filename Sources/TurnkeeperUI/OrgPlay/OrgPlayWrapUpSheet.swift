@@ -45,12 +45,15 @@ struct OrgPlayWrapUpSheet: View {
                 }
                 Toggle("Bonus faction goal met", isOn: $session.outcome.metBonusFactionGoal)
             }
-            Stepper("Treasure bundles: \(session.outcome.treasureBundles ?? 0)",
-                    value: optionalCount($session.outcome.treasureBundles), in: 0...10)
+            Stepper("Treasure bundles: \(session.outcome.shownTreasureBundles)",
+                    value: shown($session.outcome.treasureBundles, as: session.outcome.shownTreasureBundles),
+                    in: 0...10)
         }
     }
 
+    /// Keeps what the sheet shows, entered or not, and wraps the session up.
     private func wrapUp() {
+        let session = session.fillingShownOutcome()
         model.changeOrgPlaySession(session.id) { stored in
             stored.outcome = session.outcome
             for seat in session.seats {
@@ -72,14 +75,11 @@ private struct OrgPlaySeatOutcome: View {
         Toggle("Replay", isOn: $seat.usesReplay)
         Toggle("Died", isOn: $seat.died)
         Toggle("Infamy", isOn: $seat.gainedInfamy)
-        Stepper("XP: \(seat.experience ?? defaultExperience)",
-                value: optionalCount($seat.experience, default: defaultExperience), in: 0...12)
+        Stepper("XP: \(seat.shownExperience)", value: shown($seat.experience, as: seat.shownExperience), in: 0...12)
     }
-
-    private var defaultExperience: Int { seat.isSlowTrack ? 2 : 4 }
 }
 
-/// A count that is nil until it is first changed, shown as `default` until then.
-private func optionalCount(_ value: Binding<Int?>, default fallback: Int = 0) -> Binding<Int> {
-    Binding(get: { value.wrappedValue ?? fallback }, set: { value.wrappedValue = $0 })
+/// A count that is nil until it is first changed, shown as `shownValue` until then.
+private func shown(_ value: Binding<Int?>, as shownValue: Int) -> Binding<Int> {
+    Binding(get: { value.wrappedValue ?? shownValue }, set: { value.wrappedValue = $0 })
 }
