@@ -732,3 +732,22 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   - R14.11.4 Moving in runs on every device and makes the same records on each, so two devices that move in on
     their own make each record once. It only adds: a record removed after moving in isn't made again, and a person
     already in People isn't changed.
+  - R14.11.5 Two devices can each move in a report before the session that reported it arrives. A session moved in
+    from a report is deleted once another live session points to the same report; every device decides alike.
+- R14.20 A session's seats are its table for the board and the report: one character each, with the seat's name,
+  level, player and numbers, and the sheet and max HP of the person's character while People still has it. The
+  table is never saved and is the same table each time, so the board, table sharing and the report see one table.
+  Its level is the level most seats play at, the lower one on a tie; the challenge points use each seat's own.
+- R14.21 The session's difficulty starts on the one its challenge points pick: a Pathfinder Society CP band, or
+  Starfinder Society's Easier, Base or Harder. Points below every band pick the lowest and above them the highest; a
+  scenario without points starts on its base difficulty. The GM's choice wins while the scenario still has it.
+- R14.22 A fight started for a session is recorded on it once. The session lists its fights in progress and its
+  finished ones; an event's fights outside its sessions are Other fights. Wrap Up and Handed to HQ keep the time
+  they were first done.
+- R14.23 Removing a table's line under Reported to Paizo (R13.12.1) also takes the report off the session that
+  pointed to it, which is then To report (or Handed to HQ) again.
+- R14.24 Report to Paizo from a session starts from the session: a row for each seat but a pregen Table Buddy
+  without an Org Play ID, the session's day, Me as GM (or the session's other GM; an override with Me's ID is Me),
+  the credit character, A to D, the reputation, and each seat's Slow track, Replay and Died. What the GM changes in
+  the sheet (the day, the GM, the credit character, A to D, the reputation, each seat's numbers and flags) is kept
+  on the session, so it syncs.
