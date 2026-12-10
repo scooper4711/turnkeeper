@@ -734,6 +734,25 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     already in People isn't changed.
   - R14.11.5 Two devices can each move in a report before the session that reported it arrives. A session moved in
     from a report is deleted once another live session points to the same report; every device decides alike.
+- R14.12 Who's here? seats people in a session. It offers the people seated at this event before, the one seated
+  last first; then those seated elsewhere within a year, the same way; then everyone else, by name. A search
+  matches a player name or any character name, ignoring case, accents and extra spaces. Me as GM is never offered.
+  - R14.12.1 Seating copies the person and character into the session at the level shown, which goes back to the
+    character; the event and the time go back to the person. A new character is added to the person.
+  - R14.12.2 New player makes a person from a name, a character name and a level, which starts at the scenario's
+    lowest level, else 1.
+  - R14.12.3 A typed player name matches every person with that name. Two or more offer a choice; the app never
+    guesses.
+  - R14.12.4 A number typed at report time fills the person's empty Org Play ID or the character's empty number.
+    One they already have otherwise is kept, and the GM is told.
+- R14.13 Housekeeping in People:
+  - R14.13.1 People not seated within a year, or never, fold into "Not seen lately".
+  - R14.13.2 Merging is suggested for two people with the same Org Play ID, or the same player name and a
+    character name. A merge keeps one person with both's characters (one per character number, else per name),
+    events and latest seating, and the ID and notes it lacked, and deletes the other. Sessions keep their seats.
+    Me as GM is always the one kept.
+  - R14.13.3 A person, or one of their characters, can be deleted; sessions keep their seats. Me as GM can't be
+    deleted.
 - R14.20 A session's seats are its table for the board and the report: one character each, with the seat's name,
   level, player and numbers, and the sheet and max HP of the person's character while People still has it. The
   table is never saved and is the same table each time, so the board, table sharing and the report see one table.
