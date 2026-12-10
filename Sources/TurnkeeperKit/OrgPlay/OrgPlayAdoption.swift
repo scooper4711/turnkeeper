@@ -13,7 +13,8 @@ public extension Library {
     /// session points to the report of is deleted (R14.11.5). Returns true when anything was made or deleted.
     @discardableResult
     mutating func adoptOrgPlayRecords() -> Bool {
-        var adoption = OrgPlayAdoption(knownIDs: Set(orgPlayPlayers.map(\.id) + orgPlaySessions.map(\.id)))
+        var adoption = OrgPlayAdoption(knownIDs: Set(orgPlayPlayers.map(\.id) + orgPlaySessions.map(\.id)),
+                                       livePeople: orgPlayPlayers.filter { !$0.isDeleted })
         let me = adoptMe(into: &adoption)
         for party in societyParties { adoption.addTable(party) }
         let reportsWithSessions = Set(orgPlaySessions.compactMap(\.reportID))
@@ -90,11 +91,15 @@ struct ReportedSeat {
 struct OrgPlayAdoption {
     /// IDs already in the library, deleted or not: never made again.
     let knownIDs: Set<UUID>
+    /// The live people already in People by Org Play ID, so one made there, with a random ID, is used instead of
+    /// making a seeded one.
+    private let peopleBySocietyID: [String: OrgPlayPlayer]
     private var made: [UUID: OrgPlayPlayer] = [:]
     private var order: [UUID] = []
 
-    init(knownIDs: Set<UUID>) {
+    init(knownIDs: Set<UUID>, livePeople: [OrgPlayPlayer] = []) {
         self.knownIDs = knownIDs
+        peopleBySocietyID = Self.bySocietyID(livePeople)
     }
 
     var players: [OrgPlayPlayer] { order.compactMap { made[$0] } }
@@ -114,8 +119,7 @@ struct OrgPlayAdoption {
             character.sheet = member.sheet
             character.maxHitPoints = member.maxHitPoints
             character.modifiedAt = member.modifiedAt
-            let id = Self.playerID(societyID: member.societyID, playerName: member.playerName,
-                                   characterName: member.name)
+            let id = personID(societyID: member.societyID, playerName: member.playerName, characterName: member.name)
             update(id, name: member.playerName, societyID: member.societyID) { player in
                 if player.notes.isEmpty { player.notes = member.notes }
                 Self.add(character, campaignID: party.campaignID, to: &player)
@@ -130,12 +134,13 @@ struct OrgPlayAdoption {
         var character = OrgPlayCharacter(name: reported.name, level: source.level)
         character.characterNumber = reported.characterNumber
         character.modifiedAt = source.report.modifiedAt
-        let id = Self.playerID(societyID: reported.societyID, playerName: playerName, characterName: reported.name)
+        let id = personID(societyID: reported.societyID, playerName: playerName, characterName: reported.name)
         update(id, name: playerName, societyID: reported.societyID) { player in
             Self.add(character, campaignID: source.campaignID, to: &player)
             player.lastSeatedAt = max(player.lastSeatedAt ?? .distantPast, source.report.reportedAt)
         }
-        character.id = Self.characterID(of: character, playerID: id)
+        character.id = existingCharacterID(of: character, societyID: reported.societyID)
+            ?? Self.characterID(of: character, playerID: id)
         var seat = Seat(player: OrgPlayPlayer(name: playerName, societyID: reported.societyID), character: character)
         seat.id = UUID(seed: "org-play-seat \(source.report.id.uuidString) \(reported.id.uuidString)")
         seat.playerID = id
@@ -155,6 +160,32 @@ struct OrgPlayAdoption {
         change(&player)
         if made[id] == nil { order.append(id) }
         made[id] = player
+    }
+
+    /// The person for these names: a live person already in People with the Org Play ID, else the seeded one.
+    private func personID(societyID: String, playerName: String, characterName: String) -> UUID {
+        if let person = peopleBySocietyID[societyID] { return person.id }
+        return Self.playerID(societyID: societyID, playerName: playerName, characterName: characterName)
+    }
+
+    /// The ID of the same character of a person already in People with the Org Play ID, by number, else by name.
+    private func existingCharacterID(of character: OrgPlayCharacter, societyID: String) -> UUID? {
+        guard let person = peopleBySocietyID[societyID] else { return nil }
+        return person.characters.first { $0.isSameCharacter(as: character) }?.id
+    }
+
+    /// Live people by Org Play ID. Of two with one ID the seeded one wins, as a move-in made it, else the one whose
+    /// ID sorts first, so every device picks the same.
+    private static func bySocietyID(_ people: [OrgPlayPlayer]) -> [String: OrgPlayPlayer] {
+        let withIDs = people.filter { !$0.societyID.isEmpty }.sorted { first, second in
+            let (firstSeeded, secondSeeded) = (first.id == seededID(first), second.id == seededID(second))
+            return firstSeeded == secondSeeded ? first.id.uuidString < second.id.uuidString : firstSeeded
+        }
+        return Dictionary(withIDs.map { ($0.societyID, $0) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    private static func seededID(_ person: OrgPlayPlayer) -> UUID {
+        playerID(societyID: person.societyID, playerName: "", characterName: "")
     }
 
     private static func add(_ character: OrgPlayCharacter, campaignID: UUID, to player: inout OrgPlayPlayer) {

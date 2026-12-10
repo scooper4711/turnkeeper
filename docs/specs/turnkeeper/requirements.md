@@ -717,6 +717,7 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   and the bonus faction goal (Pathfinder), the treasure bundles earned (for the chronicles), and each seat's flags and XP. No form scan is ever required.
 - R14.8 A session can report for another GM by their Org Play ID and character; it starts as Me as GM.
 - R14.9 Reporting a session (sent, or marked reported by hand) deletes its fights; Handed to HQ doesn't.
+  Reporting it again deletes its earlier report, so no report is left without its session.
 - R14.10 Older builds never lose data. New data goes only into the session and person records, which older builds
   don't know and leave alone. No field is added to an event, table, scenario, encounter, fight or report record.
   An older build on the same device refuses a library that holds sessions or people instead of rewriting it
@@ -726,7 +727,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     reputation, and a seat for each reported player, step Reported. The report itself is kept as it was.
   - R14.11.2 The members of every table in a Society event are copied into People, one person per Org Play ID,
     else per player name and character. A Table Buddy without an Org Play ID is a pregen and isn't copied. The
-    tables stay, so older builds still show them.
+    tables stay, so older builds still show them. A person People already has with that Org Play ID, such as one
+    the GM made at Who's here?, is used instead, left as they were, and seated.
   - R14.11.3 The Default GM Org Play ID of the event changed last becomes Me as GM's. The Default GM ID stays on
     each event untouched.
   - R14.11.4 Moving in runs on every device and makes the same records on each, so two devices that move in on
@@ -761,7 +763,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   - R14.13.3 A person, or one of their characters, can be deleted; sessions keep their seats. Me as GM can't be
     deleted.
 - R14.20 A session's seats are its table for the board and the report: one character each, with the seat's name,
-  level, player and numbers, and the sheet and max HP of the person's character while People still has it. The
+  level, player and numbers, and the sheet and max HP of the person's character while People still has it. When
+  the person is gone, as after a merge, the sheet comes from a person with the seat's Org Play ID: their character
+  with the seat's number, else with its name. The
   table is never saved and is the same table each time, so the board, table sharing and the report see one table.
   Its level is the level most seats play at, the lower one on a tie; the challenge points use each seat's own.
 - R14.21 The session's difficulty starts on the one its challenge points pick: a Pathfinder Society CP band, or
@@ -776,4 +780,5 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   without an Org Play ID, the session's day, Me as GM (or the session's other GM; an override with Me's ID is Me),
   the credit character, A to D, the reputation, and each seat's Slow track, Replay and Died. What the GM changes in
   the sheet (the day, the GM, the credit character, A to D, the reputation, each seat's numbers and flags) is kept
-  on the session, so it syncs.
+  on the session when the sheet closes, so it syncs, and the numbers go to the people (R14.12.4). A reported
+  session's sheet changes nothing (R14.1.1).
