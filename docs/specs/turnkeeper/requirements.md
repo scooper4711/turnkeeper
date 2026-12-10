@@ -689,3 +689,45 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   - R13.14.4 Each table remembers its own. Choosing another table in the sheet shows what is kept for that table,
     or a fresh sheet when nothing is; nothing entered for one table is carried to another, so looking at a second
     table and coming back can't put its GM or date on the first.
+
+## R14 Org Play sessions and People (#243)
+In a Society event the session is the unit of play: one run of a scenario on one day, with the people seated, the GM
+and the outcome. It replaces the event's tables. Home campaigns keep their tables (R3) unchanged.
+- R14.1 A session is a synced record. It has a scenario (always), a day, the GM, the seats, the difficulty, the
+  fights it ran, the outcome, and its report to Paizo once there is one. Cons and store play are served alike,
+  without asking which.
+  - R14.1.1 The scenario can be changed until the session is reported, for the wrong one picked. After a report
+    it is fixed.
+  - R14.1.2 A session goes with its event when the event is deleted, and with its scenario, as a report does.
+- R14.2 A session's step is Playing, To report (wrapped up), Handed to HQ, or Reported.
+- R14.3 People: a person (in the code a player) has a name, an Org Play ID (optional), notes, and characters. A
+  character has a name, a character number, a level, a faction, a Demiplane link with its sheet, and a max HP the
+  GM typed. People are kept once for the whole library, so a store regular who comes to a con is one person, and
+  each remembers the events they were seated at and when they were last seated.
+  - R14.3.1 One person is the device's owner, Me as GM. Their Org Play ID is the GM's, and their characters are
+    the ones that get GM credit, which is picked per session.
+- R14.4 A seat is a copy of a person and one of their characters as they sat down: name, Org Play ID, character
+  name and number, and level. Later edits to the person never rewrite a played session. Each seat also has Slow
+  track, Replay, Died and Infamy for the wrap-up.
+- R14.5 The GM types only what combat needs: player name and character name, and the level. Org Play numbers can
+  wait until the report. A number typed at report time is saved to the person.
+- R14.6 An Org Play ID and character number seen with two different character names warns, and never blocks play.
+- R14.7 Wrap Up Session is reachable at any time. The wrap-up is the record of the outcome: A to D, the reputation
+  and the bonus faction goal (Pathfinder), and each seat's flags. No form scan is ever required.
+- R14.8 A session can report for another GM by their Org Play ID and character; it starts as Me as GM.
+- R14.9 Reporting a session (sent, or marked reported by hand) deletes its fights; Handed to HQ doesn't.
+- R14.10 Older builds never lose data. New data goes only into the session and person records, which older builds
+  don't know and leave alone. No field is added to an event, table, scenario, encounter, fight or report record.
+  An older build on the same device refuses a library that holds sessions or people instead of rewriting it
+  without them (R1).
+- R14.11 Moving in, when a build with sessions first opens a library (#244):
+  - R14.11.1 Each report to Paizo without a session gets one built from it: its scenario, day, GM, checkboxes,
+    reputation, and a seat for each reported player, step Reported. The report itself is kept as it was.
+  - R14.11.2 The members of every table in a Society event are copied into People, one person per Org Play ID,
+    else per player name and character. A Table Buddy without an Org Play ID is a pregen and isn't copied. The
+    tables stay, so older builds still show them.
+  - R14.11.3 The Default GM Org Play ID of the event changed last becomes Me as GM's. The Default GM ID stays on
+    each event untouched.
+  - R14.11.4 Moving in runs on every device and makes the same records on each, so two devices that move in on
+    their own make each record once. It only adds: a record removed after moving in isn't made again, and a person
+    already in People isn't changed.

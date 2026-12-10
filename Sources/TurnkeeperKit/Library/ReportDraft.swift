@@ -164,7 +164,7 @@ public struct ReportDraft: Sendable, Hashable {
     }
 }
 
-private extension PartyMember {
+extension PartyMember {
     /// Whether a report has a row for the member: anyone but a Table Buddy that has no Org Play ID.
     var isAPlayersCharacter: Bool { !isTableBuddy || !societyID.isEmpty }
 }

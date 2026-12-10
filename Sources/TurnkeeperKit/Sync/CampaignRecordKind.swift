@@ -2,9 +2,12 @@ import CryptoKit
 import Foundation
 
 /// The kinds of library record Turnkeeper syncs in its own CloudKit zone. Custom creatures and pasted art aren't
-/// among them: they live in the shared library, which `LibrarySync` syncs.
+/// among them: they live in the shared library, which `LibrarySync` syncs. A build that doesn't know a kind skips its
+/// records and never deletes them, so a new kind reaches no older build (R14.10).
 public enum CampaignRecordKind: String, CaseIterable, Sendable {
     case campaign, party, scenario, encounter, session, handout, creatureNote, sessionReport
+    /// A Society session and a person (R14); `session` is a fight.
+    case orgPlaySession, orgPlayPlayer
 
     /// The CloudKit record type.
     var recordType: String {
@@ -53,7 +56,8 @@ extension Library {
         Self.entries(campaigns, .campaign) + Self.entries(parties, .party) + Self.entries(scenarios, .scenario)
             + Self.entries(encounters, .encounter) + Self.entries(sessions, .session)
             + Self.entries(handouts, .handout) + Self.entries(creatureNotes, .creatureNote)
-            + Self.entries(reports, .sessionReport)
+            + Self.entries(reports, .sessionReport) + Self.entries(orgPlaySessions, .orgPlaySession)
+            + Self.entries(orgPlayPlayers, .orgPlayPlayer)
     }
 
     /// The record a reference names.
@@ -68,6 +72,8 @@ extension Library {
         case .handout: return handouts.first { $0.id == id }
         case .creatureNote: return creatureNotes.first { $0.id == id }
         case .sessionReport: return reports.first { $0.id == id }
+        case .orgPlaySession: return orgPlaySessions.first { $0.id == id }
+        case .orgPlayPlayer: return orgPlayPlayers.first { $0.id == id }
         }
     }
 

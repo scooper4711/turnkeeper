@@ -1,0 +1,31 @@
+import Foundation
+
+public extension Library {
+    /// Saves a person, stamping the characters that changed and recording the ones removed.
+    mutating func save(_ player: OrgPlayPlayer) {
+        let stored = orgPlayPlayers.first { $0.id == player.id }
+        upsert(player.stampingCharacters(against: stored, at: ChangeClock.now()), into: \.orgPlayPlayers)
+    }
+
+    mutating func save(_ session: OrgPlaySession) { upsert(session, into: \.orgPlaySessions) }
+
+    mutating func deleteOrgPlaySession(_ id: UUID) { mark(\.orgPlaySessions, ChangeClock.now()) { $0.id == id } }
+
+    /// Deletes a person. Sessions keep their seats, which are copies.
+    mutating func deleteOrgPlayPlayer(_ id: UUID) { mark(\.orgPlayPlayers, ChangeClock.now()) { $0.id == id } }
+
+    /// An event's sessions, newest day first.
+    func orgPlaySessions(in campaignID: UUID) -> [OrgPlaySession] {
+        orgPlaySessions.filter { $0.campaignID == campaignID && !$0.isDeleted }
+            .sorted { ($0.day, $0.modifiedAt) > ($1.day, $1.modifiedAt) }
+    }
+
+    /// Everyone in People, by name.
+    var activeOrgPlayPlayers: [OrgPlayPlayer] {
+        orgPlayPlayers.filter { !$0.isDeleted }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    /// Me as GM, once there is one.
+    var me: OrgPlayPlayer? { orgPlayPlayers.first { $0.isMe && !$0.isDeleted } }
+}

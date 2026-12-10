@@ -1,0 +1,178 @@
+import Foundation
+
+public extension OrgPlayPlayer {
+    /// Me as GM's ID, the same on every device, so two devices that make Me make one person.
+    static let meID = UUID(seed: "org-play-player me")
+}
+
+public extension Library {
+    /// Moves a library into Society sessions and People (R14.11): Me as GM from the events' Default GM ID, a person
+    /// for the members of each Society table, and a session for each report to Paizo. It only adds records, each
+    /// with an ID seeded from its source, so every device makes the same ones; a record whose ID is already here,
+    /// deleted or not, isn't made again, and nothing already here is changed. Returns true when anything was made.
+    @discardableResult
+    mutating func adoptOrgPlayRecords() -> Bool {
+        var adoption = OrgPlayAdoption(knownIDs: Set(orgPlayPlayers.map(\.id) + orgPlaySessions.map(\.id)))
+        let me = adoptMe(into: &adoption)
+        for party in societyParties { adoption.addTable(party) }
+        let sessions = reports.filter { !$0.isDeleted }.sorted { $0.id.uuidString < $1.id.uuidString }
+            .compactMap { adoptedSession(from: $0, gmID: me?.societyID, adoption: &adoption) }
+        for player in adoption.players { upsert(player, into: \.orgPlayPlayers) }
+        for session in sessions { upsert(session, into: \.orgPlaySessions) }
+        return !adoption.players.isEmpty || !sessions.isEmpty
+    }
+}
+
+extension Library {
+    /// Me as GM, made from the Default GM ID of the event changed last, unless there is a Me already.
+    private func adoptMe(into adoption: inout OrgPlayAdoption) -> OrgPlayPlayer? {
+        if let existing = orgPlayPlayers.first(where: \.isMe) { return existing }
+        guard let event = campaigns.filter({ !$0.isDeleted && !$0.defaultGMID.isEmpty })
+            .max(by: { ($0.modifiedAt, $0.id.uuidString) < ($1.modifiedAt, $1.id.uuidString) }) else { return nil }
+        var me = OrgPlayPlayer(name: "", societyID: event.defaultGMID)
+        me.id = OrgPlayPlayer.meID
+        me.isMe = true
+        adoption.add(me)
+        return me
+    }
+
+    /// The live tables of Society events, in an order every device agrees on.
+    private var societyParties: [Party] {
+        let society = Set(campaigns.filter { $0.isSociety && !$0.isDeleted }.map(\.id))
+        return parties.filter { society.contains($0.campaignID) && !$0.isDeleted }
+            .sorted { $0.id.uuidString < $1.id.uuidString }
+    }
+
+    /// The session a report records, Reported, with a seat for each player it named; nil when it has one already or
+    /// its scenario is gone.
+    private func adoptedSession(
+        from report: SessionReport, gmID: String?, adoption: inout OrgPlayAdoption
+    ) -> OrgPlaySession? {
+        let id = UUID(seed: "org-play-session report \(report.id.uuidString)")
+        guard !adoption.knownIDs.contains(id),
+              let scenario = scenarios.first(where: { $0.id == report.scenarioID && !$0.isDeleted }) else { return nil }
+        let party = parties.first { $0.id == report.partyID && !$0.isDeleted }
+        var session = OrgPlaySession(campaignID: scenario.campaignID, scenarioID: scenario.id, day: report.day)
+        session.id = id
+        session.gmOverride = report.gmSocietyID == gmID ? nil : SessionGM(societyID: report.gmSocietyID,
+                                                                           name: report.gmName)
+        session.creditCharacterNumber = report.gmCharacterNumber
+        session.outcome.flags = report.flags
+        session.outcome.tableReputation = report.tableReputation
+        session.wrappedUpAt = report.reportedAt
+        session.reportID = report.id
+        let fallbackLevel = party?.level ?? ChallengePoints.lowestLevel(in: scenario.levelRange) ?? 1
+        session.seats = report.players.map { reported in
+            let member = party?.members.first { $0.id == reported.id }
+            let source = ReportedSeat(report: report, player: reported, member: member,
+                                      level: member?.level ?? fallbackLevel, campaignID: scenario.campaignID)
+            return adoption.addReported(source)
+        }
+        return session
+    }
+}
+
+/// One reported player, with what their table still knows of them.
+struct ReportedSeat {
+    var report: SessionReport
+    var player: ReportedPlayer
+    var member: PartyMember?
+    var level: Int
+    var campaignID: UUID
+}
+
+/// The people a move-in makes, gathered before they are saved, so a person at several tables is one.
+struct OrgPlayAdoption {
+    /// IDs already in the library, deleted or not: never made again.
+    let knownIDs: Set<UUID>
+    private var made: [UUID: OrgPlayPlayer] = [:]
+    private var order: [UUID] = []
+
+    init(knownIDs: Set<UUID>) {
+        self.knownIDs = knownIDs
+    }
+
+    var players: [OrgPlayPlayer] { order.compactMap { made[$0] } }
+
+    mutating func add(_ player: OrgPlayPlayer) {
+        guard !knownIDs.contains(player.id), made[player.id] == nil else { return }
+        made[player.id] = player
+        order.append(player.id)
+    }
+
+    /// Copies a table's members into People. A Table Buddy without an Org Play ID is a pregen, no one's character.
+    mutating func addTable(_ party: Party) {
+        for member in party.members where member.isAPlayersCharacter {
+            var character = OrgPlayCharacter(name: member.name, level: member.level ?? party.level)
+            character.characterNumber = member.characterNumber
+            character.link = member.link
+            character.sheet = member.sheet
+            character.maxHitPoints = member.maxHitPoints
+            character.modifiedAt = member.modifiedAt
+            let id = Self.playerID(societyID: member.societyID, playerName: member.playerName,
+                                   characterName: member.name)
+            update(id, name: member.playerName, societyID: member.societyID) { player in
+                if player.notes.isEmpty { player.notes = member.notes }
+                Self.add(character, campaignID: party.campaignID, to: &player)
+            }
+        }
+    }
+
+    /// Adds a reported player to People, and returns their seat.
+    mutating func addReported(_ source: ReportedSeat) -> Seat {
+        let reported = source.player
+        let playerName = source.member?.playerName ?? ""
+        var character = OrgPlayCharacter(name: reported.name, level: source.level)
+        character.characterNumber = reported.characterNumber
+        character.modifiedAt = source.report.modifiedAt
+        let id = Self.playerID(societyID: reported.societyID, playerName: playerName, characterName: reported.name)
+        update(id, name: playerName, societyID: reported.societyID) { player in
+            Self.add(character, campaignID: source.campaignID, to: &player)
+            player.lastSeatedAt = max(player.lastSeatedAt ?? .distantPast, source.report.reportedAt)
+        }
+        character.id = Self.characterID(of: character, playerID: id)
+        var seat = Seat(player: OrgPlayPlayer(name: playerName, societyID: reported.societyID), character: character)
+        seat.id = UUID(seed: "org-play-seat \(source.report.id.uuidString) \(reported.id.uuidString)")
+        seat.playerID = id
+        seat.isSlowTrack = reported.isSlowTrack
+        seat.usesReplay = reported.usesReplay
+        seat.died = reported.died
+        return seat
+    }
+
+    /// Changes a person made in this move-in, making them first; a person already in the library is left alone.
+    private mutating func update(_ id: UUID, name: String, societyID: String, change: (inout OrgPlayPlayer) -> Void) {
+        guard !knownIDs.contains(id) else { return }
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        var player = made[id] ?? OrgPlayPlayer(name: name, societyID: societyID)
+        player.id = id
+        if player.name.isEmpty { player.name = name }
+        change(&player)
+        if made[id] == nil { order.append(id) }
+        made[id] = player
+    }
+
+    private static func add(_ character: OrgPlayCharacter, campaignID: UUID, to player: inout OrgPlayPlayer) {
+        var character = character
+        character.id = characterID(of: character, playerID: player.id)
+        if !player.characters.contains(where: { $0.id == character.id }) { player.characters.append(character) }
+        if !player.campaignIDs.contains(campaignID) { player.campaignIDs.append(campaignID) }
+    }
+
+    /// One person per Org Play ID, else per player name and character.
+    static func playerID(societyID: String, playerName: String, characterName: String) -> UUID {
+        guard societyID.isEmpty else { return UUID(seed: "org-play-player society \(societyID)") }
+        return UUID(seed: "org-play-player name \(normalized(playerName))|\(normalized(characterName))")
+    }
+
+    /// One character per number, else per name.
+    static func characterID(of character: OrgPlayCharacter, playerID: UUID) -> UUID {
+        let key = character.characterNumber.isEmpty ? "name \(normalized(character.name))"
+            : "number \(character.characterNumber)"
+        return UUID(seed: "org-play-character \(playerID.uuidString) \(key)")
+    }
+
+    private static func normalized(_ text: String) -> String {
+        text.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+}

@@ -14,12 +14,16 @@ public struct Library: Codable, Sendable, Hashable {
     public var creatureNotes: [CreatureNote] = []
     /// The sessions reported to Paizo.
     public var reports: [SessionReport] = []
+    /// The Society sessions played (R14), not to be confused with fights (`sessions`).
+    public var orgPlaySessions: [OrgPlaySession] = []
+    /// The people seated at Society sessions, the UI's People.
+    public var orgPlayPlayers: [OrgPlayPlayer] = []
 
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
         case campaigns, parties, scenarios, encounters, sessions, customCreatures, customArt, handouts, creatureNotes
-        case reports
+        case reports, orgPlaySessions, orgPlayPlayers
     }
 
     /// Reads each kind of record leniently: a kind missing from an older library reads as empty, and a
@@ -36,6 +40,25 @@ public struct Library: Codable, Sendable, Hashable {
         handouts = try container.lossyArray(forKey: .handouts)
         creatureNotes = try container.lossyArray(forKey: .creatureNotes)
         reports = try container.lossyArray(forKey: .reports)
+        orgPlaySessions = try container.lossyArray(forKey: .orgPlaySessions)
+        orgPlayPlayers = try container.lossyArray(forKey: .orgPlayPlayers)
+    }
+
+    /// Sessions and people are left out while there are none, so such a library is written as before them.
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(campaigns, forKey: .campaigns)
+        try container.encode(parties, forKey: .parties)
+        try container.encode(scenarios, forKey: .scenarios)
+        try container.encode(encounters, forKey: .encounters)
+        try container.encode(sessions, forKey: .sessions)
+        try container.encode(customCreatures, forKey: .customCreatures)
+        try container.encode(customArt, forKey: .customArt)
+        try container.encode(handouts, forKey: .handouts)
+        try container.encode(creatureNotes, forKey: .creatureNotes)
+        try container.encode(reports, forKey: .reports)
+        if !orgPlaySessions.isEmpty { try container.encode(orgPlaySessions, forKey: .orgPlaySessions) }
+        if !orgPlayPlayers.isEmpty { try container.encode(orgPlayPlayers, forKey: .orgPlayPlayers) }
     }
 
     // MARK: Queries (deleted records left out)
@@ -146,6 +169,8 @@ public struct Library: Codable, Sendable, Hashable {
         library.handouts = handouts.map { $0.sending() }
         library.creatureNotes = creatureNotes.map { $0.sending() }
         library.reports = reports.map { $0.sending() }
+        library.orgPlaySessions = orgPlaySessions.map { $0.sending() }
+        library.orgPlayPlayers = orgPlayPlayers.map { $0.sending() }
         return library
     }
 
@@ -194,6 +219,7 @@ public struct Library: Codable, Sendable, Hashable {
         mark(\.creatureNotes, now) { scenarioIDs.contains($0.scenarioID) }
         mark(\.reports, now) { scenarioIDs.contains($0.scenarioID) }
         mark(\.sessions, now) { $0.campaignID == id }
+        mark(\.orgPlaySessions, now) { $0.campaignID == id }
     }
 
     public mutating func deleteScenario(_ id: UUID) {
@@ -203,6 +229,7 @@ public struct Library: Codable, Sendable, Hashable {
         mark(\.handouts, now) { $0.scenarioID == id }
         mark(\.creatureNotes, now) { $0.scenarioID == id }
         mark(\.reports, now) { $0.scenarioID == id }
+        mark(\.orgPlaySessions, now) { $0.scenarioID == id }
     }
 
     public mutating func deleteParty(_ id: UUID) { mark(\.parties, ChangeClock.now()) { $0.id == id } }
@@ -225,7 +252,7 @@ public struct Library: Codable, Sendable, Hashable {
     /// Saves a record stamped now, unless it's the same as the one stored: a save that changes nothing isn't an
     /// edit, so it mustn't look like one to the other device. A deleted record stays deleted: a screen closing as
     /// its record is deleted can still save the copy it holds, which would bring the record back on every device.
-    private mutating func upsert<Record: LibraryRecord>(
+    mutating func upsert<Record: LibraryRecord>(
         _ record: Record, into path: WritableKeyPath<Library, [Record]>
     ) {
         var stamped = record
@@ -241,7 +268,7 @@ public struct Library: Codable, Sendable, Hashable {
         self[keyPath: path][index] = stamped
     }
 
-    private mutating func mark<Record: LibraryRecord>(
+    mutating func mark<Record: LibraryRecord>(
         _ path: WritableKeyPath<Library, [Record]>, _ time: Date, where matches: (Record) -> Bool
     ) {
         for index in self[keyPath: path].indices where matches(self[keyPath: path][index]) {

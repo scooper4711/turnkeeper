@@ -10,18 +10,21 @@ import Foundation
 public enum StoredFormat {
     /// 2 came with the Society setting and Society numbers: a build from before them would save a record without them,
     /// and so undo them on every device. 3 came with the Victory Point subsystems, 4 with a scenario's cover from
-    /// Warhorn, and 5 with reports to Paizo and an event's default GM, for the same reason.
-    public static let current: Int64 = reporting
+    /// Warhorn, 5 with reports to Paizo and an event's default GM, and 6 with Society sessions and People, for the
+    /// same reason.
+    public static let current: Int64 = orgPlay
     static let beforeSubsystems: Int64 = 2
     static let subsystems: Int64 = 3
     static let scenarioLookup: Int64 = 4
     static let reporting: Int64 = 5
+    static let orgPlay: Int64 = 6
 
-    /// The oldest format that holds everything in the record: 5 for a report to Paizo and for a campaign with a
-    /// default GM, 4 for a scenario with a cover, 3 for an encounter that is a subsystem and a session that runs one,
-    /// 2 for the rest.
+    /// The oldest format that holds everything in the record: 6 for a Society session and a person, 5 for a report
+    /// to Paizo and for a campaign with a default GM, 4 for a scenario with a cover, 3 for an encounter that is a
+    /// subsystem and a session that runs one, 2 for the rest.
     public static func required(for record: any LibraryRecord) -> Int64 {
         switch record {
+        case is OrgPlaySession, is OrgPlayPlayer: orgPlay
         case is SessionReport: reporting
         case let campaign as Campaign: campaign.defaultGMID.isEmpty ? beforeSubsystems : reporting
         case let scenario as Scenario: scenario.coverURL != nil ? scenarioLookup : beforeSubsystems
@@ -34,7 +37,7 @@ public enum StoredFormat {
     /// The oldest format that holds every record in the library.
     public static func required(for library: Library) -> Int64 {
         let records: [any LibraryRecord] = library.campaigns + library.reports + library.scenarios
-            + library.encounters + library.sessions
+            + library.encounters + library.sessions + library.orgPlaySessions + library.orgPlayPlayers
         return records.map(required(for:)).max() ?? beforeSubsystems
     }
 }
