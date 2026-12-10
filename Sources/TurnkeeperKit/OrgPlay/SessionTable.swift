@@ -60,8 +60,9 @@ public extension Library {
 
     /// Saves a table (R14.20). A session's table is never saved as a party: what it can say about the seats goes
     /// back to its session (see `OrgPlaySession.takeBack(_:)`), and a deleted session's is dropped. Any other table
-    /// is saved as a party.
+    /// is saved as a party, but a trial run's stand-ins, which are never saved (R14.25).
     mutating func saveTable(_ table: Party) {
+        guard !isTrialTable(table.id) else { return }
         guard let index = orgPlaySessions.firstIndex(where: { $0.tableID == table.id }) else {
             save(table)
             return

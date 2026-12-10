@@ -796,3 +796,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   the sheet (the day, the GM, the credit character, A to D, the reputation, each seat's numbers and flags) is kept
   on the session when the sheet closes, so it syncs, and the numbers go to the people (R14.12.4). A reported
   session's sheet changes nothing (R14.1.1).
+- R14.25 In a Society event the scenario's page and its encounters' pages pick Run for in place of a party: one of the
+  scenario's sessions not yet reported, shown by its day and step, or No session (trial run). It starts on the
+  newest session being played, else the trial run. A fight started for a session uses its table and is recorded on
+  it (R14.22), and Run goes back to that session's own unfinished fight. A trial run seats four stand-ins at the
+  scenario's lowest level, else 1, kept in memory and never saved; its fights are Other fights, and Run goes back to
+  its own unfinished one. Home campaigns keep their party.
