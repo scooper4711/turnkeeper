@@ -41,20 +41,14 @@ public extension Library {
     /// The people to offer for a session of an event (R14.12), less Me as GM, filtered by a search over player and
     /// character names. Seen recently means seated within a year of `now`.
     func whosHereChoices(campaignID: UUID, search: String, now: Date = Date()) -> WhosHereChoices {
-        let yearAgo = Self.yearBefore(now)
-        var choices = WhosHereChoices()
-        for player in seatablePlayers where PeopleText.matches(player, search: search) {
-            if player.campaignIDs.contains(campaignID) {
-                choices.atThisEvent.append(player)
-            } else if let seated = player.lastSeatedAt, seated >= yearAgo {
-                choices.seenRecently.append(player)
-            } else {
-                choices.everyoneElse.append(player)
-            }
-        }
-        choices.atThisEvent.sort(by: Self.seatedLastFirst)
-        choices.seenRecently.sort(by: Self.seatedLastFirst)
-        return choices
+        choices(campaignID: campaignID, matching: { PeopleText.matches($0, search: search) }, now: now)
+    }
+
+    /// The people to offer for a session (R14.12), as for its event, less the people already seated in it.
+    func whosHereChoices(in session: OrgPlaySession, search: String, now: Date = Date()) -> WhosHereChoices {
+        let seated = Set(session.seats.map(\.playerID))
+        return choices(campaignID: session.campaignID,
+                       matching: { !seated.contains($0.id) && PeopleText.matches($0, search: search) }, now: now)
     }
 
     /// The people with this player name, compared without case, accents or extra spaces (R14.5). Two or more mean
@@ -84,11 +78,35 @@ public extension Library {
             .sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
     }
 
+    /// The seatable people who match, in the three groups of *Who's here?*.
+    private func choices(
+        campaignID: UUID, matching isOffered: (OrgPlayPlayer) -> Bool, now: Date
+    ) -> WhosHereChoices {
+        let yearAgo = Self.yearBefore(now)
+        var choices = WhosHereChoices()
+        for player in seatablePlayers where isOffered(player) {
+            if player.campaignIDs.contains(campaignID) {
+                choices.atThisEvent.append(player)
+            } else if let seated = player.lastSeatedAt, seated >= yearAgo {
+                choices.seenRecently.append(player)
+            } else {
+                choices.everyoneElse.append(player)
+            }
+        }
+        choices.atThisEvent.sort(by: Self.seatedLastFirst)
+        choices.seenRecently.sort(by: Self.seatedLastFirst)
+        return choices
+    }
+
     internal static func yearBefore(_ date: Date) -> Date {
         Calendar(identifier: .gregorian).date(byAdding: .year, value: -1, to: date) ?? date
     }
 
-    private static func seatedLastFirst(_ first: OrgPlayPlayer, _ second: OrgPlayPlayer) -> Bool {
-        (first.lastSeatedAt ?? .distantPast) > (second.lastSeatedAt ?? .distantPast)
+    /// The one seated last first; people seated at the same time, or never, by name, so the order never rests on
+    /// how the sort treats ties.
+    internal static func seatedLastFirst(_ first: OrgPlayPlayer, _ second: OrgPlayPlayer) -> Bool {
+        let (firstSeated, secondSeated) = (first.lastSeatedAt ?? .distantPast, second.lastSeatedAt ?? .distantPast)
+        guard firstSeated == secondSeated else { return firstSeated > secondSeated }
+        return first.displayName.localizedStandardCompare(second.displayName) == .orderedAscending
     }
 }

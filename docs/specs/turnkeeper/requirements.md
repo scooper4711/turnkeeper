@@ -717,6 +717,7 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   and the bonus faction goal (Pathfinder), the treasure bundles earned (for the chronicles), and each seat's flags and XP. No form scan is ever required.
 - R14.8 A session can report for another GM by their Org Play ID and character; it starts as Me as GM.
 - R14.9 Reporting a session (sent, or marked reported by hand) deletes its fights; Handed to HQ doesn't.
+  Reporting it again deletes its earlier report, so no report is left without its session.
 - R14.10 Older builds never lose data. New data goes only into the session and person records, which older builds
   don't know and leave alone. No field is added to an event, table, scenario, encounter, fight or report record.
   An older build on the same device refuses a library that holds sessions or people instead of rewriting it
@@ -726,7 +727,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     reputation, and a seat for each reported player, step Reported. The report itself is kept as it was.
   - R14.11.2 The members of every table in a Society event are copied into People, one person per Org Play ID,
     else per player name and character. A Table Buddy without an Org Play ID is a pregen and isn't copied. The
-    tables stay, so older builds still show them.
+    tables stay, so older builds still show them. A person People already has with that Org Play ID, such as one
+    the GM made at Who's here?, is used instead, left as they were, and seated.
   - R14.11.3 The Default GM Org Play ID of the event changed last becomes Me as GM's. The Default GM ID stays on
     each event untouched.
   - R14.11.4 Moving in runs on every device and makes the same records on each, so two devices that move in on
@@ -735,26 +737,35 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   - R14.11.5 Two devices can each move in a report before the session that reported it arrives. A session moved in
     from a report is deleted once another live session points to the same report; every device decides alike.
 - R14.12 Who's here? seats people in a session. It offers the people seated at this event before, the one seated
-  last first; then those seated elsewhere within a year, the same way; then everyone else, by name. A search
-  matches a player name or any character name, ignoring case, accents and extra spaces. Me as GM is never offered.
+  last first; then those seated elsewhere within a year, the same way; then everyone else, by name. People seated
+  at the same time, or never, go by name. A search matches a player name or any character name, ignoring case,
+  accents and extra spaces. Me as GM and people already seated in the session are never offered.
   - R14.12.1 Seating copies the person and character into the session at the level shown, which goes back to the
-    character; the event and the time go back to the person. A new character is added to the person.
+    character; the event and the time go back to the person. A new character is added to the person. A person
+    already seated in the session keeps their one seat. A deleted person is seated as a fresh copy under a new ID,
+    so every seat points at someone in People.
   - R14.12.2 New player makes a person from a name, a character name and a level, which starts at the scenario's
     lowest level, else 1.
   - R14.12.3 A typed player name matches every person with that name. Two or more offer a choice; the app never
     guesses.
   - R14.12.4 A number typed at report time fills the person's empty Org Play ID or the character's empty number.
-    One they already have otherwise is kept, and the GM is told.
+    One they already have otherwise is kept, and the GM is told. When two devices change a person before they
+    sync, an empty name, Org Play ID or notes on the newer side takes the older side's, so a seating never wipes
+    a number typed on another device.
 - R14.13 Housekeeping in People:
   - R14.13.1 People not seated within a year, or never, fold into "Not seen lately".
   - R14.13.2 Merging is suggested for two people with the same Org Play ID, or the same player name and a
-    character name. A merge keeps one person with both's characters (one per character number, else per name),
-    events and latest seating, and the ID and notes it lacked, and deletes the other. Sessions keep their seats.
-    Me as GM is always the one kept.
+    character name, never for two with different Org Play IDs. A merge keeps one person with both's characters
+    (one per character number, else per name; per name only when their Org Play IDs differ, since each ID counts
+    its characters from 2001), events and latest seating, and the name, ID and notes it lacked, and deletes the
+    other. An Org Play ID dropped because the kept person has another is shown to the GM. Sessions keep their
+    seats. Me as GM is always the one kept.
   - R14.13.3 A person, or one of their characters, can be deleted; sessions keep their seats. Me as GM can't be
     deleted.
 - R14.20 A session's seats are its table for the board and the report: one character each, with the seat's name,
-  level, player and numbers, and the sheet and max HP of the person's character while People still has it. The
+  level, player and numbers, and the sheet and max HP of the person's character while People still has it. When
+  the person is gone, as after a merge, the sheet comes from a person with the seat's Org Play ID: their character
+  with the seat's number, else with its name. The
   table is never saved and is the same table each time, so the board, table sharing and the report see one table.
   Its level is the level most seats play at, the lower one on a tie; the challenge points use each seat's own.
 - R14.21 The session's difficulty starts on the one its challenge points pick: a Pathfinder Society CP band, or
@@ -769,4 +780,5 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   without an Org Play ID, the session's day, Me as GM (or the session's other GM; an override with Me's ID is Me),
   the credit character, A to D, the reputation, and each seat's Slow track, Replay and Died. What the GM changes in
   the sheet (the day, the GM, the credit character, A to D, the reputation, each seat's numbers and flags) is kept
-  on the session, so it syncs.
+  on the session when the sheet closes, so it syncs, and the numbers go to the people (R14.12.4). A reported
+  session's sheet changes nothing (R14.1.1).

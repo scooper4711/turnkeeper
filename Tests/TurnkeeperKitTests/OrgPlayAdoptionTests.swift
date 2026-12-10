@@ -46,6 +46,23 @@ struct OrgPlayAdoptionTests {
         #expect(library.reports == [report])
     }
 
+    @Test("A person People already has by Org Play ID is seated and left as they were, not made again")
+    func existingPersonByID() throws {
+        var library = library()
+        let member = library.parties[0].members[1]
+        var anna = OrgPlayPlayer(name: "Anna", societyID: member.societyID)
+        var kyra = OrgPlayCharacter(name: member.name, level: 9)
+        kyra.characterNumber = member.characterNumber
+        anna.characters = [kyra]
+        library.save(anna)
+        let stored = try #require(library.orgPlayPlayers.first)
+        library.adoptOrgPlayRecords()
+        #expect(library.orgPlayPlayers.filter { $0.societyID == member.societyID } == [stored])
+        let session = try #require(library.orgPlaySessions.first)
+        #expect(session.seats[1].playerID == anna.id && session.seats[1].characterID == kyra.id)
+        #expect(library.seatedCharacter(session.seats[1])?.level == 9)
+    }
+
     @Test("A report by another GM keeps that GM on its session")
     func otherGM() throws {
         var library = library(gmID: "654321")

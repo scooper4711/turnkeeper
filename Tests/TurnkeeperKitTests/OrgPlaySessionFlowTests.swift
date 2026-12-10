@@ -13,7 +13,7 @@ struct SessionFlowFixture {
 
     init(game: Game = .pathfinder) {
         campaign.game = game
-        campaign.eventID = "8538127"
+        campaign.eventID = "7654321"
         campaign.defaultGMID = "999999"
         let scheme: VariantScheme = game == .pathfinder ? .challengePointsLowTier : .easierBaseHarder
         scenario = Scenario(campaignID: campaign.id, name: "#6-04: An Enkindled Carnival", variantLabels: scheme.labels)
@@ -96,6 +96,27 @@ struct OrgPlaySessionTableTests {
         fixture.session.seats[0].characterID = UUID()
         let member = fixture.library.table(for: fixture.session).members[0]
         #expect(member.name == "Valeros" && member.link == nil && member.maxHitPoints == nil)
+    }
+
+    @Test("A seat whose person was merged away finds the sheet by Org Play ID and number, else by name")
+    func mergedAwayPerson() throws {
+        var fixture = SessionFlowFixture()
+        let seat = fixture.session.seats[0]
+        var other = OrgPlayPlayer(name: "Valeros's player", societyID: seat.societyID)
+        var copy = try #require(fixture.library.seatedCharacter(seat))
+        copy.id = UUID()
+        copy.name = "valeros"
+        copy.maxHitPoints = 41
+        other.characters = [copy]
+        fixture.library.save(other)
+        fixture.library.deleteOrgPlayPlayer(seat.playerID)
+        #expect(fixture.library.table(for: fixture.session).members[0].maxHitPoints == 41)
+        fixture.session.seats[0].characterNumber = ""
+        #expect(fixture.library.table(for: fixture.session).members[0].maxHitPoints == 41)
+        fixture.session.seats[0].characterName = "Seoni"
+        #expect(fixture.library.table(for: fixture.session).members[0].maxHitPoints == nil)
+        fixture.session.seats[0].societyID = ""
+        #expect(fixture.library.seatedCharacter(fixture.session.seats[0]) == nil)
     }
 
     @Test("An empty session plays at the scenario's lowest level")
@@ -218,6 +239,22 @@ struct OrgPlaySessionStepTests {
         #expect(fixture.library.otherFights(in: fixture.campaign.id).map(\.id) == [elsewhere])
         fixture.library.markReported(orgPlaySession: UUID(), with: report)
         #expect(fixture.library.reports.count == 1)
+    }
+
+    @Test("Reporting a session again deletes its earlier report, so a move-in builds no twin")
+    func reportedAgain() throws {
+        var fixture = SessionFlowFixture()
+        let draft = try #require(fixture.library.reportDraft(for: fixture.stored))
+        let first = draft.report()
+        let second = draft.report()
+        fixture.library.markReported(orgPlaySession: fixture.session.id, with: first)
+        fixture.library.markReported(orgPlaySession: fixture.session.id, with: first)
+        #expect(fixture.library.reports.allSatisfy { !$0.isDeleted })
+        fixture.library.markReported(orgPlaySession: fixture.session.id, with: second)
+        #expect(fixture.stored.reportID == second.id)
+        #expect(fixture.library.reports.filter { !$0.isDeleted }.map(\.id) == [second.id])
+        fixture.library.adoptOrgPlayRecords()
+        #expect(fixture.library.orgPlaySessions.filter { !$0.isDeleted }.map(\.id) == [fixture.session.id])
     }
 
     @Test("Removing a table's reports takes them off its session")

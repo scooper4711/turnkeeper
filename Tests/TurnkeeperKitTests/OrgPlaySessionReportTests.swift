@@ -89,6 +89,34 @@ struct OrgPlaySessionReportTests {
         #expect(session.seats[3].characterName == "Ezren")
     }
 
+    @Test("Keeping the sheet's edits saves typed numbers to the people and names the ones they have otherwise")
+    func keepEditsSavesNumbers() throws {
+        var fixture = recorded()
+        let valeros = try #require(fixture.library.orgPlayPlayers.first { $0.id == fixture.session.seats[0].playerID })
+        var blank = valeros
+        blank.societyID = ""
+        fixture.library.save(blank)
+        var draft = try #require(fixture.library.reportDraft(for: fixture.stored))
+        draft.players[0].societyID = "200011"
+        draft.players[1].characterNumber = "2009"
+        let conflicts = fixture.library.keepEdits(of: draft, onOrgPlaySession: fixture.session.id)
+        let saved = try #require(fixture.library.orgPlayPlayers.first { $0.id == valeros.id })
+        #expect(saved.societyID == "200011")
+        #expect(conflicts == [fixture.session.seats[1].id: NumbersConflict(characterNumber: "2001")])
+    }
+
+    @Test("A reported session keeps what it was reported with")
+    func keepEditsAfterReport() throws {
+        var fixture = recorded()
+        var draft = try #require(fixture.library.reportDraft(for: fixture.stored))
+        fixture.library.markReported(orgPlaySession: fixture.session.id, with: draft.report())
+        let reported = fixture.stored
+        draft.tableReputation = 4
+        draft.players[0].characterNumber = "2009"
+        let conflicts = fixture.library.keepEdits(of: draft, onOrgPlaySession: fixture.session.id)
+        #expect(conflicts.isEmpty && fixture.stored == reported)
+    }
+
     @Test("The GM goes back to Me, and a named override is kept while its ID is")
     func keepGM() throws {
         var fixture = recorded()

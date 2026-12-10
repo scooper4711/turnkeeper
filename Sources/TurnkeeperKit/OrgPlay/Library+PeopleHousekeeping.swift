@@ -14,6 +14,15 @@ public struct MergeSuggestion: Sendable, Hashable {
     }
 }
 
+/// What merging two people made (R14.13).
+public struct PeopleMerge: Sendable, Hashable {
+    /// The person kept, with the other's characters, events and latest seating.
+    public var player: OrgPlayPlayer
+    /// The other person's Org Play ID when the one kept had a different one, which stays: the GM is told, never
+    /// left to find out.
+    public var droppedSocietyID: String?
+}
+
 public extension Library {
     /// People not seated within a year of `now`, or never: People folds them into "Not seen lately" (R14.13).
     func notSeenLately(now: Date = Date()) -> [OrgPlayPlayer] {
@@ -22,32 +31,30 @@ public extension Library {
     }
 
     /// Pairs of people who may be one person: the same Org Play ID, or the same player name and a character name.
+    /// Two people with different Org Play IDs are never suggested.
     func mergeSuggestions() -> [MergeSuggestion] {
-        let people = activeOrgPlayPlayers
-        var suggestions: [MergeSuggestion] = []
-        for (index, first) in people.enumerated() {
-            for second in people[(index + 1)...] {
-                guard let reason = Self.mergeReason(first, second) else { continue }
-                suggestions.append(MergeSuggestion(first: first, second: second, reason: reason))
-            }
-        }
-        return suggestions
+        var found = MergeSuggestions(people: activeOrgPlayPlayers)
+        found.add(.sameSocietyID) { $0.societyID.isEmpty ? [] : [$0.societyID] }
+        found.add(.sameNameAndCharacter, keys: Self.nameAndCharacterKeys)
+        return found.suggestions
     }
 
-    /// Makes two people one (R14.13): `keep` gains the other's characters (one per character number, else per
-    /// name), events and latest seating, and any ID or notes it lacks; the other is deleted. Me as GM is always the
-    /// one kept. Sessions' seats are copies and stay as they were. Returns the person kept, or nil when either is
-    /// missing or they are the same.
+    /// Makes two people one (R14.13): `keep` gains the other's characters, events and latest seating, and any name,
+    /// ID or notes it lacks; the other is deleted. Characters are one per character number, else per name; for two
+    /// different Org Play IDs per name only, since each ID counts its characters from 2001. Me as GM is always the
+    /// one kept. Sessions' seats are copies and stay as they were. Returns the merge, with the other's Org Play ID
+    /// when it differed, or nil when either person is missing or they are the same.
     @discardableResult
-    mutating func merge(keep keepID: UUID, other otherID: UUID) -> OrgPlayPlayer? {
+    mutating func merge(keep keepID: UUID, other otherID: UUID) -> PeopleMerge? {
         guard keepID != otherID,
               var kept = orgPlayPlayers.first(where: { $0.id == keepID && !$0.isDeleted }),
               var other = orgPlayPlayers.first(where: { $0.id == otherID && !$0.isDeleted }) else { return nil }
         if other.isGM && !kept.isGM { swap(&kept, &other) }
+        let dropped = kept.societyIDAgrees(with: other) ? nil : other.societyID
         kept.absorb(other)
         save(kept)
         mark(\.orgPlayPlayers, ChangeClock.now()) { $0.id == other.id }
-        return kept
+        return PeopleMerge(player: kept, droppedSocietyID: dropped)
     }
 
     /// Takes a character away from a person; the removal carries across a sync. Sessions keep their seats.
@@ -57,21 +64,63 @@ public extension Library {
         save(player)
     }
 
-    private static func mergeReason(_ first: OrgPlayPlayer, _ second: OrgPlayPlayer) -> MergeSuggestion.Reason? {
-        if !first.societyID.isEmpty && first.societyID == second.societyID { return .sameSocietyID }
-        let name = PeopleText.normalized(first.name)
-        guard !name.isEmpty, name == PeopleText.normalized(second.name) else { return nil }
-        let names = Set(first.characters.map { PeopleText.normalized($0.name) })
-        return second.characters.contains { names.contains(PeopleText.normalized($0.name)) }
-            ? .sameNameAndCharacter : nil
+    /// A person's folded player name with each folded character name, once each; none without a player name.
+    private static func nameAndCharacterKeys(_ person: OrgPlayPlayer) -> [String] {
+        let name = PeopleText.normalized(person.name)
+        guard !name.isEmpty else { return [] }
+        var seen: Set<String> = []
+        return person.characters.map { name + "\u{1F}" + PeopleText.normalized($0.name) }
+            .filter { seen.insert($0).inserted }
+    }
+}
+
+/// Merge suggestions gathered by grouping people under shared keys, so finding them takes one pass over People.
+private struct MergeSuggestions {
+    let people: [OrgPlayPlayer]
+    private(set) var suggestions: [MergeSuggestion] = []
+    private var paired: Set<[Int]> = []
+
+    init(people: [OrgPlayPlayer]) { self.people = people }
+
+    /// Suggests every pair of people who share a key, unless already suggested or their Org Play IDs differ.
+    mutating func add(_ reason: MergeSuggestion.Reason, keys: (OrgPlayPlayer) -> [String]) {
+        for group in groups(by: keys) {
+            for (offset, first) in group.enumerated() {
+                for second in group[(offset + 1)...] { suggest(first, second, reason) }
+            }
+        }
+    }
+
+    private mutating func suggest(_ first: Int, _ second: Int, _ reason: MergeSuggestion.Reason) {
+        guard people[first].societyIDAgrees(with: people[second]),
+              paired.insert([first, second]).inserted else { return }
+        suggestions.append(MergeSuggestion(first: people[first], second: people[second], reason: reason))
+    }
+
+    /// The indexes of the people under each key held by two or more, in the order the keys first appear.
+    private func groups(by keys: (OrgPlayPlayer) -> [String]) -> [[Int]] {
+        var order: [String] = []
+        var members: [String: [Int]] = [:]
+        for (index, person) in people.enumerated() {
+            for key in keys(person) {
+                if members[key] == nil { order.append(key) }
+                members[key, default: []].append(index)
+            }
+        }
+        return order.compactMap { members[$0] }.filter { $0.count > 1 }
     }
 }
 
 extension OrgPlayPlayer {
     /// Takes in another person's characters, events, latest seating, and the name, ID and notes this one lacks.
+    /// Characters match by number only when both people's numbers count under one Org Play ID; else by name.
     mutating func absorb(_ other: OrgPlayPlayer) {
+        let numbersShared = societyIDAgrees(with: other)
         for character in other.characters {
-            let same = characters.firstIndex { $0.id == character.id || $0.isSameCharacter(as: character) }
+            let same = characters.firstIndex {
+                $0.id == character.id
+                    || (numbersShared ? $0.isSameCharacter(as: character) : $0.hasSameName(as: character))
+            }
             if let index = same {
                 characters[index].absorb(character)
             } else {
@@ -80,9 +129,7 @@ extension OrgPlayPlayer {
         }
         campaignIDs += other.campaignIDs.filter { !campaignIDs.contains($0) }
         lastSeatedAt = [lastSeatedAt, other.lastSeatedAt].compactMap(\.self).max()
-        if name.isEmpty { name = other.name }
-        if societyID.isEmpty { societyID = other.societyID }
-        if notes.isEmpty { notes = other.notes }
+        fillEmptyDetails(from: other)
     }
 }
 
@@ -92,7 +139,12 @@ extension OrgPlayCharacter {
         if !characterNumber.isEmpty && !other.characterNumber.isEmpty {
             return characterNumber == other.characterNumber
         }
-        return PeopleText.normalized(name) == PeopleText.normalized(other.name)
+        return hasSameName(as: other)
+    }
+
+    /// The same name, without case, accents or extra spaces.
+    func hasSameName(as other: OrgPlayCharacter) -> Bool {
+        PeopleText.normalized(name) == PeopleText.normalized(other.name)
     }
 
     /// Takes the higher level and fills what this one lacks from the other.

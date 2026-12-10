@@ -36,6 +36,40 @@ struct OrgPlayHousekeepingTests {
         #expect(pairs.contains { $0 == (.sameNameAndCharacter, [ben.id, benAgain.id]) })
     }
 
+    @Test("No merge is suggested for two people with different Org Play IDs, even on the same pregen")
+    func noSuggestionAcrossIDs() {
+        var library = Library()
+        var ben = PeopleFixture.person("Ben", character: "Valeros")
+        ben.societyID = "123456"
+        var otherBen = PeopleFixture.person("Ben", character: "Valeros")
+        otherBen.societyID = "654321"
+        var unknownBen = PeopleFixture.person("ben", character: "valeros")
+        unknownBen.characters.append(OrgPlayCharacter(name: "Valeros", level: 1))
+        for person in [ben, otherBen, unknownBen] { library.save(person) }
+        let pairs = library.mergeSuggestions().map { Set([$0.first.id, $0.second.id]) }
+        #expect(pairs.count == 2)
+        #expect(!pairs.contains([ben.id, otherBen.id]))
+    }
+
+    @Test("Merging people with different Org Play IDs matches characters by name, and names the dropped ID")
+    func mergeAcrossIDs() throws {
+        var library = Library()
+        var keep = PeopleFixture.person("Anna", character: "Kyra")
+        keep.societyID = "123456"
+        keep.characters[0].characterNumber = "2001"
+        var other = PeopleFixture.person("Ben", character: "Lem")
+        other.societyID = "654321"
+        other.characters[0].characterNumber = "2001"
+        other.characters.append(OrgPlayCharacter(name: "kyra", level: 7))
+        library.save(keep)
+        library.save(other)
+        let result = library.merge(keep: keep.id, other: other.id)
+        let merge = try #require(result)
+        #expect(merge.player.characters.map(\.name) == ["Kyra", "Lem"])
+        #expect(merge.player.characters[0].level == 7 && merge.player.societyID == "123456")
+        #expect(merge.droppedSocietyID == "654321")
+    }
+
     @Test("Merging unions characters by number, else name, events and seating, and deletes the other")
     func merge() throws {
         var library = Library()
@@ -53,7 +87,8 @@ struct OrgPlayHousekeepingTests {
         library.save(keep)
         library.save(other)
         let result = library.merge(keep: keep.id, other: other.id)
-        let merged = try #require(result)
+        let merged = try #require(result?.player)
+        #expect(result?.droppedSocietyID == nil)
         #expect(merged.id == keep.id && merged.name == "Anna" && merged.societyID == "123456")
         #expect(merged.notes == "Discord: anna" && merged.campaignIDs == [first, second])
         #expect(merged.lastSeatedAt == now.addingTimeInterval(60))
@@ -69,7 +104,7 @@ struct OrgPlayHousekeepingTests {
         library.save(anna)
         library.save(PeopleFixture.me())
         let result = library.merge(keep: anna.id, other: OrgPlayPlayer.meID)
-        let merged = try #require(result)
+        let merged = try #require(result?.player)
         #expect(merged.isMe && library.activeOrgPlayPlayers.map(\.id) == [OrgPlayPlayer.meID])
         let same = library.merge(keep: OrgPlayPlayer.meID, other: OrgPlayPlayer.meID)
         let missing = library.merge(keep: OrgPlayPlayer.meID, other: anna.id)
