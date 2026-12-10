@@ -11,7 +11,7 @@ extension AppModel {
     /// Adds a pregen to the party, with its Community Use portrait as the card's art.
     func addTableBuddy(_ key: String, to partyID: UUID) async {
         guard var party = party(partyID), let memberID = party.addTableBuddy(key, from: linkedPregens) else { return }
-        library.save(party)
+        saveTable(party)
         guard let url = pregenArtURL(key), let data = try? Data(contentsOf: url) else { return }
         await setArtwork(data, for: PlayerCharacter.key(memberID: memberID))
     }
@@ -30,7 +30,7 @@ extension AppModel {
     /// Saves the party with its Table Buddies at the scenario's level, so their battle cards match the fight.
     func settleTableBuddies(_ party: Party, in scenario: Scenario) -> Party {
         let settled = party.settlingTableBuddies(game: game, levelRange: scenario.levelRange, source: linkedPregens)
-        if settled != party { library.save(settled) }
+        if settled != party { saveTable(settled) }
         return self.party(party.id) ?? settled
     }
 

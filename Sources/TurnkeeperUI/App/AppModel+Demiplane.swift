@@ -41,7 +41,7 @@ extension AppModel {
     func add(_ imported: ImportedCharacter, to partyID: UUID, memberID: UUID? = nil) async {
         guard var party = party(partyID) else { return }
         let update = party.apply(imported.sheet, link: imported.link, to: memberID)
-        library.save(party)
+        saveTable(party)
         statusMessage = Self.importMessage(imported, update, party: party)
         guard let url = imported.avatarURL,
               let member = party.members.first(where: { $0.link?.characterID == imported.link.characterID })
@@ -92,6 +92,6 @@ extension AppModel {
             return
         }
         change(&party.members[index])
-        library.save(party)
+        saveTable(party)
     }
 }
