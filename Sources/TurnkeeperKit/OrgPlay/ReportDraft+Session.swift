@@ -18,13 +18,26 @@ public extension Library {
         return draft
     }
 
-    /// Keeps the sheet's edits on the session, so they sync and are there when the sheet opens again (R14.24).
-    /// Nothing happens when the session is gone.
+    /// Keeps the sheet's edits on the session, so they sync and are there when the sheet opens again (R14.24), and
+    /// saves each seat's typed numbers to its person, filling only empty ones (R14.12.4). Returns the numbers a
+    /// person already has otherwise, by seat ID, for the GM. Nothing happens when the session is gone or already
+    /// reported, which fixes it (R14.1.1).
+    ///
+    /// The sheet calls this when it closes, not on every keystroke: each call saves the session and its people,
+    /// and every save is a change to sync.
+    @discardableResult
     mutating func keepEdits(of draft: ReportDraft, onOrgPlaySession sessionID: UUID,
-                            timeZone: TimeZone = .current) {
-        guard var session = orgPlaySessions.first(where: { $0.id == sessionID && !$0.isDeleted }) else { return }
+                            timeZone: TimeZone = .current) -> [UUID: NumbersConflict] {
+        guard var session = orgPlaySessions.first(where: { $0.id == sessionID && !$0.isDeleted }),
+              session.step != .reported else { return [:] }
         session.keep(draft, timeZone: timeZone)
         save(session)
+        var conflicts: [UUID: NumbersConflict] = [:]
+        for seat in session.seats {
+            let conflict = saveNumbers(from: seat)
+            if !conflict.isEmpty { conflicts[seat.id] = conflict }
+        }
+        return conflicts
     }
 }
 

@@ -56,9 +56,14 @@ public extension Library {
     }
 
     /// Records the session as reported, sent or marked by hand: saves the report, points the session to it, and
-    /// deletes the session's fights, in progress or finished. Other sessions' fights are left alone (R14.9).
+    /// deletes the session's fights, in progress or finished. Other sessions' fights are left alone (R14.9). A
+    /// report the session had already is deleted, so no report is left without its session for a move-in to build
+    /// a twin from (R14.11.1).
     mutating func markReported(orgPlaySession sessionID: UUID, with report: SessionReport) {
         guard let session = liveOrgPlaySession(sessionID) else { return }
+        if let earlier = session.reportID, earlier != report.id {
+            mark(\.reports, ChangeClock.now()) { $0.id == earlier }
+        }
         save(report)
         changeOrgPlaySession(sessionID) { session in
             session.reportID = report.id

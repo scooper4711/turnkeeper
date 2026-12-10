@@ -14,7 +14,7 @@ struct DefaultGMTests {
     @Test("An event without a default GM is written byte for byte as 2.4.0 wrote it")
     func plainEncodingUnchanged() throws {
         var plain = Campaign(name: "PFS Season 7", game: .pathfinder)
-        plain.eventID = "8538127"
+        plain.eventID = "7654321"
         plain.sharedVersions = [Date(timeIntervalSinceReferenceDate: 5)]
         let old = CampaignBeforeReporting(
             id: plain.id, name: plain.name, game: plain.game, isSociety: plain.isSociety, eventID: plain.eventID,

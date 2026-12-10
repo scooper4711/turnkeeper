@@ -90,9 +90,23 @@ extension Library {
         return member
     }
 
-    /// The character a seat was copied from, while its person is in People and still has it.
+    /// The character a seat was copied from, while its person is in People and still has it. When that person is
+    /// gone, as after a merge, it is a character of a live person with the seat's Org Play ID: the one with the
+    /// seat's character number, else the one with its name.
+    /// A character the person took out of People stays gone.
     func seatedCharacter(_ seat: Seat) -> OrgPlayCharacter? {
-        orgPlayPlayers.first { $0.id == seat.playerID && !$0.isDeleted }?
-            .characters.first { $0.id == seat.characterID }
+        guard let person = orgPlayPlayers.first(where: { $0.id == seat.playerID && !$0.isDeleted }) else {
+            return characterBySocietyID(of: seat)
+        }
+        return person.characters.first { $0.id == seat.characterID }
+    }
+
+    private func characterBySocietyID(of seat: Seat) -> OrgPlayCharacter? {
+        guard !seat.societyID.isEmpty else { return nil }
+        let characters = orgPlayPlayers.filter { !$0.isDeleted && $0.societyID == seat.societyID }
+            .flatMap(\.characters)
+        let name = PeopleText.normalized(seat.characterName)
+        return characters.first { !seat.characterNumber.isEmpty && $0.characterNumber == seat.characterNumber }
+            ?? characters.first { PeopleText.normalized($0.name) == name }
     }
 }
