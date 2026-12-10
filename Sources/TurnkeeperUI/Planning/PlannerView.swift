@@ -66,8 +66,8 @@ private struct PlannerDetail: View {
             if let party = model.party(id) { PartyEditorView(party: party) } else { empty }
         case let .orgPlaySession(id):
             if let session = model.orgPlaySession(id) { OrgPlaySessionView(session: session) } else { empty }
-        case .orgPlayPlayer:
-            empty
+        case let .orgPlayPlayer(id):
+            if let player = model.orgPlayPlayer(id) { OrgPlayPlayerView(player: player) } else { empty }
         case nil:
             empty
         }
