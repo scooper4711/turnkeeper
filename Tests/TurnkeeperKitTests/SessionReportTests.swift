@@ -231,7 +231,7 @@ struct SessionReportTests {
         #expect(StoredFormat.required(for: library) == 2)
         library.save(report())
         #expect(StoredFormat.required(for: library) == 5)
-        #expect(StoredFormat.current == 5)
+        #expect(StoredFormat.reporting == 5)
     }
 
     @Test("A file import brings a report across")
