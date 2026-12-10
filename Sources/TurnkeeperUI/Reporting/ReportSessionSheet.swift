@@ -243,8 +243,21 @@ struct ReportSessionSheet: View {
     /// Keeps the sheet's edits on the session when it closes or reports; nothing when they are already kept.
     private func keepSessionEdits() {
         guard let sessionID = target.orgPlaySessionID, let draft, draft != keptSessionDraft else { return }
-        model.library.keepEdits(of: draft, onOrgPlaySession: sessionID)
+        let conflicts = model.library.keepEdits(of: draft, onOrgPlaySession: sessionID)
         keptSessionDraft = draft
+        tellOfKeptNumbers(conflicts, in: draft)
+    }
+
+    /// Says which numbers typed here differ from what People already has, which are kept there (R14.12.4).
+    private func tellOfKeptNumbers(_ conflicts: [UUID: NumbersConflict], in draft: ReportDraft) {
+        let lines = draft.players.compactMap { player -> String? in
+            guard let conflict = conflicts[player.id], !conflict.isEmpty else { return nil }
+            let kept = [conflict.societyID.map { "Org Play ID \($0)" },
+                        conflict.characterNumber.map { "character number \($0)" }].compactMap(\.self)
+            return "\(player.name): People keeps \(kept.joined(separator: " and "))."
+        }
+        guard !lines.isEmpty else { return }
+        model.errorMessage = "Some numbers differ from People's, which were kept. " + lines.joined(separator: " ")
     }
 }
 
