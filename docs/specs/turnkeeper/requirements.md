@@ -726,7 +726,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   - R14.11.2 The members of every table in a Society event are copied into People, one person per Org Play ID,
     else per player name and character. A Table Buddy without an Org Play ID is a pregen and isn't copied. The
     tables stay, so older builds still show them.
-  - R14.11.3 The events' Default GM Org Play ID becomes Me as GM's, with the characters that got GM credit in
-    reports. The Default GM ID stays on each event untouched.
+  - R14.11.3 The Default GM Org Play ID of the event changed last becomes Me as GM's. The Default GM ID stays on
+    each event untouched.
   - R14.11.4 Moving in runs on every device and makes the same records on each, so two devices that move in on
-    their own make each record once. A record removed after moving in isn't made again.
+    their own make each record once. It only adds: a record removed after moving in isn't made again, and a person
+    already in People isn't changed.
