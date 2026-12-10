@@ -17,18 +17,31 @@ extension AppModel {
         library.orgPlayPlayers.first { $0.id == id && !$0.isDeleted }
     }
 
-    /// The in-memory table of the session whose table has this ID.
+    /// The in-memory table of the live session whose table has this ID.
     func orgPlaySessionTable(_ id: UUID?) -> Party? {
         guard let id else { return nil }
-        return library.orgPlaySessions.first { $0.tableID == id && !$0.isDeleted }.map(library.table(for:))
+        return orgPlaySession(orgPlaySessionIndex.sessionIDsByTableID[id]).map(library.table(for:))
     }
 
     /// A seat of a live session, as the member its table shows on the board.
     func orgPlaySessionMember(_ id: UUID) -> PartyMember? {
-        guard let session = library.orgPlaySessions.first(where: { session in
-            !session.isDeleted && session.seats.contains { $0.id == id }
-        }) else { return nil }
-        return library.table(for: session).members.first { $0.id == id }
+        let session = orgPlaySession(orgPlaySessionIndex.sessionIDsBySeatID[id])
+        return session?.seats.first { $0.id == id }.map(library.tableMember(for:))
+    }
+
+    /// Saves a table: a session's goes back to its session and is never saved as a party (R14.20). Every save of a
+    /// table goes through here, since `party(_:)` also gives sessions' tables.
+    func saveTable(_ table: Party) {
+        library.saveTable(table)
+    }
+
+    /// Where the sessions' tables and seats are, built again only when the sessions changed: looking up a table or
+    /// a member otherwise seeds a table ID for every session each time.
+    private var orgPlaySessionIndex: OrgPlaySessionIndex {
+        if cachedOrgPlayIndex.sessions != library.orgPlaySessions {
+            cachedOrgPlayIndex = (library.orgPlaySessions, library.orgPlaySessionIndex)
+        }
+        return cachedOrgPlayIndex.index
     }
 
     /// Starts a session of a scenario today, and shows it.

@@ -15,7 +15,7 @@ struct WhosHereSheet: View {
             Form {
                 newPlayerSection
                 if let session {
-                    let choices = model.library.whosHereChoices(campaignID: session.campaignID, search: search)
+                    let choices = model.library.whosHereChoices(in: session, search: search)
                     group("At this event", choices.atThisEvent)
                     group("Seen lately", choices.seenRecently)
                     group("Everyone else", choices.everyoneElse)
@@ -41,7 +41,6 @@ struct WhosHereSheet: View {
                     Button { seat(player) } label: {
                         LabeledContent(player.displayName, value: lastCharacterText(of: player))
                     }
-                    .disabled(isSeated(player))
                 }
             }
         }
@@ -69,10 +68,6 @@ struct WhosHereSheet: View {
     private func lastCharacterText(of player: OrgPlayPlayer) -> String {
         guard let character = model.library.lastCharacter(of: player) else { return "" }
         return "\(character.name) · level \(character.level)"
-    }
-
-    private func isSeated(_ player: OrgPlayPlayer) -> Bool {
-        session?.seats.contains { $0.playerID == player.id } ?? false
     }
 
     /// Seats a person on their last character, or on a new one named after them when they have none.

@@ -118,6 +118,9 @@ final class AppModel {
         return DemoReportPage(asksToSignIn: arguments.contains("signin"), knowsEveryone: !arguments.contains("unknown"))
     }
 
+    /// Where sessions' tables and seats are, for the sessions it was built from (see `orgPlaySessionIndex`).
+    @ObservationIgnored var cachedOrgPlayIndex = (sessions: [OrgPlaySession](), index: OrgPlaySessionIndex())
+
     /// The painted skins' art.
     @ObservationIgnored lazy var skinArt = SkinArt(folder: bestiary.skinArtFolder)
 

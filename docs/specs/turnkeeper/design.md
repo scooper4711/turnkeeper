@@ -760,11 +760,20 @@ Ported from the pf2e system, with tests.
   from its source (`UUID(seed:)`): a session from its report's ID, a person from their Org Play ID (else player
   name and character name), Me as GM from a fixed seed. Two devices moving in on their own make the same records,
   whose contents digest alike, so the sync sees no conflict. A seeded ID already present, deleted or not, is never
-  made again, so a removed record stays removed.
+  made again, so a removed record stays removed. What it makes is appended, not upserted, with `modifiedAt` set to
+  `OrgPlayAdoption.movedInAt` (the reference date): `CampaignSync.apply` moves in after every batch, so a new
+  device moves in from the old tables and reports before the sessions and people another device made arrive, and a
+  copy stamped now would beat their edits and tombstones in the merge. Characters keep their source's stamp. A
+  party whose ID is a session's `tableID` is skipped (R14.11.6).
 - **The seats as a table** (`Library.table(for:)`, R14.20): an in-memory `Party` whose ID is seeded from the
   session's (`OrgPlaySession.tableID`) and whose members have the seats' IDs. It is what `startCombat` gets, what the
   CP are counted from, and the report's `partyID`, so `deleteReports(scenarioID:partyID:)` finds a session's reports.
   Use `forgetReports(scenarioID:partyID:)` instead, which also clears the sessions' `reportID` (R14.23).
+  Since `AppModel.party(_:)` also gives sessions' tables, every save of a table goes through `AppModel.saveTable`
+  (`Library.saveTable(_:)`), never `library.save(_: Party)`: a session's table goes back to the session with
+  `OrgPlaySession.takeBack(_:)` (seat order and levels; the rest is dropped, R14.20.1), so it never becomes a party
+  that moving in would copy into People. `AppModel` finds sessions' tables and seats through an
+  `OrgPlaySessionIndex` it builds again only when `library.orgPlaySessions` changes.
 - **Reporting from a session** (`Library.reportDraft(for:)`, `keepEdits(of:onOrgPlaySession:)`, R14.24): the
   draft is built from the seats' table with the event's Default GM swapped for Me as GM's ID, so the draft's
   `defaultGMID` is Me's and an override equal to it is no override. `markReported(orgPlaySession:with:)` saves the

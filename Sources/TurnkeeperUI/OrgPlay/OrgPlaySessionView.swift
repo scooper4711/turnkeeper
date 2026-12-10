@@ -16,7 +16,7 @@ struct OrgPlaySessionView: View {
                 LabeledContent("Scenario", value: scenario?.name ?? "Deleted scenario")
                 LabeledContent("Step", value: session.step.title)
             }
-            OrgPlayGMSection(session: session)
+            OrgPlayGMSection(session: session).id(session.id)
             OrgPlaySeatsSection(session: session)
             OrgPlayFightsSection(session: session)
             actions
@@ -66,17 +66,33 @@ struct OrgPlaySessionView: View {
 }
 
 /// Who reports the session: Me as GM, or another GM's Org Play # for a host reporting for them, and the
-/// character # that gets the GM credit.
+/// character # that gets the GM credit. Typing is kept here and saved when the GM presses Return or leaves the page,
+/// not on every keystroke.
 private struct OrgPlayGMSection: View {
     let session: OrgPlaySession
     @Environment(AppModel.self) private var model
+    @State private var overrideID = ""
+    @State private var creditNumber = ""
+    /// What the fields started with, so leaving without typing doesn't write back over a change synced meanwhile.
+    @State private var loaded = ["", ""]
 
     var body: some View {
         Section("GM") {
             LabeledContent("Me as GM", value: meText)
-            TextField("Report for another GM (Org Play #)", text: overrideID)
-            TextField("Credit to character #", text: creditNumber)
+            LabeledContent("Report for another GM (Org Play #)") {
+                DigitsField(prompt: "Org Play #", limit: SocietyNumber.organizedPlayIDLength, value: $overrideID)
+            }
+            LabeledContent("Credit to character #") {
+                DigitsField(prompt: "Char #", limit: SocietyNumber.characterNumberLength, value: $creditNumber)
+            }
         }
+        .onAppear {
+            overrideID = session.gmOverride?.societyID ?? ""
+            creditNumber = session.creditCharacterNumber
+            loaded = [overrideID, creditNumber]
+        }
+        .onSubmit(save)
+        .onDisappear(perform: save)
     }
 
     private var meText: String {
@@ -84,18 +100,13 @@ private struct OrgPlayGMSection: View {
         return me.societyID.isEmpty ? me.displayName : me.societyID
     }
 
-    private var overrideID: Binding<String> {
-        Binding(get: { session.gmOverride?.societyID ?? "" },
-                set: { typed in
-                    let trimmed = typed.trimmingCharacters(in: .whitespaces)
-                    model.changeOrgPlaySession(session.id) {
-                        $0.gmOverride = trimmed.isEmpty ? nil : SessionGM(societyID: trimmed)
-                    }
-                })
-    }
-
-    private var creditNumber: Binding<String> {
-        Binding(get: { session.creditCharacterNumber },
-                set: { typed in model.changeOrgPlaySession(session.id) { $0.creditCharacterNumber = typed } })
+    private func save() {
+        let (overrideID, creditNumber) = (overrideID, creditNumber)
+        guard [overrideID, creditNumber] != loaded else { return }
+        loaded = [overrideID, creditNumber]
+        model.changeOrgPlaySession(session.id) { session in
+            session.reportFor(gmSocietyID: overrideID)
+            session.creditCharacterNumber = creditNumber
+        }
     }
 }

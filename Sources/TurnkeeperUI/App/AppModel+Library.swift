@@ -30,7 +30,7 @@ extension AppModel {
     private func makeParty(in campaignID: UUID) -> Party {
         let party = Party(campaignID: campaignID, name: "New party", level: 1,
                           members: (1...4).map { PartyMember(name: PartyMember.placeholderName(number: $0)) })
-        library.save(party)
+        saveTable(party)
         return party
     }
 

@@ -61,7 +61,7 @@ enum DemoLibrary {
         }
         let campaign = model.addCampaign(reportable(Campaign(name: "Demo: PFS Season 7", game: .pathfinder)))
         let party = reportable(pathfinderParty(campaignID: campaign.id, bestiary: bestiary, model: model))
-        model.library.save(party)
+        model.saveTable(party)
         model.addScenario(to: campaign.id, name: "#7-99: The Goblin Docks", labels: ["10–12 CP", "16–18 CP"])
         if DemoCover.isWanted { DemoCover.add(to: model) }
         guard let scenario = model.library.scenarios(in: campaign.id).first else { return model }
@@ -135,7 +135,7 @@ enum DemoLibrary {
             party = DemoStoreArt.party(Party(campaignID: campaign.id, name: "Crew", level: 7),
                                        pregens: ["navasi", "obozaya", "iseph", "dae"], model: model)
         }
-        model.library.save(party)
+        model.saveTable(party)
         model.addScenario(to: campaign.id, name: "#1-99: Aeon Ambush", labels: VariantScheme.easierBaseHarder.labels)
         guard let scenario = model.library.scenarios(in: campaign.id).first else { return model }
         var encounter = Encounter(scenarioID: scenario.id, name: "A: Hangar Bay")

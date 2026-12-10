@@ -11,6 +11,11 @@ public extension Library {
     /// with an ID seeded from its source, so every device makes the same ones; a record whose ID is already here,
     /// deleted or not, isn't made again, and nothing already here is changed, except that a moved-in session another
     /// session points to the report of is deleted (R14.11.5). Returns true when anything was made or deleted.
+    ///
+    /// What it makes is stamped `movedInAt`, one old time that is the same on every device, never now: a library
+    /// that moves in while a sync is still arriving must not beat the edits and deletions of the same records that
+    /// arrive after it (R14.11.6). A table whose ID is a session's table is never moved in: it is a session's seats
+    /// that a fault saved as a table, not a table of its own.
     @discardableResult
     mutating func adoptOrgPlayRecords() -> Bool {
         var adoption = OrgPlayAdoption(knownIDs: Set(orgPlayPlayers.map(\.id) + orgPlaySessions.map(\.id)),
@@ -21,8 +26,8 @@ public extension Library {
         let sessions = reports.filter { !$0.isDeleted && !reportsWithSessions.contains($0.id) }
             .sorted { $0.id.uuidString < $1.id.uuidString }
             .compactMap { adoptedSession(from: $0, gmID: me?.societyID, adoption: &adoption) }
-        for player in adoption.players { upsert(player, into: \.orgPlayPlayers) }
-        for session in sessions { upsert(session, into: \.orgPlaySessions) }
+        orgPlayPlayers += adoption.players.map { $0.stamped(OrgPlayAdoption.movedInAt) }
+        orgPlaySessions += sessions.map { $0.stamped(OrgPlayAdoption.movedInAt) }
         let deletedTwins = deleteMovedInTwins()
         return !adoption.players.isEmpty || !sessions.isEmpty || deletedTwins
     }
@@ -41,10 +46,11 @@ extension Library {
         return me
     }
 
-    /// The live tables of Society events, in an order every device agrees on.
+    /// The live tables of Society events, in an order every device agrees on, less any with a session's table ID.
     private var societyParties: [Party] {
         let society = Set(campaigns.filter { $0.isSociety && !$0.isDeleted }.map(\.id))
-        return parties.filter { society.contains($0.campaignID) && !$0.isDeleted }
+        let sessionTables = Set(orgPlaySessions.map(\.tableID))
+        return parties.filter { society.contains($0.campaignID) && !$0.isDeleted && !sessionTables.contains($0.id) }
             .sorted { $0.id.uuidString < $1.id.uuidString }
     }
 
@@ -78,6 +84,14 @@ extension Library {
     }
 }
 
+private extension LibraryRecord {
+    func stamped(_ date: Date) -> Self {
+        var record = self
+        record.modifiedAt = date
+        return record
+    }
+}
+
 /// One reported player, with what their table still knows of them.
 struct ReportedSeat {
     var report: SessionReport
@@ -89,6 +103,10 @@ struct ReportedSeat {
 
 /// The people a move-in makes, gathered before they are saved, so a person at several tables is one.
 struct OrgPlayAdoption {
+    /// When every moved-in record says it changed: older than any edit, so a real edit or deletion of the same
+    /// record from another device always wins a merge, and the same on every device, so two move-ins agree.
+    static let movedInAt = Date(timeIntervalSinceReferenceDate: 0)
+
     /// IDs already in the library, deleted or not: never made again.
     let knownIDs: Set<UUID>
     /// The live people already in People by Org Play ID, so one made there, with a random ID, is used instead of

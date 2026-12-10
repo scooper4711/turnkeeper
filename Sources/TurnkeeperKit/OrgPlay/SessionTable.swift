@@ -6,6 +6,38 @@ public extension OrgPlaySession {
     var tableID: UUID { UUID(seed: "org-play-session table \(id.uuidString)") }
 }
 
+public extension OrgPlaySession {
+    /// Takes back what a change to its table says about the seats: their order, from the table's seating (else its
+    /// members' order), and each seat's level, from its member's. Nothing else maps to a seat, so the rest of a
+    /// change is dropped: a member added (such as a Table Buddy), removed or renamed, and a sheet, link or max HP
+    /// put on one, which belong to the person in People. Seats the table doesn't name keep their order after the
+    /// rest.
+    mutating func takeBack(_ table: Party) {
+        let levels = Dictionary(table.members.compactMap { member in member.level.map { (member.id, $0) } },
+                                uniquingKeysWith: { first, _ in first })
+        for index in seats.indices {
+            if let level = levels[seats[index].id] { seats[index].level = level }
+        }
+        let order = table.seating.isEmpty ? table.members.map(\.id) : table.seating
+        let rank = Dictionary(order.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
+        let ranked = seats.enumerated().map { (rank[$0.element.id] ?? order.count, $0.offset, $0.element) }
+        seats = ranked.sorted { ($0.0, $0.1) < ($1.0, $1.1) }.map(\.2)
+    }
+}
+
+/// Where each session's table and seats are, by ID. Built once for a list of sessions, deleted ones included.
+public struct OrgPlaySessionIndex: Sendable {
+    public private(set) var sessionIDsByTableID: [UUID: UUID] = [:]
+    public private(set) var sessionIDsBySeatID: [UUID: UUID] = [:]
+
+    public init(_ sessions: [OrgPlaySession] = []) {
+        for session in sessions {
+            sessionIDsByTableID[session.tableID] = session.id
+            for seat in session.seats { sessionIDsBySeatID[seat.id] = session.id }
+        }
+    }
+}
+
 public extension Library {
     /// The session's seats as a table, for the board and the report (R14.20). It lives in memory only and is never
     /// saved. Each seat is a member with the seat's ID, character name and level, player name and numbers, and the
@@ -15,7 +47,7 @@ public extension Library {
     /// budget and a Table Buddy's level, which should fit the typical character without overstating a mixed table.
     /// The challenge points use each seat's own level. With no seats it is the scenario's lowest level, else 1.
     func table(for session: OrgPlaySession) -> Party {
-        let members = session.seats.map(member(for:))
+        let members = session.seats.map(tableMember(for:))
         let fallback = scenarios.first { $0.id == session.scenarioID }
             .flatMap { ChallengePoints.lowestLevel(in: $0.levelRange) } ?? 1
         var table = Party(campaignID: session.campaignID, name: tableName(for: session),
@@ -24,6 +56,40 @@ public extension Library {
         table.seating = members.map(\.id)
         table.modifiedAt = session.modifiedAt
         return table
+    }
+
+    /// Saves a table (R14.20). A session's table is never saved as a party: what it can say about the seats goes
+    /// back to its session (see `OrgPlaySession.takeBack(_:)`), and a deleted session's is dropped. Any other table
+    /// is saved as a party.
+    mutating func saveTable(_ table: Party) {
+        guard let index = orgPlaySessions.firstIndex(where: { $0.tableID == table.id }) else {
+            save(table)
+            return
+        }
+        guard !orgPlaySessions[index].isDeleted else { return }
+        var session = orgPlaySessions[index]
+        session.takeBack(table)
+        save(session)
+    }
+
+    /// Every session by its table's ID, and by each of its seats' IDs, deleted sessions too, for finding a table or
+    /// a board's member without building every session's table.
+    var orgPlaySessionIndex: OrgPlaySessionIndex { OrgPlaySessionIndex(orgPlaySessions) }
+
+    /// A seat as the member its session's table shows (R14.20).
+    func tableMember(for seat: Seat) -> PartyMember {
+        var member = PartyMember(name: seat.characterName)
+        member.id = seat.id
+        member.level = seat.level
+        member.playerName = seat.playerName
+        member.societyID = seat.societyID
+        member.characterNumber = seat.characterNumber
+        if let character = seatedCharacter(seat) {
+            member.sheet = character.sheet
+            member.link = character.link
+            member.maxHitPoints = character.maxHitPoints
+        }
+        return member
     }
 
     /// The session's points from the seated levels and the difficulty they pick, as the scenario page shows them.
@@ -73,21 +139,6 @@ extension Library {
     private func tableName(for session: OrgPlaySession) -> String {
         let scenario = scenarios.first { $0.id == session.scenarioID }
         return [scenario?.name, session.day].compactMap(\.self).joined(separator: ", ")
-    }
-
-    private func member(for seat: Seat) -> PartyMember {
-        var member = PartyMember(name: seat.characterName)
-        member.id = seat.id
-        member.level = seat.level
-        member.playerName = seat.playerName
-        member.societyID = seat.societyID
-        member.characterNumber = seat.characterNumber
-        if let character = seatedCharacter(seat) {
-            member.sheet = character.sheet
-            member.link = character.link
-            member.maxHitPoints = character.maxHitPoints
-        }
-        return member
     }
 
     /// The character a seat was copied from, while its person is in People and still has it. When that person is

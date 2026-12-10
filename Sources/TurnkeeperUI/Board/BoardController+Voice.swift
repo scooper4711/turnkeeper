@@ -22,7 +22,7 @@ extension BoardController {
     func moveSeat(from source: IndexSet, to destination: Int) {
         guard var party else { return }
         party.seating = voiceRoster.seating(afterMoving: source, to: destination, in: party.seating)
-        model.library.save(party)
+        model.saveTable(party)
     }
 
     /// Records a spoken total, adding the natural bonus for "nat 17", and returns what was recorded. It can be

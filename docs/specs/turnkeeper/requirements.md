@@ -715,14 +715,19 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
 - R14.6 An Org Play ID and character number seen with two different character names warns, and never blocks play.
 - R14.7 Wrap Up Session is reachable at any time. The wrap-up is the record of the outcome: A to D, the reputation
   and the bonus faction goal (Pathfinder), the treasure bundles earned (for the chronicles), and each seat's flags and XP. No form scan is ever required.
+  Until the GM enters them, a seat's XP shows as 4 (2 on slow track) and the treasure bundles as 0, and Done
+  records what the sheet shows.
 - R14.8 A session can report for another GM by their Org Play ID and character; it starts as Me as GM.
+  The session page takes digits only for both and saves them when the GM presses Return or leaves the page. Saving
+  the same Org Play ID keeps the name paizo.com gave for that GM.
 - R14.9 Reporting a session (sent, or marked reported by hand) deletes its fights; Handed to HQ doesn't.
   Reporting it again deletes its earlier report, so no report is left without its session.
 - R14.10 Older builds never lose data. New data goes only into the session and person records, which older builds
   don't know and leave alone. No field is added to an event, table, scenario, encounter, fight or report record.
   An older build on the same device refuses a library that holds sessions or people instead of rewriting it
   without them (R1).
-- R14.11 Moving in, when a build with sessions first opens a library (#244):
+- R14.11 Moving in, when a build with sessions first opens a library, and again after each sync and each import of
+  a `.turnkeeper` file, for the old tables and reports they brought (#244):
   - R14.11.1 Each report to Paizo that no session points to gets one built from it: its scenario, day, GM, checkboxes,
     reputation, and a seat for each reported player, step Reported. The report itself is kept as it was.
   - R14.11.2 The members of every table in a Society event are copied into People, one person per Org Play ID,
@@ -736,6 +741,10 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     already in People isn't changed.
   - R14.11.5 Two devices can each move in a report before the session that reported it arrives. A session moved in
     from a report is deleted once another live session points to the same report; every device decides alike.
+  - R14.11.6 What moving in makes is dated to one old time, the same on every device, never to when it ran. A new
+    device that moves in from the old tables and reports before the sessions and people made on another device
+    arrive keeps those, with their edits and deletions, over its own copies. A table saved under a session's table
+    ID (R14.20) is never moved in.
 - R14.12 Who's here? seats people in a session. It offers the people seated at this event before, the one seated
   last first; then those seated elsewhere within a year, the same way; then everyone else, by name. People seated
   at the same time, or never, go by name. A search matches a player name or any character name, ignoring case,
@@ -768,6 +777,11 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   with the seat's number, else with its name. The
   table is never saved and is the same table each time, so the board, table sharing and the report see one table.
   Its level is the level most seats play at, the lower one on a tie; the challenge points use each seat's own.
+  - R14.20.1 A change made to the table goes back to the session instead: moving a seat on the board reorders the
+    seats, and a level set on a member, as when a pregen seat is settled at the scenario's level for a fight, is
+    the seat's. Nothing else on the table maps to a seat and is dropped: a member added (such as a Table Buddy),
+    removed or renamed, or a sheet, link or max HP put on one, which belong to the person in People. A session's
+    table is never saved as a table, not even a deleted session's.
 - R14.21 The session's difficulty starts on the one its challenge points pick: a Pathfinder Society CP band, or
   Starfinder Society's Easier, Base or Harder. Points below every band pick the lowest and above them the highest; a
   scenario without points starts on its base difficulty. The GM's choice wins while the scenario still has it.
