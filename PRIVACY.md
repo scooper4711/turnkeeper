@@ -1,6 +1,6 @@
 # Turnkeeper Privacy Policy
 
-Effective December 5, 2026. This policy covers Turnkeeper for iPad, iPhone and Mac.
+Effective December 10, 2026. This policy covers Turnkeeper for iPad, iPhone and Mac.
 
 **Turnkeeper collects no data.** It has no account of its own, no analytics, no advertising, no tracking and no
 third-party code that reports anything. Nothing you do in the app is sent to the developer. The scenario names you
@@ -38,8 +38,9 @@ Organized Play Foundation. Only the text you type is sent, with the app's name, 
 request: no name, party, character or other data from the app. Warhorn, like any website, sees your internet address
 and handles it under the Organized Play Foundation's privacy policy. Turnkeeper sends it nothing else that identifies
 you. The developer of Turnkeeper is also a volunteer developer of Warhorn for the Organized Play Foundation. Home
-campaigns, and scenarios you only open, send nothing. A scenario's cover is loaded from Paizo's or Warhorn's image
-servers, which see your internet address, and kept on your device; a cover anywhere else is left out.
+campaigns, and scenarios you only open, send nothing. A scenario's cover is loaded from Paizo's servers, and kept on
+your device. Some of Paizo's pictures are kept at Amazon and at its store's image host, which then see your internet
+address too. Warhorn keeps no covers of its own, and a cover anywhere else is left out.
 
 ## Reporting sessions to Paizo
 

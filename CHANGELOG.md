@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On the Mac, an encounter's Add Creature, Add Custom and Add Event buttons no longer look grayed out
 - Add Creature's level and rarity filters also apply to custom creatures from Pawn Shop that have no stat
   block: they count as level 0, common creatures
+- Society scenarios show the covers Paizo keeps at Amazon, which were left out before. The privacy policy now says
+  covers come from Paizo's servers and the places Paizo keeps its pictures, not from Warhorn, which keeps none
 
 ## [2.4.0] - 2026-12-08
 
