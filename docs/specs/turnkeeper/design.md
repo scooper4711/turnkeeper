@@ -744,6 +744,15 @@ Ported from the pf2e system, with tests.
   build can't read the record name's kind (`CampaignRecordReference(recordName:)` is nil), so it skips the record and
   never deletes it. Both types must be deployed to CloudKit Production before the first TestFlight build that
   writes them.
+- **Records an older build skipped** (#248). The skipped record isn't held, and the engine's change token moves past
+  it, so an update alone would never bring it. `campaign-sync-state.json` therefore keeps the kinds it was built
+  with (`kinds`; none in a state from before). While this build knows a kind the state lacks, `CampaignSync` asks
+  the kit to fetch the zone `Turnkeeper` from the start (`zonesToRefetch`, tabletop-kit 1.37.0 or later), applies
+  only the records the state has no entry for (`refetched`: every other record comes through the engine, and an
+  older page must not undo a newer change), and records the current kinds when every page came
+  (`refetchFinished`). A failed refetch is tried again at the next start. A new install, or an older build saving
+  the state again without `kinds`, costs one more fetch of the zone. The same covers `sessionReport` records made
+  before a device had a build that knew that kind.
 - **Format.** `StoredFormat` 6 (`orgPlay`) is asked of both new records, and so of any library that holds one: an
   older build on the same device refuses that `library.json` rather than saving it without them. A dev build from
   before this work therefore can't open the library once it has moved in.
