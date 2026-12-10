@@ -11,8 +11,11 @@ public extension Library {
 
     mutating func deleteOrgPlaySession(_ id: UUID) { mark(\.orgPlaySessions, ChangeClock.now()) { $0.id == id } }
 
-    /// Deletes a person. Sessions keep their seats, which are copies.
-    mutating func deleteOrgPlayPlayer(_ id: UUID) { mark(\.orgPlayPlayers, ChangeClock.now()) { $0.id == id } }
+    /// Deletes a person. Sessions keep their seats, which are copies. Me as GM is never deleted: their seeded ID
+    /// couldn't be made again, which would leave no way back to a Me.
+    mutating func deleteOrgPlayPlayer(_ id: UUID) {
+        mark(\.orgPlayPlayers, ChangeClock.now()) { $0.id == id && !$0.isGM }
+    }
 
     /// An event's sessions, the newest day first, and on one day the one started last.
     func orgPlaySessions(in campaignID: UUID) -> [OrgPlaySession] {
