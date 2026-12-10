@@ -677,7 +677,7 @@ Ported from the pf2e system, with tests.
   GM's other devices: a CAPTCHA in answer, or a form still there with no message (a slow or troubled site), stops the
   report and keeps the account, and says to Sign Out if the password has changed. A new password that isn't taken is
   asked for again. The script checks the page's address itself, too, before it types. (2) Find the `tr` whose "#
-  8,538,127", commas removed, is the Event ID, and follow its `reportEvent` link. (3) Wait for
+  7,654,321", commas removed, is the Event ID, and follow its `reportEvent` link. (3) Wait for
   `form[name=editObject]`, set the session type, and let the page post back. (4) Choose the one scenario option that
   contains the needle, and post back; none or several is a `scenarioNotListed` stop. (5) Fill in the date, flags and
   GM, then the players one row at a time, failing closed: a field or box the report has a value for and the form
