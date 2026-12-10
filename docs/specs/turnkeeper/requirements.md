@@ -26,7 +26,7 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
 - R1.2c On the Mac a `.turnkeeper` file shows an icon of its own, a page with the app icon on it, and never a
   picture of its contents.
 - R1.2a Export… opens a dialog that lists a campaign's scenarios, each with its encounters and handouts, and its
-  parties. Every line has a check mark, and the GM picks what goes in the file.
+  party; a Society event lists no tables, which are its sessions and People now (R14). Every line has a check mark, and the GM picks what goes in the file.
   - Export… is in the menu of a campaign, a scenario, an encounter and a party, and in the File menu. From a
     campaign everything starts checked; from a scenario, that scenario with what's in it; from an encounter or a
     party, that one alone. The File menu's starts from what the planner has selected, or with everything when

@@ -88,10 +88,10 @@ public struct ExportSelection: Sendable, Equatable, Identifiable {
         }
     }
 
-    /// Checks every scenario, with what's in it, and every party the campaign shows.
+    /// Checks every scenario, with what's in it, and every party the export lists.
     public mutating func includeAll(from library: Library) {
         for scenario in library.scenarios(in: campaignID) { include(.scenario(scenario), from: library) }
-        partyIDs.formUnion(library.shownParties(in: campaignID).map(\.id))
+        partyIDs.formUnion(library.exportedParties(in: campaignID).map(\.id))
     }
 
     public mutating func excludeAll() {
@@ -118,6 +118,12 @@ public struct ExportSelection: Sendable, Equatable, Identifiable {
 }
 
 public extension Library {
+    /// The parties the export lists: the one a home campaign shows. A Society event's tables became sessions and
+    /// People (R14), so it lists none.
+    func exportedParties(in campaignID: UUID) -> [Party] {
+        isSociety(campaignID) ? [] : shownParties(in: campaignID)
+    }
+
     /// The part of the library a selection names, for a file: the campaign, the checked scenarios, encounters,
     /// handouts and parties, and what those use (the encounters' custom creatures, their pasted art, the notes on
     /// their creatures and their subsystem cards' pictures, and the portraits of the parties' characters). Deleted
