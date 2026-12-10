@@ -769,6 +769,11 @@ Ported from the pf2e system, with tests.
   session's (`OrgPlaySession.tableID`) and whose members have the seats' IDs. It is what `startCombat` gets, what the
   CP are counted from, and the report's `partyID`, so `deleteReports(scenarioID:partyID:)` finds a session's reports.
   Use `forgetReports(scenarioID:partyID:)` instead, which also clears the sessions' `reportID` (R14.23).
+  Since `AppModel.party(_:)` also gives sessions' tables, every save of a table goes through `AppModel.saveTable`
+  (`Library.saveTable(_:)`), never `library.save(_: Party)`: a session's table goes back to the session with
+  `OrgPlaySession.takeBack(_:)` (seat order and levels; the rest is dropped, R14.20.1), so it never becomes a party
+  that moving in would copy into People. `AppModel` finds sessions' tables and seats through an
+  `OrgPlaySessionIndex` it builds again only when `library.orgPlaySessions` changes.
 - **Reporting from a session** (`Library.reportDraft(for:)`, `keepEdits(of:onOrgPlaySession:)`, R14.24): the
   draft is built from the seats' table with the event's Default GM swapped for Me as GM's ID, so the draft's
   `defaultGMID` is Me's and an override equal to it is no override. `markReported(orgPlaySession:with:)` saves the

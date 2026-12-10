@@ -772,6 +772,11 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   with the seat's number, else with its name. The
   table is never saved and is the same table each time, so the board, table sharing and the report see one table.
   Its level is the level most seats play at, the lower one on a tie; the challenge points use each seat's own.
+  - R14.20.1 A change made to the table goes back to the session instead: moving a seat on the board reorders the
+    seats, and a level set on a member, as when a pregen seat is settled at the scenario's level for a fight, is
+    the seat's. Nothing else on the table maps to a seat and is dropped: a member added (such as a Table Buddy),
+    removed or renamed, or a sheet, link or max HP put on one, which belong to the person in People. A session's
+    table is never saved as a table, not even a deleted session's.
 - R14.21 The session's difficulty starts on the one its challenge points pick: a Pathfinder Society CP band, or
   Starfinder Society's Easier, Base or Harder. Points below every band pick the lowest and above them the highest; a
   scenario without points starts on its base difficulty. The GM's choice wins while the scenario still has it.
