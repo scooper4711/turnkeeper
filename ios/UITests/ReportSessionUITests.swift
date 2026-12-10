@@ -139,12 +139,13 @@ final class ReportSessionUITests: XCTestCase {
         app.navigationBars["Who's here?"].buttons["Done"].tap()
     }
 
-    /// Picks the session, Playing, in the scenario page's Run for.
+    /// Picks the session in the scenario page's Run for. Once reported it is wrapped up, so it reads "· To report"
+    /// after its line is removed; a session's option is the one with a step after " · ", unlike the trial run's.
     private func runForTheSession() {
         let runFor = app.buttons["runFor"]
         XCTAssertTrue(runFor.waitForExistence(timeout: 5), "No Run for: \(app.debugDescription)")
         runFor.tap()
-        let session = app.buttons.matching(NSPredicate(format: "label ENDSWITH '· Playing'")).firstMatch
+        let session = app.buttons.matching(NSPredicate(format: "label CONTAINS ' · '")).firstMatch
         XCTAssertTrue(session.waitForExistence(timeout: 5), "Run for doesn't offer the session")
         session.tap()
     }
