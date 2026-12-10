@@ -150,6 +150,25 @@ struct OrgPlayAdoptionTests {
         #expect(person("200001", in: library) == kyra)
     }
 
+    @Test("A report that a session already points to gets no second session")
+    func reportWithSession() {
+        var library = library()
+        var session = OrgPlaySession(campaignID: library.campaigns[0].id, scenarioID: library.scenarios[0].id,
+                                     day: "2026-12-04")
+        session.reportID = library.reports[0].id
+        library.save(session)
+        library.deleteOrgPlaySession(session.id)
+        library.adoptOrgPlayRecords()
+        #expect(library.orgPlaySessions.map(\.id) == [session.id])
+    }
+
+    @Test("A moved-in session starts when its report was made")
+    func createdAt() {
+        var library = library()
+        library.adoptOrgPlayRecords()
+        #expect(library.orgPlaySessions.first?.createdAt == library.reports[0].reportedAt)
+    }
+
     @Test("Two devices moving in on their own make the same records, which merge without conflict")
     func sameOnEveryDevice() throws {
         let original = library()

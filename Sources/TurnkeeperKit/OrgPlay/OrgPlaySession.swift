@@ -30,6 +30,10 @@ public struct OrgPlaySession: LibraryRecord, Hashable {
     public var reportID: UUID?
     /// The pictures of its reporting form.
     public var formScans: [FormScan] = []
+    /// What the GM notes for the organizer with the form, or for themselves.
+    public var notes = ""
+    /// When it was started, which tells two runs of a scenario on one day apart, as two con slots.
+    public var createdAt = Date()
     public var modifiedAt = Date()
     public var deletedAt: Date?
     public var sharedVersion: Date?
@@ -79,6 +83,8 @@ public struct Seat: Codable, Sendable, Hashable, Identifiable {
     public var usesReplay = false
     public var died = false
     public var gainedInfamy = false
+    /// The XP on the character's chronicle, usually 4, or 2 on slow track; nil until the GM enters it.
+    public var experience: Int?
 
     public init(player: OrgPlayPlayer, character: OrgPlayCharacter) {
         playerID = player.id
@@ -98,6 +104,8 @@ public struct SessionOutcome: Codable, Sendable, Hashable {
     public var tableReputation = ReportDraft.reputationChoices[0]
     /// The bonus faction goal was met, in Pathfinder Society.
     public var metBonusFactionGoal = false
+    /// How many of the scenario's treasure bundles the table earned, for the chronicles; nil until the GM enters it.
+    public var treasureBundles: Int?
 
     public init() {}
 }

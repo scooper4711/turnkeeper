@@ -693,8 +693,9 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 ## R14 Org Play sessions and People (#243)
 In a Society event the session is the unit of play: one run of a scenario on one day, with the people seated, the GM
 and the outcome. It replaces the event's tables. Home campaigns keep their tables (R3) unchanged.
-- R14.1 A session is a synced record. It has a scenario (always), a day, the GM, the seats, the difficulty, the
-  fights it ran, the outcome, and its report to Paizo once there is one. Cons and store play are served alike,
+- R14.1 A session is a synced record. It has a scenario (always), a day, when it was started, the GM, the seats, the
+  difficulty, the fights it ran, the outcome, the GM's notes, and its report to Paizo once there is one. An event's
+  sessions are listed newest day first, and on one day the one started last first. Cons and store play are served alike,
   without asking which.
   - R14.1.1 The scenario can be changed until the session is reported, for the wrong one picked. After a report
     it is fixed.
@@ -708,12 +709,12 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     the ones that get GM credit, which is picked per session.
 - R14.4 A seat is a copy of a person and one of their characters as they sat down: name, Org Play ID, character
   name and number, and level. Later edits to the person never rewrite a played session. Each seat also has Slow
-  track, Replay, Died and Infamy for the wrap-up.
+  track, Replay, Died, Infamy and the XP earned for the wrap-up.
 - R14.5 The GM types only what combat needs: player name and character name, and the level. Org Play numbers can
   wait until the report. A number typed at report time is saved to the person.
 - R14.6 An Org Play ID and character number seen with two different character names warns, and never blocks play.
 - R14.7 Wrap Up Session is reachable at any time. The wrap-up is the record of the outcome: A to D, the reputation
-  and the bonus faction goal (Pathfinder), and each seat's flags. No form scan is ever required.
+  and the bonus faction goal (Pathfinder), the treasure bundles earned (for the chronicles), and each seat's flags and XP. No form scan is ever required.
 - R14.8 A session can report for another GM by their Org Play ID and character; it starts as Me as GM.
 - R14.9 Reporting a session (sent, or marked reported by hand) deletes its fights; Handed to HQ doesn't.
 - R14.10 Older builds never lose data. New data goes only into the session and person records, which older builds
@@ -721,7 +722,7 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   An older build on the same device refuses a library that holds sessions or people instead of rewriting it
   without them (R1).
 - R14.11 Moving in, when a build with sessions first opens a library (#244):
-  - R14.11.1 Each report to Paizo without a session gets one built from it: its scenario, day, GM, checkboxes,
+  - R14.11.1 Each report to Paizo that no session points to gets one built from it: its scenario, day, GM, checkboxes,
     reputation, and a seat for each reported player, step Reported. The report itself is kept as it was.
   - R14.11.2 The members of every table in a Society event are copied into People, one person per Org Play ID,
     else per player name and character. A Table Buddy without an Org Play ID is a pregen and isn't copied. The
