@@ -34,13 +34,24 @@ struct ReportedTablesSection: View {
         if !tables.isEmpty {
             Section("Reported to Paizo") {
                 ForEach(tables) { table in
-                    ReportedTableRow(table: table) {
-                        model.library.deleteReports(scenarioID: scenarioID, partyID: table.partyID)
+                    ReportedTableRow(table: table, line: line(of: table)) {
+                        // Also takes the report off its session, which can then be reported again (R14.23).
+                        model.library.forgetReports(scenarioID: scenarioID, partyID: table.partyID)
                     }
                 }
             }
             .accessibilityIdentifier("reportedTables")
         }
+    }
+
+    /// A session's report goes by its session, "Fri, Dec 4 · The Handmaiden's Gaze", since its table isn't saved;
+    /// a table's by the table's name and the day.
+    private func line(of table: ReportedTable) -> String {
+        guard let session = model.library.orgPlaySession(reportedAs: table.partyID, scenarioID: scenarioID) else {
+            return table.line
+        }
+        let scenarioName = model.scenario(session.scenarioID)?.name ?? "Deleted scenario"
+        return "\(OrgPlayDay.short(session.day)) · \(scenarioName)"
     }
 }
 
@@ -48,6 +59,7 @@ struct ReportedTablesSection: View {
 /// says that paizo.com keeps its session.
 private struct ReportedTableRow: View {
     let table: ReportedTable
+    let line: String
     let remove: () -> Void
     @State private var isAsking = false
 
@@ -56,7 +68,7 @@ private struct ReportedTableRow: View {
             Label {
                 // Who was reported, in paizo.com's words: the table's members may have changed since (R13.12.2).
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(table.line)
+                    Text(line)
                     Group {
                         Text(table.gm)
                         Text(table.players)

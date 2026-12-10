@@ -56,6 +56,20 @@ extension AppModel {
         library.addFight(fightID, toOrgPlaySession: session.id)
     }
 
+    /// Opens Report to Paizo for a session (R14.24).
+    func report(_ session: OrgPlaySession) {
+        reportTarget = ReportTarget(session: session)
+    }
+
+    /// Records a session as reported, sent or marked by hand (R14.9). The report deletes the session's fights, so
+    /// when the board shows one of them it is closed first, as End Combat does.
+    func markReported(orgPlaySession id: UUID, with report: SessionReport) {
+        if let fightID = activeSessionID, orgPlaySession(id)?.fightIDs.contains(fightID) == true {
+            closeBoard()
+        }
+        library.markReported(orgPlaySession: id, with: report)
+    }
+
     /// Changes a live session and saves it.
     func changeOrgPlaySession(_ id: UUID, _ change: (inout OrgPlaySession) -> Void) {
         guard var session = orgPlaySession(id) else { return }

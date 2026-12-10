@@ -15,6 +15,9 @@ struct OrgPlaySessionsSection: View {
                     .plannerRow(selected: model.selection == .orgPlaySession(session.id))
                     .tag(PlannerSelection.orgPlaySession(session.id))
                     .contextMenu {
+                        if session.reportID == nil {
+                            Button("Report to Paizo…", systemImage: "paperplane") { model.report(session) }
+                        }
                         Button("Delete Session", systemImage: "trash", role: .destructive) {
                             model.library.deleteOrgPlaySession(session.id)
                         }

@@ -15,6 +15,8 @@ struct ReportFormActions {
 struct ReportForm: View {
     @Binding var draft: ReportDraft
     let parties: [Party]
+    /// The Org Play session reported, whose seats are the table, so there is no table to choose (R14.24).
+    let session: OrgPlaySession?
     let actions: ReportFormActions
     @Environment(AppModel.self) private var model
 
@@ -22,8 +24,10 @@ struct ReportForm: View {
         Form {
             Section {
                 LabeledContent("Scenario", value: draft.scenarioName)
-                Picker("Table", selection: table) {
-                    ForEach(parties) { Text($0.name).tag($0.id) }
+                if session == nil {
+                    Picker("Table", selection: table) {
+                        ForEach(parties) { Text($0.name).tag($0.id) }
+                    }
                 }
                 DatePicker("Date", selection: $draft.date, displayedComponents: .date)
                 if let kept { KeptEntryRow(kept: kept, startOver: actions.startOver) }
@@ -43,7 +47,7 @@ struct ReportForm: View {
                 Text("Game Master")
             } footer: {
                 // Whose report it is: a GM left at the event's default by mistake gets the credit (R13.2.1).
-                if let note = draft.gmNote { Text(note).accessibilityIdentifier("reportGMNote") }
+                if let gmNote { Text(gmNote).accessibilityIdentifier("reportGMNote") }
             }
             Section {
                 LabeledContent("Reporting") {
@@ -73,9 +77,25 @@ struct ReportForm: View {
                     }
                 }
             }
+            if hasFightInProgress {
+                // Reporting deletes the session's fights (R14.9), so one still being run shouldn't go unseen.
+                Section {
+                    Label("The fight in progress will be closed.", systemImage: "flag.checkered")
+                        .accessibilityIdentifier("reportClosesFight")
+                }
+            }
             PaizoAccountSection(signedOut: actions.signedOut)
         }
         .formStyle(.grouped)
+    }
+
+    /// Whose ID the report goes in under: for a session against Me as GM, else against the event's default GM.
+    private var gmNote: String? {
+        session == nil ? draft.gmNote : draft.sessionGMNote(meID: model.library.me?.societyID)
+    }
+
+    private var hasFightInProgress: Bool {
+        session.map { !model.library.fights(of: $0).inProgress.isEmpty } ?? false
     }
 
     private var lastReport: SessionReport? {

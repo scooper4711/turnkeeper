@@ -7,6 +7,7 @@ struct OrgPlaySessionView: View {
     let session: OrgPlaySession
     @Environment(AppModel.self) private var model
     @State private var isWrappingUp = false
+    @State private var isMarkingReported = false
 
     var body: some View {
         Form {
@@ -42,10 +43,25 @@ struct OrgPlaySessionView: View {
                     model.library.handIn(orgPlaySession: session.id)
                 }
             }
-            // Report to Paizo from the session is still to come (#244). The sheet (ReportSessionSheet) is built
-            // around a saved table; it needs a session target that opens `reportDraft(for:)`, keeps edits with
-            // `keepEdits(of:onOrgPlaySession:)` and ends in `markReported(orgPlaySession:with:)`.
+            if session.reportID == nil {
+                Button("Report to Paizo…", systemImage: "paperplane") { model.report(session) }
+                    .accessibilityIdentifier("sessionReportToPaizo")
+                Button("Mark as Reported…", systemImage: "checkmark.circle") { isMarkingReported = true }
+            }
         }
+        .confirmationDialog("Mark this session as reported?", isPresented: $isMarkingReported,
+                            titleVisibility: .visible) {
+            Button("Mark as Reported", action: markReported)
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("For a session reported on paizo.com without Turnkeeper. Its fights are deleted.")
+        }
+    }
+
+    /// Records the session as reported by hand, from what its report sheet would send (R14.9).
+    private func markReported() {
+        guard let draft = model.library.reportDraft(for: session) else { return }
+        model.markReported(orgPlaySession: session.id, with: draft.report())
     }
 }
 

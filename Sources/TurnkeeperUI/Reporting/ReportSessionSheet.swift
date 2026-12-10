@@ -3,12 +3,20 @@ import PaizoReporting
 import SwiftUI
 import TurnkeeperKit
 
-/// What a report sheet reports: a scenario, and the table to start from when its page had one chosen.
+/// What a report sheet reports: a scenario, and the table to start from when its page had one chosen, or an Org
+/// Play session, whose seats are the table (R14.24).
 struct ReportTarget: Identifiable, Hashable {
     let scenarioID: UUID
     var partyID: UUID?
+    var orgPlaySessionID: UUID?
 
-    var id: UUID { scenarioID }
+    var id: UUID { orgPlaySessionID ?? scenarioID }
+}
+
+extension ReportTarget {
+    init(session: OrgPlaySession) {
+        self.init(scenarioID: session.scenarioID, partyID: session.tableID, orgPlaySessionID: session.id)
+    }
 }
 
 /// Reports a Society session to Paizo (R13): the table, the date, the GM, the checkboxes and each player, then
@@ -26,15 +34,17 @@ struct ReportSessionSheet: View {
     @State private var openedAt = Date()
     /// Whether the GM has been told that what they enter can't be kept, which is said once.
     @State private var hasToldOfKeeping = false
+    /// A session's draft as last kept on it, so closing without a change writes nothing to the session.
+    @State private var keptSessionDraft: ReportDraft?
 
     var body: some View {
         NavigationStack {
             Group {
                 if let draft = Binding(remembered) {
-                    ReportForm(draft: draft, parties: parties, actions: formActions)
+                    ReportForm(draft: draft, parties: parties, session: session, actions: formActions)
                 } else {
                     ContentUnavailableView("Nothing to report", systemImage: "paperplane",
-                                           description: Text("The scenario's event has no table."))
+                                           description: Text(emptyReason))
                 }
             }
             .navigationTitle("Report to Paizo")
@@ -53,6 +63,7 @@ struct ReportSessionSheet: View {
         // A report under way isn't left by a swipe or Escape: it would go on unseen, and might save.
         .interactiveDismissDisabled(run?.isWorking == true)
         .onAppear(perform: start)
+        .onDisappear(perform: keepSessionEdits)
         .overlay {
             if case .working(let doing) = run?.phase, run?.needsAttention == false { ReportProgress(doing: doing) }
         }
@@ -71,7 +82,18 @@ struct ReportSessionSheet: View {
 
     private var scenario: Scenario? { model.scenario(target.scenarioID) }
     private var campaign: Campaign? { model.campaign(scenario?.campaignID) }
-    private var parties: [Party] { campaign.map { model.shownParties(in: $0.id) } ?? [] }
+    /// The tables to choose from; none for a session, whose seats are its table.
+    private var parties: [Party] {
+        guard target.orgPlaySessionID == nil else { return [] }
+        return campaign.map { model.shownParties(in: $0.id) } ?? []
+    }
+
+    /// The session reported, while it is there; nil for a table's report.
+    private var session: OrgPlaySession? { model.orgPlaySession(target.orgPlaySessionID) }
+
+    private var emptyReason: String {
+        target.orgPlaySessionID == nil ? "The scenario's event has no table." : "The session or its scenario is gone."
+    }
 
     private var lastReport: SessionReport? {
         draft.flatMap { model.library.lastReport(scenarioID: $0.scenarioID, partyID: $0.partyID) }
@@ -86,7 +108,12 @@ struct ReportSessionSheet: View {
     }
 
     private func start() {
-        guard draft == nil, let party = parties.first(where: { $0.id == target.partyID }) ?? parties.first,
+        guard draft == nil else { return }
+        if target.orgPlaySessionID != nil {
+            startFromSession()
+            return
+        }
+        guard let party = parties.first(where: { $0.id == target.partyID }) ?? parties.first,
               let fresh = fresh(for: party.id) else { return }
         draft = model.reportDrafts.opening(from: fresh)
         startRun()
@@ -99,7 +126,8 @@ struct ReportSessionSheet: View {
         Binding(get: { draft },
                 set: { changed in
                     draft = changed
-                    if let changed { remember(changed) }
+                    // A session keeps its edits on itself when the sheet closes (R14.24).
+                    if let changed, target.orgPlaySessionID == nil { remember(changed) }
                 })
     }
 
@@ -181,17 +209,42 @@ struct ReportSessionSheet: View {
         // The report went on, but the GM should know the Keychain didn't keep, or forget, the account.
         if let problem = run.keychainProblem { model.errorMessage = "The Paizo account: \(problem)" }
         guard run.phase == .reported, let record = run.record else { return }
-        model.library.save(record)
-        forgetKept()
-        dismiss()
+        keep(record)
     }
 
     /// The GM finished the report by hand on paizo.com's page: keep it as sent from the sheet.
     private func markReported() {
         guard let draft else { return }
-        model.library.save(draft.report())
-        forgetKept()
+        keep(draft.report())
+    }
+
+    /// Keeps the report: on its session, which takes the sheet's edits first (R14.9), else as the table's,
+    /// forgetting what the sheet kept for it.
+    private func keep(_ report: SessionReport) {
+        if let sessionID = target.orgPlaySessionID {
+            keepSessionEdits()
+            model.markReported(orgPlaySession: sessionID, with: report)
+        } else {
+            model.library.save(report)
+            forgetKept()
+        }
         dismiss()
+    }
+
+    // MARK: A session's sheet (R14.24)
+
+    private func startFromSession() {
+        guard let session, let fresh = model.library.reportDraft(for: session) else { return }
+        draft = fresh
+        keptSessionDraft = fresh
+        startRun()
+    }
+
+    /// Keeps the sheet's edits on the session when it closes or reports; nothing when they are already kept.
+    private func keepSessionEdits() {
+        guard let sessionID = target.orgPlaySessionID, let draft, draft != keptSessionDraft else { return }
+        model.library.keepEdits(of: draft, onOrgPlaySession: sessionID)
+        keptSessionDraft = draft
     }
 }
 
