@@ -19,8 +19,13 @@ extension AppModel {
 
     /// The in-memory table of the live session whose table has this ID.
     func orgPlaySessionTable(_ id: UUID?) -> Party? {
+        orgPlaySession(table: id).map(library.table(for:))
+    }
+
+    /// The live session whose table has this ID.
+    func orgPlaySession(table id: UUID?) -> OrgPlaySession? {
         guard let id else { return nil }
-        return orgPlaySession(orgPlaySessionIndex.sessionIDsByTableID[id]).map(library.table(for:))
+        return orgPlaySession(orgPlaySessionIndex.sessionIDsByTableID[id])
     }
 
     /// A seat of a live session, as the member its table shows on the board.
@@ -57,9 +62,7 @@ extension AppModel {
     /// records it on the session.
     /// The session's own unfinished fight of that encounter and difficulty is resumed instead.
     func startFight(encounter: Encounter, variantLabel: String, for session: OrgPlaySession) {
-        let own = library.fights(of: session).inProgress
-            .first { $0.encounterID == encounter.id && $0.variantLabel == variantLabel }
-        if let own {
+        if let own = library.unfinishedFight(encounterID: encounter.id, variantLabel: variantLabel, of: session) {
             resumeCombat(own.id)
             return
         }

@@ -27,7 +27,7 @@ final class OrgPlaySessionUITests: XCTestCase {
     private func assertTheEventListsSessionsAndPeople() {
         let scenario = app.staticTexts["#7-99: The Goblin Docks"].firstMatch
         XCTAssertTrue(scenario.waitForExistence(timeout: 10), "No scenario in the list: \(app.debugDescription)")
-        // The event's list, not the encounter's page beside it, whose picker still names a party.
+        // The event's list, not the encounter's page beside it.
         let list = app.collectionViews.containing(NSPredicate(format: "label == 'All People…'")).firstMatch
         XCTAssertTrue(list.exists, "No People section: \(app.debugDescription)")
         for title in ["Sessions", "People"] {
