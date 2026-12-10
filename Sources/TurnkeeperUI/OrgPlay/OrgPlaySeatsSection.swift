@@ -2,11 +2,11 @@ import TurnkeeperKit
 import SwiftUI
 
 /// The session's seats (R14.4): player, character, level with a stepper, Org Play #, and a warning when the numbers
-/// were seen with another character (R14.6), then Who's here? to seat more.
+/// were seen with another character (R14.6), then Who's here? to seat more, which the page opens.
 struct OrgPlaySeatsSection: View {
     let session: OrgPlaySession
+    let pickPeople: () -> Void
     @Environment(AppModel.self) private var model
-    @State private var isPicking = false
 
     var body: some View {
         Section {
@@ -19,12 +19,11 @@ struct OrgPlaySeatsSection: View {
                     }
             }
             if session.seats.isEmpty { Text("No one is seated yet.").foregroundStyle(.secondary) }
-            Button("Who's here?", systemImage: "person.badge.plus") { isPicking = true }
+            Button("Who's here?", systemImage: "person.badge.plus", action: pickPeople)
                 .accessibilityIdentifier("whosHere")
         } header: {
             Text("Seats")
         }
-        .sheet(isPresented: $isPicking) { WhosHereSheet(sessionID: session.id).unpaintedSheet() }
     }
 
     private func warning(for seat: Seat) -> String? {
@@ -61,8 +60,13 @@ private struct OrgPlaySeatRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack {
-                Text(seat.playerName.isEmpty ? seat.characterName : seat.playerName).bold()
-                Text(seat.characterName)
+                // A seat without a player's name, as one moved in from a table, shows its character once.
+                if seat.playerName.isEmpty {
+                    Text(seat.characterName).bold()
+                } else {
+                    Text(seat.playerName).bold()
+                    Text(seat.characterName)
+                }
                 Spacer()
                 Stepper("Level \(level)", value: $level, in: 1...20).fixedSize()
             }

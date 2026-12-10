@@ -7,6 +7,7 @@ struct OrgPlaySessionView: View {
     let session: OrgPlaySession
     @Environment(AppModel.self) private var model
     @State private var isWrappingUp = false
+    @State private var isPickingPeople = false
     @State private var isMarkingReported = false
 
     var body: some View {
@@ -15,9 +16,10 @@ struct OrgPlaySessionView: View {
                 LabeledContent("Day", value: OrgPlayDay.long(session.day))
                 LabeledContent("Scenario", value: scenario?.name ?? "Deleted scenario")
                 LabeledContent("Step", value: session.step.title)
+                    .accessibilityIdentifier("sessionStep")
             }
             OrgPlayGMSection(session: session).id(session.id)
-            OrgPlaySeatsSection(session: session)
+            OrgPlaySeatsSection(session: session) { isPickingPeople = true }
             OrgPlayFightsSection(session: session)
             actions
         }
@@ -27,6 +29,8 @@ struct OrgPlaySessionView: View {
             OrgPlayWrapUpSheet(session: session, isPathfinder: model.campaign(session.campaignID)?.game == .pathfinder)
                 .unpaintedSheet()
         }
+        // On the form, not on its Seats section: a sheet on a form's row closes when the row is made again.
+        .sheet(isPresented: $isPickingPeople) { WhosHereSheet(sessionID: session.id).unpaintedSheet() }
     }
 
     private var scenario: Scenario? { model.scenario(session.scenarioID) }
@@ -38,6 +42,7 @@ struct OrgPlaySessionView: View {
     private var actions: some View {
         Section {
             Button("Wrap Up Session", systemImage: "checkmark.seal") { isWrappingUp = true }
+                .accessibilityIdentifier("wrapUpSession")
             if session.step == .toReport {
                 Button("Handed to HQ", systemImage: "tray.and.arrow.up") {
                     model.library.handIn(orgPlaySession: session.id)
