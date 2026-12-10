@@ -34,7 +34,7 @@ struct BoardTopBar: View {
                 .labelStyle(.iconOnly)
                 .help("Close the board. The fight is kept; Run or Resume brings it back.")
             VStack(alignment: .leading, spacing: 0) {
-                Text(controller.session?.name ?? "").font(.headline)
+                Text(controller.session.map(model.boardTitle(of:)) ?? "").font(.headline)
                 Text(roundText).font(.caption).skinInk(.secondary) { $0.foregroundStyle(.secondary) }
             }
             // An upright iPad has little room beside the buttons: the name gives way, not their titles.

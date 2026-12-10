@@ -72,6 +72,14 @@ extension AppModel {
         library.addFight(fightID, toOrgPlaySession: session.id)
     }
 
+    /// The board's title for a fight: its name, after the session it belongs to ("#7-22 · Sat · A: Ambush · Base").
+    func boardTitle(of fight: CombatSession) -> String {
+        guard let session = library.orgPlaySessions.first(where: { !$0.isDeleted && $0.fightIDs.contains(fight.id) })
+        else { return fight.name }
+        return [OrgPlayDay.sessionLabel(session, scenario: scenario(session.scenarioID)), fight.name]
+            .joined(separator: " · ")
+    }
+
     /// Opens Report to Paizo for a session (R14.24).
     func report(_ session: OrgPlaySession) {
         reportTarget = ReportTarget(session: session)

@@ -125,6 +125,13 @@ enum OrgPlayDay {
         return date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
     }
 
+    /// "#7-22 · Sat": the scenario's code, else its name, and the session's weekday, else its stored day.
+    static func sessionLabel(_ session: OrgPlaySession, scenario: Scenario?) -> String {
+        let code = scenario.map { $0.code.isEmpty ? $0.name : $0.code } ?? "Session"
+        let day = ReportDraft.date(ofDay: session.day)?.formatted(.dateTime.weekday(.abbreviated)) ?? session.day
+        return "\(code) · \(day)"
+    }
+
     /// "Friday, December 4, 2026"; the stored text when it isn't a day.
     static func long(_ day: String) -> String {
         guard let date = ReportDraft.date(ofDay: day) else { return day }
