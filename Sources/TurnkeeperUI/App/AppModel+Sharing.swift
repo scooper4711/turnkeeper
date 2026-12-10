@@ -86,6 +86,8 @@ extension AppModel {
     func importPackage(_ package: LibraryPackage) {
         var merged = library
         let summary = LibraryMerger.merge(package.library, into: &merged)
+        // Old tables and reports the file brought move into sessions and People now, not at the next start (R14.11).
+        merged.adoptOrgPlayRecords()
         merged.replaceArt(withThatOf: package.library)
         do {
             // Only the pictures the merged library points to, written before it is shown: a picture whose record

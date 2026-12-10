@@ -726,7 +726,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   don't know and leave alone. No field is added to an event, table, scenario, encounter, fight or report record.
   An older build on the same device refuses a library that holds sessions or people instead of rewriting it
   without them (R1).
-- R14.11 Moving in, when a build with sessions first opens a library (#244):
+- R14.11 Moving in, when a build with sessions first opens a library, and again after each sync and each import of
+  a `.turnkeeper` file, for the old tables and reports they brought (#244):
   - R14.11.1 Each report to Paizo that no session points to gets one built from it: its scenario, day, GM, checkboxes,
     reputation, and a seat for each reported player, step Reported. The report itself is kept as it was.
   - R14.11.2 The members of every table in a Society event are copied into People, one person per Org Play ID,
