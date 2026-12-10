@@ -12,6 +12,7 @@ struct OrgPlayRecordTests {
         session.fightIDs = [UUID()]
         session.outcome.flags["B"] = true
         session.outcome.metBonusFactionGoal = true
+        session.outcome.treasureBundles = 8
         session.seats[0].isSlowTrack = true
         session.formScans = [FormScan(fileName: "form.heic", scannedAt: Date(timeIntervalSinceReferenceDate: 9))]
         let data = try JSONEncoder().encode(session)

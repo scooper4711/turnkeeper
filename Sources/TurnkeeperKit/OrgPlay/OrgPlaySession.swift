@@ -102,6 +102,8 @@ public struct SessionOutcome: Codable, Sendable, Hashable {
     public var tableReputation = ReportDraft.reputationChoices[0]
     /// The bonus faction goal was met, in Pathfinder Society.
     public var metBonusFactionGoal = false
+    /// How many of the scenario's treasure bundles the table earned, for the chronicles; nil until the GM enters it.
+    public var treasureBundles: Int?
 
     public init() {}
 }
