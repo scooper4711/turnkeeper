@@ -18,7 +18,7 @@ struct ScenarioView: View {
                 RunTablePicker(scenario: scenario, tableID: $partyID)
                 if isSociety {
                     ChallengePointsLine(scenario: scenario, party: model.party(partyID))
-                    RunForReportRow(scenario: scenario, tableID: partyID)
+                    RunForReportRow(tableID: partyID)
                 }
                 ScenarioGrid(scenario: scenario, party: model.party(partyID), highlighted: highlighted)
             } header: {

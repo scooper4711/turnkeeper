@@ -1,29 +1,6 @@
 import SwiftUI
 import TurnkeeperKit
 
-/// Report to Paizo for the party chosen on a scenario's page (R13.1): off, with what is missing under it, until
-/// that table can be reported.
-struct ReportButtonRow: View {
-    let scenario: Scenario
-    let partyID: UUID?
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        let holdups = model.library.reportReadiness(of: scenario, partyID: partyID)
-        VStack(alignment: .leading, spacing: 6) {
-            Button("Report to Paizo…", systemImage: "paperplane") {
-                model.reportTarget = ReportTarget(scenarioID: scenario.id, partyID: partyID)
-            }
-            .buttonStyle(.bordered)
-            .disabled(!holdups.isEmpty)
-            .accessibilityIdentifier("reportToPaizo")
-            ForEach(holdups, id: \.self) {
-                Label($0, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(.orange)
-            }
-        }
-    }
-}
-
 /// The tables whose session of the scenario has been reported to Paizo, and when; nothing until one has.
 struct ReportedTablesSection: View {
     let scenarioID: UUID

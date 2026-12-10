@@ -23,6 +23,19 @@ public extension Library {
             .sorted { ($0.day, $0.createdAt) > ($1.day, $1.createdAt) }
     }
 
+    /// A scenario's live sessions, the newest first.
+    func orgPlaySessions(of scenario: Scenario) -> [OrgPlaySession] {
+        orgPlaySessions(in: scenario.campaignID).filter { $0.scenarioID == scenario.id }
+    }
+
+    /// The session a Society scenario's page runs for and reports from (R14.25): of the sessions not yet reported,
+    /// the newest being played, else the newest to report or handed in; nil when there is none, and the page is a
+    /// trial run, which reports nothing.
+    func currentOrgPlaySession(of scenario: Scenario) -> OrgPlaySession? {
+        let unreported = orgPlaySessions(of: scenario).filter { $0.reportID == nil }
+        return unreported.first { $0.step == .playing } ?? unreported.first
+    }
+
     /// Everyone in People, by name.
     var activeOrgPlayPlayers: [OrgPlayPlayer] {
         orgPlayPlayers.filter { !$0.isDeleted }

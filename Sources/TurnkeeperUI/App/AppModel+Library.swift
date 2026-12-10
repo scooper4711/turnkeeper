@@ -94,10 +94,11 @@ extension AppModel {
         isSociety(scenario.campaignID) ? scenario.variantLabels : [scenario.baseVariantLabel]
     }
 
-    /// Whether a scenario offers Report to Paizo: it belongs to a Society event (R13.1). What a report still needs
-    /// is said beside the button and in the sheet.
-    func offersReport(_ scenario: Scenario) -> Bool {
-        campaign(scenario.campaignID)?.isSociety == true
+    /// The session a scenario's Report to Paizo reports (R13.1, R14.25): in a Society event its current session;
+    /// nil without one, and in any other campaign, which offers no report.
+    func reportableSession(of scenario: Scenario) -> OrgPlaySession? {
+        guard isSociety(scenario.campaignID) else { return nil }
+        return library.currentOrgPlaySession(of: scenario)
     }
 
     /// What the app uses in place of the demo's stand-ins: Warhorn, the Keychain, paizo.com, the clipboard, and the

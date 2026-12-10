@@ -6,7 +6,7 @@ import Foundation
 extension AppModel {
     /// A scenario's live sessions, the newest first.
     func orgPlaySessions(of scenario: Scenario) -> [OrgPlaySession] {
-        library.orgPlaySessions(in: scenario.campaignID).filter { $0.scenarioID == scenario.id }
+        library.orgPlaySessions(of: scenario)
     }
 
     /// The sessions a scenario's fights can be run for: its live sessions not yet reported, the newest first.
@@ -14,13 +14,14 @@ extension AppModel {
         orgPlaySessions(of: scenario).filter { $0.reportID == nil }
     }
 
-    /// The table a scenario's page and its encounters start with: in a Society event the table of the newest
-    /// session being played, else the trial run's; elsewhere the campaign's party.
+    /// The table a scenario's page and its encounters start with: in a Society event the table of its current
+    /// session (a session not yet reported, one being played first), else the trial run's; elsewhere the
+    /// campaign's party.
     func defaultRunTable(for scenario: Scenario?) -> Party? {
         guard let scenario else { return nil }
         guard isSociety(scenario.campaignID) else { return defaultParty(for: scenario.campaignID) }
-        if let playing = runForSessions(of: scenario).first(where: { $0.step == .playing }) {
-            return library.table(for: playing)
+        if let session = library.currentOrgPlaySession(of: scenario) {
+            return library.table(for: session)
         }
         return library.trialTable(for: scenario)
     }

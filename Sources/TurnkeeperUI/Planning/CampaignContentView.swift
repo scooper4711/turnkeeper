@@ -168,10 +168,8 @@ private struct ScenarioRows: View {
                     model.startOrgPlaySession(scenarioID: scenario.id)
                 }
             }
-            if model.offersReport(scenario) {
-                Button("Report to Paizo…", systemImage: "paperplane") {
-                    model.reportTarget = ReportTarget(scenarioID: scenario.id)
-                }
+            if let session = model.reportableSession(of: scenario) {
+                Button("Report to Paizo…", systemImage: "paperplane") { model.report(session) }
             }
             Button("Delete \(scenarioTitle)", systemImage: "trash", role: .destructive) {
                 model.library.deleteScenario(scenario.id)

@@ -43,21 +43,16 @@ struct RunForPicker: View {
 }
 
 /// Report to Paizo on a Society scenario's page: the session run for, from its own sheet (R14.24). A trial run
-/// offers the event's first table, as before sessions, while the event still has one.
+/// reports nothing: its stand-ins are nobody's table.
 struct RunForReportRow: View {
-    let scenario: Scenario
     let tableID: UUID?
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        if let session = model.orgPlaySession(table: tableID) {
-            if session.reportID == nil {
-                Button("Report to Paizo…", systemImage: "paperplane") { model.report(session) }
-                    .buttonStyle(.bordered)
-                    .accessibilityIdentifier("reportToPaizo")
-            }
-        } else if let party = model.defaultParty(for: scenario.campaignID) {
-            ReportButtonRow(scenario: scenario, partyID: party.id)
+        if let session = model.orgPlaySession(table: tableID), session.reportID == nil {
+            Button("Report to Paizo…", systemImage: "paperplane") { model.report(session) }
+                .buttonStyle(.bordered)
+                .accessibilityIdentifier("reportToPaizo")
         }
     }
 }

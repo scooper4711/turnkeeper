@@ -620,8 +620,12 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
     no player of the party is present, or a player lacks an Org Play ID or a character number (paizo.com needs
     both). Players who are away aren't reported and don't count. The GM's ID isn't asked for here: it is entered in
     the sheet.
-  - R13.1.2 The row's menu item is there for every Society scenario and opens the sheet for the event's first table.
-    The sheet says what is missing (R13.6).
+  - R13.1.2 The row's menu item is there while the scenario has a session not yet reported, and opens that
+    session's sheet (R14.24): the one Run for starts on (R14.25). Without one the item is left out. The sheet says
+    what is missing (R13.6).
+  - R13.1.3 Since sessions (R14), a Society scenario reports only from a session: its page's button reports the
+    session Run for picks and is left out for a trial run, so a table from before sessions, which no Society page
+    shows any longer, is never reported from there.
 - R13.2 The report sheet has: the table (preselected to the scenario's party), the date (today), the GM's Org Play ID
   (from the event's Default GM Org Play ID) and the character getting GM credit, checkboxes A to D, and one row for
   each player who isn't away, with their name, their ID and character number, and Slow track, Replay and Died. A Table
@@ -799,7 +803,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   session's sheet changes nothing (R14.1.1).
 - R14.25 In a Society event the scenario's page and its encounters' pages pick Run for in place of a party: one of the
   scenario's sessions not yet reported, shown by its day and step, or No session (trial run). It starts on the
-  newest session being played, else the trial run. A fight started for a session uses its table and is recorded on
+  newest session being played, else the newest one To report or Handed to HQ, so the page still reports a session
+  after Wrap Up; the trial run only when there is none. A trial run reports nothing (R13.1.3). A fight started for a session uses its table and is recorded on
   it (R14.22), and Run goes back to that session's own unfinished fight. A trial run seats four stand-ins at the
   scenario's lowest level, else 1, kept in memory and never saved; its fights are Other fights, and Run goes back to
   its own unfinished one. Home campaigns keep their party.
