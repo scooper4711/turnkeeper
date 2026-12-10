@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Flat keeps the plain lists, now with the two headings
 
 ### Fixed
+- A device that ran an older version while sessions reported to Paizo on another device synced now shows them as
+  reported after it updates
 - Add from Demiplane has one Paste button, for the character's link or a picture of its QR code, and it now takes a
   link copied from Safari's address bar. The note under it says Paste stays gray until you copy one
 - On the Mac, an encounter's Add Creature, Add Custom and Add Event buttons no longer look grayed out

@@ -26,10 +26,10 @@ public protocol CampaignSyncHost: AnyObject {
 /// library's own, which syncs custom creatures and art.
 @MainActor
 public final class CampaignSync: SyncZoneHandler {
-    private weak var host: (any CampaignSyncHost)?
+    weak var host: (any CampaignSyncHost)?
     private let coder: CampaignRecordCoder
     private let stateFile: URL
-    private var state: CampaignSyncState
+    var state: CampaignSyncState
     /// The digests of records handed to the engine, until the server takes them.
     private var outgoing: [String: String] = [:]
     /// Digests by record name and stamp, so a change doesn't re-encode the whole library.
@@ -189,7 +189,7 @@ public final class CampaignSync: SyncZoneHandler {
 
     // MARK: Helpers
 
-    private func apply(_ records: [RemoteCampaignRecord]) {
+    func apply(_ records: [RemoteCampaignRecord]) {
         guard let host else { return }
         var library = host.library
         var summary = MergeSummary()
@@ -286,7 +286,7 @@ public final class CampaignSync: SyncZoneHandler {
         saveState()
     }
 
-    private func saveState() {
+    func saveState() {
         do {
             try state.save(to: stateFile)
         } catch {
@@ -294,7 +294,7 @@ public final class CampaignSync: SyncZoneHandler {
         }
     }
 
-    private func finish() {
+    func finish() {
         host?.finishCloudSyncWork()
     }
 }
