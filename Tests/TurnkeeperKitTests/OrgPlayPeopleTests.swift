@@ -38,6 +38,28 @@ struct OrgPlayPeopleTests {
         #expect(library.whosHereChoices(campaignID: event, search: "nobody").all.isEmpty)
     }
 
+    @Test("People seated at the same time, or never, are offered by name")
+    func choicesTieBreak() {
+        let anna = PeopleFixture.person("Anna", at: [event])
+        let ben = PeopleFixture.person("Ben", at: [event])
+        #expect(Library.seatedLastFirst(anna, ben) && !Library.seatedLastFirst(ben, anna))
+        let seated = PeopleFixture.person("Zed", seatedAt: now, at: [event])
+        #expect(Library.seatedLastFirst(seated, anna))
+    }
+
+    @Test("Who's here? for a session leaves out the people already seated in it")
+    func choicesForSession() {
+        var (library, session) = PeopleFixture.library()
+        let anna = PeopleFixture.person("Anna")
+        let ben = PeopleFixture.person("Ben")
+        library.save(anna)
+        library.save(ben)
+        library.seat(Seating(player: anna, character: anna.characters[0], level: 3), in: &session)
+        #expect(library.whosHereChoices(in: session, search: "").all.map(\.name) == ["Ben"])
+        let byEvent = library.whosHereChoices(campaignID: session.campaignID, search: "")
+        #expect(byEvent.all.map(\.name) == ["Anna", "Ben"])
+    }
+
     @Test("A typed name finds every person with it, so two of them offer a choice")
     func matchingByName() {
         var library = Library()

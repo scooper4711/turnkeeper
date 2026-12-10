@@ -11,7 +11,7 @@ struct ReportFixture {
 
     init(game: Game = .pathfinder) {
         campaign.game = game
-        campaign.eventID = "8,538,127"
+        campaign.eventID = "7,654,321"
         campaign.defaultGMID = "123456"
         scenario = Scenario(campaignID: campaign.id, name: "#6-04: An Enkindled Carnival")
         var members = ["Valeros", "Kyra", "Merisiel", "Ezren"].enumerated().map { index, name in

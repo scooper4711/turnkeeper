@@ -42,19 +42,14 @@ public struct NumbersConflict: Sendable, Hashable {
 
 public extension Library {
     /// Seats a person in a session and saves both (R14.4): the seat is a copy at the chosen level, and the level,
-    /// the event and the time go back to the person, a new character with them. Returns the seat.
+    /// the event and the time go back to the person, a new character with them. A person already seated in the
+    /// session keeps their one seat, which is returned unchanged. A deleted person is seated as a fresh copy under a
+    /// new ID, so the seat always points at someone in People. Returns the seat.
     @discardableResult
     mutating func seat(_ seating: Seating, in session: inout OrgPlaySession) -> Seat {
-        var player = orgPlayPlayers.first { $0.id == seating.player.id } ?? seating.player
-        var character = seating.character
-        character.level = seating.level
-        if let index = player.characters.firstIndex(where: { $0.id == character.id }) {
-            player.characters[index] = character
-        } else {
-            player.characters.append(character)
-        }
-        if !player.campaignIDs.contains(session.campaignID) { player.campaignIDs.append(session.campaignID) }
-        player.lastSeatedAt = ChangeClock.now()
+        var player = livePlayer(for: seating.player)
+        if let seated = session.seats.first(where: { $0.playerID == player.id }) { return seated }
+        let character = player.sitDown(seating.character, level: seating.level, at: session.campaignID)
         save(player)
         let seat = Seat(player: player, character: character)
         session.seats.append(seat)
@@ -114,6 +109,18 @@ public extension Library {
         return (fromPeople + fromSeats).filter { seen.insert(PeopleText.normalized($0)).inserted }
     }
 
+    /// The stored person to seat, else the one given; for a deleted one, a fresh copy under a new ID.
+    private func livePlayer(for player: OrgPlayPlayer) -> OrgPlayPlayer {
+        let stored = orgPlayPlayers.first { $0.id == player.id } ?? player
+        guard stored.isDeleted else { return stored }
+        var fresh = OrgPlayPlayer(name: stored.name, societyID: stored.societyID)
+        fresh.notes = stored.notes
+        fresh.characters = stored.characters
+        fresh.campaignIDs = stored.campaignIDs
+        fresh.lastSeatedAt = stored.lastSeatedAt
+        return fresh
+    }
+
     /// Fills an empty value; returns the kept value when it differs from a typed one.
     private static func fill(_ value: inout String, with typed: String) -> String? {
         let typed = typed.trimmingCharacters(in: .whitespaces)
@@ -123,5 +130,22 @@ public extension Library {
             return nil
         }
         return value == typed ? nil : value
+    }
+}
+
+extension OrgPlayPlayer {
+    /// Takes the character at the level played, adding it when new, and records the event and the time. Returns the
+    /// character as seated.
+    mutating func sitDown(_ character: OrgPlayCharacter, level: Int, at campaignID: UUID) -> OrgPlayCharacter {
+        var character = character
+        character.level = level
+        if let index = characters.firstIndex(where: { $0.id == character.id }) {
+            characters[index] = character
+        } else {
+            characters.append(character)
+        }
+        if !campaignIDs.contains(campaignID) { campaignIDs.append(campaignID) }
+        lastSeatedAt = ChangeClock.now()
+        return character
     }
 }

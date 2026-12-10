@@ -190,7 +190,7 @@ struct ReportDraftTests {
         draft.players[1].died = true
         draft.players[2].usesReplay = true
         let sent = draft.submission(timeZone: timeZone)
-        #expect(sent.eventID == "8538127" && sent.sessionType == "4" && sent.scenarioNeedle == "#6-04:")
+        #expect(sent.eventID == "7654321" && sent.sessionType == "4" && sent.scenarioNeedle == "#6-04:")
         #expect(sent.date == "12/04/2026")
         #expect(sent.gmNumber == "123456" && sent.gmCharacterNumber == "2001" && sent.gmReputation == "2")
         #expect(sent.flags == [false, true, false, false])
