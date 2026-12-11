@@ -17,9 +17,11 @@ struct EncounterDetailsSection: View {
 
     var body: some View {
         Section {
-            TextField("Name", text: textBinding(\.name)).titleEntry()
+            TextField("Name", text: textBinding(\.name)).titleEntry().fieldLabel("Name")
             TextField("Location", text: textBinding(\.location), prompt: Text("A3. Docks")).titleEntry()
+                .fieldLabel("Location")
             TextField("Notes", text: textBinding(\.notes), axis: .vertical).lineLimit(2...10)
+                .fieldLabel("Notes", stacked: true)
         }
     }
 

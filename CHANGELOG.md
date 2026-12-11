@@ -51,6 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Flat keeps the plain lists, now with the two headings
 
 ### Fixed
+- Text fields in the edit sheets, such as Event ID, keep their label on iPhone and iPad once they have a value.
 - An Org Play ID or character number typed quickly keeps every digit; before, the last digits could be
   lost
 - A device that ran an older version while sessions reported to Paizo on another device synced now shows them as

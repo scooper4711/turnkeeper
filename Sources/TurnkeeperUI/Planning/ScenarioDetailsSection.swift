@@ -61,16 +61,17 @@ struct ScenarioDetailsSection: View {
     }
 
     private var levelsField: some View {
-        TextField("Levels", text: binding(\.levelRange), prompt: Text("1–4"))
+        TextField("Levels", text: binding(\.levelRange), prompt: Text("1–4")).fieldLabel("Levels")
     }
 
     private var notesField: some View {
-        TextField("Notes", text: binding(\.notes), axis: .vertical).lineLimit(3...8)
+        TextField("Notes", text: binding(\.notes), axis: .vertical).lineLimit(3...8).fieldLabel("Notes", stacked: true)
     }
 
     private var variantsRow: some View {
         HStack {
             TextField("Variants, comma separated", text: labelsBinding)
+                .fieldLabel("Variants")
             Menu("Presets") {
                 ForEach(VariantScheme.societyChoices, id: \.self) { scheme in
                     Button(scheme.title) { update { $0.variantLabels = scheme.labels } }
