@@ -97,9 +97,9 @@ private struct RenameStripSheet: View {
             Form {
                 TextField("Name", text: $name)
                     .nameEntry()
-                    .fieldLabel("Name")
                     .focused($isEditing)
                     .onSubmit(rename)
+                    .fieldLabel("Name")
             }
             .formStyle(.grouped)
             .navigationTitle("Rename")

@@ -10,12 +10,14 @@ struct AddPersonForm: View {
     var body: some View {
         Form {
             TextField("Name", text: $person.name)
+                .fieldLabel("Name")
             LabeledContent("Org Play ID") {
                 DigitsField(prompt: "Org Play ID", limit: SocietyNumber.organizedPlayIDLength,
                             value: $person.societyID)
             }
             TextField("Notes", text: $person.notes, axis: .vertical)
                 .lineLimit(2...5)
+                .fieldLabel("Notes", stacked: true)
         }
         .formStyle(.grouped)
         .navigationTitle("Add Person")
