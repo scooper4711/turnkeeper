@@ -33,11 +33,13 @@ final class SessionTableBuddyUITests: XCTestCase {
         let level = app.steppers["iconicLevel"]
         XCTAssertTrue(level.waitForExistence(timeout: 5), "No level for the iconic: \(app.debugDescription)")
         let raised = (Int(level.label.dropFirst("Level ".count)) ?? 0) + 1
-        level.buttons["Increment"].tap()
+        // A stepper with an identifier names its buttons after it.
+        tap(app.buttons["iconicLevel-Increment"])
         XCTAssertTrue(waitUntil { level.label == "Level \(raised)" }, "The level didn't go up: \(level.label)")
         pickIconic("Amiri")
 
         // A person from People, by the visible … menu on their row.
+        app.scroll(to: app.buttons["whosHereMore.Kyra"])
         tap(app.buttons["whosHereMore.Kyra"])
         // Not the New player section's button of the same name.
         tap(app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != %@", "Play an Iconic…",
@@ -107,6 +109,8 @@ final class SessionTableBuddyUITests: XCTestCase {
         tap(app.buttons["whosHere"])
         for name in ["Kyra", "Valeros"] {
             let person = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
+            // Who's here? holds only the rows in view, and People come after New player and Table Buddy.
+            app.scroll(to: person)
             tap(person)
             XCTAssertTrue(waitUntil { !person.exists }, "\(name) is still offered once seated")
         }

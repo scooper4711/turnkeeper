@@ -132,6 +132,8 @@ final class ReportSessionUITests: XCTestCase {
         whosHere.tap()
         for name in Self.players {
             let person = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
+            // Who's here? holds only the rows in view, and People come after New player and Table Buddy.
+            app.scroll(to: person)
             XCTAssertTrue(person.waitForExistence(timeout: 5), "People doesn't offer \(name): \(app.debugDescription)")
             person.tap()
             XCTAssertTrue(waitUntil { !person.exists }, "\(name) is still offered once seated")
