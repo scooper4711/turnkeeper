@@ -45,12 +45,24 @@ public extension Library {
         fights(of: session).inProgress.first { $0.encounterID == encounterID && $0.variantLabel == variantLabel }
     }
 
-    /// A trial run's own unfinished fight of an encounter at a difficulty, the newest: one of the event's other
-    /// fights run with the trial table. A session's fight is never taken up by a trial run.
-    func unfinishedTrialFight(encounterID: UUID, variantLabel: String, table: Party) -> CombatSession? {
+    /// The unfinished fight of an encounter a trial run takes up, the newest: one of the event's Other fights, run
+    /// with the trial table or with a table from before sessions, which no Society page offers anymore, so closing
+    /// the board never strands it. A session's fight is never taken up by a trial run. A nil difficulty takes any.
+    func unfinishedTrialFight(encounterID: UUID, variantLabel: String?, table: Party) -> CombatSession? {
         otherFights(in: table.campaignID).first { fight in
-            fight.partyID == table.id && !fight.isFinished && fight.encounterID == encounterID
-                && fight.variantLabel == variantLabel
+            !fight.isFinished && fight.encounterID == encounterID
+                && (variantLabel == nil || fight.variantLabel == variantLabel)
         }
+    }
+
+    /// The table of the scenario's session, not yet reported, whose unfinished fight of an encounter is the newest:
+    /// where the encounter's page starts, so Resume finds that fight even when Run for would start on another
+    /// session. Nil when no such session has one.
+    func sessionTableID(resuming encounterID: UUID, in scenario: Scenario) -> UUID? {
+        let sessions = orgPlaySessions(of: scenario).filter { $0.reportID == nil }
+        let fights = sessions.flatMap { session in
+            fights(of: session).inProgress.filter { $0.encounterID == encounterID }.map { (session, $0) }
+        }
+        return fights.max { $0.1.modifiedAt < $1.1.modifiedAt }?.0.tableID
     }
 }

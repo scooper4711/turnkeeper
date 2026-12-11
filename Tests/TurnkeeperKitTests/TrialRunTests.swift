@@ -44,7 +44,7 @@ struct TrialRunTests {
         #expect(fixture.library.parties.isEmpty)
     }
 
-    @Test("A trial run takes up only its own unfinished fight, never a session's or a finished one")
+    @Test("A trial run takes up an Other fight, never a session's or a finished one")
     func trialFight() {
         var fixture = SessionFlowFixture()
         let encounterID = UUID()
@@ -52,7 +52,6 @@ struct TrialRunTests {
         let sessions = fight(encounterID, table: fixture.session.tableID, in: &fixture)
         fixture.library.addFight(sessions, toOrgPlaySession: fixture.session.id)
         _ = fight(encounterID, table: trial.id, finished: true, in: &fixture)
-        _ = fight(encounterID, table: UUID(), in: &fixture)
         #expect(fixture.library.unfinishedTrialFight(encounterID: encounterID, variantLabel: "Base", table: trial)
             == nil)
         let own = fight(encounterID, table: trial.id, in: &fixture)
@@ -60,6 +59,56 @@ struct TrialRunTests {
             == own)
         #expect(fixture.library.unfinishedTrialFight(encounterID: encounterID, variantLabel: "Harder", table: trial)
             == nil)
+        #expect(fixture.library.unfinishedTrialFight(encounterID: UUID(), variantLabel: nil, table: trial) == nil)
+    }
+
+    @Test("A fight left open on a table from before sessions is taken up by a trial run, at any difficulty")
+    func fightFromBeforeSessions() {
+        var fixture = SessionFlowFixture()
+        let encounterID = UUID()
+        let trial = fixture.library.trialTable(for: fixture.scenario)
+        let old = fight(encounterID, table: UUID(), label: "Harder", in: &fixture)
+        #expect(fixture.library.unfinishedTrialFight(encounterID: encounterID, variantLabel: nil, table: trial)?.id
+            == old)
+        #expect(fixture.library.unfinishedTrialFight(encounterID: encounterID, variantLabel: "Harder", table: trial)?
+            .id == old)
+        #expect(fixture.library.unfinishedTrialFight(encounterID: encounterID, variantLabel: "Base", table: trial)
+            == nil)
+    }
+
+    @Test("With a session open and an old table's fight open, the session never takes up the old fight")
+    func sessionBesideOldFight() {
+        var fixture = SessionFlowFixture()
+        let encounterID = UUID()
+        let old = fight(encounterID, table: UUID(), in: &fixture)
+        #expect(fixture.library.currentOrgPlaySession(of: fixture.scenario)?.id == fixture.session.id)
+        #expect(fixture.library.unfinishedFight(encounterID: encounterID, variantLabel: "Base", of: fixture.stored)
+            == nil)
+        #expect(fixture.library.sessionTableID(resuming: encounterID, in: fixture.scenario) == nil)
+        let trial = fixture.library.trialTable(for: fixture.scenario)
+        #expect(fixture.library.unfinishedTrialFight(encounterID: encounterID, variantLabel: nil, table: trial)?.id
+            == old)
+    }
+
+    @Test("An encounter's page starts on the session with its newest unfinished fight, if not yet reported")
+    func startingSession() {
+        var fixture = SessionFlowFixture()
+        let encounterID = UUID()
+        let scenario = fixture.scenario
+        #expect(fixture.library.sessionTableID(resuming: encounterID, in: scenario) == nil)
+        let later = OrgPlaySession(campaignID: fixture.campaign.id, scenarioID: scenario.id, day: "2026-12-05")
+        fixture.library.save(later)
+        let own = fight(encounterID, table: fixture.session.tableID, in: &fixture)
+        fixture.library.addFight(own, toOrgPlaySession: fixture.session.id)
+        let finished = fight(encounterID, table: later.tableID, finished: true, in: &fixture)
+        fixture.library.addFight(finished, toOrgPlaySession: later.id)
+        #expect(fixture.library.currentOrgPlaySession(of: scenario)?.id == later.id)
+        #expect(fixture.library.sessionTableID(resuming: encounterID, in: scenario) == fixture.session.tableID)
+        #expect(fixture.library.sessionTableID(resuming: UUID(), in: scenario) == nil)
+        var reported = fixture.stored
+        reported.reportID = UUID()
+        fixture.library.save(reported)
+        #expect(fixture.library.sessionTableID(resuming: encounterID, in: scenario) == nil)
     }
 
     @Test("A session takes up only its own unfinished fight")
@@ -77,10 +126,10 @@ struct TrialRunTests {
             == own)
     }
 
-    /// A fight of an encounter at Base for a table in the fixture's event, saved, and its ID.
-    private func fight(_ encounterID: UUID, table: UUID, finished: Bool = false,
+    /// A fight of an encounter at a difficulty (Base unless said) for a table in the fixture's event, saved; its ID.
+    private func fight(_ encounterID: UUID, table: UUID, label: String = "Base", finished: Bool = false,
                        in fixture: inout SessionFlowFixture) -> UUID {
-        var context = SessionContext(campaignID: fixture.campaign.id, encounterID: encounterID, variantLabel: "Base",
+        var context = SessionContext(campaignID: fixture.campaign.id, encounterID: encounterID, variantLabel: label,
                                      name: "A")
         context.partyID = table
         var fight = CombatSession(context: context, state: CombatState())

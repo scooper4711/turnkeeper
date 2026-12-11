@@ -158,10 +158,11 @@ private struct EncounterRunner: ViewModifier {
         isSubsystem ? encounter.canRun(with: party) : !encounter.variant(selection.label).slots.isEmpty
     }
 
-    /// Picks the difficulty: the one the party's points call for, else the last one run. Outside Society play it
+    /// Picks the table, in a Society event the one with this encounter's newest unfinished fight, and the difficulty:
+    /// that fight's, else the one the party's points call for, else the last one run. Outside Society play it
     /// is always the scenario's base one, so what is planned can't end up at a difficulty nobody can see.
     private func setUp() {
-        selection.partyID = selection.partyID ?? model.defaultRunTable(for: scenario)?.id
+        selection.partyID = selection.partyID ?? model.startingRunTable(for: encounter, in: scenario)?.id
         selection.label = pickedLabel ?? scenario.map(startingLabel) ?? VariantScheme.single.labels[0]
     }
 
@@ -172,6 +173,6 @@ private struct EncounterRunner: ViewModifier {
 
     private var pickedLabel: String? {
         guard let scenario, model.isSociety(scenario.campaignID) else { return nil }
-        return model.runLabel(for: party, in: scenario)
+        return model.runLabel(for: encounter, table: party, in: scenario)
     }
 }

@@ -26,6 +26,26 @@ extension AppModel {
         return library.trialTable(for: scenario)
     }
 
+    /// The table an encounter's page starts with: in a Society event the session whose unfinished fight of the
+    /// encounter is the newest, so Resume finds it (R14.25); else the scenario's.
+    func startingRunTable(for encounter: Encounter, in scenario: Scenario?) -> Party? {
+        guard let scenario, isSociety(scenario.campaignID),
+              let tableID = library.sessionTableID(resuming: encounter.id, in: scenario) else {
+            return defaultRunTable(for: scenario)
+        }
+        return party(tableID)
+    }
+
+    /// The difficulty an encounter's page shows for a table: that of the table's unfinished fight of it, so Resume
+    /// shows, else the one the table plays the scenario at.
+    func runLabel(for encounter: Encounter, table: Party?, in scenario: Scenario) -> String? {
+        if let table, library.isTrialTable(table.id),
+           let fight = library.unfinishedTrialFight(encounterID: encounter.id, variantLabel: nil, table: table) {
+            return fight.variantLabel
+        }
+        return runLabel(for: table, in: scenario)
+    }
+
     /// The difficulty a table plays a scenario at: a session's own (R14.21), else the one the table's points
     /// pick; nil when neither says.
     func runLabel(for table: Party?, in scenario: Scenario) -> String? {
@@ -35,7 +55,7 @@ extension AppModel {
     }
 
     /// Runs an encounter at a difficulty for a table. A session's fight is recorded on the session; a trial run
-    /// takes up its own unfinished fight, else starts one apart from the sessions'; any other table runs as Run
+    /// takes up an unfinished Other fight, else starts one apart from the sessions'; any other table runs as Run
     /// always has.
     func run(encounter: Encounter, variantLabel: String, table: Party?) {
         if let session = orgPlaySession(table: table?.id) {
@@ -64,7 +84,7 @@ extension AppModel {
         run(encounter: encounter, variantLabel: variantLabel, table: table)
     }
 
-    /// The unfinished fight Run goes back to for a table: a session's own, a trial run's own, else any.
+    /// The unfinished fight Run goes back to for a table: a session's own, an Other fight for a trial run, else any.
     func unfinishedFight(encounterID: UUID, variantLabel: String, table: Party?) -> CombatSession? {
         guard let table, isRunFor(table) else {
             return library.unfinishedSession(encounterID: encounterID, variantLabel: variantLabel)
