@@ -1,3 +1,4 @@
+import Bestiary
 import Foundation
 
 public extension OrgPlaySession {
@@ -47,7 +48,8 @@ public extension Library {
     /// budget and a Table Buddy's level, which should fit the typical character without overstating a mixed table.
     /// The challenge points use each seat's own level. With no seats it is the scenario's lowest level, else 1.
     func table(for session: OrgPlaySession) -> Party {
-        let members = session.seats.map(tableMember(for:))
+        let sessionGame = game(of: session)
+        let members = session.seats.map { tableMember(for: $0, game: sessionGame) }
         let fallback = scenarios.first { $0.id == session.scenarioID }
             .flatMap { ChallengePoints.lowestLevel(in: $0.levelRange) } ?? 1
         var table = Party(campaignID: session.campaignID, name: tableName(for: session),
@@ -79,7 +81,8 @@ public extension Library {
 
     /// A seat as the member its session's table shows (R14.20). A Table Buddy's seat is its pregen, linked by key
     /// without a sheet: `Party.dressingTableBuddySeats(from:)` puts the sheet on (R14.27).
-    func tableMember(for seat: Seat) -> PartyMember {
+    /// `game` is the session's, when the caller has it already; else it is looked up from the seat.
+    func tableMember(for seat: Seat, game: Game? = nil) -> PartyMember {
         var member = PartyMember(name: seat.characterName)
         member.id = seat.id
         member.level = seat.level
@@ -87,7 +90,8 @@ public extension Library {
         member.societyID = seat.societyID
         member.characterNumber = seat.characterNumber
         if seat.isTableBuddy {
-            member.link = CharacterLink(source: .pregen, characterID: seat.pregenKey, game: game(ofSeat: seat.id))
+            let seatGame = game ?? self.game(ofSeat: seat.id)
+            member.link = CharacterLink(source: .pregen, characterID: seat.pregenKey, game: seatGame)
         } else if let character = seatedCharacter(seat) {
             member.sheet = character.sheet
             member.link = character.link
