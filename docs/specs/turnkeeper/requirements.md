@@ -859,6 +859,12 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     the encounter is the newest, else as the scenario's page does, so Resume shows for that fight. Its difficulty
     starts on that of the unfinished fight Run for would go back to, else on the table's own. A session never takes up another
     session's fight or an Other fight.
+  - R14.25.2 A stand-in never becomes a person: neither a trial run's stand-ins nor a table's members nobody named
+    ("Player 2", as Add Party made them before sessions) with no player name, Org Play ID, character number, sheet,
+    link or notes. Moving in (R14.11) leaves them and any table with a trial run's ID out of People. A person an
+    earlier move-in made from a stand-in is deleted while nothing else is known of them (never changed since, no
+    seat, no other character or detail), dated just after the move-in, so every device decides alike and any real
+    change to them wins.
 - R14.27 A Table Buddy is a Society seat (#261): an extra iconic pregen that someone at the table plays when there
   aren't enough players, for no one's credit. Who's here? offers Add a Table Buddy: the GM picks an iconic pregen
   for the event's game, which is seated with its sheet at the level the Guide gives (R6.8) for the scenario's
