@@ -35,6 +35,31 @@ struct TrialRunTests {
         #expect(fixture.library.trialTable(id) == nil)
     }
 
+    @Test("A kept trial table index finds the table while its Society scenario lives")
+    func keptIndex() {
+        var fixture = SessionFlowFixture()
+        let id = fixture.scenario.trialTableID
+        let index = fixture.library.trialTableIndex
+        #expect(index.isTrialTable(id))
+        #expect(!index.isTrialTable(UUID()))
+        #expect(!TrialTableIndex().isTrialTable(id))
+        #expect(fixture.library.trialTable(id, in: index) == fixture.library.trialTable(for: fixture.scenario))
+        #expect(fixture.library.trialTable(nil, in: index) == nil)
+        #expect(fixture.library.trialTable(fixture.session.tableID, in: index) == nil)
+        fixture.library.deleteScenario(fixture.scenario.id)
+        // A deleted scenario's table is still a trial run's, never saved, but no longer found.
+        #expect(fixture.library.trialTable(id, in: index) == nil)
+        #expect(fixture.library.isTrialTable(id))
+    }
+
+    @Test("A trial run is found only in a Society event")
+    func homeScenario() {
+        var fixture = SessionFlowFixture()
+        fixture.campaign.isSociety = false
+        fixture.library.save(fixture.campaign)
+        #expect(fixture.library.trialTable(fixture.scenario.trialTableID) == nil)
+    }
+
     @Test("A trial table is never saved")
     func neverSaved() {
         var fixture = SessionFlowFixture()

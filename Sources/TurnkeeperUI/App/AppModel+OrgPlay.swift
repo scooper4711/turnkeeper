@@ -42,11 +42,25 @@ extension AppModel {
 
     /// Where the sessions' tables and seats are, built again only when the sessions changed: looking up a table or
     /// a member otherwise seeds a table ID for every session each time.
-    private var orgPlaySessionIndex: OrgPlaySessionIndex {
+    var orgPlaySessionIndex: OrgPlaySessionIndex {
         if cachedOrgPlayIndex.sessions != library.orgPlaySessions {
             cachedOrgPlayIndex = (library.orgPlaySessions, library.orgPlaySessionIndex)
         }
         return cachedOrgPlayIndex.index
+    }
+
+    /// Which scenario each trial table is of, built again only when the scenarios changed: looking up a table
+    /// otherwise seeds a trial table ID for every scenario each time.
+    var trialTableIndex: TrialTableIndex {
+        if cachedTrialTableIndex.scenarios != library.scenarios {
+            cachedTrialTableIndex = (library.scenarios, library.trialTableIndex)
+        }
+        return cachedTrialTableIndex.index
+    }
+
+    /// Whether a table is a trial run's.
+    func isTrialTable(_ id: UUID) -> Bool {
+        trialTableIndex.isTrialTable(id)
     }
 
     /// Starts a session of a scenario today, and shows it.

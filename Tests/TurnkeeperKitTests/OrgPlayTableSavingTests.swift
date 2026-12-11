@@ -45,6 +45,28 @@ struct OrgPlayTableSavingTests {
         #expect(settled.members.map(\.level) == byTheGuide.members.map(\.level))
     }
 
+    @Test("A kept session index tells a session's table from a home table as the library does")
+    func keptIndex() throws {
+        let fixture = SessionFlowFixture()
+        let index = fixture.library.orgPlaySessionIndex
+        let table = fixture.library.table(for: fixture.stored)
+        var party = table
+        party.id = UUID()
+        party.members[3].level = 1
+        let rules = TableBuddyRules(game: .pathfinder, levelRange: fixture.scenario.levelRange, source: FakePregens())
+        #expect(!fixture.library.settlesTableBuddies(of: table, in: index))
+        #expect(fixture.library.settlingTableBuddies(of: table, by: rules, in: index) == table)
+        #expect(fixture.library.countingTableBuddies(of: table, by: rules, in: index) == table)
+        #expect(fixture.library.settlesTableBuddies(of: party, in: index))
+        let settled = fixture.library.settlingTableBuddies(of: party, by: rules, in: index)
+        let counted = fixture.library.countingTableBuddies(of: party, by: rules, in: index)
+        #expect(settled.members.map(\.level)
+            == fixture.library.settlingTableBuddies(of: party, by: rules).members.map(\.level))
+        #expect(counted.members.map(\.level)
+            == fixture.library.countingTableBuddies(of: party, by: rules).members.map(\.level))
+        #expect(try #require(settled.members.last).level != 1)
+    }
+
     @Test("Moving a seat on the board reorders the session's seats and saves no table")
     func movingSeat() {
         var fixture = SessionFlowFixture()

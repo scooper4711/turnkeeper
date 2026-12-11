@@ -117,6 +117,8 @@ final class AppModel {
 
     /// Where sessions' tables and seats are, for the sessions it was built from (see `orgPlaySessionIndex`).
     @ObservationIgnored var cachedOrgPlayIndex = (sessions: [OrgPlaySession](), index: OrgPlaySessionIndex())
+    /// Which scenario each trial table is of, for the scenarios it was built from (see `trialTableIndex`).
+    @ObservationIgnored var cachedTrialTableIndex = (scenarios: [Scenario](), index: TrialTableIndex())
 
     /// The painted skins' art.
     @ObservationIgnored lazy var skinArt = SkinArt(folder: bestiary.skinArtFolder)

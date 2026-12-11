@@ -30,15 +30,24 @@ public extension Library {
 
     /// The trial table with this ID, of a live Society scenario; nil for any other ID.
     func trialTable(_ id: UUID?) -> Party? {
-        guard let id else { return nil }
-        return scenarios.first { !$0.isDeleted && $0.trialTableID == id && isSociety($0.campaignID) }
+        trialTable(id, in: trialTableIndex)
+    }
+
+    /// The trial table with this ID, found through an index built from these scenarios, which callers that look
+    /// often keep (see `TrialTableIndex`).
+    func trialTable(_ id: UUID?, in index: TrialTableIndex) -> Party? {
+        guard let id, let scenarioID = index.scenarioIDsByTrialTableID[id] else { return nil }
+        return scenarios.first { $0.id == scenarioID && !$0.isDeleted && isSociety($0.campaignID) }
             .map(trialTable(for:))
     }
 
     /// Whether a table is a trial run's, which is never saved.
     func isTrialTable(_ id: UUID) -> Bool {
-        scenarios.contains { $0.trialTableID == id }
+        trialTableIndex.isTrialTable(id)
     }
+
+    /// Every scenario by its trial table's ID, deleted ones too.
+    var trialTableIndex: TrialTableIndex { TrialTableIndex(scenarios) }
 
     /// A session's own unfinished fight of an encounter at a difficulty, which Run goes back to for its table.
     func unfinishedFight(encounterID: UUID, variantLabel: String, of session: OrgPlaySession) -> CombatSession? {
@@ -52,5 +61,20 @@ public extension Library {
             fight.partyID == table.id && !fight.isFinished && fight.encounterID == encounterID
                 && fight.variantLabel == variantLabel
         }
+    }
+}
+
+/// Which scenario each trial table belongs to, by the table's ID. Built once for a list of scenarios, deleted ones
+/// included, so looking up a table doesn't seed a trial table ID for every scenario each time.
+public struct TrialTableIndex: Sendable {
+    public private(set) var scenarioIDsByTrialTableID: [UUID: UUID] = [:]
+
+    public init(_ scenarios: [Scenario] = []) {
+        for scenario in scenarios { scenarioIDsByTrialTableID[scenario.trialTableID] = scenario.id }
+    }
+
+    /// Whether a table is a trial run's.
+    public func isTrialTable(_ id: UUID) -> Bool {
+        scenarioIDsByTrialTableID[id] != nil
     }
 }

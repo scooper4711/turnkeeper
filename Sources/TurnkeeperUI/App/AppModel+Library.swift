@@ -62,7 +62,8 @@ extension AppModel {
 
     /// A table by ID: a saved party, else the in-memory table of an Org Play session's seats or of a trial run.
     func party(_ id: UUID?) -> Party? {
-        library.parties.first { $0.id == id && !$0.isDeleted } ?? orgPlaySessionTable(id) ?? library.trialTable(id)
+        library.parties.first { $0.id == id && !$0.isDeleted } ?? orgPlaySessionTable(id)
+            ?? library.trialTable(id, in: trialTableIndex)
     }
 
     /// A party member by ID, from any party or session table; members are unique across them.
