@@ -37,6 +37,8 @@ struct ReportSessionSheet: View {
     @State private var isAskingToRepeat = false
     /// A session's draft as last kept on it, so closing without a change writes nothing to the session.
     @State private var keptSessionDraft: ReportDraft?
+    /// The draft as last kept on the session alone when the app left the foreground, so that writes it once.
+    @State private var keptBeforeBackground: ReportDraft?
     /// Scan Form in this sheet: its pickers come up over the sheet, not under it.
     @State private var formScan = FormScan()
     /// Whether the kept form shows beside the fields; the GM can hide it.
@@ -73,8 +75,8 @@ struct ReportSessionSheet: View {
         .sheetFrame(minWidth: target.hasFormBeside ? 1000 : 480, minHeight: 600)
         // A report under way isn't left by a swipe or Escape: it would go on unseen, and might save.
         .interactiveDismissDisabled(run?.isWorking == true)
-        .onAppear(perform: start)
-        .onDisappear(perform: keepSessionEdits)
+        .onAppear(perform: open)
+        .onDisappear(perform: close)
         .overlay {
             if case .working(let doing) = run?.phase, run?.needsAttention == false { ReportProgress(doing: doing) }
         }
@@ -116,6 +118,16 @@ struct ReportSessionSheet: View {
         draft = fresh
         keptSessionDraft = fresh
         startRun()
+    }
+
+    private func open() {
+        start()
+        model.keepBeforeBackground = keepBeforeBackground
+    }
+
+    private func close() {
+        model.keepBeforeBackground = nil
+        keepSessionEdits()
     }
 
     // MARK: Sending
@@ -174,6 +186,14 @@ struct ReportSessionSheet: View {
         let conflicts = model.library.keepEdits(of: draft, onOrgPlaySession: target.orgPlaySessionID)
         keptSessionDraft = draft
         tellOfKeptNumbers(conflicts, in: draft)
+    }
+
+    /// Keeps the sheet's edits on the session alone when the app leaves the foreground, where iOS may end it
+    /// (#301). The people's numbers wait for the sheet to close, as a number may be half typed; nothing when kept.
+    private func keepBeforeBackground() {
+        guard let draft, draft != keptSessionDraft, draft != keptBeforeBackground else { return }
+        model.library.keepEditsOnSessionOnly(of: draft, onOrgPlaySession: target.orgPlaySessionID)
+        keptBeforeBackground = draft
     }
 
     /// Says which numbers typed here differ from what People already has, which are kept there (R14.12.4).

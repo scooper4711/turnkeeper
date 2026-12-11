@@ -869,7 +869,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   (R14.27.1; decided by the seat, so a person playing an iconic is reported, Org Play ID or not), the session's day, Me as GM (or the session's other GM; an override with Me's ID is Me),
   the credit character, A to D, the reputation, and each seat's Slow track, Replay and Died. What the GM changes in
   the sheet (the day, the GM, the credit character, A to D, the reputation, each seat's numbers and flags) is kept
-  on the session when the sheet closes, so it syncs, and the numbers go to the people (R14.12.4). A reported
+  on the session when the sheet closes, so it syncs, and the numbers go to the people (R14.12.4). When the app leaves
+  the foreground with the sheet open, where iOS may end it, the changes are kept on the session alone first; the
+  people's numbers wait for the sheet to close, as a number may be half typed (#301). A reported
   session's sheet changes nothing (R14.1.1). Report to Paizo always starts from a session: a Society event has no
   tables to report, and a home campaign doesn't report.
 - R14.25 In a Society event the scenario's page and its encounters' pages pick Run for in place of a party: one of the
