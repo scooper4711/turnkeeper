@@ -23,6 +23,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a party, starting on the one being played, so a fight started there runs for that session's table. No session
   (trial run) tries an encounter with four stand-ins at the scenario's lowest level, and the fight lands in Other
   fights
+- A session records its start time, rounded to the nearest quarter hour and changeable, and is named by its day and
+  time, so the same scenario run twice at a con keeps two sessions apart
+- Table Buddies: Who's here? adds an extra iconic someone plays when the table is short, at the level the Guide
+  gives for the players and the scenario, and offers to change its level when players come or go. A Table Buddy is
+  not reported. A player can also play an iconic as their own character, from New player or the … menu on their
+  name: their seat has the iconic's full sheet and is reported under their Org Play ID
+- All People: add a person, delete one, and merge two that are the same player, with suggestions for likely
+  duplicates; a merge keeps both sets of notes and tells you first which Org Play # is dropped
+- Wrap Up Session is offered when you end the fight of the scenario's last encounter, and a session's page shows
+  where it stands (Playing, To report, Handed to HQ, Reported) in a step strip. A session's scenario can be changed
+  until it is reported
 
 ### Changed
 - Export… no longer lists a Society event's tables, which are its sessions and People now
