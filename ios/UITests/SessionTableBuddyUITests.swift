@@ -54,7 +54,11 @@ final class SessionTableBuddyUITests: XCTestCase {
         XCTAssertTrue(sessionPage.steppers["Level \(raised)"].exists, "Ben isn't at level \(raised)")
         XCTAssertFalse(sessionPage.staticTexts["Table Buddy · not reported"].exists,
                        "Ben's iconic is marked a Table Buddy: \(app.debugDescription)")
+        openTheReportAndFindTheIconics()
+    }
 
+    /// Opens Report to Paizo, where Ben's and Kyra's players are on iconics and so are reported.
+    private func openTheReportAndFindTheIconics() {
         let report = app.buttons["sessionReportToPaizo"]
         scrollSession(to: report)
         tap(report)
