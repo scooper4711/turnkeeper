@@ -5,22 +5,7 @@ import Testing
 
 @Suite("Org Play sessions: moving in")
 struct OrgPlayAdoptionTests {
-    /// The report fixture's event, scenario and Friday table, with one report of it by the default GM.
-    private func library(gmID: String = "123456") -> Library {
-        let fixture = ReportFixture()
-        var draft = fixture.draft
-        draft.gmSocietyID = gmID
-        draft.gmCharacterNumber = "2001"
-        draft.flags["B"] = true
-        draft.tableReputation = 2
-        draft.players[1].usesReplay = true
-        var library = Library()
-        library.save(fixture.campaign)
-        library.save(fixture.scenario)
-        library.save(fixture.party)
-        library.save(draft.report(at: ReportFixture.date, timeZone: ReportFixture.timeZone))
-        return library
-    }
+    private func library(gmID: String = "123456") -> Library { MoveInFixture.library(gmID: gmID) }
 
     private func person(_ societyID: String, in library: Library) -> OrgPlayPlayer? {
         library.orgPlayPlayers.first { $0.societyID == societyID }

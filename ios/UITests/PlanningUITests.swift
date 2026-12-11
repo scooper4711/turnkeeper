@@ -236,9 +236,10 @@ final class PlanningUITests: XCTestCase {
         XCTAssertTrue(waitUntil { !warrior.exists }, "The Goblin Warrior row is still there after removing it")
     }
 
-    /// Opens the demo party's Add from Demiplane sheet.
+    /// Opens the demo party's Add from Demiplane sheet. A Society event has sessions and People in place of a party,
+    /// so the demo's campaign is a home game here.
     private func openDemiplaneSheet() {
-        app.launchArguments = ["--demo", "planner"]
+        app.launchArguments = ["--demo", "planner", "--demo-home"]
         app.launch()
         app.showCampaignList()
         let party = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Friday table'")).firstMatch

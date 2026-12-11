@@ -101,7 +101,7 @@ struct PartyEditorView: View {
     private func update(_ change: (inout Party) -> Void) {
         var edited = model.party(party.id) ?? party
         change(&edited)
-        model.library.save(edited)
+        model.saveTable(edited)
     }
 
     private func binding<Value>(_ path: WritableKeyPath<Party, Value>) -> Binding<Value> {

@@ -8,7 +8,8 @@ import Foundation
 /// encounter in round 1, and `--demo scenario` the scenario with a fight and every subsystem. `--demo-art` gives the
 /// Pathfinder demo's creatures drawn stand-in art; `--store-art` gives the App Store's pictures their Community Use
 /// art; `--demo-cover` gives the Pathfinder demo's scenario a drawn cover; `--demo-campaigns` adds campaigns of both
-/// games, to see the Campaigns column's two groups.
+/// games, to see the Campaigns column's two groups; `--demo-home` makes the Pathfinder demo's campaign a home game,
+/// which has a party where a Society event has sessions and People.
 enum DemoLibrary {
     static let starfinderPlannerMode = "starfinder-planner"
     private static let starfinderModes = ["starfinder", starfinderPlannerMode, DemoSubsystems.starfinderChaseMode,
@@ -18,6 +19,9 @@ enum DemoLibrary {
     static func model(mode: String, bestiary: BestiaryStore) -> AppModel {
         let model = demo(mode: mode, bestiary: bestiary)
         if ProcessInfo.processInfo.arguments.contains("--demo-campaigns") { addOtherCampaigns(to: model) }
+        // As a library from before sessions does when it opens (R14.11): the table's players go into People, and
+        // the event's Default GM ID becomes Me as GM's, so Who's here? has people to offer.
+        if isReportWanted { model.adoptOrgPlayRecords() }
         return model
     }
 
@@ -59,9 +63,9 @@ enum DemoLibrary {
         if starfinderModes.contains(mode) {
             return starfinder(model: model, bestiary: bestiary, mode: mode)
         }
-        let campaign = model.addCampaign(reportable(Campaign(name: "Demo: PFS Season 7", game: .pathfinder)))
+        let campaign = model.addCampaign(reportable(pathfinderCampaign))
         let party = reportable(pathfinderParty(campaignID: campaign.id, bestiary: bestiary, model: model))
-        model.library.save(party)
+        model.saveTable(party)
         model.addScenario(to: campaign.id, name: "#7-99: The Goblin Docks", labels: ["10–12 CP", "16–18 CP"])
         if DemoCover.isWanted { DemoCover.add(to: model) }
         guard let scenario = model.library.scenarios(in: campaign.id).first else { return model }
@@ -85,9 +89,16 @@ enum DemoLibrary {
 
     /// Valeros, linked to a character sheet, and three quick PCs; the store's pictures use iconic pregens.
     /// `--demo-report` gives the demo's event an Event ID and its players made-up Org Play numbers, so a session
-    /// can be reported. The report runs on a stand-in for paizo.com and reaches nothing; `signin` after it makes the
-    /// stand-in ask to sign in, and `unknown` not know the first player (`AppModel.makeReportPage`).
+    /// can be reported, and moves the table's players into People. The report runs on a stand-in for paizo.com and
+    /// reaches nothing; `signin` after it makes the stand-in ask to sign in, and `unknown` not know the first player
+    /// (`AppModel.makeReportPage`).
     private static var isReportWanted: Bool { ProcessInfo.processInfo.arguments.contains("--demo-report") }
+
+    /// The Pathfinder demo's event, or with `--demo-home` a home game.
+    private static var pathfinderCampaign: Campaign {
+        let isHome = ProcessInfo.processInfo.arguments.contains("--demo-home")
+        return Campaign(name: "Demo: PFS Season 7", game: .pathfinder, isSociety: !isHome)
+    }
 
     private static func reportable(_ campaign: Campaign) -> Campaign {
         guard isReportWanted else { return campaign }
@@ -135,7 +146,7 @@ enum DemoLibrary {
             party = DemoStoreArt.party(Party(campaignID: campaign.id, name: "Crew", level: 7),
                                        pregens: ["navasi", "obozaya", "iseph", "dae"], model: model)
         }
-        model.library.save(party)
+        model.saveTable(party)
         model.addScenario(to: campaign.id, name: "#1-99: Aeon Ambush", labels: VariantScheme.easierBaseHarder.labels)
         guard let scenario = model.library.scenarios(in: campaign.id).first else { return model }
         var encounter = Encounter(scenarioID: scenario.id, name: "A: Hangar Bay")

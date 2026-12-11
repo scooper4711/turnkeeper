@@ -241,6 +241,18 @@ struct OrgPlaySessionStepTests {
         #expect(fixture.library.reports.count == 1)
     }
 
+    @Test("A report sent while its session was deleted elsewhere is still kept, and moves in again")
+    func reportOfAGoneSession() throws {
+        var fixture = SessionFlowFixture()
+        let draft = try #require(fixture.library.reportDraft(for: fixture.session))
+        let report = draft.report(at: Date(), timeZone: .gmt)
+        fixture.library.deleteOrgPlaySession(fixture.session.id)
+        fixture.library.markReported(orgPlaySession: fixture.session.id, with: report)
+        #expect(fixture.library.reports.map(\.id) == [report.id])
+        fixture.library.adoptOrgPlayRecords()
+        #expect(fixture.library.orgPlaySessions.contains { $0.reportID == report.id && !$0.isDeleted })
+    }
+
     @Test("Reporting a session again deletes its earlier report, so a move-in builds no twin")
     func reportedAgain() throws {
         var fixture = SessionFlowFixture()

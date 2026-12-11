@@ -117,9 +117,9 @@ final class ScreenshotTour: XCTestCase {
         save("planner-campaign")
         tap(app.staticTexts["#7-99: The Goblin Docks"])
         save("planner-scenario")
-        back()
-        tap(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Friday table'")).firstMatch)
-        save("planner-party")
+        // A Society event has sessions in place of a party.
+        tap(app.buttons["startSession"])
+        save("planner-session")
         back()
         tap(app.buttons["Add Handout"].firstMatch)
         save("planner-handout")

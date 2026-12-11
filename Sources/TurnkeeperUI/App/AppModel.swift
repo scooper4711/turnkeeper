@@ -16,6 +16,8 @@ enum PlannerSelection: Hashable {
     case encounter(UUID)
     case party(UUID)
     case handout(UUID)
+    case orgPlaySession(UUID)
+    case orgPlayPlayer(UUID)
 }
 
 /// The app's state: the library, the bestiary, and what is selected or running. Every library change is
@@ -116,6 +118,9 @@ final class AppModel {
         return DemoReportPage(asksToSignIn: arguments.contains("signin"), knowsEveryone: !arguments.contains("unknown"))
     }
 
+    /// Where sessions' tables and seats are, for the sessions it was built from (see `orgPlaySessionIndex`).
+    @ObservationIgnored var cachedOrgPlayIndex = (sessions: [OrgPlaySession](), index: OrgPlaySessionIndex())
+
     /// The painted skins' art.
     @ObservationIgnored lazy var skinArt = SkinArt(folder: bestiary.skinArtFolder)
 
@@ -152,6 +157,7 @@ final class AppModel {
             let model = AppModel(library: library, bestiary: bestiary ?? BestiaryStore(), file: file,
                                  artStore: artStore, creatureArt: opening.art, sharedCreatures: opening.creatures)
             model.errorMessage = opening.failure
+            model.adoptOrgPlayRecords()
             model.useTheSystem(beside: file)
             model.startFollowingSharedLibrary()
             model.startCloudSync()

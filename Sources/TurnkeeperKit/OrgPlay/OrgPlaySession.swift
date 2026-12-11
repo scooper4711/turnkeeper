@@ -57,6 +57,27 @@ public struct OrgPlaySession: LibraryRecord, Hashable {
     }
 }
 
+public extension OrgPlaySession {
+    /// The session with what Wrap Up shows where nothing was entered (R14.7): each seat's usual XP and no treasure
+    /// bundles. Done records this, so the record holds what was on screen.
+    func fillingShownOutcome() -> OrgPlaySession {
+        var session = self
+        session.outcome.treasureBundles = outcome.shownTreasureBundles
+        for index in session.seats.indices {
+            session.seats[index].experience = session.seats[index].shownExperience
+        }
+        return session
+    }
+
+    /// Reports for the GM with this Org Play ID (R14.8); an empty one is Me as GM. The ID it already reports for
+    /// keeps the name paizo.com gave for it.
+    mutating func reportFor(gmSocietyID societyID: String) {
+        let societyID = societyID.trimmingCharacters(in: .whitespaces)
+        guard societyID != gmOverride?.societyID ?? "" else { return }
+        gmOverride = societyID.isEmpty ? nil : SessionGM(societyID: societyID)
+    }
+}
+
 /// The GM a session reports for, by Org Play ID, with the name paizo.com gave for it once it has.
 public struct SessionGM: Codable, Sendable, Hashable {
     public var societyID: String
@@ -86,6 +107,9 @@ public struct Seat: Codable, Sendable, Hashable, Identifiable {
     /// The XP on the character's chronicle, usually 4, or 2 on slow track; nil until the GM enters it.
     public var experience: Int?
 
+    /// The XP shown until the GM enters it: 4, or 2 on slow track.
+    public var shownExperience: Int { experience ?? (isSlowTrack ? 2 : 4) }
+
     public init(player: OrgPlayPlayer, character: OrgPlayCharacter) {
         playerID = player.id
         characterID = character.id
@@ -106,6 +130,9 @@ public struct SessionOutcome: Codable, Sendable, Hashable {
     public var metBonusFactionGoal = false
     /// How many of the scenario's treasure bundles the table earned, for the chronicles; nil until the GM enters it.
     public var treasureBundles: Int?
+
+    /// The treasure bundles shown until the GM enters them: none.
+    public var shownTreasureBundles: Int { treasureBundles ?? 0 }
 
     public init() {}
 }

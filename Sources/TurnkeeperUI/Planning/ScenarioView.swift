@@ -12,6 +12,7 @@ struct ScenarioView: View {
     var body: some View {
         Form {
             ScenarioDetailsSection(scenario: scenario, isWide: width >= ScenarioDetailsSection.wideWidth)
+            if isSociety { ScenarioSessionsSection(scenario: scenario) }
             ReportedTablesSection(scenarioID: scenario.id)
             Section {
                 PartyPicker(campaignID: scenario.campaignID, partyID: $partyID)
@@ -54,10 +55,14 @@ struct PartyPicker: View {
 }
 
 /// Rows are encounters, columns are difficulty variants; each cell shows a fight's XP and threat, or a subsystem's
-/// kind, and can start it.
-private struct ScenarioGrid: View {
+/// kind, and can start it. An Org Play session highlights the difficulty it plays at and starts its own fights.
+struct ScenarioGrid: View {
     let scenario: Scenario
     let party: Party?
+    /// The column to highlight, an Org Play session's difficulty.
+    var highlighted: String?
+    /// Starts a fight of an encounter at a difficulty; nil for `AppModel.startCombat` with the party.
+    var start: ((Encounter, String) -> Void)?
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -66,7 +71,12 @@ private struct ScenarioGrid: View {
         Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 10) {
             GridRow {
                 Text("")
-                ForEach(labels, id: \.self) { Text($0).font(.caption.bold()) }
+                ForEach(labels, id: \.self) { label in
+                    Text(label).font(.caption.bold())
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .background(label == highlighted ? Color.accentColor.opacity(0.2) : .clear,
+                                    in: Capsule())
+                }
             }
             ForEach(encounters) { encounter in
                 GridRow {
@@ -74,7 +84,8 @@ private struct ScenarioGrid: View {
                         .buttonStyle(.borderless)
                     ForEach(labels, id: \.self) { label in
                         if let kind = encounter.subsystemKind {
-                            SubsystemCell(encounter: encounter, kind: kind, label: label, party: party)
+                            SubsystemCell(encounter: encounter, kind: kind, label: label, party: party,
+                                          start: run)
                         } else {
                             cell(encounter, label)
                         }
@@ -94,7 +105,7 @@ private struct ScenarioGrid: View {
             let budget = party.budget
             let experience = budget.experience(of: variant) { model.entry($0) }
             Button {
-                model.startCombat(encounter: encounter, variantLabel: label, party: party)
+                run(encounter, label)
             } label: {
                 VStack(alignment: .leading) {
                     // Threat first: most tables level by milestone, so the XP is the detail (#192).
@@ -107,9 +118,18 @@ private struct ScenarioGrid: View {
             }
             .buttonStyle(.borderless)
             .help("Run \(encounter.name) at \(label)")
+            .accessibilityIdentifier("runFight.\(encounter.name).\(label)")
         } else {
             Text(variant.slots.isEmpty ? "—" : "\(variant.slots.reduce(0) { $0 + $1.count }) creatures")
                 .foregroundStyle(.secondary)
+        }
+    }
+
+    private func run(_ encounter: Encounter, _ label: String) {
+        if let start {
+            start(encounter, label)
+        } else {
+            model.startCombat(encounter: encounter, variantLabel: label, party: party)
         }
     }
 }
@@ -120,12 +140,14 @@ private struct SubsystemCell: View {
     let kind: SubsystemKind
     let label: String
     let party: Party?
+    let start: (Encounter, String) -> Void
+
     @Environment(AppModel.self) private var model
 
     var body: some View {
         let targets = encounter.variant(label).plan(of: kind).targets.count
         Button {
-            model.startCombat(encounter: encounter, variantLabel: label, party: party)
+            start(encounter, label)
         } label: {
             VStack(alignment: .leading) {
                 Text(kind.title)

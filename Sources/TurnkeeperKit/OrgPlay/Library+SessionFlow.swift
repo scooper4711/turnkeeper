@@ -60,11 +60,13 @@ public extension Library {
     /// report the session had already is deleted, so no report is left without its session for a move-in to build
     /// a twin from (R14.11.1).
     mutating func markReported(orgPlaySession sessionID: UUID, with report: SessionReport) {
+        // The report went to paizo.com: it is kept even when the session was deleted on another device meanwhile,
+        // and the move-in gives it a session again.
+        save(report)
         guard let session = liveOrgPlaySession(sessionID) else { return }
         if let earlier = session.reportID, earlier != report.id {
             mark(\.reports, ChangeClock.now()) { $0.id == earlier }
         }
-        save(report)
         changeOrgPlaySession(sessionID) { session in
             session.reportID = report.id
             if session.wrappedUpAt == nil { session.wrappedUpAt = report.reportedAt }

@@ -30,7 +30,7 @@ extension AppModel {
     private func makeParty(in campaignID: UUID) -> Party {
         let party = Party(campaignID: campaignID, name: "New party", level: 1,
                           members: (1...4).map { PartyMember(name: PartyMember.placeholderName(number: $0)) })
-        library.save(party)
+        saveTable(party)
         return party
     }
 
@@ -60,13 +60,15 @@ extension AppModel {
         library.campaigns.first { $0.id == id && !$0.isDeleted }
     }
 
+    /// A table by ID: a saved party, else the in-memory table of an Org Play session's seats.
     func party(_ id: UUID?) -> Party? {
-        library.parties.first { $0.id == id && !$0.isDeleted }
+        library.parties.first { $0.id == id && !$0.isDeleted } ?? orgPlaySessionTable(id)
     }
 
-    /// A party member by ID, from any party; members are unique across parties.
+    /// A party member by ID, from any party or session table; members are unique across them.
     func partyMember(_ id: UUID) -> PartyMember? {
         library.parties.lazy.filter { !$0.isDeleted }.flatMap(\.members).first { $0.id == id }
+            ?? orgPlaySessionMember(id)
     }
 
     func scenario(_ id: UUID?) -> Scenario? {

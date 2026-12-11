@@ -87,9 +87,7 @@ public final class CampaignSync: SyncZoneHandler {
 
     // MARK: SyncZoneHandler
 
-    public func zones() -> [CKRecordZone.ID] {
-        [CampaignRecordCoder.zone]
-    }
+    public func zones() -> [CKRecordZone.ID] { [CampaignRecordCoder.zone] }
 
     /// The records whose content differs from what the server holds; none while paused or iCloud is full.
     public func pendingChanges() -> [SyncChange] {
@@ -213,6 +211,8 @@ public final class CampaignSync: SyncZoneHandler {
             }
         }
         if library.retireOrphans(keepingSession: host.activeSessionID) { digests = [:] }
+        // Records from an older build move into sessions and People (R14.11), on every device the same.
+        library.adoptOrgPlayRecords()
         if library != host.library {
             host.library = library
             // Before the state: a library older than its state would look like an edit, and overwrite the change.

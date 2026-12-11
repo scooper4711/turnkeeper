@@ -15,6 +15,8 @@ struct ReportFormActions {
 struct ReportForm: View {
     @Binding var draft: ReportDraft
     let parties: [Party]
+    /// The Org Play session reported, whose seats are the table, so there is no table to choose (R14.24).
+    let session: OrgPlaySession?
     let actions: ReportFormActions
     @Environment(AppModel.self) private var model
 
@@ -22,8 +24,10 @@ struct ReportForm: View {
         Form {
             Section {
                 LabeledContent("Scenario", value: draft.scenarioName)
-                Picker("Table", selection: table) {
-                    ForEach(parties) { Text($0.name).tag($0.id) }
+                if session == nil {
+                    Picker("Table", selection: table) {
+                        ForEach(parties) { Text($0.name).tag($0.id) }
+                    }
                 }
                 DatePicker("Date", selection: $draft.date, displayedComponents: .date)
                 if let kept { KeptEntryRow(kept: kept, startOver: actions.startOver) }
@@ -43,7 +47,7 @@ struct ReportForm: View {
                 Text("Game Master")
             } footer: {
                 // Whose report it is: a GM left at the event's default by mistake gets the credit (R13.2.1).
-                if let note = draft.gmNote { Text(note).accessibilityIdentifier("reportGMNote") }
+                if let gmNote { Text(gmNote).accessibilityIdentifier("reportGMNote") }
             }
             Section {
                 LabeledContent("Reporting") {
@@ -64,7 +68,14 @@ struct ReportForm: View {
                 Text("See the scenario's reporting notes for A to D.")
             }
             Section("Players") {
-                ForEach($draft.players) { ReportPlayerRow(player: $0) }
+                ForEach($draft.players) { $player in
+                    // A session's seats take their numbers here, and keep them (R14.24); a table's come from it.
+                    if session == nil {
+                        ReportPlayerRow(player: $player) { ReportPlayerNumbersText(player: player) }
+                    } else {
+                        ReportPlayerRow(player: $player) { ReportPlayerNumberFields(player: $player) }
+                    }
+                }
             }
             if !draft.problems.isEmpty {
                 Section("Before you can submit") {
@@ -73,9 +84,25 @@ struct ReportForm: View {
                     }
                 }
             }
+            if hasFightInProgress {
+                // Reporting deletes the session's fights (R14.9), so one still being run shouldn't go unseen.
+                Section {
+                    Label("The fight in progress will be closed.", systemImage: "flag.checkered")
+                        .accessibilityIdentifier("reportClosesFight")
+                }
+            }
             PaizoAccountSection(signedOut: actions.signedOut)
         }
         .formStyle(.grouped)
+    }
+
+    /// Whose ID the report goes in under: for a session against Me as GM, else against the event's default GM.
+    private var gmNote: String? {
+        session == nil ? draft.gmNote : draft.sessionGMNote(meID: model.library.me?.societyID)
+    }
+
+    private var hasFightInProgress: Bool {
+        session.map { !model.library.fights(of: $0).inProgress.isEmpty } ?? false
     }
 
     private var lastReport: SessionReport? {
@@ -118,15 +145,16 @@ private struct KeptEntryRow: View {
 }
 
 /// One player: their name and numbers, and what was special about their session.
-private struct ReportPlayerRow: View {
+private struct ReportPlayerRow<Numbers: View>: View {
     @Binding var player: ReportedPlayer
+    @ViewBuilder let numbers: () -> Numbers
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(player.name)
                 Spacer()
-                Text(numbers).font(.caption).monospacedDigit().foregroundStyle(.secondary)
+                numbers()
             }
             HStack {
                 Toggle("Slow track", isOn: $player.isSlowTrack)
@@ -139,10 +167,39 @@ private struct ReportPlayerRow: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(player.name)
     }
+}
+
+/// A table member's numbers, which are entered on the table: "123456-2001", or that there is none.
+private struct ReportPlayerNumbersText: View {
+    let player: ReportedPlayer
+
+    var body: some View {
+        Text(numbers).font(.caption).monospacedDigit().foregroundStyle(.secondary)
+    }
 
     private var numbers: String {
         let missing = player.societyID.isEmpty || player.characterNumber.isEmpty
         return missing ? "No Org Play number" : "\(player.societyID)-\(player.characterNumber)"
+    }
+}
+
+/// A seat's Org Play ID and character number, typed at report time when the GM didn't have them at the table
+/// (R14.5); they go to the person when the sheet closes (R14.12.4).
+private struct ReportPlayerNumberFields: View {
+    @Binding var player: ReportedPlayer
+
+    var body: some View {
+        HStack(spacing: 8) {
+            DigitsField(prompt: "Org Play ID", limit: SocietyNumber.organizedPlayIDLength, value: $player.societyID)
+                .frame(maxWidth: 110)
+                .accessibilityIdentifier("reportSocietyID.\(player.name)")
+            Text("-").foregroundStyle(.secondary)
+            DigitsField(prompt: "Char #", limit: SocietyNumber.characterNumberLength, value: $player.characterNumber)
+                .frame(maxWidth: 60)
+                .accessibilityIdentifier("reportCharacterNumber.\(player.name)")
+        }
+        .font(.callout.monospacedDigit())
+        .multilineTextAlignment(.trailing)
     }
 }
 

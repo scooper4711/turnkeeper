@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Society events run in sessions: Start Session on a scenario (or New Session in the event's list) starts one
+  today, and Who's here? seats your regulars on their last character or a new player in a few taps. The session's
+  page shows the seats with their levels, highlights the difficulty the challenge points pick (change it any time),
+  starts each encounter for the seated table and keeps its fights, and Wrap Up Session records A to D, reputation,
+  treasure bundles and each player's outcome. Your existing Society tables and reports move into sessions and
+  People by themselves
+- People: everyone seated at an event's sessions is listed under it, with their Org Play #, characters and the
+  sessions they played
+- Report to Paizo from a session's page: the sheet starts from its seats, day, GM and wrap-up, keeps what you
+  change on the session, and closes the session's fights once it is reported. Mark as Reported does the same for a
+  session reported another way, and Reported to Paizo lists a session's report by its day and scenario
+
 ### Changed
 - Add Creature sets its level range from two menus in one row, as Field Guide does, each level with its
   distance from the party's

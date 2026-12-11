@@ -4,7 +4,7 @@ import Testing
 @testable import TurnkeeperKit
 
 /// Pregens at levels 1, 3 and 5 (and 7 for Valeros), with their level as their AC so tests can tell sheets apart.
-private struct FakePregens: PregenSource {
+struct FakePregens: PregenSource {
     func levels(of key: String) -> [Int] {
         ["ezren": [1, 3, 5], "valeros": [1, 3, 5, 7]][key] ?? []
     }
