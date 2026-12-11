@@ -63,6 +63,10 @@ final class AppModel {
 
     /// Where handouts' images are kept, and pasted artwork until the app moves into the shared library.
     @ObservationIgnored let artStore: ArtStore?
+    /// Where the PDFs of sessions' kept forms are (R14.28); nil when there's nowhere to keep them.
+    @ObservationIgnored var formStore: ArtStore?
+    /// The files the form store was last swept down to (see `sweepFormFiles`).
+    @ObservationIgnored var sweptFormFiles: Set<String> = []
     /// The shared creature library; nil when the app keeps custom creatures in its own library (R6.5).
     @ObservationIgnored let sharedCreatures: SharedCreatureStore?
     /// Tells the model when another app changes the shared library.
@@ -164,6 +168,8 @@ final class AppModel {
             let model = AppModel(library: library, bestiary: bestiary ?? BestiaryStore(), file: file,
                                  artStore: artStore, creatureArt: opening.art, sharedCreatures: opening.creatures)
             model.errorMessage = opening.failure
+            model.formStore = try? ArtStore.forms()
+            model.formStore?.sweep(keeping: library.liveFormFileNames)
             model.adoptOrgPlayRecords()
             model.useTheSystem(beside: file)
             model.startFollowingSharedLibrary()
@@ -244,6 +250,8 @@ final class AppModel {
         guard let file else { return }
         do {
             try saveLibrary(to: file)
+            // After the save: the library on disk no longer names the files swept.
+            sweepFormFiles()
             tellCloudSyncOfChanges()
         } catch {
             errorMessage = "Saving the library failed: \(error.localizedDescription)"

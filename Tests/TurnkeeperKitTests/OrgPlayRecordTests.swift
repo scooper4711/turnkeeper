@@ -53,14 +53,13 @@ struct OrgPlayRecordTests {
         var library = Library()
         library.save(Campaign(name: "PFS", game: .pathfinder))
         let object = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(library)) as? [String: Any])
-        #expect(object["orgPlaySessions"] == nil && object["orgPlayPlayers"] == nil)
+        #expect(object["orgPlaySessions"] == nil && object["orgPlayPlayers"] == nil && object["orgPlayForms"] == nil)
         #expect(object.keys.count == 10)
         #expect(StoredFormat.required(for: library) == 2)
     }
 
     @Test("Sessions and people need format 6, and so does a library that holds one")
     func format() throws {
-        #expect(StoredFormat.current == 6)
         #expect(StoredFormat.required(for: OrgPlayFixture.session()) == 6)
         #expect(StoredFormat.required(for: OrgPlayFixture.player()) == 6)
         var library = Library()

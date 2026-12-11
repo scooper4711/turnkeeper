@@ -66,7 +66,11 @@ struct RootView: View {
             if case let .success(url) = result { model.importLibraryFile(url) }
         }
         .sheet(item: $model.exportSelection) { ExportSheet(selection: $0) }
-        .sheet(item: $model.reportTarget) { ReportSessionSheet(target: $0) }
+        .sheet(item: reportTarget(fullScreen: false)) { ReportSessionSheet(target: $0) }
+        #if os(iOS)
+        // With a kept form beside its fields the report takes the screen: an iPad's sheet is too narrow for both.
+        .fullScreenCover(item: reportTarget(fullScreen: true)) { ReportSessionSheet(target: $0) }
+        #endif
         .sheet(item: $model.wrappingUp) { session in
             OrgPlayWrapUpSheet(session: session, isPathfinder: model.campaign(session.campaignID)?.game == .pathfinder)
                 .unpaintedSheet()
@@ -86,6 +90,15 @@ struct RootView: View {
         guard let index = arguments.firstIndex(of: "--demo"), arguments.indices.contains(index + 2),
               arguments[index + 1] == "back" else { return nil }
         return arguments[index + 2]
+    }
+
+    /// The report to present as a sheet, or over the whole screen: one of the two at a time.
+    private func reportTarget(fullScreen: Bool) -> Binding<ReportTarget?> {
+        Binding {
+            model.reportTarget.flatMap { $0.opensFullScreen == fullScreen ? $0 : nil }
+        } set: { target in
+            if target == nil, model.reportTarget?.opensFullScreen == fullScreen { model.reportTarget = nil }
+        }
     }
 
     private var wrapUpOfferBinding: Binding<Bool> {

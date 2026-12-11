@@ -68,7 +68,7 @@ struct StoredFormatTests {
     /// case, and add the case here. Older builds then hold those records, or refuse the file, instead of dropping them.
     @Test("The stored enums have the cases of the current format")
     func storedCases() {
-        #expect(StoredFormat.current == 6, "the switches below list format 6's cases")
+        #expect(StoredFormat.current == 7, "the switches below list format 7's cases")
         #expect(DegreeOfSuccess.allCases.map(Self.name).count == 4)
         #expect(Ending.allCases.map(Self.name).count == 8)
         #expect(Fact.Kind.allCases.map(Self.name).count == 3)

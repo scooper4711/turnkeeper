@@ -114,9 +114,9 @@ extension AppModel {
         wrappingUp = session
     }
 
-    /// Opens Report to Paizo for a session (R14.24).
+    /// Opens Report to Paizo for a session (R14.24), with room for its kept form beside the fields (R14.28.4).
     func report(_ session: OrgPlaySession) {
-        reportTarget = ReportTarget(session: session)
+        reportTarget = ReportTarget(orgPlaySessionID: session.id, hasFormBeside: orgPlayForm(of: session.id) != nil)
     }
 
     /// Records a session as reported, sent or marked by hand (R14.9). The report deletes the session's fights, so

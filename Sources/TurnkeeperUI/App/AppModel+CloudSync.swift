@@ -7,6 +7,7 @@ import TurnkeeperKit
 /// library's zones, everything else through Turnkeeper's own.
 extension AppModel: CampaignSyncHost {
     var handoutImages: ArtStore? { artStore }
+    var formFiles: ArtStore? { formStore }
 
     /// A pause that can't be read counts as one.
     var isCloudSyncPaused: Bool {

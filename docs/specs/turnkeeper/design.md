@@ -763,7 +763,7 @@ Ported from the pf2e system, with tests.
 - **The fields are complete from the start.** A field added later to either record is a new field on an existing
   record, which needs format 7. So the session already holds what later phases fill in: `fightIDs`, `difficulty`,
   `outcome` (A to D, reputation, bonus faction goal, treasure bundles), each seat's flags and XP, `wrappedUpAt`, `handedInAt`, `reportID`
-  and `formScans`.
+  and `formScans` (unused: the kept form became a record of its own, below).
 - **Links point one way.** The session points to its fights (`fightIDs`) and its report (`reportID`); neither points
   back, so `CombatSession` and `SessionReport` are unchanged.
 - **Merging.** A session: the newer edit wins. A person: when both sides changed it, the newer one wins field by
@@ -794,6 +794,31 @@ Ported from the pf2e system, with tests.
 - **Twins** (`deleteMovedInTwins()`, run at the end of `adoptOrgPlayRecords()`, R14.11.5): a session whose ID is
   `OrgPlaySession.movedInID(reportID:)` is deleted while another live session has the same `reportID`. Call it
   after a sync brings in sessions, too.
+- **The kept form** (R14.28, #245). `OrgPlayForm` (`Library.orgPlayForms`, written only when not empty) is a record
+  of its own, kind `orgPlayForm`, CloudKit type `TurnkeeperOrgPlayForm`: `sessionID`, `fileName`, `pageCount`,
+  `byteCount` and `keptAt`. Its PDF goes with the record as a handout's image does (`imageName`, `image`), into
+  `ArtStore.forms()`, the folder `Forms` beside `Art`. It is not a field of the session, whose `formScans` stays
+  empty: the first build with sessions writes `TurnkeeperOrgPlaySession`, and saving a session there would set the
+  record's `image` to nil. That build skips the new kind in iCloud, never sweeps `Forms`, and refuses a
+  `library.json` that holds a form: `StoredFormat` 7 (`orgPlayForms`) is asked of every form record, removed or
+  not, because rewriting the file without `orgPlayForms` would lose the forms on that device for good (the sync
+  state would still say they are in step).
+  - A session has one form: `Library.orgPlayForm(of:)` is its live form changed last, so two devices that each kept
+    one agree. `keepForm` (replace) and `addFormPages` point the same record at a new file; `FormFile.newFileName()`
+    names each file anew, since the sync takes a file it has by name as the same pages. Files no live form names
+    are swept at launch.
+  - `CampaignSync.cloudRecord` never sends a live form whose PDF isn't on the device.
+  - `Library.markOrgPlaySessions(_:where:)` deletes sessions with their forms, and `retireOrphans` retires a form
+    under a deleted session at the session's time. A form kept on a moved-in twin goes with the twin.
+  - Scanning is tabletop-kit's `DocumentCapture` (1.39.0). `FormScan` holds one place's capture and the scan that
+    waits for Replace or Add Pages; `formScanHost(_:)` presents them and is applied twice, on the planner and
+    inside the report sheet, since a picker comes up over the view that presents it. `ScanFormItems` are the menu
+    items, and `takesDroppedForms(for:)` the session page's drop target.
+  - `ReportWithForm` lays the form beside the report's fields from 900 pt of width, else above them. A report
+    asked for while its session has a form opens over the whole screen on an iPhone or iPad
+    (`ReportTarget.opensFullScreen`), decided when it opens so a form scanned in the sheet doesn't reopen it.
+  - `--demo-form` adds Demo Form to Scan Form (`DemoForm`), a drawn page handed over as a scan is, for
+    `KeptFormUITests`.
 
 ## Testing on devices
 - `scripts/run-ipad-uitests.sh` runs the UI tests on an iPad, or with `DEVICE_KIND=iPhone` on an iPhone
