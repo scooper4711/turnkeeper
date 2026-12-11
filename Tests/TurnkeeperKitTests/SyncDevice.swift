@@ -10,6 +10,7 @@ final class FakeSyncHost: CampaignSyncHost {
     var library = Library()
     var activeSessionID: UUID?
     var handoutImages: ArtStore?
+    var formFiles: ArtStore?
     var isCloudSyncPaused = false
     func pauseCloudSync() { isCloudSyncPaused = true }
     func finishCloudSyncWork() {}
@@ -30,6 +31,7 @@ struct SyncDevice {
     init() {
         sync = CampaignSync(host: host, folder: folder)
         host.handoutImages = ArtStore(directory: folder.appendingPathComponent("Art", isDirectory: true))
+        host.formFiles = ArtStore(directory: folder.appendingPathComponent("Forms", isDirectory: true))
     }
 
     /// Sends everything pending and returns the records, as the server holds them.

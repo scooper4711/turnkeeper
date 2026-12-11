@@ -39,6 +39,7 @@ public enum LibraryMerger {
         merge(incoming.orgPlaySessions, into: &local.orgPlaySessions, summary: &summary)
         merge(incoming.orgPlayPlayers, into: &local.orgPlayPlayers, summary: &summary,
               combine: OrgPlayPlayer.merging(newer:older:))
+        merge(incoming.orgPlayForms, into: &local.orgPlayForms, summary: &summary)
         return summary
     }
 
