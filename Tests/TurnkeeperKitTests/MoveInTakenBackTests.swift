@@ -1,0 +1,122 @@
+import Foundation
+import Testing
+@testable import TurnkeeperKit
+
+/// A library that moved a report in before the session that sent it arrived, and the library that has the session.
+struct HalfArrived {
+    /// The event, the scenario and the report, moved in: a twin of the session, and a person for each seat.
+    var here = Library()
+    let elsewhere: Library
+    let session: OrgPlaySession
+    let report: SessionReport
+
+    /// - Parameter prepare: Changes the half that arrived before it moves in.
+    init(prepare: (inout Library) -> Void = { _ in }) throws {
+        var fixture = SessionFlowFixture()
+        report = try #require(fixture.library.reportDraft(for: fixture.stored)).report()
+        fixture.library.markReported(orgPlaySession: fixture.session.id, with: report)
+        session = fixture.stored
+        elsewhere = fixture.library
+        here.campaigns = elsewhere.campaigns
+        here.scenarios = elsewhere.scenarios
+        here.reports = elsewhere.reports
+        prepare(&here)
+        here.adoptOrgPlayRecords()
+    }
+
+    var twinID: UUID { OrgPlaySession.movedInID(reportID: report.id) }
+    var twin: OrgPlaySession? { here.orgPlaySessions.first { $0.id == twinID } }
+
+    /// The rest arrives, and the library moves in again. Returns whether the move-in changed anything.
+    @discardableResult
+    mutating func arrive() -> Bool {
+        LibraryMerger.merge(elsewhere, into: &here)
+        return here.adoptOrgPlayRecords()
+    }
+
+    /// The person the move-in made for the twin's seat of the player with this Org Play ID.
+    func person(_ societyID: String) -> OrgPlayPlayer? {
+        let id = OrgPlayAdoption.playerID(societyID: societyID, playerName: "", characterName: "")
+        return here.orgPlayPlayers.first { $0.id == id }
+    }
+
+    /// The people made for the twin's seats that are still live, by Org Play ID; the pregen's has none.
+    var livePeopleOfTwin: Set<String> {
+        let seated = Set(twin?.seats.map(\.playerID) ?? [])
+        return Set(here.liveOrgPlayPlayers.filter { seated.contains($0.id) }.map(\.societyID))
+    }
+}
+
+@Suite("Org Play sessions: what a move-in takes back (#298)")
+struct MoveInTakenBackTests {
+    private let takenBackAt = Date(timeIntervalSinceReferenceDate: 1)
+
+    @Test("The people made for a twin's seats are deleted with it, dated just after the move-in, once")
+    func peopleGoWithTwin() throws {
+        var half = try HalfArrived()
+        #expect(half.livePeopleOfTwin == ["200001", "200002", "200003", ""])
+        let changed = half.arrive()
+        #expect(changed && half.twin?.isDeleted == true)
+        #expect(half.livePeopleOfTwin.isEmpty)
+        #expect(half.person("200001")?.deletedAt == takenBackAt && half.person("200001")?.modifiedAt == takenBackAt)
+        #expect(half.here.liveOrgPlayPlayers.count == half.elsewhere.liveOrgPlayPlayers.count + 1, "and a seeded Me")
+        let again = half.here.adoptOrgPlayRecords()
+        #expect(!again)
+    }
+
+    @Test("Two devices that each moved the report in delete the same people, alike")
+    func devicesAgree() throws {
+        var half = try HalfArrived()
+        var other = half
+        half.arrive()
+        other.arrive()
+        #expect(half.here.orgPlayPlayers == other.here.orgPlayPlayers)
+        let stamps = half.here.orgPlayPlayers.map { [$0.modifiedAt, $0.deletedAt] }
+        LibraryMerger.merge(other.here, into: &half.here)
+        #expect(half.here.orgPlayPlayers.map { [$0.modifiedAt, $0.deletedAt] } == stamps, "a merge changes no one")
+    }
+
+    @Test("A person changed since the move-in stays")
+    func changedPersonStays() throws {
+        var half = try HalfArrived()
+        var kyra = try #require(half.person("200002"))
+        kyra.notes = "Brings the snacks"
+        half.here.save(kyra)
+        half.arrive()
+        #expect(half.livePeopleOfTwin == ["200002"])
+    }
+
+    @Test("A person with a seat in another session stays, even when that session is deleted", arguments: [true, false])
+    func seatedElsewhereStays(isDeleted: Bool) throws {
+        var half = try HalfArrived()
+        var other = OrgPlaySession(campaignID: half.session.campaignID, scenarioID: half.session.scenarioID,
+                                   day: "2026-12-05")
+        other.seats = try [#require(half.twin?.seats.first)]
+        other.deletedAt = isDeleted ? Date() : nil
+        half.here.orgPlaySessions.append(other)
+        half.arrive()
+        #expect(half.livePeopleOfTwin == ["200001"])
+    }
+
+    @Test("A person who is also a table's member stays, even when the table is deleted", arguments: [true, false])
+    func tableMemberStays(isDeleted: Bool) throws {
+        var half = try HalfArrived { library in
+            var member = PartyMember(name: "Merisiel")
+            member.societyID = "200003"
+            var table = Party(campaignID: library.campaigns[0].id, name: "Friday table", level: 3, members: [member])
+            table.deletedAt = isDeleted ? Date() : nil
+            library.parties.append(table)
+        }
+        half.arrive()
+        #expect(half.livePeopleOfTwin == ["200003"])
+    }
+
+    @Test("Me as GM, made by the move-in and seated by the twin, stays")
+    func meStays() throws {
+        var half = try HalfArrived { $0.campaigns[0].defaultGMID = "200001" }
+        let me = try #require(half.here.orgPlayPlayers.first { $0.id == OrgPlayPlayer.meID })
+        #expect(half.twin?.seats.first?.playerID == me.id)
+        half.arrive()
+        #expect(half.here.orgPlayPlayers.first { $0.id == OrgPlayPlayer.meID }?.isDeleted == false)
+    }
+}

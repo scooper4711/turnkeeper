@@ -777,6 +777,7 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     already in People isn't changed.
   - R14.11.5 Two devices can each move in a report before the session that reported it arrives. A session moved in
     from a report is deleted once another live session points to the same report; every device decides alike.
+    The people made only for its seats go with it (R14.11.9).
   - R14.11.6 What moving in makes is dated to one old time, the same on every device, never to when it ran. A new
     device that moves in from the old tables and reports before the sessions and people made on another device
     arrive keeps those, with their edits and deletions, over its own copies. A table saved under a session's table
@@ -788,6 +789,10 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   - R14.11.8 After a sync, moving in waits until the fetch has finished: a fetch arrives in pages, and a report
     can come a page before the session that sent it. A fetch that failed moves nothing in; the next one that
     finishes does, and so does the next start (#298).
+  - R14.11.9 The people moving in made only for the seats of a session it then deleted (R14.11.5) are
+    deleted with it, while nothing else is known of them: as moving in made them, not Me, with no seat in any
+    other session, deleted or not, and not a member of any Society table. They are dated just after the move-in,
+    so every device decides alike and any real change to one wins (#298).
 - R14.12 Who's here? seats people in a session. It offers the people seated at this event before, the one seated
   last first; then those seated elsewhere within a year, the same way; then everyone else, by name. People seated
   at the same time, or never, go by name. A search matches a player name or any character name, ignoring case,

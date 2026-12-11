@@ -51,6 +51,9 @@ extension SyncDevice {
 @MainActor
 @Suite("Org Play sessions: moving in once a fetch has finished (#298)")
 struct MoveInAfterFetchTests {
+    /// When a move-in takes back what it made: a second after it made it, on every device.
+    static let takenBackAt = Date(timeIntervalSinceReferenceDate: 1)
+
     @Test("A report that arrives a page before its session and people is never moved in")
     func reportBeforeSessionInOneFetch() async throws {
         let table = try ReportedTable()
@@ -58,6 +61,27 @@ struct MoveInAfterFetchTests {
         let library = table.ipad.host.library
         #expect(library.orgPlaySessions.map(\.id) == [table.session.id], "no twin, not even a deleted one")
         #expect(Set(library.orgPlayPlayers.map(\.id)) == table.mac.livePeopleIDs, "no second person for anyone")
+    }
+
+    @Test("A twin moved in a fetch before its session arrives is deleted with the people made for its seats")
+    func reportBeforeSessionAcrossFetches() async throws {
+        let table = try ReportedTable()
+        let (mac, ipad) = (table.mac, table.ipad)
+        await ipad.fetch(table.records.beforeOrgPlay)
+        #expect(ipad.liveSessionIDs == [table.twinID])
+        #expect(ipad.livePeopleIDs.count == 5, "Me and a person for each of the report's four players")
+
+        await ipad.fetch(table.records.orgPlay)
+        #expect(ipad.liveSessionIDs == [table.session.id])
+        #expect(ipad.livePeopleIDs == mac.livePeopleIDs, "the people made for the twin are gone")
+        let deleted = ipad.host.library.orgPlayPlayers.filter(\.isDeleted)
+        #expect(deleted.count == 4 && deleted.allSatisfy { $0.deletedAt == Self.takenBackAt })
+
+        let people = mac.livePeopleIDs
+        await mac.fetch(ipad.upload())
+        #expect(mac.livePeopleIDs == people && mac.liveSessionIDs == [table.session.id])
+        await ipad.fetch(mac.upload())
+        #expect(ipad.livePeopleIDs == people && ipad.pendingCount == 0)
     }
 
     /// How a session stops pointing to its report.

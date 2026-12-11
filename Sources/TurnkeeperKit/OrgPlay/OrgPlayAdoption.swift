@@ -9,8 +9,9 @@ public extension Library {
     /// Moves a library into Society sessions and People (R14.11): Me as GM from the events' Default GM ID, a person
     /// for the members of each Society table, and a session for each report to Paizo. It only adds records, each
     /// with an ID seeded from its source, so every device makes the same ones; a record whose ID is already here,
-    /// deleted or not, isn't made again, and nothing already here is changed, except that a moved-in session another
-    /// session points to the report of is deleted (R14.11.5). Returns true when anything was made or deleted.
+    /// deleted or not, isn't made again, and nothing already here is changed, except what a move-in takes back:
+    /// a moved-in session another session points to the report of, with the people that were only its own
+    /// (R14.11.5, R14.11.9). Returns true when anything changed.
     ///
     /// What it makes is stamped `movedInAt`, one old time that is the same on every device, never now: a library
     /// that moves in while a sync is still arriving must not beat the edits and deletions of the same records that
@@ -28,9 +29,9 @@ public extension Library {
             .compactMap { adoptedSession(from: $0, gmID: me?.societyID, adoption: &adoption) }
         orgPlayPlayers += adoption.players.map { $0.stamped(OrgPlayAdoption.movedInAt) }
         orgPlaySessions += sessions.map { $0.stamped(OrgPlayAdoption.movedInAt) }
-        let deletedTwins = deleteMovedInTwins()
+        let hasTakenBack = takeBackMoveIns()
         let deletedStandIns = deleteStandInPeople()
-        return !adoption.players.isEmpty || !sessions.isEmpty || deletedTwins || deletedStandIns
+        return !adoption.players.isEmpty || !sessions.isEmpty || hasTakenBack || deletedStandIns
     }
 }
 

@@ -796,9 +796,13 @@ Ported from the pf2e system, with tests.
   draft is built from the seats' table with the event's Default GM swapped for Me as GM's ID, so the draft's
   `defaultGMID` is Me's and an override equal to it is no override. `markReported(orgPlaySession:with:)` saves the
   report, points the session to it and tombstones its fights (R14.9).
-- **Twins** (`deleteMovedInTwins()`, run at the end of `adoptOrgPlayRecords()`, R14.11.5): a session whose ID is
-  `OrgPlaySession.movedInID(reportID:)` is deleted while another live session has the same `reportID`. Call it
-  after a sync brings in sessions, too.
+- **What a move-in takes back** (`takeBackMoveIns()`, run at the end of `adoptOrgPlayRecords()`, #298). Every
+  rule reads only the records at hand, so devices decide alike whenever they run it:
+  - Twins (`deleteMovedInTwins()`, R14.11.5): a session whose ID is `OrgPlaySession.movedInID(reportID:)` is
+    deleted, stamped now, while another live session has the same `reportID`.
+  - People (R14.11.9): a person still stamped `movedInAt`, not Me, seated in a deleted twin and in no other
+    session, whose seeded ID no Society table's member would get, is deleted at `Library.moveInTakenBackAt`
+    (`movedInAt` plus a second, as stand-ins are).
 - **The kept form** (R14.28, #245). `OrgPlayForm` (`Library.orgPlayForms`, written only when not empty) is a record
   of its own, kind `orgPlayForm`, CloudKit type `TurnkeeperOrgPlayForm`: `sessionID`, `fileName`, `pageCount`,
   `byteCount` and `keptAt`. Its PDF goes with the record as a handout's image does (`imageName`, `image`), into
