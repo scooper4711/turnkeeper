@@ -65,6 +65,8 @@ final class AppModel {
     @ObservationIgnored let artStore: ArtStore?
     /// Where the PDFs of sessions' kept forms are (R14.28); nil when there's nowhere to keep them.
     @ObservationIgnored var formStore: ArtStore?
+    /// The files the form store was last swept down to (see `sweepFormFiles`).
+    @ObservationIgnored var sweptFormFiles: Set<String> = []
     /// The shared creature library; nil when the app keeps custom creatures in its own library (R6.5).
     @ObservationIgnored let sharedCreatures: SharedCreatureStore?
     /// Tells the model when another app changes the shared library.
@@ -248,6 +250,8 @@ final class AppModel {
         guard let file else { return }
         do {
             try saveLibrary(to: file)
+            // After the save: the library on disk no longer names the files swept.
+            sweepFormFiles()
             tellCloudSyncOfChanges()
         } catch {
             errorMessage = "Saving the library failed: \(error.localizedDescription)"

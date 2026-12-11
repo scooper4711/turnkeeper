@@ -47,6 +47,15 @@ public struct FormFile: Sendable, Hashable {
         self.byteCount = byteCount
     }
 
+    /// What a shared copy of a session's form is called (R14.28.5): the scenario and the session's day, without
+    /// the characters a file name can't hold, as "#7-22 The Handmaiden's Gaze 2026-12-12 form.pdf".
+    public static func shareName(scenarioName: String, day: String) -> String {
+        let unsafe = CharacterSet(charactersIn: "/\\:").union(.newlines).union(.controlCharacters)
+        let words = "\(scenarioName) \(day)".components(separatedBy: unsafe).joined(separator: " ")
+            .split(separator: " ").joined(separator: " ")
+        return words.isEmpty ? "Reporting form.pdf" : "\(words) form.pdf"
+    }
+
     /// A name no other form's file has, for a PDF about to be written.
     public static func newFileName() -> String { "\(UUID().uuidString).pdf" }
 }

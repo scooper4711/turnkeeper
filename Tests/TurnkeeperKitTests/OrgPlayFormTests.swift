@@ -31,6 +31,14 @@ struct OrgPlayFormTests {
         #expect(names.count == 5 && names.allSatisfy { $0.hasSuffix(".pdf") && !$0.contains("/") })
     }
 
+    @Test("A shared form is named after its scenario and day, without what a file name can't hold")
+    func shareName() {
+        #expect(FormFile.shareName(scenarioName: "#7-99: The Goblin Docks", day: "2026-12-12")
+                == "#7-99 The Goblin Docks 2026-12-12 form.pdf")
+        #expect(FormFile.shareName(scenarioName: "Either/Or\\Both", day: "") == "Either Or Both form.pdf")
+        #expect(FormFile.shareName(scenarioName: "", day: "") == "Reporting form.pdf")
+    }
+
     @Test("A session's first scan is kept with it, and the session itself isn't changed")
     func keeps() throws {
         var (library, session) = libraryWithSession()
