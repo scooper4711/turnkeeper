@@ -75,6 +75,7 @@ private extension Skin {
 
 private struct PlannerPage: ViewModifier {
     @Environment(\.skin) private var skin
+    @Environment(\.colorScheme) private var colorScheme
 
     func body(content: Content) -> some View {
         if skin.id == .flat {
@@ -82,6 +83,9 @@ private struct PlannerPage: ViewModifier {
         } else {
             content
                 .skinnedPage(bar: .clear)
+                // The page's ground is dark in either appearance: the system's own text over it (the column's large
+                // title) must be light in light mode too (#277).
+                .environment(\.colorScheme, skin.face(.background)?.colorScheme ?? colorScheme)
                 #if os(iOS)
                 .listStyle(.plain)
                 #endif
@@ -150,18 +154,25 @@ struct PlannerRow: ViewModifier {
             .lineLimit(2).fixedSize(horizontal: false, vertical: true)
             .padding(.vertical, 6)
             .padding(.horizontal, skin.rowRoom)
-            .listRowInsets(EdgeInsets(top: 3, leading: 12 + indent, bottom: 3, trailing: 12))
+            .listRowInsets(EdgeInsets(top: 3, leading: 12 + plateIndent, bottom: 3, trailing: 12))
             .skinInk(on: slot)
             .listRowBackground(background)
             .listRowSeparator(.hidden)
     }
 
     /// The plate on the background's ground, as `skinListRow` lays it, which hides the list's own selection beside
-    /// the plate and through its open edges.
+    /// the plate and through its open edges. A selected strip is pulled out from its siblings and edged (#277).
     private var background: some View {
         Color.clear.skinFace(slot) { $0 }
-            .padding(.leading, indent)
+            .overlay { if isSelected { SelectedStripEdge(look: look) } }
+            .padding(.leading, plateIndent)
             .background(ground ?? skin.rowGround)
+    }
+
+    /// Where an indented row's plate starts: a selected one sticks out to the left of the strips around it, so the
+    /// selection shows by its place as well as its color.
+    private var plateIndent: CGFloat {
+        isSelected ? max(indent - SelectedStripEdge.pullOut, 0) : indent
     }
 
     /// A painted row's type: Roboto Condensed, the stand-in for the Good OT of Paizo's stat blocks (Stephen,
