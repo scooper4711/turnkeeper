@@ -18,7 +18,7 @@ public struct NewPerson: Sendable, Hashable {
 
 public extension Library {
     /// Adds a person to People (R14.13.4), with the name and notes trimmed and digits only for the Org Play ID.
-    /// Returns them, or nil without a name.
+    /// Returns them as stored, or nil without a name.
     @discardableResult
     mutating func addPerson(_ new: NewPerson) -> OrgPlayPlayer? {
         guard new.isComplete else { return nil }
@@ -27,7 +27,7 @@ public extension Library {
                                                                    limit: SocietyNumber.organizedPlayIDLength))
         player.notes = new.notes.trimmingCharacters(in: .whitespacesAndNewlines)
         save(player)
-        return player
+        return orgPlayPlayers.first { $0.id == player.id }
     }
 
     /// Makes two people one (R14.13.2), keeping the one `OrgPlayPlayer.keeps(_:over:)` picks. Nil when either is
@@ -71,6 +71,15 @@ public extension OrgPlayPlayer {
 }
 
 extension OrgPlayPlayer {
+    /// Adds another person's notes on a new line when both have notes and they differ, so a merge loses neither.
+    /// Empty notes are filled by `absorb`.
+    mutating func appendNotes(of other: OrgPlayPlayer) {
+        let (mine, theirs) = (notes.trimmingCharacters(in: .whitespacesAndNewlines),
+                              other.notes.trimmingCharacters(in: .whitespacesAndNewlines))
+        guard !mine.isEmpty, !theirs.isEmpty, mine != theirs else { return }
+        notes = mine + "\n" + theirs
+    }
+
     /// For each of `other`'s characters, the ID of this person's character it became in a merge, where they differ.
     func characterIDs(matching other: OrgPlayPlayer) -> [UUID: UUID] {
         let numbersShared = societyIDAgrees(with: other)

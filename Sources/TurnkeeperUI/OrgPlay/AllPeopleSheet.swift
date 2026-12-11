@@ -9,7 +9,6 @@ struct AllPeopleSheet: View {
     @State private var path: [AllPeopleRoute] = []
     @State private var merging: PeoplePair?
     @State private var deleting: OrgPlayPlayer?
-    @State private var droppedID: DroppedSocietyID?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -32,11 +31,6 @@ struct AllPeopleSheet: View {
             .toolbar { toolbar }
             .asksBeforeMerging($merging, then: merged)
             .asksBeforeDeletingPerson($deleting, then: deleted)
-            .alert("Org Play ID not kept", isPresented: isShowingDroppedID, presenting: droppedID) { _ in
-                Button("OK") {}
-            } message: { dropped in
-                Text("\(dropped.keptName) keeps their own Org Play ID; \(dropped.societyID) was dropped.")
-            }
         }
         .sheetFrame(minWidth: 360, minHeight: 420)
     }
@@ -94,10 +88,6 @@ struct AllPeopleSheet: View {
         }
     }
 
-    private var isShowingDroppedID: Binding<Bool> {
-        Binding(get: { droppedID != nil }, set: { isShown in if !isShown { droppedID = nil } })
-    }
-
     private func reason(_ reason: MergeSuggestion.Reason) -> String {
         switch reason {
         case .sameSocietyID: "Same Org Play ID"
@@ -105,12 +95,9 @@ struct AllPeopleSheet: View {
         }
     }
 
-    /// Moves the detail column off the person merged away, and names an Org Play ID the merge dropped.
+    /// Moves the detail column off the person merged away. The dialog named any Org Play ID the merge drops.
     private func merged(_ merge: PeopleMerge, removed: UUID) {
         if model.selection == .orgPlayPlayer(removed) { model.selection = .orgPlayPlayer(merge.player.id) }
-        if let dropped = merge.droppedSocietyID, !dropped.isEmpty {
-            droppedID = DroppedSocietyID(keptName: merge.player.displayName, societyID: dropped)
-        }
     }
 
     private func deleted(_ id: UUID) {
@@ -132,13 +119,15 @@ struct PeoplePair: Hashable {
         self.second = second
     }
 
+    /// The other's Org Play ID when both have one and they differ: the one kept keeps theirs, and this is dropped.
+    var droppedSocietyID: String? {
+        let (keep, other) = kept
+        let differ = !keep.societyID.isEmpty && !other.societyID.isEmpty && keep.societyID != other.societyID
+        return differ ? other.societyID : nil
+    }
+
     /// The one a merge keeps and the one it deletes.
     var kept: (keep: OrgPlayPlayer, other: OrgPlayPlayer) {
         OrgPlayPlayer.keeps(first, over: second) ? (first, second) : (second, first)
     }
-}
-
-private struct DroppedSocietyID {
-    var keptName: String
-    var societyID: String
 }

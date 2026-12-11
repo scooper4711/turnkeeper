@@ -784,9 +784,10 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     look like the same person"), each with Merge, and the GM can also pick any two people to merge. A merge keeps
     one person: Me as GM, else the one with an Org Play ID, else the one made first (a person moved in counts as
     the oldest). The one kept gets both's characters (one per character number, else per name; per name only when
-    their Org Play IDs differ, since each ID counts its characters from 2001), events and latest seating, and the
-    name, ID and notes it lacked; the other is deleted. An Org Play ID dropped because the kept person has another
-    is shown to the GM. The other's seats point at the one kept and its matching character, so the kept person's
+    their Org Play IDs differ, since each ID counts its characters from 2001), events and latest seating, both's
+    notes (the other's on a new line when they differ), and the name and ID it lacked; the other is deleted. The
+    GM confirms each merge; when both have an Org Play ID and they differ, the confirmation says, before the
+    merge, that the kept person keeps theirs and names the other's, which is dropped. The other's seats point at the one kept and its matching character, so the kept person's
     sessions list them; what a seat copied stays (R14.4). In a session that seats both, the other's seat is left
     as it was, since a person has one seat in a session.
   - R14.13.3 A person, or one of their characters, can be deleted, after the GM confirms; sessions keep their

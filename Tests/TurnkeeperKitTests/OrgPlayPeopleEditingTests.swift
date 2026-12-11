@@ -10,8 +10,43 @@ struct OrgPlayPeopleEditingTests {
         let added = library.addPerson(NewPerson(name: "  A. Player ", societyID: "12-34 56", notes: " Discord "))
         let player = try #require(added)
         #expect(player.name == "A. Player" && player.societyID == "123456" && player.notes == "Discord")
-        let stored = try #require(library.activeOrgPlayPlayers.first)
-        #expect(stored.id == player.id && stored.createdAt != nil)
+        #expect(player.createdAt != nil && library.activeOrgPlayPlayers == [player])
+    }
+
+    @Test("Saving a copy without a creation time keeps the stored one; a moved-in person stays without")
+    func saveKeepsCreation() throws {
+        var library = Library()
+        let added = library.addPerson(NewPerson(name: "Anna"))
+        var copy = try #require(added)
+        let made = copy.createdAt
+        copy.createdAt = nil
+        copy.notes = "Discord"
+        library.save(copy)
+        #expect(library.activeOrgPlayPlayers.first?.createdAt == made)
+        var movedIn = PeopleFixture.person("Ben")
+        library.orgPlayPlayers.append(movedIn)
+        movedIn.notes = "Seated"
+        library.save(movedIn)
+        #expect(library.orgPlayPlayers.first { $0.id == movedIn.id }?.createdAt == nil)
+    }
+
+    @Test("A merge keeps both people's notes when they differ, one per line, and one copy when the same")
+    func mergeKeepsBothNotes() throws {
+        var library = Library()
+        var keep = PeopleFixture.person("Anna")
+        keep.notes = "Discord: anna"
+        var other = PeopleFixture.person("Anna")
+        other.notes = "Prefers ranged characters"
+        var twin = PeopleFixture.person("Anna")
+        twin.notes = " Discord: anna "
+        for person in [keep, other, twin] { library.save(person) }
+        let first = library.merge(keep: keep.id, other: other.id)
+        #expect(first?.player.notes == "Discord: anna\nPrefers ranged characters")
+        var kept = try #require(first?.player)
+        kept.notes = "Discord: anna"
+        library.save(kept)
+        let second = library.merge(keep: keep.id, other: twin.id)
+        #expect(second?.player.notes == "Discord: anna")
     }
 
     @Test("A person without a name isn't added")

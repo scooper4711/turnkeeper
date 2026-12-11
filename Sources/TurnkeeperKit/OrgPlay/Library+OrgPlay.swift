@@ -2,11 +2,13 @@ import Foundation
 
 public extension Library {
     /// Saves a person, stamping the characters that changed and recording the ones removed. A person saved for
-    /// the first time is stamped with when they were made.
+    /// the first time is stamped with when they were made; a stored stamp is kept when the copy saved has none. A
+    /// stored person without one, as one moved in, stays without, so they stay the oldest.
     mutating func save(_ player: OrgPlayPlayer) {
         let stored = orgPlayPlayers.first { $0.id == player.id }
         let now = ChangeClock.now()
         var player = player.stampingCharacters(against: stored, at: now)
+        player.createdAt = player.createdAt ?? stored?.createdAt
         if stored == nil && player.createdAt == nil { player.createdAt = now }
         upsert(player, into: \.orgPlayPlayers)
     }

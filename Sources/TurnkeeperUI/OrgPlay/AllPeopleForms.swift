@@ -109,11 +109,17 @@ private struct MergePeopleDialog: ViewModifier {
             Button("Merge") { merge(pair) }
             Button("Cancel", role: .cancel) {}
         } message: { pair in
-            Text("""
-                \(pair.kept.keep.displayName) is kept, with \(pair.kept.other.displayName)'s characters and notes. \
-                Their sessions move to \(pair.kept.keep.displayName).
-                """)
+            Text(message(for: pair))
         }
+    }
+
+    private func message(for pair: PeoplePair) -> String {
+        let (keep, other) = (pair.kept.keep.displayName, pair.kept.other.displayName)
+        var message = "\(keep) is kept, with \(other)'s characters and notes. Their sessions move to \(keep)."
+        if let dropped = pair.droppedSocietyID {
+            message += " \(keep) keeps their own Org Play ID; \(other)'s \(dropped) is dropped."
+        }
+        return message
     }
 
     private var isAsking: Binding<Bool> {
