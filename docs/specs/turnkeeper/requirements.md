@@ -386,7 +386,8 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   - Starfinder: the lower level of the scenario's two-level band.
   - Until a scenario has levels, the party's level.
   The challenge points count each Table Buddy at its level and name it ("20 CP (Amiri at level 3)").
-  Starting a fight puts the Table Buddy at that level, with that level's card.
+  Starting a fight puts the Table Buddy at that level, with that level's card. A session's pregen seat is not
+  settled (R14.20.2).
 
 ## R7 About
 - R7.1 An About screen (the app menu's About Turnkeeper on the Mac, the campaign list's More menu on the iPad and
@@ -680,7 +681,10 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
     is then marked deleted, on every device, and the table can be reported again without being asked.
 - R13.13 Nothing is sent to paizo.com until Submit, and nothing but the report and the sign-in. The privacy policy
   says so.
-- R13.14 The sheet remembers what was entered. When it closes without a report, everything the GM changed in it (the
+- R13.14 (Superseded by R14.24 since Society events report from sessions, #258: a session keeps the sheet's edits
+  on itself. The device-only store below is no longer used, and the file an earlier build kept it in, which
+  can hold players' Org Play IDs, is deleted when the library opens.) The sheet remembers what was entered. When it
+  closes without a report, everything the GM changed in it (the
   date, the GM's ID and credit character, A to D, the reputation, and each player's Slow track, Replay and Died) is
   kept for that scenario and table and is there when the sheet opens again, also after the app was quit. A sheet in
   which nothing was changed keeps nothing, so it opens with today's date the next time.
@@ -701,8 +705,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   started, the GM, the seats, the difficulty, the fights it ran, the outcome, the GM's notes, and its report to Paizo once there is one. An event's
   sessions are listed newest day first, and on one day the one started last first. Cons and store play are served alike,
   without asking which.
-  - R14.1.1 The scenario can be changed until the session is reported, for the wrong one picked. After a report
-    it is fixed.
+  - R14.1.1 The scenario can be changed until the session is reported, for the wrong one picked: the session's
+    page picks it from the event's scenarios. The fights already run stay with the session, and the difficulty
+    goes back to the one the new scenario's points pick. After a report it is fixed.
   - R14.1.2 A session goes with its event when the event is deleted, and with its scenario, as a report does.
   - R14.1.3 Deleting a session asks first, and says when its fights go with it: they are deleted too.
   - R14.1.4 A session has a start time: on Start Session the quarter hour nearest now (halfway rounds up, so 2:07
@@ -713,9 +718,11 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     a con a GM may run the same scenario back to back. Sessions are listed by day, then start, then when they were
     made, the latest first. Once a session is reported its start can't be changed, since its report went out with
     its day. The start is kept in the device's time zone and shown in the one the device is in: after a con in
-    another zone the labels shift, which is accepted (Stephen: "The sessions will probably be deleted after the con
-    anyway"); the report uses the stored day.
+    another zone the labels shift, which is accepted: sessions are usually deleted after the con. The report uses
+    the stored day.
 - R14.2 A session's step is Playing, To report (wrapped up), Handed to HQ, or Reported.
+  The session's page shows the steps in a row with the current one marked, the ones it went through checked and
+  Handed to HQ struck through when it was skipped; where the row doesn't fit, only the current step.
 - R14.3 People: a person (in the code a player) has a name, an Org Play ID (optional), notes, and characters. A
   character has a name, a character number, a level, a faction, a Demiplane link with its sheet, and a max HP the
   GM typed. People are kept once for the whole library, so a store regular who comes to a con is one person, and
@@ -732,6 +739,10 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   and the bonus faction goal (Pathfinder), the treasure bundles earned (for the chronicles), and each seat's flags and XP. No form scan is ever required.
   Until the GM enters them, a seat's XP shows as 4 (2 on slow track) and the treasure bundles as 0, and Done
   records what the sheet shows.
+  - R14.7.1 When End Combat ends a session's fight of the scenario's last encounter (in the planner's order),
+    while the session is still being played and none of its other fights is unfinished, Turnkeeper offers Wrap Up
+    Session, which shows the session and opens its Wrap Up. Not Now leaves the session as it is; the offer is
+    never forced, and Wrap Up stays on the session's page. Encounters the GM skips never bring the offer.
 - R14.8 A session can report for another GM by their Org Play ID and character; it starts as Me as GM.
   The session page takes digits only for both and saves them when the GM presses Return or leaves the page. Saving
   the same Org Play ID keeps the name paizo.com gave for that GM.
@@ -793,10 +804,12 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   table is never saved and is the same table each time, so the board, table sharing and the report see one table.
   Its level is the level most seats play at, the lower one on a tie; the challenge points use each seat's own.
   - R14.20.1 A change made to the table goes back to the session instead: moving a seat on the board reorders the
-    seats, and a level set on a member, as when a pregen seat is settled at the scenario's level for a fight, is
-    the seat's. Nothing else on the table maps to a seat and is dropped: a member added (such as a Table Buddy),
-    removed or renamed, or a sheet, link or max HP put on one, which belong to the person in People. A session's
-    table is never saved as a table, not even a deleted session's.
+    seats, and a level set on a member is the seat's. Nothing else on the table maps to a seat and is dropped: a
+    member added (such as a Table Buddy), removed or renamed, or a sheet, link or max HP put on one, which belong to
+    the person in People. A session's table is never saved as a table, not even a deleted session's.
+  - R14.20.2 A session's pregen seat keeps the level the GM gave it, at Who's here? or with the session page's
+    stepper: starting or opening a fight doesn't settle it at the scenario's Table Buddy level (R6.8), and the
+    challenge points count it at that level, as every seat. Other tables' Table Buddies still settle.
 - R14.21 The session's difficulty starts on the one its challenge points pick: a Pathfinder Society CP band, or
   Starfinder Society's Easier, Base or Harder. Points below every band pick the lowest and above them the highest; a
   scenario without points starts on its base difficulty. The GM's choice wins while the scenario still has it.
@@ -810,7 +823,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   the credit character, A to D, the reputation, and each seat's Slow track, Replay and Died. What the GM changes in
   the sheet (the day, the GM, the credit character, A to D, the reputation, each seat's numbers and flags) is kept
   on the session when the sheet closes, so it syncs, and the numbers go to the people (R14.12.4). A reported
-  session's sheet changes nothing (R14.1.1).
+  session's sheet changes nothing (R14.1.1). Report to Paizo always starts from a session: a Society event has no
+  tables to report, and a home campaign doesn't report.
 - R14.25 In a Society event the scenario's page and its encounters' pages pick Run for in place of a party: one of the
   scenario's sessions not yet reported, shown by its day, start (R14.1.4) and step, or No session (trial run). It starts on the
   newest session being played, else the newest one To report or Handed to HQ, so the page still reports a session

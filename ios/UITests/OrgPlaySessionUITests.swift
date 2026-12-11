@@ -90,6 +90,10 @@ final class OrgPlaySessionUITests: XCTestCase {
         if app.buttons["Got It"].waitForExistence(timeout: 3) { app.buttons["Got It"].tap() }
         tap(app.buttons["Fight"])
         tap(app.buttons["End Combat"])
+        // Wrap Up is offered only after the scenario's last encounter (R14.7.1), which this one may not be in the
+        // demo; the test wraps up from the page either way.
+        let notNow = app.alerts.buttons["Not Now"]
+        if notNow.waitForExistence(timeout: 3) { notNow.tap() }
 
         XCTAssertTrue(app.buttons["whosHere"].waitForExistence(timeout: 10),
                       "End Combat didn't go back to the session: \(app.debugDescription)")

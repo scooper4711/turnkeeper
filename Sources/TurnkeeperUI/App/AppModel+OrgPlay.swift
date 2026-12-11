@@ -42,11 +42,32 @@ extension AppModel {
 
     /// Where the sessions' tables and seats are, built again only when the sessions changed: looking up a table or
     /// a member otherwise seeds a table ID for every session each time.
-    private var orgPlaySessionIndex: OrgPlaySessionIndex {
+    var orgPlaySessionIndex: OrgPlaySessionIndex {
         if cachedOrgPlayIndex.sessions != library.orgPlaySessions {
             cachedOrgPlayIndex = (library.orgPlaySessions, library.orgPlaySessionIndex)
+        } else {
+            // Equal, but maybe in new storage (after a sync's merge): keeping the library's array makes the next
+            // compare a quick check of the storage instead of a full one.
+            cachedOrgPlayIndex.sessions = library.orgPlaySessions
         }
         return cachedOrgPlayIndex.index
+    }
+
+    /// Which scenario each trial table is of, built again only when the scenarios changed: looking up a table
+    /// otherwise seeds a trial table ID for every scenario each time.
+    var trialTableIndex: TrialTableIndex {
+        if cachedTrialTableIndex.scenarios != library.scenarios {
+            cachedTrialTableIndex = (library.scenarios, library.trialTableIndex)
+        } else {
+            // As for the session index: share the library's storage so the next compare is quick.
+            cachedTrialTableIndex.scenarios = library.scenarios
+        }
+        return cachedTrialTableIndex.index
+    }
+
+    /// Whether a table is a trial run's.
+    func isTrialTable(_ id: UUID) -> Bool {
+        trialTableIndex.isTrialTable(id)
     }
 
     /// Starts a session of a scenario today, and shows it.
@@ -78,6 +99,19 @@ extension AppModel {
         else { return fight.name }
         return [OrgPlayDay.sessionLabel(session, scenario: scenario(session.scenarioID)), fight.name]
             .joined(separator: " · ")
+    }
+
+    /// After End Combat: offers the session's Wrap Up when that was its last unfinished fight (R14.7.1).
+    func offerWrapUp(afterFinishing fightID: UUID) {
+        wrapUpOffer = library.sessionToWrapUp(afterFinishing: fightID)
+    }
+
+    /// Takes up the offer: shows the session and opens its Wrap Up sheet.
+    func acceptWrapUpOffer() {
+        guard let session = wrapUpOffer.flatMap({ orgPlaySession($0.id) }) else { return }
+        wrapUpOffer = nil
+        selection = .orgPlaySession(session.id)
+        wrappingUp = session
     }
 
     /// Opens Report to Paizo for a session (R14.24).

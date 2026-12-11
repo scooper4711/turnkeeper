@@ -60,7 +60,7 @@ extension AppModel {
     func run(encounter: Encounter, variantLabel: String, table: Party?) {
         if let session = orgPlaySession(table: table?.id) {
             startFight(encounter: encounter, variantLabel: variantLabel, for: session)
-        } else if let table, library.isTrialTable(table.id) {
+        } else if let table, isTrialTable(table.id) {
             if let own = unfinishedFight(encounterID: encounter.id, variantLabel: variantLabel, table: table) {
                 resumeCombat(own.id)
             } else {
@@ -104,6 +104,6 @@ extension AppModel {
     /// Whether a table is a session's or a trial run's, the tables Run for picks.
     private func isRunFor(_ table: Party?) -> Bool {
         guard let table else { return false }
-        return orgPlaySession(table: table.id) != nil || library.isTrialTable(table.id)
+        return orgPlaySession(table: table.id) != nil || isTrialTable(table.id)
     }
 }

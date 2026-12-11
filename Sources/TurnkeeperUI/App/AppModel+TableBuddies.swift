@@ -22,16 +22,22 @@ extension AppModel {
     }
 
     /// The party with its Table Buddies at the scenario's level, as its challenge points count them: left out
-    /// where the Guide allows none.
+    /// where the Guide allows none. A session's table counts each seat at its own level (R14.20.2).
     func countingTableBuddies(_ party: Party, in scenario: Scenario) -> Party {
-        party.countingTableBuddies(game: game, levelRange: scenario.levelRange, source: linkedPregens)
+        library.countingTableBuddies(of: party, by: tableBuddyRules(for: scenario), in: orgPlaySessionIndex)
     }
 
-    /// Saves the party with its Table Buddies at the scenario's level, so their battle cards match the fight.
+    /// Saves the party with its Table Buddies at the scenario's level, so their battle cards match the fight. A
+    /// session's table is left as it is: its seats keep the levels the GM gave them (R14.20.2).
     func settleTableBuddies(_ party: Party, in scenario: Scenario) -> Party {
-        let settled = party.settlingTableBuddies(game: game, levelRange: scenario.levelRange, source: linkedPregens)
+        let rules = tableBuddyRules(for: scenario)
+        let settled = library.settlingTableBuddies(of: party, by: rules, in: orgPlaySessionIndex)
         if settled != party { saveTable(settled) }
         return self.party(party.id) ?? settled
+    }
+
+    private func tableBuddyRules(for scenario: Scenario) -> TableBuddyRules {
+        TableBuddyRules(game: game, levelRange: scenario.levelRange, source: linkedPregens)
     }
 
     /// The pregens, with their spells, abilities and items linked to the rules like a Demiplane sheet's.
