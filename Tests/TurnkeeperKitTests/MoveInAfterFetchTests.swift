@@ -115,6 +115,26 @@ struct MoveInAfterFetchTests {
         #expect(table.ipad.livePeopleIDs == table.mac.livePeopleIDs)
     }
 
+    @Test("A session moved in from a report whose deletion arrives a fetch later is deleted, with its people",
+          arguments: Drop.allCases)
+    func droppedReportAcrossFetches(_ drop: Drop) async throws {
+        let (table, changes) = try await dropped(drop)
+        let (mac, ipad) = (table.mac, table.ipad)
+        await ipad.fetch(changes.sessions)
+        #expect(ipad.liveSessionIDs == [table.session.id, table.twinID], "the report is still live here")
+
+        await ipad.fetch(changes.reports)
+        #expect(ipad.liveSessionIDs == [table.session.id])
+        let ghost = try #require(ipad.host.library.orgPlaySessions.first { $0.id == table.twinID })
+        #expect(ghost.deletedAt == Self.takenBackAt)
+        #expect(ipad.livePeopleIDs == mac.livePeopleIDs, "the pregen's person made for the ghost is gone")
+
+        await mac.fetch(ipad.upload())
+        #expect(mac.liveSessionIDs == [table.session.id])
+        await ipad.fetch(mac.upload())
+        #expect(ipad.pendingCount == 0)
+    }
+
     @Test("A fetch that failed moves nothing in, and the next one that finishes does")
     func failedFetchWaits() async throws {
         let table = try ReportedTable()

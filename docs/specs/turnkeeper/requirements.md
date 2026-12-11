@@ -789,8 +789,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     only seated.
   - R14.11.8 After a sync, moving in waits until the fetch has finished: a fetch arrives in pages, and a report
     can come a page before the session that sent it. A fetch that failed moves nothing in; the next one that
-    finishes does, and so does the next start (#298).
-  - R14.11.9 The people moving in made only for the seats of a session it then deleted (R14.11.5) are
+    finishes does, and so does the next start. What a move-in still makes of half a change, between two fetches
+    or at a start after a fetch was cut short, R14.11.5 and R14.11.9 to R14.11.11 take back (#298).
+  - R14.11.9 The people moving in made only for the seats of a session it then deleted (R14.11.5, R14.11.11) are
     deleted with it, while nothing else is known of them: as moving in made them, not Me, with no seat in any
     other session, deleted or not, and not a member of any Society table. They are dated just after the move-in,
     so every device decides alike and any real change to one wins (#298).
@@ -799,6 +800,11 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     points to the report, the first by ID of several, dated just after its last change, so every device moves it
     alike and a later change to it wins. A session that then has two forms keeps both, and the one changed last
     is its form (R14.28.8), so neither PDF is deleted (#298).
+  - R14.11.11 A session can drop its report, forgotten (R13.12.1) or reported again, and reach a device before
+    the report's deletion does, so the report is moved in there. A session moved in from a report that a session
+    sent (the report's table is that session's, R14.20) and that is then deleted is deleted too, while it is as
+    moving in made it and keeps no form (#298). It is dated just after the move-in, so every device decides alike
+    and any real change to it wins. A session moved in from a table's report stays when that report is deleted.
 - R14.12 Who's here? seats people in a session. It offers the people seated at this event before, the one seated
   last first; then those seated elsewhere within a year, the same way; then everyone else, by name. People seated
   at the same time, or never, go by name. A search matches a player name or any character name, ignoring case,

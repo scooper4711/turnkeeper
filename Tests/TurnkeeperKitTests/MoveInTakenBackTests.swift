@@ -34,6 +34,16 @@ struct HalfArrived {
         return here.adoptOrgPlayRecords()
     }
 
+    /// The rest arrives after the session dropped its report there, with the report's deletion, and the library
+    /// moves in again. Returns whether the move-in changed anything.
+    @discardableResult
+    mutating func arriveForgotten() -> Bool {
+        var forgotten = elsewhere
+        forgotten.forgetReports(scenarioID: report.scenarioID, partyID: report.partyID)
+        LibraryMerger.merge(forgotten, into: &here)
+        return here.adoptOrgPlayRecords()
+    }
+
     /// The person the move-in made for the twin's seat of the player with this Org Play ID.
     func person(_ societyID: String) -> OrgPlayPlayer? {
         let id = OrgPlayAdoption.playerID(societyID: societyID, playerName: "", characterName: "")
@@ -118,6 +128,47 @@ struct MoveInTakenBackTests {
         #expect(half.twin?.seats.first?.playerID == me.id)
         half.arrive()
         #expect(half.here.orgPlayPlayers.first { $0.id == OrgPlayPlayer.meID }?.isDeleted == false)
+    }
+
+    @Test("A session moved in from a report its session then dropped goes, with the people made for it, once")
+    func ghostGoes() throws {
+        var half = try HalfArrived()
+        let changed = half.arriveForgotten()
+        #expect(changed && half.twin?.deletedAt == takenBackAt && half.twin?.modifiedAt == takenBackAt)
+        #expect(half.here.liveOrgPlaySessions.map(\.id) == [half.session.id])
+        #expect(half.livePeopleOfTwin.isEmpty)
+        let again = half.here.adoptOrgPlayRecords()
+        #expect(!again)
+    }
+
+    @Test("A session moved in from a dropped report stays once the GM has changed it")
+    func changedGhostStays() throws {
+        var half = try HalfArrived()
+        var session = try #require(half.twin)
+        session.notes = "Table 3"
+        half.here.save(session)
+        half.arriveForgotten()
+        #expect(half.twin?.isDeleted == false)
+        #expect(half.livePeopleOfTwin.count == 4)
+    }
+
+    @Test("A session moved in from a dropped report stays while it keeps a form")
+    func ghostWithFormStays() throws {
+        var half = try HalfArrived()
+        half.here.keepForm(FormFile(fileName: "form.pdf", pageCount: 1, byteCount: 10), of: half.twinID)
+        half.arriveForgotten()
+        #expect(half.twin?.isDeleted == false)
+        #expect(half.here.liveFormFileNames == ["form.pdf"])
+    }
+
+    @Test("A session moved in from a table's report stays when the report is forgotten on an older build")
+    func tableReportForgotten() throws {
+        var library = MoveInFixture.library()
+        library.adoptOrgPlayRecords()
+        let report = try #require(library.reports.first)
+        library.deleteReports(scenarioID: report.scenarioID, partyID: report.partyID)
+        let changed = library.adoptOrgPlayRecords()
+        #expect(!changed && library.liveOrgPlaySessions.map(\.reportID) == [report.id])
     }
 
     @Test("A form on a deleted twin goes with it when no live session stands for the twin")

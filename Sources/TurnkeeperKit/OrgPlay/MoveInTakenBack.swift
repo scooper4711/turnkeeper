@@ -1,12 +1,15 @@
 import Foundation
 
-// What a move-in takes back (R14.11.5, R14.11.9, R14.11.10). It can run on half of a change, such as a report
+// What a move-in takes back (R14.11.5, R14.11.9 to R14.11.11). It can run on half of a change, such as a report
 // without the session that sent it: at a start after a fetch was cut short, or between two fetches. What it then
 // made goes once the rest is here, and every device decides alike from the records it holds (#298).
 
 extension OrgPlaySession {
     /// Whether a move-in built it from the report it points to.
     var isMovedIn: Bool { reportID.map(Self.movedInID(reportID:)) == id }
+
+    /// Live, and still as a move-in made it: nothing has changed it since.
+    var isAsMovedIn: Bool { !isDeleted && isMovedIn && modifiedAt == OrgPlayAdoption.movedInAt }
 }
 
 extension Library {
@@ -17,11 +20,11 @@ extension Library {
     /// Deletes the sessions a move-in shouldn't have built, moves the forms kept on them, and deletes the people
     /// made only for their seats. Returns true when anything changed.
     mutating func takeBackMoveIns() -> Bool {
-        let hasDeletedTwins = deleteMovedInTwins()
+        let hasDeletedSessions = [deleteMovedInTwins(), deleteMovedInGhosts()].contains(true)
         let standingFor = sessionsStandingForTwins
         let hasMovedForms = moveFormsOffTwins(to: standingFor)
         let hasDeletedPeople = deletePeopleOfTakenBackSessions(twins: Set(standingFor.keys))
-        return hasDeletedTwins || hasMovedForms || hasDeletedPeople
+        return hasDeletedSessions || hasMovedForms || hasDeletedPeople
     }
 
     /// The session that stands for each deleted twin: the live one that points to the twin's report, the first by
@@ -34,6 +37,25 @@ extension Library {
         return Dictionary(
             twins.compactMap { twin in twin.reportID.flatMap { reporting[$0] }.map { (twin.id, $0) } },
             uniquingKeysWith: { first, _ in first })
+    }
+
+    /// Deletes a session moved in from a report that a session sent and that has since been deleted (R14.11.11):
+    /// the session dropped the report, forgotten or reported again, and the move-in ran before the report's
+    /// deletion arrived. Only while the moved-in session is as the move-in made it and keeps no form. A report of
+    /// a table from before sessions is no session's: what was moved in from it stays when the report goes.
+    private mutating func deleteMovedInGhosts() -> Bool {
+        let deletedReports = Dictionary(reports.filter(\.isDeleted).map { ($0.id, $0.partyID) },
+                                        uniquingKeysWith: { first, _ in first })
+        let withForm = orgPlaySessionIDsWithForm
+        let candidates = orgPlaySessions.filter { $0.isAsMovedIn && !withForm.contains($0.id) }
+            .compactMap { session in
+                session.reportID.flatMap { deletedReports[$0] }.map { (id: session.id, reportedTable: $0) }
+            }
+        guard !candidates.isEmpty else { return false }
+        let sessionTables = Set(orgPlaySessions.map(\.tableID))
+        let ghosts = Set(candidates.filter { sessionTables.contains($0.reportedTable) }.map(\.id))
+        mark(\.orgPlaySessions, Self.moveInTakenBackAt) { ghosts.contains($0.id) }
+        return !ghosts.isEmpty
     }
 
     /// Moves each live form kept on a deleted twin to the session that stands for it (R14.11.10), so the PDF isn't
@@ -50,10 +72,14 @@ extension Library {
         return hasMoved
     }
 
-    /// Deletes the people a move-in made only for the seats of the `twins` it has deleted (R14.11.9): still as the
-    /// move-in made them, not Me, with no seat in any other session, deleted or not, and not a table's member.
+    /// Deletes the people a move-in made only for the seats of sessions it has taken back (R14.11.9), `twins` and
+    /// those deleted as a deleted report's: still as the move-in made them, not Me, with no seat in any other
+    /// session, deleted or not, and not a table's member.
     private mutating func deletePeopleOfTakenBackSessions(twins: Set<UUID>) -> Bool {
-        let takenBack = orgPlaySessions.filter { twins.contains($0.id) }
+        let takenBack = orgPlaySessions.filter { session in
+            twins.contains(session.id)
+                || (session.isMovedIn && session.deletedAt == Self.moveInTakenBackAt)
+        }
         guard !takenBack.isEmpty else { return false }
         let takenBackIDs = Set(takenBack.map(\.id))
         let madeForThem = Set(takenBack.flatMap(\.seats).map(\.playerID))
