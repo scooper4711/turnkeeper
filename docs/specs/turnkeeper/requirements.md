@@ -809,7 +809,7 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   scenario's lowest level, else 1, kept in memory and never saved; its fights are Other fights, and Run goes back to
   the newest unfinished one of them, its own or one left open on a table from before sessions, so closing the board
   never strands a fight. Home campaigns keep their party.
-  - R14.25.1 An encounter's page starts on the session not yet reported whose unfinished fight of the encounter is
-    the newest, else as the scenario's page does, so Resume shows for that fight. Its difficulty starts on that of
+  - R14.25.1 An encounter's page starts on the session still being played (not wrapped up) whose unfinished fight of
+    the encounter is the newest, else as the scenario's page does, so Resume shows for that fight. Its difficulty starts on that of
     the unfinished fight Run for would go back to, else on the table's own. A session never takes up another
     session's fight or an Other fight.

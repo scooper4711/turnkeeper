@@ -90,7 +90,18 @@ struct TrialRunTests {
             == old)
     }
 
-    @Test("An encounter's page starts on the session with its newest unfinished fight, if not yet reported")
+    @Test("A wrapped-up session's open fight doesn't pull the encounter's page to it")
+    func wrappedUpSessionStaysPut() {
+        var fixture = SessionFlowFixture()
+        let encounterID = UUID()
+        let open = fight(encounterID, table: fixture.session.tableID, in: &fixture)
+        fixture.library.addFight(open, toOrgPlaySession: fixture.session.id)
+        #expect(fixture.library.sessionTableID(resuming: encounterID, in: fixture.scenario) == fixture.session.tableID)
+        fixture.library.wrapUp(orgPlaySession: fixture.session.id)
+        #expect(fixture.library.sessionTableID(resuming: encounterID, in: fixture.scenario) == nil)
+    }
+
+    @Test("An encounter's page starts on the session with its newest unfinished fight, if still being played")
     func startingSession() {
         var fixture = SessionFlowFixture()
         let encounterID = UUID()

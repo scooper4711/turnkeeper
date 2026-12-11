@@ -55,14 +55,15 @@ public extension Library {
         }
     }
 
-    /// The table of the scenario's session, not yet reported, whose unfinished fight of an encounter is the newest:
+    /// The table of the scenario's session still being played whose unfinished fight of an encounter is the newest:
     /// where the encounter's page starts, so Resume finds that fight even when Run for would start on another
-    /// session. Nil when no such session has one.
+    /// session. A wrapped-up session's fight is left out: Wrap Up doesn't end fights, and the next slot's GM must not
+    /// land in it. Nil when no such session has one.
     func sessionTableID(resuming encounterID: UUID, in scenario: Scenario) -> UUID? {
-        let sessions = orgPlaySessions(of: scenario).filter { $0.reportID == nil }
-        let fights = sessions.flatMap { session in
+        let playing = orgPlaySessions(of: scenario).filter { $0.step == .playing }
+        let openFights = playing.flatMap { session in
             fights(of: session).inProgress.filter { $0.encounterID == encounterID }.map { (session, $0) }
         }
-        return fights.max { $0.1.modifiedAt < $1.1.modifiedAt }?.0.tableID
+        return openFights.max { $0.1.modifiedAt < $1.1.modifiedAt }?.0.tableID
     }
 }
