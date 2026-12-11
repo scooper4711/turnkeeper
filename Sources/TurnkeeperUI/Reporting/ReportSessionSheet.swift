@@ -180,18 +180,21 @@ struct ReportSessionSheet: View {
 
     // MARK: Keeping the edits (R14.24)
 
-    /// Keeps the sheet's edits on the session when it closes or reports; nothing when they are already kept.
+    /// Keeps the sheet's edits on the session when it closes or reports; nothing when they are already kept. After a
+    /// keep for the background it always keeps, so a number typed, kept and taken out again leaves the session too.
     private func keepSessionEdits() {
-        guard let draft, draft != keptSessionDraft else { return }
+        guard let draft, draft != keptSessionDraft || keptBeforeBackground != nil else { return }
         let conflicts = model.library.keepEdits(of: draft, onOrgPlaySession: target.orgPlaySessionID)
         keptSessionDraft = draft
+        keptBeforeBackground = nil
         tellOfKeptNumbers(conflicts, in: draft)
     }
 
     /// Keeps the sheet's edits on the session alone when the app leaves the foreground, where iOS may end it
-    /// (#301). The people's numbers wait for the sheet to close, as a number may be half typed; nothing when kept.
+    /// (#301). The people's numbers wait for the sheet to close, as a number may be half typed. Compared with what the
+    /// session last got, so taking an entry out again is kept too.
     private func keepBeforeBackground() {
-        guard let draft, draft != keptSessionDraft, draft != keptBeforeBackground else { return }
+        guard let draft, draft != (keptBeforeBackground ?? keptSessionDraft) else { return }
         model.library.keepEditsOnSessionOnly(of: draft, onOrgPlaySession: target.orgPlaySessionID)
         keptBeforeBackground = draft
     }
