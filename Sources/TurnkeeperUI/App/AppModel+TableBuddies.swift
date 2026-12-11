@@ -28,10 +28,20 @@ extension AppModel {
         await setPregenArt(key, for: seat.id)
     }
 
-    /// Takes a seat out of a session; a Table Buddy's portrait, kept under the seat's ID, goes with it.
+    /// Seats a person on an iconic at the GM's level (R14.27.3), with its Community Use portrait as the card's art.
+    /// A person already seated keeps their seat and its art.
+    func seat(_ iconic: IconicSeating, in sessionID: UUID) async {
+        guard var session = orgPlaySession(sessionID),
+              !session.seats.contains(where: { $0.playerID == iconic.player.id }),
+              let seat = library.seat(iconic, from: linkedPregens, in: &session) else { return }
+        await setPregenArt(iconic.pregenKey, for: seat.id)
+    }
+
+    /// Takes a seat out of a session; any art put on it, kept under the seat's ID, such as an iconic's portrait, goes
+    /// with it.
     func removeSeat(_ seat: Seat, from sessionID: UUID) {
         changeOrgPlaySession(sessionID) { $0.seats.removeAll { $0.id == seat.id } }
-        if seat.isTableBuddy { removeArtwork(for: PlayerCharacter.key(memberID: seat.id)) }
+        removeArtwork(for: PlayerCharacter.key(memberID: seat.id))
     }
 
     /// The level the Guide now gives a session's Table Buddy, when the GM should be offered it (R14.27).

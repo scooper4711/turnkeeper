@@ -3,7 +3,7 @@ import XCTest
 /// Seats a Table Buddy in an Org Play session (R14.27): Add a Table Buddy at Who's here?, the level the Guide gives
 /// offered (never made) when players sit down or leave, a fight run with it, and Report to Paizo without it. The
 /// demo's scenario has no levels, so the Guide's level is the one most players play at: the new player's 1, then
-/// Kyra's and Valeros's 3.
+/// Kyra's and Valeros's 3. A second test gives a person an iconic as their character, which is no Table Buddy.
 final class SessionTableBuddyUITests: XCTestCase {
     private var app: XCUIApplication!
 
@@ -21,6 +21,39 @@ final class SessionTableBuddyUITests: XCTestCase {
         unseatAPlayerAndKeepTheTableBuddysLevel()
         runAndEndAFight()
         reportWithoutTheTableBuddy()
+    }
+
+    /// Someone playing an iconic as their character is a person, seated at the GM's level and reported (R14.27.3):
+    /// not a Table Buddy.
+    func testAPersonPlaysAnIconicAndIsReported() {
+        startSession()
+        tap(app.buttons["whosHere"])
+        type("Ben", into: placeholder("Player name"))
+        tap(app.buttons["newPlayerPlaysIconic"])
+        let level = app.steppers["iconicLevel"]
+        XCTAssertTrue(level.waitForExistence(timeout: 5), "No level for the iconic: \(app.debugDescription)")
+        let raised = (Int(level.label.dropFirst("Level ".count)) ?? 0) + 1
+        level.buttons["Increment"].tap()
+        XCTAssertTrue(waitUntil { level.label == "Level \(raised)" }, "The level didn't go up: \(level.label)")
+        let amiri = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Amiri'")).firstMatch
+        tap(amiri)
+        XCTAssertTrue(waitUntil { !amiri.exists }, "The iconic picker stayed open: \(app.debugDescription)")
+        app.navigationBars["Who's here?"].buttons["Done"].tap()
+
+        for name in ["Ben", "Amiri"] {
+            XCTAssertTrue(sessionPage.staticTexts[name].firstMatch.waitForExistence(timeout: 5),
+                          "\(name) isn't seated: \(app.debugDescription)")
+        }
+        XCTAssertTrue(sessionPage.steppers["Level \(raised)"].exists, "Ben isn't at level \(raised)")
+        XCTAssertFalse(sessionPage.staticTexts["Table Buddy · not reported"].exists,
+                       "Ben's iconic is marked a Table Buddy: \(app.debugDescription)")
+
+        let report = app.buttons["sessionReportToPaizo"]
+        scrollSession(to: report)
+        tap(report)
+        let amiriRow = app.textFields["reportSocietyID.Amiri"]
+        XCTAssertTrue(amiriRow.waitForExistence(timeout: 5), "The report sheet didn't open: \(app.debugDescription)")
+        XCTAssertTrue(app.textFields["reportCharacterNumber.Amiri"].exists, "Ben's iconic has no number to type")
     }
 
     private func startSession() {
