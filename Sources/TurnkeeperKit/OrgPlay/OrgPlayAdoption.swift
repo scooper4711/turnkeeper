@@ -34,15 +34,20 @@ public extension Library {
 }
 
 extension Library {
-    /// Me as GM, made from the Default GM ID of the event changed last, unless there is a Me already.
+    /// Me as GM, made from the Default GM ID of the event changed last, unless there is a Me already. Either way,
+    /// a member or reported player with Me's Org Play ID is filed under Me (R14.11.7).
     private func adoptMe(into adoption: inout OrgPlayAdoption) -> OrgPlayPlayer? {
-        if let existing = orgPlayPlayers.first(where: \.isMe) { return existing }
+        if let existing = orgPlayPlayers.first(where: \.isMe) {
+            adoption.useMe(existing)
+            return existing
+        }
         guard let event = campaigns.filter({ !$0.isDeleted && !$0.defaultGMID.isEmpty })
             .max(by: { ($0.modifiedAt, $0.id.uuidString) < ($1.modifiedAt, $1.id.uuidString) }) else { return nil }
         var me = OrgPlayPlayer(name: "", societyID: event.defaultGMID)
         me.id = OrgPlayPlayer.meID
         me.isMe = true
         adoption.add(me)
+        adoption.useMe(me)
         return me
     }
 
@@ -111,7 +116,7 @@ struct OrgPlayAdoption {
     let knownIDs: Set<UUID>
     /// The live people already in People by Org Play ID, so one made there, with a random ID, is used instead of
     /// making a seeded one.
-    private let peopleBySocietyID: [String: OrgPlayPlayer]
+    private var peopleBySocietyID: [String: OrgPlayPlayer]
     private var made: [UUID: OrgPlayPlayer] = [:]
     private var order: [UUID] = []
 
@@ -126,6 +131,13 @@ struct OrgPlayAdoption {
         guard !knownIDs.contains(player.id), made[player.id] == nil else { return }
         made[player.id] = player
         order.append(player.id)
+    }
+
+    /// Files everyone with Me's Org Play ID under Me, ahead of any other person with it, so the GM who also played
+    /// at someone else's table isn't made a second time (R14.11.7). A deleted Me, or one without an ID, files no one.
+    mutating func useMe(_ me: OrgPlayPlayer) {
+        guard !me.isDeleted, !me.societyID.isEmpty else { return }
+        peopleBySocietyID[me.societyID] = me
     }
 
     /// Copies a table's members into People. A Table Buddy without an Org Play ID is a pregen, no one's character.
