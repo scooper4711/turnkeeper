@@ -104,11 +104,8 @@ final class AppModel {
     /// Where Copy Player Screen puts its picture: the system clipboard in the app, memory in the demo.
     @ObservationIgnored var pasteboard: any ImagePasteboard = InMemoryImagePasteboard()
 
-    /// The scenario whose report sheet is open.
+    /// The session whose report sheet is open.
     var reportTarget: ReportTarget?
-    /// What was entered in report sheets that closed without a report (R13.14): a file beside the library's in the
-    /// app, memory in the demo.
-    var reportDrafts = ReportDraftStore()
     /// The Paizo account for reporting sessions (R13): the Keychain in the app, memory in the demo.
     @ObservationIgnored var paizoCredentials: any CredentialStore = InMemoryCredentialStore()
     /// The page a report runs on: paizo.com in a web view in the app; in the demo a stand-in that reaches nothing.

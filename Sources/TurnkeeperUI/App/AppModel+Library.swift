@@ -108,14 +108,6 @@ extension AppModel {
         paizoCredentials = KeychainCredentialStore()
         makeReportPage = { WebReportPage() }
         pasteboard = SystemImagePasteboard()
-        openReportDrafts(beside: file)
-    }
-
-    /// Opens what report sheets kept (R13.14), dropping the entries of scenarios and tables deleted since. A file
-    /// that can't be written now says so when a sheet next keeps something.
-    func openReportDrafts(beside file: LibraryFile) {
-        reportDrafts = ReportDraftStore.standard(beside: file)
-        try? reportDrafts.prune(to: library)
     }
 
     /// The party used for budgets: the campaign's first party, if any.

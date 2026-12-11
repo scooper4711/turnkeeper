@@ -681,7 +681,8 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
     is then marked deleted, on every device, and the table can be reported again without being asked.
 - R13.13 Nothing is sent to paizo.com until Submit, and nothing but the report and the sign-in. The privacy policy
   says so.
-- R13.14 The sheet remembers what was entered. When it closes without a report, everything the GM changed in it (the
+- R13.14 (Superseded by R14.24 since Society events report from sessions, #258: a session keeps the sheet's edits
+  on itself. The device-only store below is no longer used.) The sheet remembers what was entered. When it closes without a report, everything the GM changed in it (the
   date, the GM's ID and credit character, A to D, the reputation, and each player's Slow track, Replay and Died) is
   kept for that scenario and table and is there when the sheet opens again, also after the app was quit. A sheet in
   which nothing was changed keeps nothing, so it opens with today's date the next time.
@@ -813,7 +814,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   the credit character, A to D, the reputation, and each seat's Slow track, Replay and Died. What the GM changes in
   the sheet (the day, the GM, the credit character, A to D, the reputation, each seat's numbers and flags) is kept
   on the session when the sheet closes, so it syncs, and the numbers go to the people (R14.12.4). A reported
-  session's sheet changes nothing (R14.1.1).
+  session's sheet changes nothing (R14.1.1). Report to Paizo always starts from a session: a Society event has no
+  tables to report, and a home campaign doesn't report.
 - R14.25 In a Society event the scenario's page and its encounters' pages pick Run for in place of a party: one of the
   scenario's sessions not yet reported, shown by its day, start (R14.1.4) and step, or No session (trial run). It starts on the
   newest session being played, else the newest one To report or Handed to HQ, so the page still reports a session
