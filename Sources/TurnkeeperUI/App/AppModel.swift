@@ -67,6 +67,8 @@ final class AppModel {
     @ObservationIgnored var formStore: ArtStore?
     /// The files the form store was last swept down to (see `sweepFormFiles`).
     @ObservationIgnored var sweptFormFiles: Set<String> = []
+    /// The kept form's PDF as last read, since views ask for it on every redraw.
+    @ObservationIgnored let formPDFs = FormPDFCache()
     /// The shared creature library; nil when the app keeps custom creatures in its own library (R6.5).
     @ObservationIgnored let sharedCreatures: SharedCreatureStore?
     /// Tells the model when another app changes the shared library.
