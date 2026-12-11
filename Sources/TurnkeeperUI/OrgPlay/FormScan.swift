@@ -50,7 +50,19 @@ final class FormScan {
         if model.orgPlayForm(of: sessionID) == nil {
             model.keepForm(document, of: sessionID)
         } else {
-            pending = PendingForm(sessionID: sessionID, document: document)
+            ask(PendingForm(sessionID: sessionID, document: document))
+        }
+    }
+
+    /// How long a closing picker is given before the question is asked.
+    static let pickerDismissal = Duration.milliseconds(700)
+
+    /// Asks Replace or Add Pages once the picker has gone. The kit hands over a photo or file choice while its
+    /// picker is still closing (it waits only for the scanner), and an alert presented then is dropped silently.
+    private func ask(_ form: PendingForm) {
+        Task {
+            try? await Task.sleep(for: Self.pickerDismissal)
+            pending = form
         }
     }
 }
