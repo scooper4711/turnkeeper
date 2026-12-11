@@ -35,15 +35,19 @@ struct OrgPlaySeatsSection: View {
         HStack {
             Label("Table Buddy \(seat.characterName) should be level \(level)", systemImage: "arrow.up.arrow.down")
                 .foregroundStyle(.secondary)
+                .accessibilityIdentifier("tableBuddyLevelOffer")
             Spacer()
             Button("Keep") {
                 model.changeOrgPlaySession(session.id) { $0.keepTableBuddyLevel(against: level, seatID: seat.id) }
             }
+            .accessibilityIdentifier("keepTableBuddyLevel")
             Button("Change") {
                 model.changeOrgPlaySession(session.id) { $0.takeTableBuddyLevel(level, seatID: seat.id) }
             }
             .accessibilityIdentifier("changeTableBuddyLevel")
         }
+        // Two buttons in one row of a list: without this a tap anywhere on the row presses both.
+        .buttonStyle(.borderless)
     }
 
     private func warning(for seat: Seat) -> String? {
