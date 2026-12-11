@@ -35,12 +35,15 @@ struct SubsystemTargetEditor: View {
     private var identitySection: some View {
         Section {
             TextField("Name", text: $target.name, prompt: Text("Crowded Pier")).titleEntry()
+                .fieldLabel("Name")
             Toggle("Has a level", isOn: presence(\.level, startingAt: 1))
             if let level = target.level {
                 AdjacentStepper(label: "Level \(level)", value: number(\.level), range: -1...25)
             }
             TextField("What the players are told", text: $target.text, axis: .vertical).lineLimit(2...8)
+                .fieldLabel("What the players are told", stacked: true)
             TextField("GM notes", text: $target.gmNotes, axis: .vertical).lineLimit(1...8)
+                .fieldLabel("GM notes", stacked: true)
         }
     }
 

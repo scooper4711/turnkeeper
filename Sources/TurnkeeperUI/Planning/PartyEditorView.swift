@@ -12,7 +12,7 @@ struct PartyEditorView: View {
     var body: some View {
         Form {
             Section {
-                TextField("Name", text: binding(\.name)).nameEntry()
+                TextField("Name", text: binding(\.name)).nameEntry().fieldLabel("Name")
                 Stepper("Level \(party.level)", value: binding(\.level), in: -1...25)
             }
             Section("Members") {
@@ -148,8 +148,10 @@ private struct MemberPlayerRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             TextField("Player", text: $playerName, prompt: Text("Player's name")).nameEntry()
+                .fieldLabel("Player")
             TextField("Notes", text: $notes, prompt: Text("Notes, such as their Discord handle"), axis: .vertical)
                 .lineLimit(1...4)
+                .fieldLabel("Notes", stacked: true)
         }
     }
 }
