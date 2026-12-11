@@ -63,12 +63,14 @@ struct AllPeopleSheet: View {
         } label: {
             LabeledContent(player.displayName, value: player.societyID)
         }
-        .contextMenu { if !player.isGM { deleteButton(player) } }
-        .swipeActions { if !player.isGM { deleteButton(player) } }
-    }
-
-    private func deleteButton(_ player: OrgPlayPlayer) -> some View {
-        Button("Delete…", systemImage: "trash", role: .destructive) { deleting = player }
+        .contextMenu {
+            if !player.isGM { Button("Delete…", systemImage: "trash", role: .destructive) { deleting = player } }
+        }
+        // No destructive role: SwiftUI takes such a swipe's row out at once, and deleting the person after the
+        // confirmation then made the list remove it again, which crashed it.
+        .swipeActions {
+            if !player.isGM { Button("Delete…", systemImage: "trash") { deleting = player }.tint(.red) }
+        }
     }
 
     private var emptyPeople: some View {

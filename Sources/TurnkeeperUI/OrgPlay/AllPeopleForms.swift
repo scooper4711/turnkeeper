@@ -106,7 +106,7 @@ private struct MergePeopleDialog: ViewModifier {
     func body(content: Content) -> some View {
         content.confirmationDialog("Merge these two people?", isPresented: isAsking,
                                    titleVisibility: .visible, presenting: pair) { pair in
-            Button("Merge") { merge(pair) }
+            Button("Merge People") { merge(pair) }
             Button("Cancel", role: .cancel) {}
         } message: { pair in
             Text(message(for: pair))
