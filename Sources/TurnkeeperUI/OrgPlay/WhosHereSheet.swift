@@ -54,16 +54,37 @@ struct WhosHereSheet: View {
         if !players.isEmpty {
             Section(title) {
                 ForEach(players) { player in
-                    Button { seat(player) } label: {
-                        LabeledContent(player.displayName, value: lastCharacterText(of: player))
-                    }
-                    .contextMenu {
-                        if !pregenChoices.isEmpty {
-                            Button("Play an Iconic…", systemImage: "person.crop.square") { playIconic(player) }
+                    HStack {
+                        Button { seat(player) } label: {
+                            LabeledContent(player.displayName, value: lastCharacterText(of: player))
                         }
+                        moreMenu(for: player)
                     }
+                    // Two buttons in one row of a form: without this a tap anywhere on the row presses both.
+                    .buttonStyle(.borderless)
+                    .contextMenu { personActions(player) }
                 }
             }
+        }
+    }
+
+    /// The visible way to a person's other choices; a tap on the row still seats them on their last character.
+    private func moreMenu(for player: OrgPlayPlayer) -> some View {
+        Menu { personActions(player) } label: {
+            Image(systemName: "ellipsis.circle").imageScale(.large)
+        }
+        .accessibilityLabel("More")
+        .accessibilityIdentifier("whosHereMore.\(player.displayName)")
+    }
+
+    /// Seat on any of the person's characters, or Play an Iconic….
+    @ViewBuilder
+    private func personActions(_ player: OrgPlayPlayer) -> some View {
+        ForEach(player.characters) { character in
+            Button("Seat on \(character.name) · level \(character.level)") { seat(player, on: character) }
+        }
+        if !pregenChoices.isEmpty {
+            Button("Play an Iconic…", systemImage: "person.crop.square") { playIconic(player) }
         }
     }
 
@@ -88,7 +109,7 @@ struct WhosHereSheet: View {
         } footer: {
             if !pregenChoices.isEmpty {
                 Text("Someone playing an iconic as their character: type their name and choose Play an Iconic…, or "
-                     + "touch and hold a person below. They're reported like anyone.")
+                     + "a person's … below. They're reported like anyone.")
             }
         }
     }
@@ -131,9 +152,13 @@ struct WhosHereSheet: View {
 
     /// Seats a person on their last character, or on a new one named after them when they have none.
     private func seat(_ player: OrgPlayPlayer) {
+        guard let session else { return }
+        seat(player, on: model.library.lastCharacter(of: player)
+            ?? OrgPlayCharacter(name: player.displayName, level: model.library.startingLevel(for: session)))
+    }
+
+    private func seat(_ player: OrgPlayPlayer, on character: OrgPlayCharacter) {
         guard var session else { return }
-        let character = model.library.lastCharacter(of: player)
-            ?? OrgPlayCharacter(name: player.displayName, level: model.library.startingLevel(for: session))
         model.library.seat(Seating(player: player, character: character, level: character.level), in: &session)
     }
 

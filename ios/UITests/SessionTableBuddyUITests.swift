@@ -35,12 +35,17 @@ final class SessionTableBuddyUITests: XCTestCase {
         let raised = (Int(level.label.dropFirst("Level ".count)) ?? 0) + 1
         level.buttons["Increment"].tap()
         XCTAssertTrue(waitUntil { level.label == "Level \(raised)" }, "The level didn't go up: \(level.label)")
-        let amiri = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Amiri'")).firstMatch
-        tap(amiri)
-        XCTAssertTrue(waitUntil { !amiri.exists }, "The iconic picker stayed open: \(app.debugDescription)")
+        pickIconic("Amiri")
+
+        // A person from People, by the visible … menu on their row.
+        tap(app.buttons["whosHereMore.Kyra"])
+        // Not the New player section's button of the same name.
+        tap(app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != %@", "Play an Iconic…",
+                                             "newPlayerPlaysIconic")).firstMatch)
+        pickIconic("Ezren")
         app.navigationBars["Who's here?"].buttons["Done"].tap()
 
-        for name in ["Ben", "Amiri"] {
+        for name in ["Ben", "Amiri", "Ezren"] {
             XCTAssertTrue(sessionPage.staticTexts[name].firstMatch.waitForExistence(timeout: 5),
                           "\(name) isn't seated: \(app.debugDescription)")
         }
@@ -54,6 +59,18 @@ final class SessionTableBuddyUITests: XCTestCase {
         let amiriRow = app.textFields["reportSocietyID.Amiri"]
         XCTAssertTrue(amiriRow.waitForExistence(timeout: 5), "The report sheet didn't open: \(app.debugDescription)")
         XCTAssertTrue(app.textFields["reportCharacterNumber.Amiri"].exists, "Ben's iconic has no number to type")
+        let ezrenRow = app.textFields["reportSocietyID.Ezren"]
+        app.scroll(to: ezrenRow)
+        XCTAssertTrue(ezrenRow.exists, "Kyra's player on Ezren isn't on the report: \(app.debugDescription)")
+    }
+
+    /// Taps an iconic in the Play an Iconic picker, whose list has the level stepper, and waits for it to close.
+    private func pickIconic(_ name: String) {
+        let picker = app.collectionViews.containing(.stepper, identifier: "iconicLevel").firstMatch
+        XCTAssertTrue(picker.waitForExistence(timeout: 5), "The iconic picker isn't open: \(app.debugDescription)")
+        let row = picker.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+        tap(row)
+        XCTAssertTrue(waitUntil { !picker.exists }, "The iconic picker stayed open: \(app.debugDescription)")
     }
 
     private func startSession() {
