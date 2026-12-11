@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a party, starting on the one being played, so a fight started there runs for that session's table. No session
   (trial run) tries an encounter with four stand-ins at the scenario's lowest level, and the fight lands in Other
   fights
+- Not Handed to HQ takes back a session marked Handed to HQ by mistake
 
 ### Changed
 - Export… no longer lists a Society event's tables, which are its sessions and People now

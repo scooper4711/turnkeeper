@@ -60,6 +60,13 @@ struct OrgPlaySessionView: View {
                 Button("Handed to HQ", systemImage: "tray.and.arrow.up") {
                     model.library.handIn(orgPlaySession: session.id)
                 }
+                .accessibilityIdentifier("handedToHQ")
+            }
+            if session.step == .handedIn {
+                Button("Not Handed to HQ", systemImage: "arrow.uturn.backward") {
+                    model.library.undoHandIn(orgPlaySession: session.id)
+                }
+                .accessibilityIdentifier("notHandedToHQ")
             }
             if session.reportID == nil {
                 Button("Report to Paizo…", systemImage: "paperplane") { model.report(session) }
