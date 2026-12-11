@@ -19,14 +19,19 @@ extension AppModel {
 
     /// The in-memory table of the live session whose table has this ID.
     func orgPlaySessionTable(_ id: UUID?) -> Party? {
+        orgPlaySession(table: id).map(sheetedTable(for:))
+    }
+
+    /// The live session whose table has this ID.
+    func orgPlaySession(table id: UUID?) -> OrgPlaySession? {
         guard let id else { return nil }
-        return orgPlaySession(orgPlaySessionIndex.sessionIDsByTableID[id]).map(library.table(for:))
+        return orgPlaySession(orgPlaySessionIndex.sessionIDsByTableID[id])
     }
 
     /// A seat of a live session, as the member its table shows on the board.
     func orgPlaySessionMember(_ id: UUID) -> PartyMember? {
         let session = orgPlaySession(orgPlaySessionIndex.sessionIDsBySeatID[id])
-        return session?.seats.first { $0.id == id }.map(library.tableMember(for:))
+        return session?.seats.first { $0.id == id }.map(sheetedMember(for:))
     }
 
     /// Saves a table: a session's goes back to its session and is never saved as a party (R14.20). Every save of a
@@ -37,18 +42,38 @@ extension AppModel {
 
     /// Where the sessions' tables and seats are, built again only when the sessions changed: looking up a table or
     /// a member otherwise seeds a table ID for every session each time.
-    private var orgPlaySessionIndex: OrgPlaySessionIndex {
+    var orgPlaySessionIndex: OrgPlaySessionIndex {
         if cachedOrgPlayIndex.sessions != library.orgPlaySessions {
             cachedOrgPlayIndex = (library.orgPlaySessions, library.orgPlaySessionIndex)
+        } else {
+            // Equal, but maybe in new storage (after a sync's merge): keeping the library's array makes the next
+            // compare a quick check of the storage instead of a full one.
+            cachedOrgPlayIndex.sessions = library.orgPlaySessions
         }
         return cachedOrgPlayIndex.index
+    }
+
+    /// Which scenario each trial table is of, built again only when the scenarios changed: looking up a table
+    /// otherwise seeds a trial table ID for every scenario each time.
+    var trialTableIndex: TrialTableIndex {
+        if cachedTrialTableIndex.scenarios != library.scenarios {
+            cachedTrialTableIndex = (library.scenarios, library.trialTableIndex)
+        } else {
+            // As for the session index: share the library's storage so the next compare is quick.
+            cachedTrialTableIndex.scenarios = library.scenarios
+        }
+        return cachedTrialTableIndex.index
+    }
+
+    /// Whether a table is a trial run's.
+    func isTrialTable(_ id: UUID) -> Bool {
+        trialTableIndex.isTrialTable(id)
     }
 
     /// Starts a session of a scenario today, and shows it.
     func startOrgPlaySession(scenarioID: UUID) {
         guard let scenario = scenario(scenarioID) else { return }
-        let session = OrgPlaySession(campaignID: scenario.campaignID, scenarioID: scenario.id,
-                                     day: ReportDraft.day(Date()))
+        let session = OrgPlaySession.starting(campaignID: scenario.campaignID, scenarioID: scenario.id)
         library.save(session)
         selection = .orgPlaySession(session.id)
     }
@@ -57,16 +82,36 @@ extension AppModel {
     /// records it on the session.
     /// The session's own unfinished fight of that encounter and difficulty is resumed instead.
     func startFight(encounter: Encounter, variantLabel: String, for session: OrgPlaySession) {
-        let own = library.fights(of: session).inProgress
-            .first { $0.encounterID == encounter.id && $0.variantLabel == variantLabel }
-        if let own {
+        if let own = library.unfinishedFight(encounterID: encounter.id, variantLabel: variantLabel, of: session) {
             resumeCombat(own.id)
             return
         }
         let before = activeSessionID
-        startSeparateCombat(encounter: encounter, variantLabel: variantLabel, party: library.table(for: session))
+        startSeparateCombat(encounter: encounter, variantLabel: variantLabel, party: sheetedTable(for: session))
         guard let fightID = activeSessionID, fightID != before else { return }
         library.addFight(fightID, toOrgPlaySession: session.id)
+    }
+
+    /// The board's title for a fight: its name, after the session it belongs to
+    /// ("#7-22 · Sat 2:00 PM · A: Ambush · Base").
+    func boardTitle(of fight: CombatSession) -> String {
+        guard let session = library.orgPlaySessions.first(where: { !$0.isDeleted && $0.fightIDs.contains(fight.id) })
+        else { return fight.name }
+        return [OrgPlayDay.sessionLabel(session, scenario: scenario(session.scenarioID)), fight.name]
+            .joined(separator: " · ")
+    }
+
+    /// After End Combat: offers the session's Wrap Up when that was its last unfinished fight (R14.7.1).
+    func offerWrapUp(afterFinishing fightID: UUID) {
+        wrapUpOffer = library.sessionToWrapUp(afterFinishing: fightID)
+    }
+
+    /// Takes up the offer: shows the session and opens its Wrap Up sheet.
+    func acceptWrapUpOffer() {
+        guard let session = wrapUpOffer.flatMap({ orgPlaySession($0.id) }) else { return }
+        wrapUpOffer = nil
+        selection = .orgPlaySession(session.id)
+        wrappingUp = session
     }
 
     /// Opens Report to Paizo for a session (R14.24).
@@ -81,6 +126,14 @@ extension AppModel {
             closeBoard()
         }
         library.markReported(orgPlaySession: id, with: report)
+    }
+
+    /// Deletes a session and its fights. When the board shows one of them it is closed first, as End Combat does.
+    func deleteOrgPlaySession(_ id: UUID) {
+        if let fightID = activeSessionID, orgPlaySession(id)?.fightIDs.contains(fightID) == true {
+            closeBoard()
+        }
+        library.deleteOrgPlaySessionAndFights(id)
     }
 
     /// Changes a live session and saves it.
@@ -98,7 +151,7 @@ extension AppModel {
                 seat.playerID == player.id || (!societyID.isEmpty && seat.societyID == societyID)
             }
         }
-        .sorted { ($0.day, $0.createdAt) > ($1.day, $1.createdAt) }
+        .sorted(by: { OrgPlaySession.isLater($0, than: $1) })
     }
 
     /// The people seated at an event's sessions, by name.

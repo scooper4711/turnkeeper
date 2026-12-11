@@ -4,7 +4,7 @@ import Testing
 @testable import TurnkeeperKit
 
 /// A Society event with a low-tier scenario (levels 1–4) and a session of four seats: Valeros (3), Kyra (3) and
-/// Merisiel (4), each a person in People, and Ezren, a pregen Table Buddy without an Org Play ID.
+/// Merisiel (4), each a person in People, and someone playing the iconic Ezren, without an Org Play ID yet.
 struct SessionFlowFixture {
     var library = Library()
     var campaign = Campaign(name: "Uppsala Society Play", game: .pathfinder)
@@ -51,9 +51,10 @@ struct SessionFlowFixture {
 
     var stored: OrgPlaySession { library.orgPlaySessions.first { $0.id == session.id } ?? session }
 
-    /// A fight for the session's event, saved, and its ID.
-    mutating func fight(finished: Bool = false) -> UUID {
-        var context = SessionContext(campaignID: campaign.id, encounterID: UUID(), variantLabel: "Base", name: "A")
+    /// A fight for the session's event, of an encounter (a new ID unless given), saved, and its ID.
+    mutating func fight(finished: Bool = false, encounterID: UUID = UUID()) -> UUID {
+        var context = SessionContext(campaignID: campaign.id, encounterID: encounterID, variantLabel: "Base",
+                                     name: "A")
         context.partyID = session.tableID
         var fight = CombatSession(context: context, state: CombatState())
         if finished { fight.finishedAt = Date() }
@@ -193,6 +194,21 @@ struct OrgPlaySessionStepTests {
         let fights = fixture.library.fights(of: fixture.stored)
         #expect(fights.inProgress.map(\.id) == [running] && fights.finished.map(\.id) == [over] && !fights.isEmpty)
         #expect(fixture.library.otherFights(in: fixture.campaign.id).map(\.id) == [trial])
+    }
+
+    @Test("Deleting a session with its fights leaves other fights alone")
+    func deletingWithFights() {
+        var fixture = SessionFlowFixture()
+        let running = fixture.fight()
+        let over = fixture.fight(finished: true)
+        let trial = fixture.fight()
+        fixture.library.addFight(running, toOrgPlaySession: fixture.session.id)
+        fixture.library.addFight(over, toOrgPlaySession: fixture.session.id)
+        fixture.library.deleteOrgPlaySessionAndFights(fixture.session.id)
+        #expect(fixture.stored.isDeleted)
+        #expect(fixture.library.sessions(in: fixture.campaign.id).map(\.id) == [trial])
+        fixture.library.deleteOrgPlaySessionAndFights(UUID())
+        #expect(fixture.library.sessions(in: fixture.campaign.id).count == 1)
     }
 
     @Test("A deleted session's fights are other fights")

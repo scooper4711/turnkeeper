@@ -210,14 +210,13 @@ final class PlanningUITests: XCTestCase {
         let scenario = app.buttons["#7-99: The Goblin Docks"]
         let party = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Friday table'")).firstMatch
         XCTAssertTrue(encounter.isSelected && scenario.isSelected)
-        XCTAssertFalse(party.isSelected)
+        // A Society event's tables became sessions and People, so the dialog lists none.
+        XCTAssertFalse(party.exists, "The dialog lists the event's table: \(app.debugDescription)")
 
         app.buttons["Select None"].tap()
         XCTAssertTrue(waitUntil { !encounter.isSelected && !export.isEnabled })
         scenario.tap()
         XCTAssertTrue(waitUntil { encounter.isSelected && export.isEnabled })
-        party.tap()
-        XCTAssertTrue(waitUntil { party.isSelected })
     }
 
     /// Swiping a creature row right to left offers Delete.

@@ -1,8 +1,8 @@
 import Foundation
 
 public extension Library {
-    /// The report sheet of a session, filled in from it (R14.24): a row for each seat but a pregen Table Buddy without
-    /// an Org Play ID, the session's day, its GM (the override, else Me as GM, else the event's Default GM ID), the
+    /// The report sheet of a session, filled in from it (R14.24): a row for each seat but a Table Buddy's (R14.27), the
+    /// session's day, its GM (the override, else Me as GM, else the event's Default GM ID), the
     /// credit character, A to D, the reputation, and each seat's Slow track, Replay and Died. Its `partyID` is the
     /// session's table, so the report it makes names that table. Nil when the event or the scenario is gone.
     func reportDraft(for session: OrgPlaySession, timeZone: TimeZone = .current) -> ReportDraft? {
@@ -13,7 +13,9 @@ public extension Library {
         var event = campaign
         if let meID = me?.societyID, !meID.isEmpty { event.defaultGMID = meID }
         let date = ReportDraft.date(ofDay: session.day, timeZone: timeZone) ?? Date()
-        var draft = ReportDraft(campaign: event, scenario: scenario, party: table(for: session), date: date)
+        let table = table(for: session)
+        var draft = ReportDraft(campaign: event, scenario: scenario, party: table, date: date)
+        draft.players = ReportDraft.players(of: table, in: session)
         draft.fill(from: session)
         return draft
     }
@@ -53,6 +55,13 @@ public extension ReportDraft {
 }
 
 extension ReportDraft {
+    /// A session's players: every seat but a Table Buddy's, decided by the seat and not by a pregen link, so a person
+    /// playing an iconic is reported, with or without an Org Play ID yet (R14.27).
+    static func players(of table: Party, in session: OrgPlaySession) -> [ReportedPlayer] {
+        let buddies = Set(session.seats.filter(\.isTableBuddy).map(\.id))
+        return table.presentMembers.filter { !buddies.contains($0.id) }.map(reportedPlayer)
+    }
+
     /// Takes what the session recorded. The GM the draft starts from is Me as GM's; an override with that same ID
     /// is Me, too.
     mutating func fill(from session: OrgPlaySession) {

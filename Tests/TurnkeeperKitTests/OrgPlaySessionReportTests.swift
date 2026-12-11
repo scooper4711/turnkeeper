@@ -18,15 +18,15 @@ struct OrgPlaySessionReportTests {
         return fixture
     }
 
-    @Test("The draft is filled in from the session, with Me as GM, and leaves out the pregen")
+    @Test("The draft is filled in from the session, with Me as GM; a person on an iconic is reported")
     func draft() throws {
         let fixture = recorded()
         let draft = try #require(fixture.library.reportDraft(for: fixture.stored, timeZone: timeZone))
-        #expect(draft.players.map(\.name) == ["Valeros", "Kyra", "Merisiel"])
-        #expect(draft.players.map(\.id) == fixture.session.seats.prefix(3).map(\.id))
-        #expect(draft.players.map(\.isSlowTrack) == [false, true, false])
-        #expect(draft.players.map(\.usesReplay) == [true, false, false])
-        #expect(draft.players.map(\.died) == [false, false, true])
+        #expect(draft.players.map(\.name) == ["Valeros", "Kyra", "Merisiel", "Ezren"])
+        #expect(draft.players.map(\.id) == fixture.session.seats.map(\.id))
+        #expect(draft.players.map(\.isSlowTrack) == [false, true, false, false])
+        #expect(draft.players.map(\.usesReplay) == [true, false, false, false])
+        #expect(draft.players.map(\.died) == [false, false, true, false])
         #expect(draft.gmSocietyID == "123456" && draft.defaultGMID == "123456" && draft.gmCharacterNumber == "2001")
         #expect(draft.flags.letters == "C" && draft.tableReputation == 2)
         #expect(draft.partyID == fixture.session.tableID)

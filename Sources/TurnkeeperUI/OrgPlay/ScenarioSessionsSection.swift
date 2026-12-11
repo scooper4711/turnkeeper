@@ -12,7 +12,7 @@ struct ScenarioSessionsSection: View {
                 Button {
                     model.selection = .orgPlaySession(session.id)
                 } label: {
-                    LabeledContent(OrgPlayDay.short(session.day), value: session.step.title)
+                    LabeledContent(session.label(), value: session.step.title)
                 }
                 .buttonStyle(.borderless)
             }
@@ -25,7 +25,16 @@ struct ScenarioSessionsSection: View {
         }
     }
 
-    private var sessions: [OrgPlaySession] {
-        model.library.orgPlaySessions(in: scenario.campaignID).filter { $0.scenarioID == scenario.id }
+    private var sessions: [OrgPlaySession] { model.orgPlaySessions(of: scenario) }
+}
+
+/// How many sessions a Society scenario has, and how many wait to be reported: "3 sessions · 1 to report".
+enum ScenarioSessionCount {
+    /// Empty when the scenario has no sessions.
+    static func text(_ sessions: [OrgPlaySession]) -> String {
+        guard !sessions.isEmpty else { return "" }
+        let count = sessions.count == 1 ? "1 session" : "\(sessions.count) sessions"
+        let toReport = sessions.filter { $0.step == .toReport }.count
+        return toReport == 0 ? count : "\(count) · \(toReport) to report"
     }
 }

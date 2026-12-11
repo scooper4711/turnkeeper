@@ -44,7 +44,7 @@ struct OrgPlayPlayerView: View {
 
     private func sessionTitle(_ session: OrgPlaySession) -> String {
         let scenario = model.scenario(session.scenarioID)?.name ?? "Deleted scenario"
-        return "\(OrgPlayDay.short(session.day)) · \(scenario)"
+        return "\(session.label()) · \(scenario)"
     }
 
     private func characterName(in session: OrgPlaySession) -> String {

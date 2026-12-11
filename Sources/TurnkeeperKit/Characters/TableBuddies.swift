@@ -91,9 +91,7 @@ public extension Party {
 
     /// The level Table Buddies should play at; nil when the Guide allows none.
     private func tableBuddyLevel(game: Game, levelRange: String) -> Int? {
-        guard let lowest = ChallengePoints.lowestLevel(in: levelRange) else { return level }
-        if game == .starfinder { return lowest }
         let realLevels = presentMembers.filter { !$0.isTableBuddy }.map { $0.level ?? level }
-        return PregenLevel.pathfinder(baseLevel: lowest, realLevels: realLevels)
+        return PregenLevel.tableBuddy(game: game, levelRange: levelRange, realLevels: realLevels, fallback: level)
     }
 }

@@ -26,6 +26,15 @@ public struct ReportDraftStore: Sendable {
         ReportDraftStore(url: library.url.deletingLastPathComponent().appendingPathComponent("report-drafts.json"))
     }
 
+    /// Deletes `report-drafts.json` beside the library, if it is there. Report sheets don't keep drafts on the
+    /// device any more (a session keeps its own, R14.24), and the file an earlier build wrote can hold players'
+    /// Org Play IDs. A file that can't be deleted is left; the next opening tries again.
+    public static func deleteLeftover(beside library: LibraryFile) {
+        let url = library.url.deletingLastPathComponent().appendingPathComponent("report-drafts.json")
+        guard FileManager.default.fileExists(atPath: url.path) else { return }
+        try? FileManager.default.removeItem(at: url)
+    }
+
     /// What is kept for a table's session of a scenario.
     public func kept(scenarioID: UUID, partyID: UUID) -> Kept? {
         drafts.first { $0.entry.scenarioID == scenarioID && $0.entry.partyID == partyID }
