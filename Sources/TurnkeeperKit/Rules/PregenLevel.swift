@@ -1,3 +1,4 @@
+import Bestiary
 import Foundation
 
 /// The level a Table Buddy (an iconic pregen) plays at.
@@ -16,6 +17,15 @@ public enum PregenLevel {
         let points = ChallengePoints.total(levels: realLevels, lowestAllowed: baseLevel)
         let threshold = realLevels.count <= 2 ? 8 : 12
         return points < threshold ? lower : lower + 2
+    }
+
+    /// The level the Guide wants Table Buddies at (R6.8): the scenario's levels and the game decide, with the real
+    /// (not pregen) characters' levels for Pathfinder. Nil when the Guide allows none. Until a scenario has levels,
+    /// `fallback`, the table's level.
+    public static func tableBuddy(game: Game, levelRange: String, realLevels: [Int], fallback: Int) -> Int? {
+        guard let lowest = ChallengePoints.lowestLevel(in: levelRange) else { return fallback }
+        if game == .starfinder { return lowest }
+        return pathfinder(baseLevel: lowest, realLevels: realLevels)
     }
 
     /// The pregen's own level for a wanted level: the highest it has at or below, else its lowest.

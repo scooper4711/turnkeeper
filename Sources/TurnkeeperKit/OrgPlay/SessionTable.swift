@@ -77,7 +77,8 @@ public extension Library {
     /// a board's member without building every session's table.
     var orgPlaySessionIndex: OrgPlaySessionIndex { OrgPlaySessionIndex(orgPlaySessions) }
 
-    /// A seat as the member its session's table shows (R14.20).
+    /// A seat as the member its session's table shows (R14.20). A Table Buddy's seat is its pregen, linked by key
+    /// without a sheet: `Party.dressingTableBuddySeats(from:)` puts the sheet on (R14.26).
     func tableMember(for seat: Seat) -> PartyMember {
         var member = PartyMember(name: seat.characterName)
         member.id = seat.id
@@ -85,7 +86,9 @@ public extension Library {
         member.playerName = seat.playerName
         member.societyID = seat.societyID
         member.characterNumber = seat.characterNumber
-        if let character = seatedCharacter(seat) {
+        if seat.isTableBuddy {
+            member.link = CharacterLink(source: .pregen, characterID: seat.pregenKey, game: game(ofSeat: seat.id))
+        } else if let character = seatedCharacter(seat) {
             member.sheet = character.sheet
             member.link = character.link
             member.maxHitPoints = character.maxHitPoints
@@ -145,8 +148,9 @@ extension Library {
     /// The character a seat was copied from, while its person is in People and still has it. When that person is
     /// gone, as after a merge, it is a character of a live person with the seat's Org Play ID: the one with the
     /// seat's character number, else the one with its name.
-    /// A character the person took out of People stays gone.
+    /// A character the person took out of People stays gone. A Table Buddy is no one's character.
     func seatedCharacter(_ seat: Seat) -> OrgPlayCharacter? {
+        guard !seat.isTableBuddy else { return nil }
         guard let person = orgPlayPlayers.first(where: { $0.id == seat.playerID && !$0.isDeleted }) else {
             return characterBySocietyID(of: seat)
         }
