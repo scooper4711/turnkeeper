@@ -37,7 +37,6 @@ final class SharingUITests: XCTestCase {
         XCTAssertTrue(waitUntil { next.isHittable }, "Leaving didn't go back to the board")
     }
 
-    /// A follower of a subsystem sees its round, total and players, and who has acted.
     /// Copy Player Screen, for a table that plays by Discord (R4.16): the board's Fight menu has it, and it says so.
     /// The demo copies into memory, not the clipboard, which the CI Macs don't have.
     func testCopyingThePlayerScreen() {
@@ -53,9 +52,8 @@ final class SharingUITests: XCTestCase {
         XCTAssertTrue(said.waitForExistence(timeout: 15), "Copying didn't say so: \(app.debugDescription)")
     }
 
-    func testFollowingShowsASubsystemsRoundAndPlayers() throws {
-        // Flaky on the CI Macs: the follower sometimes never shows the subsystem (#263). Skipped until that is fixed.
-        throw XCTSkip("Flaky, see #263")
+    /// A follower of a subsystem sees its round, total and players, and who has acted.
+    func testFollowingShowsASubsystemsRoundAndPlayers() {
         app.launchArguments = ["--demo", "victory-points", "--share-table", "1234",
                                "--follow-table", "self", "1234"]
         app.launch()

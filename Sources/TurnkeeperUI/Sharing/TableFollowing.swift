@@ -42,9 +42,16 @@ final class TableFollowing {
     private init() {
         let arguments = ProcessInfo.processInfo.arguments
         if let index = arguments.firstIndex(of: "--follow-table"), arguments.indices.contains(index + 2) {
-            // For UI tests and screenshots: follows from launch. "self" is this device.
-            let name = arguments[index + 1] == "self" ? DeviceName.current : arguments[index + 1]
-            join(TablePeer(name: name), code: arguments[index + 2])
+            // For UI tests and screenshots: follows from launch.
+            let code = arguments[index + 2]
+            if arguments[index + 1] == "self" {
+                // Shows the viewer at once, as `join` would, while Bonjour registers the name.
+                isViewerOpen = true
+                phase = .joining
+                Task { await joinOwnTable(code: code) }
+            } else {
+                join(TablePeer(name: arguments[index + 1]), code: code)
+            }
         }
     }
 
@@ -90,6 +97,13 @@ final class TableFollowing {
             waiting[id, default: []].append(continuation)
             if isFirst { Task { await follower.requestArt(id) } }
         }
+    }
+
+    /// Follows the table this device shares, by the name Bonjour registered for it rather than the device's: two
+    /// CI machines whose simulators share a name each find the other's table under that name (#263).
+    private func joinOwnTable(code: String) async {
+        let name = await TableSharing.shared.advertisedName() ?? DeviceName.current
+        join(TablePeer(name: name), code: code)
     }
 
     private var isRefused: Bool {

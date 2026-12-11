@@ -86,17 +86,13 @@ final class AllPeopleUITests: XCTestCase {
                       "Add didn't go back to All People: \(app.debugDescription)")
     }
 
-    /// Types a number one key at a time: the field puts each key back through its filter, and a fast run of keys
-    /// from XCUITest loses some on the way.
+    /// Types a number at full speed, as a GM at the table does (#267).
     private func typeNumber(_ number: String, into field: XCUIElement) {
         tap(field)
         if !waitUntil(timeout: 2, { field.hasKeyboardFocus }) { field.tap() }
-        for (count, key) in number.enumerated() {
-            field.typeText(String(key))
-            let typed = String(number.prefix(count + 1))
-            XCTAssertTrue(waitUntil { (field.value as? String) == typed },
-                          "The field didn't take “\(typed)”: \(app.debugDescription)")
-        }
+        field.typeText(number)
+        XCTAssertTrue(waitUntil { (field.value as? String) == number },
+                      "The field didn't take “\(number)”: \(String(describing: field.value))")
     }
 
     /// Opens a form's picker menu and picks an entry.

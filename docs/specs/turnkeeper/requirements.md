@@ -740,6 +740,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   wait until the report. A number typed at report time is saved to the person. For a person playing an iconic the GM
   picks the pregen and the level. For a Table Buddy the GM only picks the pregen: its level comes from the Guide
   (R14.27).
+  - R14.5.1 Every Org Play ID and character number field takes digits only, up to the number's length, and keeps
+    every digit typed, however fast, or pasted; a paste's spaces and dashes are left out.
 - R14.6 An Org Play ID and character number seen with two different character names warns, and never blocks play.
 - R14.7 Wrap Up Session is reachable at any time. The wrap-up is the record of the outcome: A to D, the reputation
   and the bonus faction goal (Pathfinder), the treasure bundles earned (for the chronicles), and each seat's flags and XP. No form scan is ever required.
@@ -777,6 +779,10 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     device that moves in from the old tables and reports before the sessions and people made on another device
     arrive keeps those, with their edits and deletions, over its own copies. A table saved under a session's table
     ID (R14.20) is never moved in.
+  - R14.11.7 A table member or reported player with Me as GM's Org Play ID is Me, who also plays at other GMs'
+    tables: their characters go on Me and their seats point to Me, never to a second person with that ID. A Me
+    made while moving in takes the first player name found for it; a Me already in People is left as it was, and
+    only seated.
 - R14.12 Who's here? seats people in a session. It offers the people seated at this event before, the one seated
   last first; then those seated elsewhere within a year, the same way; then everyone else, by name. People seated
   at the same time, or never, go by name. A search matches a player name or any character name, ignoring case,

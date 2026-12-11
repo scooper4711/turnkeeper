@@ -10,6 +10,14 @@ public enum SocietyNumber {
     public static func digits(_ text: String, limit: Int) -> String {
         String(text.filter { ("0"..."9").contains($0) }.prefix(limit))
     }
+
+    /// What a digits field shows when its stored value changes. A value the field itself stored a moment ago, and
+    /// which hasn't come back yet, is the echo of an earlier key: the typed text stays, or showing it would take out
+    /// the keys typed since (#267). Any other value is a change from outside (a sync, a form put back) and is shown,
+    /// even while the field is being edited.
+    public static func shownText(typed: String, stored: String, ownEchoes: Set<String>) -> String {
+        ownEchoes.contains(stored) ? typed : stored
+    }
 }
 
 public extension Library {

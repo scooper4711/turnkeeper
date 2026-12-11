@@ -46,6 +46,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Flat keeps the plain lists, now with the two headings
 
 ### Fixed
+- An Org Play ID or character number typed quickly keeps every digit; before, the last digits could be
+  lost
 - A device that ran an older version while sessions reported to Paizo on another device synced now shows them as
   reported after it updates
 - Add from Demiplane has one Paste button, for the character's link or a picture of its QR code, and it now takes a

@@ -76,6 +76,19 @@ final class ReportSessionUITests: XCTestCase {
         XCTAssertFalse(app.buttons["reportStartOver"].exists, "A session's sheet offers Start Over")
     }
 
+    /// An Org Play ID typed at full speed keeps every digit (#267): the field once put the echo of an earlier key
+    /// back over the keys typed since, and "200001" became "2000".
+    func testAnOrgPlayIDTypedQuicklyKeepsEveryDigit() {
+        openReportSheet()
+        // The deletes take out the default GM's whole ID; whatever they leave shows below.
+        typeAtTheEnd(String(repeating: XCUIKeyboardKey.delete.rawValue, count: societyIDLength), into: gmField)
+        gmField.typeText("200001")
+        XCTAssertTrue(waitUntil { self.gmField.value as? String == "200001" },
+                      "The GM's ID lost digits: \(String(describing: gmField.value))")
+        XCTAssertFalse(waitUntil(timeout: 1) { self.gmField.value as? String != "200001" },
+                       "A late echo changed the GM's ID: \(String(describing: gmField.value))")
+    }
+
     /// A reported session's line can be removed (R13.12.1, R14.23): the question says paizo.com keeps its session,
     /// and the session, Playing again, is reported again without the question a second report gets.
     func testRemovingAReportedLineLetsTheSessionBeReportedAgain() {
@@ -161,6 +174,15 @@ final class ReportSessionUITests: XCTestCase {
         if !waitUntil(timeout: 2, { !submit.exists }) && cancel.exists { cancel.tap() }
         XCTAssertTrue(waitUntil { !submit.exists }, "Cancel didn't close the sheet: \(app.debugDescription)")
     }
+
+    /// Types into a field with the cursor at the end of what it holds: tapped at its end, not wherever its middle is.
+    private func typeAtTheEnd(_ keys: String, into field: XCUIElement) {
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        field.typeText(keys)
+    }
+
+    /// The longest Org Play ID (SocietyNumber.organizedPlayIDLength).
+    private let societyIDLength = 8
 
     /// The GM's Org Play ID in the sheet. A field with a prompt has only its placeholder to be found by.
     private var gmField: XCUIElement {
