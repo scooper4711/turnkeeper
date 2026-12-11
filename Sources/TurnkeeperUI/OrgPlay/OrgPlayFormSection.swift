@@ -1,0 +1,96 @@
+import DocumentCapture
+import SwiftUI
+import TurnkeeperKit
+
+/// The session's paper reporting form on its page (R14.28): Scan Form at any step, and once a form is kept how
+/// many pages since when, with Open, Scan Form Again and Remove. The page presents the form and the question
+/// before removing, since a sheet on a form's row closes when the row is made again.
+struct OrgPlayFormSection: View {
+    let session: OrgPlaySession
+    @Binding var isShowingForm: Bool
+    @Binding var isRemovingForm: Bool
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Section {
+            if let form = model.orgPlayForm(of: session.id) {
+                LabeledContent {
+                    Text(summary(of: form)).accessibilityIdentifier("sessionFormPages")
+                } label: {
+                    Label("Form kept", systemImage: "doc.text")
+                }
+                Button("Open Form", systemImage: "arrow.up.left.and.arrow.down.right") { isShowingForm = true }
+                    .disabled(model.pdf(of: form) == nil)
+                    .accessibilityIdentifier("openForm")
+                ScanFormMenu(sessionID: session.id)
+                Button("Remove Form…", systemImage: "trash", role: .destructive) { isRemovingForm = true }
+                    .accessibilityIdentifier("removeForm")
+            } else {
+                ScanFormMenu(sessionID: session.id)
+            }
+        } header: {
+            Text("Reporting form")
+        } footer: {
+            Text(footer)
+        }
+    }
+
+    private func summary(of form: OrgPlayForm) -> String {
+        "\(FormPages.count(form.pageCount)) · \(form.keptAt.formatted(date: .abbreviated, time: .shortened))"
+    }
+
+    private var footer: String {
+        guard let form = model.orgPlayForm(of: session.id) else {
+            return "Keep a picture of the paper form with the session, to read the handwriting when you report."
+        }
+        return model.pdf(of: form) == nil ? "The form's pages haven't arrived on this device yet." : ""
+    }
+}
+
+extension View {
+    /// Asks before removing a session's kept form (R14.28.5).
+    func asksBeforeRemovingForm(of sessionID: UUID, isPresented: Binding<Bool>) -> some View {
+        modifier(RemoveFormAlert(sessionID: sessionID, isPresented: isPresented))
+    }
+
+    /// Takes PDFs and pictures dropped on a session's page as its form, as Scan Form does (R14.28.1).
+    func takesDroppedForms(for sessionID: UUID) -> some View {
+        modifier(FormDropTarget(sessionID: sessionID))
+    }
+}
+
+private struct RemoveFormAlert: ViewModifier {
+    let sessionID: UUID
+    @Binding var isPresented: Bool
+    @Environment(AppModel.self) private var model
+
+    func body(content: Content) -> some View {
+        content.alert("Remove this session's form?", isPresented: $isPresented) {
+            Button("Remove Form", role: .destructive) { model.removeForm(of: sessionID) }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Its pages are deleted here and on your other devices. The session stays as it is.")
+        }
+    }
+}
+
+private struct FormDropTarget: ViewModifier {
+    let sessionID: UUID
+    @Environment(FormScan.self) private var scan
+    @Environment(AppModel.self) private var model
+    @State private var isTargeted = false
+
+    func body(content: Content) -> some View {
+        content
+            .documentDropTarget(sources: .files, isTargeted: { isTargeted = $0 }, onDrop: { document in
+                scan.take(document, for: sessionID, in: model)
+            })
+            .overlay {
+                if isTargeted {
+                    RoundedRectangle(cornerRadius: 12).strokeBorder(Color.accentColor, lineWidth: 3)
+                        .padding(4)
+                        .allowsHitTesting(false)
+                }
+            }
+    }
+}

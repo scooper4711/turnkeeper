@@ -60,6 +60,7 @@ struct NPCEditor: View {
     private var identitySection: some View {
         Section {
             TextField("Name", text: $target.name, prompt: Text("Guildmistress Avra")).titleEntry()
+                .fieldLabel("Name")
             Toggle("Has a level", isOn: Binding(get: { target.level != nil }, set: { target.level = $0 ? 1 : nil }))
             if let level = target.level {
                 AdjacentStepper(label: "Level \(level)", value: Binding(get: { level }, set: { target.level = $0 }),

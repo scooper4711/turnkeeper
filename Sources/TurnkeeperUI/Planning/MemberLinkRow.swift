@@ -79,7 +79,7 @@ struct MemberLinkRow: View {
             guard var party = model.party(partyID),
                   let index = party.members.firstIndex(where: { $0.id == member.id }) else { return }
             party.members[index].maxHitPoints = value.flatMap { $0 > 0 ? $0 : nil }
-            model.library.save(party)
+            model.saveTable(party)
         }
     }
 }

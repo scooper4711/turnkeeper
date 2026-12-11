@@ -3,18 +3,31 @@ import PaizoReporting
 import SwiftUI
 import TurnkeeperKit
 
-/// What a report sheet reports: a scenario, and the table to start from when its page had one chosen.
+/// What a report sheet reports: an Org Play session, whose seats are the table (R14.24). Society events have
+/// sessions instead of tables, and home campaigns don't report, so a report always comes from a session.
 struct ReportTarget: Identifiable, Hashable {
-    let scenarioID: UUID
-    var partyID: UUID?
+    let orgPlaySessionID: UUID
+    /// Whether the session had a kept form when the sheet was asked for: the sheet then opens wide enough for
+    /// the form beside the fields (R14.28.4). Decided once, so a form scanned in the sheet doesn't reopen it.
+    var hasFormBeside = false
 
-    var id: UUID { scenarioID }
+    var id: UUID { orgPlaySessionID }
+
+    /// Whether the sheet takes the whole screen: on an iPhone or iPad with a form beside it; never on the Mac,
+    /// whose sheet is made wider instead.
+    var opensFullScreen: Bool {
+        #if os(macOS)
+        false
+        #else
+        hasFormBeside
+        #endif
+    }
 }
 
-/// Reports a Society session to Paizo (R13): the table, the date, the GM, the checkboxes and each player, then
-/// Submit, which fills in and saves paizo.com's form. What needs the GM along the way (a sign-in, characters
-/// paizo.com doesn't know, anything paizo.com says) comes up in a sheet over this one. What the GM enters is kept
-/// as it is entered, and is there again when the sheet closed without a report (R13.14).
+/// Reports a Society session to Paizo (R13): the date, the GM, the checkboxes and each player, then Submit, which
+/// fills in and saves paizo.com's form. What needs the GM along the way (a sign-in, characters paizo.com doesn't
+/// know, anything paizo.com says) comes up in a sheet over this one. What the GM enters is kept on the session
+/// when the sheet closes (R14.24).
 struct ReportSessionSheet: View {
     let target: ReportTarget
     @Environment(AppModel.self) private var model
@@ -22,25 +35,32 @@ struct ReportSessionSheet: View {
     @State private var draft: ReportDraft?
     @State private var run: ReportRun?
     @State private var isAskingToRepeat = false
-    /// When the sheet opened: the date of every fresh draft, so a draft nobody touched equals a fresh one.
-    @State private var openedAt = Date()
-    /// Whether the GM has been told that what they enter can't be kept, which is said once.
-    @State private var hasToldOfKeeping = false
+    /// A session's draft as last kept on it, so closing without a change writes nothing to the session.
+    @State private var keptSessionDraft: ReportDraft?
+    /// Scan Form in this sheet: its pickers come up over the sheet, not under it.
+    @State private var formScan = FormScan()
+    /// Whether the kept form shows beside the fields; the GM can hide it.
+    @State private var showsForm = true
 
     var body: some View {
         NavigationStack {
             Group {
-                if let draft = Binding(remembered) {
-                    ReportForm(draft: draft, parties: parties, actions: formActions)
+                if let draft = Binding($draft) {
+                    ReportWithForm(pdf: showsForm ? keptFormPDF : nil) {
+                        ReportForm(draft: draft, session: session, signedOut: startRun)
+                    }
                 } else {
                     ContentUnavailableView("Nothing to report", systemImage: "paperplane",
-                                           description: Text("The scenario's event has no table."))
+                                           description: Text("The session or its scenario is gone."))
                 }
             }
             .navigationTitle("Report to Paizo")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }.disabled(run?.isWorking == true)
+                }
+                ToolbarItem(placement: .primaryAction) {
+                    ReportFormMenu(sessionID: target.orgPlaySessionID, showsForm: $showsForm)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Submit", action: submitOrAsk)
@@ -49,10 +69,12 @@ struct ReportSessionSheet: View {
                 }
             }
         }
-        .sheetFrame(minWidth: 480, minHeight: 600)
+        .formScanHost(formScan)
+        .sheetFrame(minWidth: target.hasFormBeside ? 1000 : 480, minHeight: 600)
         // A report under way isn't left by a swipe or Escape: it would go on unseen, and might save.
         .interactiveDismissDisabled(run?.isWorking == true)
         .onAppear(perform: start)
+        .onDisappear(perform: keepSessionEdits)
         .overlay {
             if case .working(let doing) = run?.phase, run?.needsAttention == false { ReportProgress(doing: doing) }
         }
@@ -69,9 +91,13 @@ struct ReportSessionSheet: View {
         }
     }
 
-    private var scenario: Scenario? { model.scenario(target.scenarioID) }
-    private var campaign: Campaign? { model.campaign(scenario?.campaignID) }
-    private var parties: [Party] { campaign.map { model.shownParties(in: $0.id) } ?? [] }
+    /// The session reported, while it is there.
+    private var session: OrgPlaySession? { model.orgPlaySession(target.orgPlaySessionID) }
+
+    /// The session's kept form, while its pages are on this device.
+    private var keptFormPDF: Data? {
+        model.orgPlayForm(of: target.orgPlaySessionID).flatMap(model.pdf(of:))
+    }
 
     private var lastReport: SessionReport? {
         draft.flatMap { model.library.lastReport(scenarioID: $0.scenarioID, partyID: $0.partyID) }
@@ -86,67 +112,10 @@ struct ReportSessionSheet: View {
     }
 
     private func start() {
-        guard draft == nil, let party = parties.first(where: { $0.id == target.partyID }) ?? parties.first,
-              let fresh = fresh(for: party.id) else { return }
-        draft = model.reportDrafts.opening(from: fresh)
+        guard draft == nil, let session, let fresh = model.library.reportDraft(for: session) else { return }
+        draft = fresh
+        keptSessionDraft = fresh
         startRun()
-    }
-
-    // MARK: What the sheet remembers (R13.14)
-
-    /// The draft, kept on every change.
-    private var remembered: Binding<ReportDraft?> {
-        Binding(get: { draft },
-                set: { changed in
-                    draft = changed
-                    if let changed { remember(changed) }
-                })
-    }
-
-    private var formActions: ReportFormActions {
-        ReportFormActions(chooseTable: choose, startOver: startOver, signedOut: startRun)
-    }
-
-    /// What the sheet opens with for a table when nothing is kept: its players, the event's default GM, and the
-    /// GM and slow tracks of its last report.
-    private func fresh(for partyID: UUID) -> ReportDraft? {
-        guard let scenario, let party = parties.first(where: { $0.id == partyID }) else { return nil }
-        return model.library.reportDraft(scenario: scenario, party: party, date: openedAt)
-    }
-
-    /// Keeps what the draft holds for its table, or nothing when it is as a fresh one.
-    private func remember(_ draft: ReportDraft) {
-        guard let fresh = fresh(for: draft.partyID) else { return }
-        keeping { try $0.remember(draft.entry, unless: fresh.entry) }
-    }
-
-    private func forgetKept() {
-        guard let draft else { return }
-        keeping { try $0.forget(scenarioID: draft.scenarioID, partyID: draft.partyID) }
-    }
-
-    /// Changes what is kept. A file that can't be written is said once, not on every key.
-    private func keeping(_ change: (inout ReportDraftStore) throws -> Void) {
-        do {
-            try change(&model.reportDrafts)
-        } catch {
-            if !hasToldOfKeeping { model.errorMessage = error.localizedDescription }
-            hasToldOfKeeping = true
-        }
-    }
-
-    /// Another table: what is kept for it, else its fresh draft. Nothing is carried over from the table shown and
-    /// nothing is written (R13.14.4): each table remembers its own.
-    private func choose(_ party: Party) {
-        guard let fresh = fresh(for: party.id) else { return }
-        draft = model.reportDrafts.opening(from: fresh)
-    }
-
-    /// Forgets what is kept for the table and shows a fresh draft.
-    private func startOver() {
-        guard let partyID = draft?.partyID else { return }
-        forgetKept()
-        draft = fresh(for: partyID)
     }
 
     // MARK: Sending
@@ -181,17 +150,42 @@ struct ReportSessionSheet: View {
         // The report went on, but the GM should know the Keychain didn't keep, or forget, the account.
         if let problem = run.keychainProblem { model.errorMessage = "The Paizo account: \(problem)" }
         guard run.phase == .reported, let record = run.record else { return }
-        model.library.save(record)
-        forgetKept()
-        dismiss()
+        keep(record)
     }
 
     /// The GM finished the report by hand on paizo.com's page: keep it as sent from the sheet.
     private func markReported() {
         guard let draft else { return }
-        model.library.save(draft.report())
-        forgetKept()
+        keep(draft.report())
+    }
+
+    /// Keeps the report on its session, which takes the sheet's edits first (R14.9).
+    private func keep(_ report: SessionReport) {
+        keepSessionEdits()
+        model.markReported(orgPlaySession: target.orgPlaySessionID, with: report)
         dismiss()
+    }
+
+    // MARK: Keeping the edits (R14.24)
+
+    /// Keeps the sheet's edits on the session when it closes or reports; nothing when they are already kept.
+    private func keepSessionEdits() {
+        guard let draft, draft != keptSessionDraft else { return }
+        let conflicts = model.library.keepEdits(of: draft, onOrgPlaySession: target.orgPlaySessionID)
+        keptSessionDraft = draft
+        tellOfKeptNumbers(conflicts, in: draft)
+    }
+
+    /// Says which numbers typed here differ from what People already has, which are kept there (R14.12.4).
+    private func tellOfKeptNumbers(_ conflicts: [UUID: NumbersConflict], in draft: ReportDraft) {
+        let lines = draft.players.compactMap { player -> String? in
+            guard let conflict = conflicts[player.id], !conflict.isEmpty else { return nil }
+            let kept = [conflict.societyID.map { "Org Play ID \($0)" },
+                        conflict.characterNumber.map { "character number \($0)" }].compactMap(\.self)
+            return "\(player.name): People keeps \(kept.joined(separator: " and "))."
+        }
+        guard !lines.isEmpty else { return }
+        model.errorMessage = "Some numbers differ from People's, which were kept. " + lines.joined(separator: " ")
     }
 }
 

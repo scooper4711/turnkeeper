@@ -1,29 +1,6 @@
 import SwiftUI
 import TurnkeeperKit
 
-/// Report to Paizo for the party chosen on a scenario's page (R13.1): off, with what is missing under it, until
-/// that table can be reported.
-struct ReportButtonRow: View {
-    let scenario: Scenario
-    let partyID: UUID?
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        let holdups = model.library.reportReadiness(of: scenario, partyID: partyID)
-        VStack(alignment: .leading, spacing: 6) {
-            Button("Report to Paizo…", systemImage: "paperplane") {
-                model.reportTarget = ReportTarget(scenarioID: scenario.id, partyID: partyID)
-            }
-            .buttonStyle(.bordered)
-            .disabled(!holdups.isEmpty)
-            .accessibilityIdentifier("reportToPaizo")
-            ForEach(holdups, id: \.self) {
-                Label($0, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(.orange)
-            }
-        }
-    }
-}
-
 /// The tables whose session of the scenario has been reported to Paizo, and when; nothing until one has.
 struct ReportedTablesSection: View {
     let scenarioID: UUID
@@ -34,13 +11,24 @@ struct ReportedTablesSection: View {
         if !tables.isEmpty {
             Section("Reported to Paizo") {
                 ForEach(tables) { table in
-                    ReportedTableRow(table: table) {
-                        model.library.deleteReports(scenarioID: scenarioID, partyID: table.partyID)
+                    ReportedTableRow(table: table, line: line(of: table)) {
+                        // Also takes the report off its session, which can then be reported again (R14.23).
+                        model.library.forgetReports(scenarioID: scenarioID, partyID: table.partyID)
                     }
                 }
             }
             .accessibilityIdentifier("reportedTables")
         }
+    }
+
+    /// A session's report goes by its session, "Fri, Dec 4, 2:00 PM · The Handmaiden's Gaze", since its table isn't
+    /// saved; a table's by the table's name and the day.
+    private func line(of table: ReportedTable) -> String {
+        guard let session = model.library.orgPlaySession(reportedAs: table.partyID, scenarioID: scenarioID) else {
+            return table.line
+        }
+        let scenarioName = model.scenario(session.scenarioID)?.name ?? "Deleted scenario"
+        return "\(session.label()) · \(scenarioName)"
     }
 }
 
@@ -48,6 +36,7 @@ struct ReportedTablesSection: View {
 /// says that paizo.com keeps its session.
 private struct ReportedTableRow: View {
     let table: ReportedTable
+    let line: String
     let remove: () -> Void
     @State private var isAsking = false
 
@@ -56,7 +45,7 @@ private struct ReportedTableRow: View {
             Label {
                 // Who was reported, in paizo.com's words: the table's members may have changed since (R13.12.2).
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(table.line)
+                    Text(line)
                     Group {
                         Text(table.gm)
                         Text(table.players)

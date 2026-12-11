@@ -12,7 +12,7 @@ struct PartyEditorView: View {
     var body: some View {
         Form {
             Section {
-                TextField("Name", text: binding(\.name)).nameEntry()
+                TextField("Name", text: binding(\.name)).nameEntry().fieldLabel("Name")
                 Stepper("Level \(party.level)", value: binding(\.level), in: -1...25)
             }
             Section("Members") {
@@ -84,7 +84,9 @@ struct PartyEditorView: View {
         }
         .formStyle(.grouped)
         .navigationTitle(party.name)
-        .sheet(isPresented: $isPickingTableBuddy) { TableBuddyPicker(partyID: party.id) }
+        .sheet(isPresented: $isPickingTableBuddy) {
+            TableBuddyPicker(choices: model.tableBuddyChoices) { await model.addTableBuddy($0, to: party.id) }
+        }
         .sheet(item: $demiplaneTarget) { target in
             DemiplaneImportSheet(partyID: party.id, memberID: target.memberID)
         }
@@ -101,7 +103,7 @@ struct PartyEditorView: View {
     private func update(_ change: (inout Party) -> Void) {
         var edited = model.party(party.id) ?? party
         change(&edited)
-        model.library.save(edited)
+        model.saveTable(edited)
     }
 
     private func binding<Value>(_ path: WritableKeyPath<Party, Value>) -> Binding<Value> {
@@ -146,8 +148,10 @@ private struct MemberPlayerRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             TextField("Player", text: $playerName, prompt: Text("Player's name")).nameEntry()
+                .fieldLabel("Player")
             TextField("Notes", text: $notes, prompt: Text("Notes, such as their Discord handle"), axis: .vertical)
                 .lineLimit(1...4)
+                .fieldLabel("Notes", stacked: true)
         }
     }
 }

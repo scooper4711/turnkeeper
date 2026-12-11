@@ -14,8 +14,10 @@ struct ResearchTopicEditor: View {
             Form {
                 Section {
                     TextField("Name", text: $target.name, prompt: Text("Old Sea Charts")).titleEntry()
+                        .fieldLabel("Name")
                     TextField("Where it is, and what the players are told", text: $target.text, axis: .vertical)
                         .lineLimit(2...6)
+                        .fieldLabel("Where it is, and what the players are told", stacked: true)
                 }
                 CheckLineSection(title: "Research checks", prompt: "DC 17 Sailing Lore, DC 19 Society", line: $line,
                                  checks: target.checks)

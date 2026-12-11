@@ -26,13 +26,15 @@ final class TableSharing {
     private(set) var errorMessage = ""
     private(set) var isOn = false
     @ObservationIgnored private var host: TableHost?
+    /// Sharing from launch, for UI tests and screenshots.
+    @ObservationIgnored private var starting: Task<Void, Never>?
 
     private init() {
         let arguments = ProcessInfo.processInfo.arguments
         if let index = arguments.firstIndex(of: "--share-table"), arguments.indices.contains(index + 1) {
             // For UI tests and screenshots: shares from launch with this code.
             code = arguments[index + 1]
-            Task { await start() }
+            starting = Task { await start() }
         } else if let saved = UserDefaults.standard.string(forKey: Self.codeKey), saved.count == 4 {
             code = saved
         } else {
@@ -58,6 +60,13 @@ final class TableSharing {
         } catch {
             errorMessage = "Sharing the player screen failed: \(error.localizedDescription)"
         }
+    }
+
+    /// The name this device's table is advertised under, once sharing from launch has started and Bonjour has
+    /// registered it; nil when this device doesn't share from launch.
+    func advertisedName() async -> String? {
+        await starting?.value
+        return await host?.advertisedName()
     }
 
     func stop() {

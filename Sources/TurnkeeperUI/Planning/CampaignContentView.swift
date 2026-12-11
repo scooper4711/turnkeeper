@@ -8,10 +8,13 @@ struct CampaignContentView: View {
     let campaign: Campaign
     @Environment(AppModel.self) private var model
     @State private var isAddingScenario = false
+    @State private var isShowingAllPeople = false
+    @State private var deletingSession: OrgPlaySession?
 
     var body: some View {
         @Bindable var model = model
         List(selection: $model.selection) {
+            if campaign.isSociety { OrgPlaySessionsSection(campaign: campaign, deleting: $deletingSession) }
             Section {
                 ForEach(model.library.scenarios(in: campaign.id)) { scenario in
                     ScenarioRows(scenario: scenario, scenarioTitle: campaign.scenarioTitle)
@@ -21,33 +24,45 @@ struct CampaignContentView: View {
             } header: {
                 Text("\(campaign.scenarioTitle)s").plannerListTitle()
             }
-            Section {
-                ForEach(shownParties) { party in
-                    Label { PlannerName("\(party.name) · level \(party.level)") } icon: {
-                        Image(systemName: "person.3")
-                    }
-                        .partyIconInset()
-                        .plannerRow(selected: model.selection == .party(party.id))
-                        .tag(PlannerSelection.party(party.id))
-                        .contextMenu {
-                            ExportButton(item: .party(party.id), campaignID: campaign.id)
-                            Button("Delete", systemImage: "trash", role: .destructive) {
-                                model.library.deleteParty(party.id)
-                            }
-                        }
-                }
-                if campaign.allowsMultipleParties || shownParties.isEmpty {
-                    Button("Add Party", systemImage: "plus") { model.addParty(to: campaign.id) }
-                        .plannerAddRow()
-                }
-            } header: {
-                Text(campaign.allowsMultipleParties ? "Parties" : "Party").plannerListTitle()
+            if campaign.isSociety {
+                PeopleSection(campaignID: campaign.id) { isShowingAllPeople = true }
+                SavedFightsSection(fights: model.library.otherFights(in: campaign.id), title: "Other fights")
+            } else {
+                partiesSection
+                SavedFightsSection(fights: model.library.sessions(in: campaign.id))
             }
-            SavedFightsSection(campaignID: campaign.id)
         }
         .plannerPage()
         .renamableTitle(campaign.name, rename: rename)
         .sheet(isPresented: $isAddingScenario) { NewScenarioSheet(campaign: campaign).unpaintedSheet() }
+        // On the list, not on People: a sheet on a list's section closes itself on the iPad.
+        .sheet(isPresented: $isShowingAllPeople) { AllPeopleSheet().unpaintedSheet() }
+        .asksBeforeDeletingSession($deletingSession)
+    }
+
+    private var partiesSection: some View {
+        Section {
+            ForEach(shownParties) { party in
+                Label { PlannerName("\(party.name) · level \(party.level)") } icon: {
+                    Image(systemName: "person.3")
+                }
+                    .partyIconInset()
+                    .plannerRow(selected: model.selection == .party(party.id))
+                    .tag(PlannerSelection.party(party.id))
+                    .contextMenu {
+                        ExportButton(item: .party(party.id), campaignID: campaign.id)
+                        Button("Delete", systemImage: "trash", role: .destructive) {
+                            model.library.deleteParty(party.id)
+                        }
+                    }
+            }
+            if campaign.allowsMultipleParties || shownParties.isEmpty {
+                Button("Add Party", systemImage: "plus") { model.addParty(to: campaign.id) }
+                    .plannerAddRow()
+            }
+        } header: {
+            Text(campaign.allowsMultipleParties ? "Parties" : "Party").plannerListTitle()
+        }
     }
 
     /// Outside Society play only the first party shows; any others are kept, not deleted.
@@ -108,6 +123,12 @@ private struct ScenarioRows: View {
     /// Collapsed scenarios on this device, as comma-separated IDs. New scenarios start expanded.
     @AppStorage("collapsedScenarios") private var collapsed = ""
 
+    /// "3 sessions · 1 to report" in a Society event; empty elsewhere or without sessions.
+    private var sessionCount: String {
+        guard model.isSociety(scenario.campaignID) else { return "" }
+        return ScenarioSessionCount.text(model.orgPlaySessions(of: scenario))
+    }
+
     var body: some View {
         HStack {
             Button {
@@ -127,6 +148,9 @@ private struct ScenarioRows: View {
             }
             .scenarioNameFont()
             Spacer()
+            if !sessionCount.isEmpty {
+                Text(sessionCount).quiet().accessibilityIdentifier("scenarioSessionCount")
+            }
             if !isExpanded {
                 Text("\(model.library.encounters(in: scenario.id).count)").quiet()
             }
@@ -139,10 +163,13 @@ private struct ScenarioRows: View {
             PawnSheetItem(scenario: scenario, encounters: model.library.encounters(in: scenario.id),
                           title: scenario.name)
             ExportButton(item: .scenario(scenario.id), campaignID: scenario.campaignID)
-            if model.offersReport(scenario) {
-                Button("Report to Paizo…", systemImage: "paperplane") {
-                    model.reportTarget = ReportTarget(scenarioID: scenario.id)
+            if model.isSociety(scenario.campaignID) {
+                Button("Start Session", systemImage: "play.circle") {
+                    model.startOrgPlaySession(scenarioID: scenario.id)
                 }
+            }
+            if let session = model.reportableSession(of: scenario) {
+                Button("Report to Paizo (\(session.label()))…", systemImage: "paperplane") { model.report(session) }
             }
             Button("Delete \(scenarioTitle)", systemImage: "trash", role: .destructive) {
                 model.library.deleteScenario(scenario.id)
@@ -195,7 +222,6 @@ private struct ScenarioRows: View {
     }
 }
 
-/// Fights to continue, and finished ones to look back at.
 /// A handout in its scenario. Deleting one that a subsystem's card shows as its picture asks first, naming the cards.
 private struct HandoutRow: View {
     let handout: Handout
@@ -220,47 +246,6 @@ private struct HandoutRow: View {
             } message: {
                 Text(uses.warning)
             }
-    }
-}
-
-private struct SavedFightsSection: View {
-    let campaignID: UUID
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        let sessions = model.library.sessions(in: campaignID)
-        let unfinished = sessions.filter { !$0.isFinished }
-        let finished = sessions.filter(\.isFinished).prefix(10)
-        if !unfinished.isEmpty {
-            Section {
-                ForEach(unfinished) { session in row(session, detail: "round \(max(session.round, 1))") }
-            } header: {
-                Text("Fights in progress").plannerListTitle()
-            }
-        }
-        if !finished.isEmpty {
-            Section {
-                ForEach(Array(finished)) { session in row(session, detail: "over") }
-            } header: {
-                Text("Finished fights").plannerListTitle()
-            }
-        }
-    }
-
-    private func row(_ session: CombatSession, detail: String) -> some View {
-        Button {
-            model.resumeCombat(session.id)
-        } label: {
-            LabeledContent {
-                Text(detail).quiet()
-            } label: {
-                PlannerName(session.name)
-            }
-        }
-        .plannerRow(selected: false)
-        .contextMenu {
-            Button("Delete", systemImage: "trash", role: .destructive) { model.library.deleteSession(session.id) }
-        }
     }
 }
 

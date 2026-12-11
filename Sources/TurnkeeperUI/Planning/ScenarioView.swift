@@ -12,14 +12,15 @@ struct ScenarioView: View {
     var body: some View {
         Form {
             ScenarioDetailsSection(scenario: scenario, isWide: width >= ScenarioDetailsSection.wideWidth)
+            if isSociety { ScenarioSessionsSection(scenario: scenario) }
             ReportedTablesSection(scenarioID: scenario.id)
             Section {
-                PartyPicker(campaignID: scenario.campaignID, partyID: $partyID)
+                RunTablePicker(scenario: scenario, tableID: $partyID)
                 if isSociety {
                     ChallengePointsLine(scenario: scenario, party: model.party(partyID))
+                    RunForReportRow(tableID: partyID)
                 }
-                if model.offersReport(scenario) { ReportButtonRow(scenario: scenario, partyID: partyID) }
-                ScenarioGrid(scenario: scenario, party: model.party(partyID))
+                ScenarioGrid(scenario: scenario, party: model.party(partyID), highlighted: highlighted)
             } header: {
                 Text("Encounters by difficulty")
             }
@@ -30,13 +31,19 @@ struct ScenarioView: View {
         .toolbar {
             AddEncounterMenu(scenarioID: scenario.id)
         }
-        .onAppear { partyID = partyID ?? model.defaultParty(for: scenario.campaignID)?.id }
+        .onAppear { partyID = partyID ?? model.defaultRunTable(for: scenario)?.id }
+        .onChange(of: scenario.id) { partyID = model.defaultRunTable(for: scenario)?.id }
     }
 
     private var isSociety: Bool { model.isSociety(scenario.campaignID) }
+
+    /// The difficulty of the session the fights run for, which its column shows.
+    private var highlighted: String? {
+        model.orgPlaySession(table: partyID).flatMap(model.library.difficulty(of:))
+    }
 }
 
-/// Picks the party whose level and size the budgets use.
+/// Picks the party whose level and size the budgets use, outside Society play.
 struct PartyPicker: View {
     let campaignID: UUID
     @Binding var partyID: UUID?
@@ -54,10 +61,14 @@ struct PartyPicker: View {
 }
 
 /// Rows are encounters, columns are difficulty variants; each cell shows a fight's XP and threat, or a subsystem's
-/// kind, and can start it.
-private struct ScenarioGrid: View {
+/// kind, and can start it. An Org Play session highlights the difficulty it plays at and starts its own fights.
+struct ScenarioGrid: View {
     let scenario: Scenario
     let party: Party?
+    /// The column to highlight, an Org Play session's difficulty.
+    var highlighted: String?
+    /// Starts a fight of an encounter at a difficulty; nil for `AppModel.run` with the party.
+    var start: ((Encounter, String) -> Void)?
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -66,7 +77,12 @@ private struct ScenarioGrid: View {
         Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 10) {
             GridRow {
                 Text("")
-                ForEach(labels, id: \.self) { Text($0).font(.caption.bold()) }
+                ForEach(labels, id: \.self) { label in
+                    Text(label).font(.caption.bold())
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .background(label == highlighted ? Color.accentColor.opacity(0.2) : .clear,
+                                    in: Capsule())
+                }
             }
             ForEach(encounters) { encounter in
                 GridRow {
@@ -74,7 +90,8 @@ private struct ScenarioGrid: View {
                         .buttonStyle(.borderless)
                     ForEach(labels, id: \.self) { label in
                         if let kind = encounter.subsystemKind {
-                            SubsystemCell(encounter: encounter, kind: kind, label: label, party: party)
+                            SubsystemCell(encounter: encounter, kind: kind, label: label, party: party,
+                                          start: run)
                         } else {
                             cell(encounter, label)
                         }
@@ -94,22 +111,31 @@ private struct ScenarioGrid: View {
             let budget = party.budget
             let experience = budget.experience(of: variant) { model.entry($0) }
             Button {
-                model.startCombat(encounter: encounter, variantLabel: label, party: party)
+                run(encounter, label)
             } label: {
                 VStack(alignment: .leading) {
                     // Threat first: most tables level by milestone, so the XP is the detail (#192).
                     Text(budget.threat(forExperience: experience).rawValue.capitalized)
                     Text("\(experience) XP").font(.caption).monospacedDigit()
-                    if model.inProgressSession(encounterID: encounter.id, variantLabel: label) != nil {
+                    if model.inProgressFight(encounterID: encounter.id, variantLabel: label, table: party) != nil {
                         InProgressLabel()
                     }
                 }
             }
             .buttonStyle(.borderless)
             .help("Run \(encounter.name) at \(label)")
+            .accessibilityIdentifier("runFight.\(encounter.name).\(label)")
         } else {
             Text(variant.slots.isEmpty ? "—" : "\(variant.slots.reduce(0) { $0 + $1.count }) creatures")
                 .foregroundStyle(.secondary)
+        }
+    }
+
+    private func run(_ encounter: Encounter, _ label: String) {
+        if let start {
+            start(encounter, label)
+        } else {
+            model.run(encounter: encounter, variantLabel: label, table: party)
         }
     }
 }
@@ -120,12 +146,14 @@ private struct SubsystemCell: View {
     let kind: SubsystemKind
     let label: String
     let party: Party?
+    let start: (Encounter, String) -> Void
+
     @Environment(AppModel.self) private var model
 
     var body: some View {
         let targets = encounter.variant(label).plan(of: kind).targets.count
         Button {
-            model.startCombat(encounter: encounter, variantLabel: label, party: party)
+            start(encounter, label)
         } label: {
             VStack(alignment: .leading) {
                 Text(kind.title)
@@ -139,7 +167,7 @@ private struct SubsystemCell: View {
     }
 
     private var isInProgress: Bool {
-        model.inProgressSession(encounterID: encounter.id, variantLabel: label) != nil
+        model.inProgressFight(encounterID: encounter.id, variantLabel: label, table: party) != nil
     }
 
     private var isAvailable: Bool { SubsystemKind.available.contains(kind) }
@@ -171,9 +199,12 @@ struct ChallengePointsLine: View {
         if let scenario, let party, let scheme = scenario.pointScheme {
             let counted = model.countingTableBuddies(party, in: scenario)
             if let pick = scenario.difficulty(for: counted) {
+                let sessions = model.orgPlaySessionIndex
+                let note = model.library.tableBuddiesNote(of: counted, in: sessions)
                 LabeledContent(scheme == .challengePoints ? "Challenge points" : "Party points",
-                               value: pick.pointsText + buddies(counted) + (pick.label.map { " → \($0)" } ?? ""))
-                if !party.presentTableBuddies.isEmpty && counted.presentTableBuddies.isEmpty {
+                               value: pick.pointsText + note + (pick.label.map { " → \($0)" } ?? ""))
+                if !model.library.presentTableBuddies(of: party, in: sessions).isEmpty
+                    && model.library.presentTableBuddies(of: counted, in: sessions).isEmpty {
                     Text("The Guide adds no pregens to adventures for level 7 and up, so Table Buddies aren't counted.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
@@ -182,11 +213,5 @@ struct ChallengePointsLine: View {
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }
-    }
-
-    /// " (Ezren at level 3)" when Table Buddies count.
-    private func buddies(_ party: Party) -> String {
-        let names = party.presentTableBuddies.map { "\($0.name) at level \($0.level ?? party.level)" }
-        return names.isEmpty ? "" : " (\(names.joined(separator: ", ")))"
     }
 }

@@ -1,38 +1,55 @@
 import CharacterImport
 import SwiftUI
 
-/// Picks an iconic pregen to add as a Table Buddy: each with its portrait, name and class.
+/// Picks an iconic pregen, each with its portrait, name and class: a Table Buddy for a party or a session's Who's
+/// here?, or the iconic a person plays as their character, with the level the GM picks first (R14.27.3).
 struct TableBuddyPicker: View {
-    let partyID: UUID
+    let choices: [PregenCatalog.Character]
+    var title = "Add Table Buddy"
+    /// The level the person plays at, for an iconic; nil for a Table Buddy, whose level the Guide gives.
+    var level: Binding<Int>?
+    let add: (String) async -> Void
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
-            List(model.tableBuddyChoices) { pregen in
-                Button {
-                    Task { await model.addTableBuddy(pregen.key, to: partyID) }
-                    dismiss()
-                } label: {
-                    HStack(spacing: 12) {
-                        TableBuddyPortrait(url: model.pregenArtURL(pregen.key))
-                        VStack(alignment: .leading) {
-                            Text(pregen.name).font(.headline)
-                            Text(pregen.className).foregroundStyle(.secondary)
-                        }
-                        Spacer()
+            List {
+                if let level {
+                    Section {
+                        Stepper("Level \(level.wrappedValue)", value: level, in: 1...20)
+                            .accessibilityIdentifier("iconicLevel")
+                    } footer: {
+                        Text("The sheet is the iconic's at this level, or the nearest level below it comes at.")
                     }
-                    // The whole row answers a tap, not just its portrait and name.
-                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                ForEach(choices) { pregen in row(pregen) }
             }
-            .navigationTitle("Add Table Buddy")
+            .navigationTitle(title)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             }
         }
         .sheetFrame(minWidth: 360, minHeight: 480)
+    }
+
+    private func row(_ pregen: PregenCatalog.Character) -> some View {
+        Button {
+            Task { await add(pregen.key) }
+            dismiss()
+        } label: {
+            HStack(spacing: 12) {
+                TableBuddyPortrait(url: model.pregenArtURL(pregen.key))
+                VStack(alignment: .leading) {
+                    Text(pregen.name).font(.headline)
+                    Text(pregen.className).foregroundStyle(.secondary)
+                }
+                Spacer()
+            }
+            // The whole row answers a tap, not just its portrait and name.
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 

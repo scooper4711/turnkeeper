@@ -22,6 +22,13 @@ extension AppModel {
         startNewCombat(encounter: encounter, variantLabel: variantLabel, party: party)
     }
 
+    /// Starts a new fight, leaving any other unfinished one alone: an Org Play session's fight, which must not take
+    /// over another session's.
+    func startSeparateCombat(encounter: Encounter, variantLabel: String, party: Party?) {
+        guard confirmPlayers(for: encounter, in: party) else { return }
+        startNewCombat(encounter: encounter, variantLabel: variantLabel, party: party)
+    }
+
     /// Ends any unfinished fight for the encounter at that difficulty and starts a new one.
     func startOver(encounter: Encounter, variantLabel: String, party: Party?) {
         guard confirmPlayers(for: encounter, in: party) else { return }
@@ -157,7 +164,7 @@ extension AppModel {
     }
 
     /// Whether the encounter has the players it needs, telling the GM when it doesn't.
-    private func confirmPlayers(for encounter: Encounter, in party: Party?) -> Bool {
+    func confirmPlayers(for encounter: Encounter, in party: Party?) -> Bool {
         guard encounter.canRun(with: party) else {
             errorMessage = encounter.needsPlayersMessage
             return false
