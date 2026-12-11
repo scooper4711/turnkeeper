@@ -834,12 +834,14 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   levels and the seated players' number and levels (Table Buddies left out), or the nearest level the pregen comes
   at below it. Where the Guide adds no pregens (Pathfinder level 7 and up) none can be added.
   - R14.27.1 A Table Buddy seat has no person: it isn't in People, Who's here? never offers it, and Report to Paizo
-    and the wrap-up leave it out. It counts for challenge points at its level like any seat.
+    and the wrap-up leave it out. It counts for challenge points at its level like any seat, and the
+    points name it ("20 CP (Amiri at level 3)"); a person playing an iconic is counted but not named so.
   - R14.27.2 When players sit down or leave and the Guide now gives another level, the session's seats offer
     "Table Buddy Ezren should be level 3" with Change and Keep. Nothing changes until the GM picks one (R14.20.2);
     Keep stops that offer until the Guide's level changes again. The GM can also set its level with its stepper.
-  - R14.27.3 A person who plays an iconic as their character is not a Table Buddy. At Who's here? the GM picks or
-    makes the person and chooses Play an Iconic…: the pregen, then the level (the GM's, not the Guide's). The
+  - R14.27.3 A person who plays an iconic as their character is not a Table Buddy. At Who's here? the GM types a new
+    player's name, or opens a person's … menu (which also seats them on any of their characters; a tap on the row
+    still seats them on their last one), and chooses Play an Iconic…: the pregen, then the level (the GM's, not the Guide's). The
     person gets a character linked to the pregen, with its sheet and max HP at that level or the nearest the pregen
     comes at below, so the board has its full sheet; one who played that iconic before gets the same character back,
     with its number. The seat has the person, counts as a player for the Guide's Table Buddy level, keeps the GM's
