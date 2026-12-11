@@ -415,7 +415,7 @@
      "id": "C0EA3EDC-9D0E-5F69-B17A-6F3F5124FE78",
      "isAway": false,
      "modifiedAt": -63114076800,
-     "name": "Delka",
+     "name": "Player 1",
      "notes": "",
      "playerName": "",
      "societyID": ""
@@ -425,7 +425,7 @@
      "id": "6C215528-73ED-58AF-A63A-86CF35E8530C",
      "isAway": false,
      "modifiedAt": -63114076800,
-     "name": "Embry",
+     "name": "Player 2",
      "notes": "",
      "playerName": "",
      "societyID": ""
@@ -435,7 +435,7 @@
      "id": "5380AD96-0008-5C9F-B3B0-2D1E2D986958",
      "isAway": false,
      "modifiedAt": -63114076800,
-     "name": "Fenwick",
+     "name": "Player 3",
      "notes": "",
      "playerName": "",
      "societyID": ""
@@ -445,7 +445,7 @@
      "id": "879F21B3-F3E7-5C95-B5BC-A798DC42FF15",
      "isAway": false,
      "modifiedAt": -63114076800,
-     "name": "Garnet",
+     "name": "Player 4",
      "notes": "",
      "playerName": "",
      "societyID": ""
@@ -579,7 +579,7 @@
      "id": "CCB23781-BFE9-54AD-9646-88B77B227CF4",
      "isAway": false,
      "modifiedAt": 764543863.212548,
-     "name": "Embry",
+     "name": "Player 2",
      "notes": "",
      "playerName": "",
      "societyID": ""
@@ -589,7 +589,7 @@
      "id": "8B655870-BED6-522C-9B45-D0B025149A96",
      "isAway": false,
      "modifiedAt": 764543863.212548,
-     "name": "Fenwick",
+     "name": "Player 3",
      "notes": "",
      "playerName": "",
      "societyID": ""
@@ -599,7 +599,7 @@
      "id": "F23EBA3D-E198-5888-931B-C4291C7F20A4",
      "isAway": false,
      "modifiedAt": 764543863.212548,
-     "name": "Garnet",
+     "name": "Player 4",
      "notes": "",
      "playerName": "",
      "societyID": ""
@@ -631,7 +631,7 @@
      "id": "11E70437-3248-522E-91E0-956F39C22152",
      "isAway": false,
      "modifiedAt": 763823640.314023,
-     "name": "Delka",
+     "name": "Player 1",
      "notes": "",
      "playerName": "",
      "societyID": ""
@@ -641,7 +641,7 @@
      "id": "8657129A-123E-5DC4-9CBE-F47E1F93FBF9",
      "isAway": false,
      "modifiedAt": 763823640.314023,
-     "name": "Embry",
+     "name": "Player 2",
      "notes": "",
      "playerName": "",
      "societyID": ""
@@ -651,7 +651,7 @@
      "id": "E0838AF0-F3BB-5437-BBF0-897EB7AF546A",
      "isAway": false,
      "modifiedAt": 763823640.314023,
-     "name": "Fenwick",
+     "name": "Player 3",
      "notes": "",
      "playerName": "",
      "societyID": ""
@@ -661,7 +661,7 @@
      "id": "A2562303-6955-5DE9-8BE9-535437B53F0B",
      "isAway": false,
      "modifiedAt": 763823640.314023,
-     "name": "Garnet",
+     "name": "Player 4",
      "notes": "",
      "playerName": "",
      "societyID": ""
@@ -687,7 +687,7 @@
      "id": "4368AD9E-CA99-598C-8761-AF567B6D05FB",
      "isAway": false,
      "modifiedAt": 764625959.997964,
-     "name": "Delka",
+     "name": "Player 1",
      "notes": "",
      "playerName": "G. Player",
      "societyID": ""
@@ -697,7 +697,7 @@
      "id": "E3075069-376A-56FE-88EC-560F5FC5E17E",
      "isAway": false,
      "modifiedAt": 764625951.18783,
-     "name": "Embry",
+     "name": "Player 2",
      "notes": "",
      "playerName": "H. Player",
      "societyID": ""
@@ -707,7 +707,7 @@
      "id": "25BDED2D-E869-528B-8DD8-51DC720DEF45",
      "isAway": false,
      "modifiedAt": 764625954.534376,
-     "name": "Fenwick",
+     "name": "Player 3",
      "notes": "",
      "playerName": "I. Player",
      "societyID": ""
@@ -717,7 +717,7 @@
      "id": "B3039D43-F1D4-5887-9D2D-E91BA3DDEDBD",
      "isAway": false,
      "modifiedAt": 764625921.0511141,
-     "name": "Garnet",
+     "name": "Player 4",
      "notes": "",
      "playerName": "",
      "societyID": ""

@@ -6,18 +6,23 @@ import Testing
 /// replaced by a stand-in: its events, tables, scenarios and reports, deleted ones included. One table reported
 /// one scenario twice on one day, with two GMs; both reports reached paizo.com, so both are live.
 enum LibraryBeforeSessions {
-    /// A copy of the fixture in a folder of its own, so a test can save over it.
-    static func file() throws -> LibraryFile {
-        let fixture = try #require(Bundle.module.url(forResource: "library-before-sessions", withExtension: "json",
-                                                     subdirectory: "Fixtures"))
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let copy = folder.appendingPathComponent("library.json")
-        try FileManager.default.copyItem(at: fixture, to: copy)
-        return LibraryFile(url: copy)
+    private static func fixture() throws -> URL {
+        try #require(Bundle.module.url(forResource: "library-before-sessions", withExtension: "json",
+                                       subdirectory: "Fixtures"))
     }
 
-    static func library() throws -> Library { try file().load() }
+    static func library() throws -> Library { try LibraryFile(url: fixture()).load() }
+
+    /// Gives `body` a copy of the fixture in a folder of its own, which it can save over; the folder is removed
+    /// afterward.
+    static func withCopy(_ body: (LibraryFile) throws -> Void) throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let copy = folder.appendingPathComponent("library.json")
+        try FileManager.default.copyItem(at: fixture(), to: copy)
+        try body(LibraryFile(url: copy))
+    }
 
     /// The fixture after moving in.
     static func movedIn() throws -> Library {
@@ -83,7 +88,7 @@ struct OrgPlayMoveInLibraryTests {
         let moved = try LibraryBeforeSessions.movedIn()
         let people = moved.liveOrgPlayPlayers
         let societyIDs = people.map(\.societyID).filter { !$0.isEmpty }
-        #expect(people.count == 13 && societyIDs.count == 8)
+        #expect(people.count == 9 && societyIDs.count == 8)
         #expect(Set(societyIDs).count == societyIDs.count)
         #expect(Set(people.map(\.id)).count == people.count)
         for seat in moved.liveOrgPlaySessions.flatMap(\.seats) {
@@ -91,6 +96,24 @@ struct OrgPlayMoveInLibraryTests {
             #expect(person.societyID == seat.societyID)
             #expect(person.characters.contains { $0.id == seat.characterID })
         }
+    }
+
+    @Test("Members still named as the app named them, as \"Player 2\", don't become people")
+    func standInsLeftOut() throws {
+        let moved = try LibraryBeforeSessions.movedIn()
+        let society = Set(moved.campaigns.filter { $0.isSociety && !$0.isDeleted }.map(\.id))
+        let tables = moved.parties.filter { society.contains($0.campaignID) && !$0.isDeleted }
+        #expect(tables.flatMap(\.members).filter(\.isStandIn).count == 7)
+        // No live person's only character has a stand-in's name (R14.25.2), and none was made and deleted.
+        #expect(!moved.liveOrgPlayPlayers.contains { person in
+            person.characters.count == 1 && PartyMember.isStandInName(person.characters[0].name)
+        })
+        #expect(moved.orgPlayPlayers.count == moved.liveOrgPlayPlayers.count)
+        // Three "Player 2" members with a player's name sit at a table outside Society events, which isn't
+        // moved in: they aren't people either.
+        let outside = moved.parties.filter { !society.contains($0.campaignID) && !$0.isDeleted }.flatMap(\.members)
+        let named = outside.filter { PartyMember.isStandInName($0.name) && !$0.playerName.isEmpty }.map(\.playerName)
+        #expect(named.count == 3 && !moved.orgPlayPlayers.contains { named.contains($0.name) })
     }
 
     @Test("Me as GM is made once, from the Default GM ID, and no one else has that ID")
@@ -121,14 +144,15 @@ struct OrgPlayMoveInLibraryTests {
 
     @Test("A moved-in library saves in format 6, reads back the same, and moves in nothing more")
     func roundTrip() throws {
-        let file = try LibraryBeforeSessions.file()
-        var moved = try file.load()
-        moved.adoptOrgPlayRecords()
-        try file.save(moved)
-        var loaded = try file.load()
-        #expect(loaded == moved && StoredFormat.required(for: loaded) == 6)
-        let madeMore = loaded.adoptOrgPlayRecords()
-        #expect(!madeMore && loaded == moved)
+        try LibraryBeforeSessions.withCopy { file in
+            var moved = try file.load()
+            moved.adoptOrgPlayRecords()
+            try file.save(moved)
+            var loaded = try file.load()
+            #expect(loaded == moved && StoredFormat.required(for: loaded) == 6)
+            let madeMore = loaded.adoptOrgPlayRecords()
+            #expect(!madeMore && loaded == moved)
+        }
     }
 }
 
