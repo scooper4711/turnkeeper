@@ -129,7 +129,10 @@ final class OrgPlaySessionUITests: XCTestCase {
         type("234567", into: societyID)
         type("2001", into: app.textFields["reportCharacterNumber.Amiri"])
         XCTAssertTrue(waitUntil { submit.isEnabled }, "Submit is still off: \(app.debugDescription)")
+        // With a hardware keyboard, as the CI Macs' simulators have, the number pad is a popover and the first tap
+        // only closes it; with the keyboard on screen, the first tap submits.
         submit.tap()
+        if !waitUntil(timeout: 2, { !submit.exists }) && submit.exists { submit.tap() }
 
         XCTAssertTrue(waitUntil(timeout: 10) { !submit.exists }, "The sheet stayed open: \(app.debugDescription)")
         XCTAssertTrue(waitUntil { self.app.staticTexts["sessionRowStep"].firstMatch.label == "Reported" },
