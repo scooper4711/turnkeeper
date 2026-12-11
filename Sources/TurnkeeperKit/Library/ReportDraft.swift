@@ -40,9 +40,13 @@ public struct ReportDraft: Sendable, Hashable {
     /// The players at the table: every member who isn't away. A Table Buddy without an Org Play ID is a pregen the
     /// GM added to fill out the table, no one's character, and isn't reported; one with an ID is a player's.
     static func players(of party: Party) -> [ReportedPlayer] {
-        party.presentMembers.filter(\.isAPlayersCharacter).map {
-            ReportedPlayer(id: $0.id, name: $0.name, societyID: $0.societyID, characterNumber: $0.characterNumber)
-        }
+        party.presentMembers.filter(\.isAPlayersCharacter).map(reportedPlayer)
+    }
+
+    /// A member's row on the report.
+    static func reportedPlayer(_ member: PartyMember) -> ReportedPlayer {
+        ReportedPlayer(id: member.id, name: member.name, societyID: member.societyID,
+                       characterNumber: member.characterNumber)
     }
 
     /// Whether the report carries reputation: Pathfinder Society does, Starfinder Society doesn't.
