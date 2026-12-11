@@ -17,8 +17,7 @@ struct OrgPlaySessionView: View {
                     .disabled(session.reportID != nil)
                     .accessibilityIdentifier("sessionStartsAt")
                 ScenarioPicker(session: session)
-                LabeledContent("Step", value: session.step.title)
-                    .accessibilityIdentifier("sessionStep")
+                OrgPlayStepStrip(session: session)
             }
             OrgPlayGMSection(session: session).id(session.id)
             OrgPlaySeatsSection(session: session) { isPickingPeople = true }

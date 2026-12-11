@@ -719,6 +719,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     another zone the labels shift, which is accepted: sessions are usually deleted after the con. The report uses
     the stored day.
 - R14.2 A session's step is Playing, To report (wrapped up), Handed to HQ, or Reported.
+  The session's page shows the steps in a row with the current one marked, the ones it went through checked and
+  Handed to HQ struck through when it was skipped; where the row doesn't fit, only the current step.
 - R14.3 People: a person (in the code a player) has a name, an Org Play ID (optional), notes, and characters. A
   character has a name, a character number, a level, a faction, a Demiplane link with its sheet, and a max HP the
   GM typed. People are kept once for the whole library, so a store regular who comes to a con is one person, and
