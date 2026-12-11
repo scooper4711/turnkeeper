@@ -72,7 +72,7 @@ struct RootView: View {
                 .unpaintedSheet()
         }
         // Offered, not forced: the GM may have another fight to run, or wrap up later from the session's page.
-        .alert("That was the session's last fight", isPresented: wrapUpOfferBinding,
+        .alert("That was the scenario's last encounter", isPresented: wrapUpOfferBinding,
                presenting: model.wrapUpOffer) { _ in
             Button("Wrap Up Session") { model.acceptWrapUpOffer() }
             Button("Not Now", role: .cancel) {}

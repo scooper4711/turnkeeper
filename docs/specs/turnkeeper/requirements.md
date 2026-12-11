@@ -737,9 +737,10 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   and the bonus faction goal (Pathfinder), the treasure bundles earned (for the chronicles), and each seat's flags and XP. No form scan is ever required.
   Until the GM enters them, a seat's XP shows as 4 (2 on slow track) and the treasure bundles as 0, and Done
   records what the sheet shows.
-  - R14.7.1 When End Combat ends a fight of a session still being played, and none of the session's other fights
-    is unfinished, Turnkeeper offers Wrap Up Session, which shows the session and opens its Wrap Up. Not Now
-    leaves the session as it is; the offer is never forced.
+  - R14.7.1 When End Combat ends a session's fight of the scenario's last encounter (in the planner's order),
+    while the session is still being played and none of its other fights is unfinished, Turnkeeper offers Wrap Up
+    Session, which shows the session and opens its Wrap Up. Not Now leaves the session as it is; the offer is
+    never forced, and Wrap Up stays on the session's page. Encounters the GM skips never bring the offer.
 - R14.8 A session can report for another GM by their Org Play ID and character; it starts as Me as GM.
   The session page takes digits only for both and saves them when the GM presses Return or leaves the page. Saving
   the same Org Play ID keeps the name paizo.com gave for that GM.

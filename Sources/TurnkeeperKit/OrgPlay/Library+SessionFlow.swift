@@ -65,10 +65,14 @@ public extension Library {
     // MARK: Steps (R14.2, R14.9)
 
     /// The session to offer Wrap Up for once a fight has ended (R14.7.1): the live session the fight belongs to,
-    /// while it is still being played and none of its other fights is unfinished. Nil for any other fight.
+    /// when the fight was of its scenario's last encounter in the planner's order, the session is still being
+    /// played, and none of its other fights is unfinished. Nil for any other fight: the GM may skip encounters, so
+    /// how many fights were run says nothing.
     func sessionToWrapUp(afterFinishing fightID: UUID) -> OrgPlaySession? {
-        guard let session = orgPlaySessions.first(where: { !$0.isDeleted && $0.fightIDs.contains(fightID) }),
-              session.step == .playing else { return nil }
+        guard let fight = sessions.first(where: { $0.id == fightID && !$0.isDeleted }),
+              let session = orgPlaySessions.first(where: { !$0.isDeleted && $0.fightIDs.contains(fightID) }),
+              session.step == .playing,
+              encounters(in: session.scenarioID).last?.id == fight.encounterID else { return nil }
         return fights(of: session).inProgress.isEmpty ? session : nil
     }
 

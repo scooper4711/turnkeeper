@@ -51,9 +51,10 @@ struct SessionFlowFixture {
 
     var stored: OrgPlaySession { library.orgPlaySessions.first { $0.id == session.id } ?? session }
 
-    /// A fight for the session's event, saved, and its ID.
-    mutating func fight(finished: Bool = false) -> UUID {
-        var context = SessionContext(campaignID: campaign.id, encounterID: UUID(), variantLabel: "Base", name: "A")
+    /// A fight for the session's event, of an encounter (a new ID unless given), saved, and its ID.
+    mutating func fight(finished: Bool = false, encounterID: UUID = UUID()) -> UUID {
+        var context = SessionContext(campaignID: campaign.id, encounterID: encounterID, variantLabel: "Base",
+                                     name: "A")
         context.partyID = session.tableID
         var fight = CombatSession(context: context, state: CombatState())
         if finished { fight.finishedAt = Date() }
