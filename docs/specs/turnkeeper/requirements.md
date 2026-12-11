@@ -754,8 +754,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     Session, which shows the session and opens its Wrap Up. Not Now leaves the session as it is; the offer is
     never forced, and Wrap Up stays on the session's page. Encounters the GM skips never bring the offer.
 - R14.8 A session can report for another GM by their Org Play ID and character; it starts as Me as GM.
-  The session page takes digits only for both and saves them when the GM presses Return or leaves the page. Saving
-  the same Org Play ID keeps the name paizo.com gave for that GM.
+  The session page takes digits only for both and keeps them on the session as the GM types (the number pad has no
+  Return), so Report to Paizo and Mark as Reported on the page read what was typed, and the page shows what the
+  report sheet kept (#301). Keeping the same Org Play ID keeps the name paizo.com gave for that GM.
 - R14.9 Reporting a session (sent, or marked reported by hand) deletes its fights; Handed to HQ doesn't.
   Reporting it again deletes its earlier report, so no report is left without its session.
 - R14.10 Older builds never lose data. New data goes only into the session and person records, and a session's kept
@@ -868,7 +869,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   (R14.27.1; decided by the seat, so a person playing an iconic is reported, Org Play ID or not), the session's day, Me as GM (or the session's other GM; an override with Me's ID is Me),
   the credit character, A to D, the reputation, and each seat's Slow track, Replay and Died. What the GM changes in
   the sheet (the day, the GM, the credit character, A to D, the reputation, each seat's numbers and flags) is kept
-  on the session when the sheet closes, so it syncs, and the numbers go to the people (R14.12.4). A reported
+  on the session when the sheet closes, so it syncs, and the numbers go to the people (R14.12.4). When the app leaves
+  the foreground with the sheet open, where iOS may end it, the changes are kept on the session alone first; the
+  people's numbers wait for the sheet to close, as a number may be half typed (#301). A reported
   session's sheet changes nothing (R14.1.1). Report to Paizo always starts from a session: a Society event has no
   tables to report, and a home campaign doesn't report.
 - R14.25 In a Society event the scenario's page and its encounters' pages pick Run for in place of a party: one of the

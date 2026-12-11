@@ -100,6 +100,9 @@ final class AppModel {
     @ObservationIgnored var cloudPictureAttempts: [UUID: Date] = [:]
     /// True while the app is in the background, when the shared database must be closed after each use.
     @ObservationIgnored var isInBackground = false
+    /// What an open sheet keeps before the save for the background, where iOS may end the app: the report sheet's
+    /// entries (R14.24). Run first, so the save takes them while the shared database is still open.
+    @ObservationIgnored var keepBeforeBackground: (() -> Void)?
     /// Whether iCloud has changes from a newer version of the app, which wait until this one is updated.
     var needsUpdateToSync = false
     /// Whether the library is syncing, for the menus.

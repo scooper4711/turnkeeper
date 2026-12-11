@@ -23,6 +23,28 @@ final class OrgPlaySessionUITests: XCTestCase {
         reportToPaizo()
     }
 
+    /// A credit character # typed on the session's page reaches Report to Paizo without Return, which the number
+    /// pad doesn't have (#301): the page once kept it only on Return or when the page went away.
+    func testACreditNumberTypedOnThePageReachesTheReport() {
+        startSession()
+        let credit = placeholder("Char #")
+        scrollSession(to: credit)
+        type("2077", into: credit)
+        let report = app.buttons["sessionReportToPaizo"]
+        scrollSession(to: report)
+        // With a hardware keyboard, as the CI Macs' simulators have, the number pad is a popover and the first tap
+        // only closes it; with the keyboard on screen, the first tap opens the sheet.
+        report.tap()
+        let submit = app.buttons["reportSubmit"]
+        if !submit.waitForExistence(timeout: 2) && report.exists { report.tap() }
+        XCTAssertTrue(submit.waitForExistence(timeout: 5), "The report sheet didn't open: \(app.debugDescription)")
+        // The sheet's form, not the page under it, whose GM section has a Char # field too.
+        let sheet = app.collectionViews.containing(.staticText, identifier: "Game Master").firstMatch
+        let sheetCredit = sheet.textFields.matching(NSPredicate(format: "placeholderValue == 'Char #'")).firstMatch
+        XCTAssertTrue(waitUntil { sheetCredit.value as? String == "2077" },
+                      "The sheet doesn't have the typed credit #: \(String(describing: sheetCredit.value))")
+    }
+
     /// A Society event's list has Sessions and People in place of its tables (R14).
     private func assertTheEventListsSessionsAndPeople() {
         let scenario = app.staticTexts["#7-99: The Goblin Docks"].firstMatch

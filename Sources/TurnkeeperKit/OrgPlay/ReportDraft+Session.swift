@@ -30,16 +30,28 @@ public extension Library {
     @discardableResult
     mutating func keepEdits(of draft: ReportDraft, onOrgPlaySession sessionID: UUID,
                             timeZone: TimeZone = .current) -> [UUID: NumbersConflict] {
-        guard var session = orgPlaySessions.first(where: { $0.id == sessionID && !$0.isDeleted }),
-              session.step != .reported else { return [:] }
-        session.keep(draft, timeZone: timeZone)
-        save(session)
+        guard let session = keepEditsOnSessionOnly(of: draft, onOrgPlaySession: sessionID, timeZone: timeZone) else {
+            return [:]
+        }
         var conflicts: [UUID: NumbersConflict] = [:]
         for seat in session.seats {
             let conflict = saveNumbers(from: seat)
             if !conflict.isEmpty { conflicts[seat.id] = conflict }
         }
         return conflicts
+    }
+
+    /// Keeps the sheet's edits on the session alone, for when the app leaves the foreground with the sheet open and
+    /// iOS may end it (R14.24). The people's numbers wait for the sheet to close: a number may be half typed, and it
+    /// would fill a person's empty one for good. Returns the session as kept; nil when it is gone or reported.
+    @discardableResult
+    mutating func keepEditsOnSessionOnly(of draft: ReportDraft, onOrgPlaySession sessionID: UUID,
+                                         timeZone: TimeZone = .current) -> OrgPlaySession? {
+        guard var session = orgPlaySessions.first(where: { $0.id == sessionID && !$0.isDeleted }),
+              session.step != .reported else { return nil }
+        session.keep(draft, timeZone: timeZone)
+        save(session)
+        return session
     }
 }
 

@@ -122,6 +122,24 @@ struct OrgPlaySessionReportTests {
         #expect(conflicts == [fixture.session.seats[1].id: NumbersConflict(characterNumber: "2001")])
     }
 
+    @Test("Keeping on the session alone keeps the typed numbers on its seats, not on the people (#301)")
+    func keepEditsOnSessionOnly() throws {
+        var fixture = recorded()
+        let valeros = try #require(fixture.library.orgPlayPlayers.first { $0.id == fixture.session.seats[0].playerID })
+        var blank = valeros
+        blank.societyID = ""
+        fixture.library.save(blank)
+        var draft = try #require(fixture.library.reportDraft(for: fixture.stored))
+        draft.players[0].societyID = "2000"
+        draft.tableReputation = 4
+        let kept = fixture.library.keepEditsOnSessionOnly(of: draft, onOrgPlaySession: fixture.session.id)
+        #expect(kept?.id == fixture.session.id)
+        #expect(fixture.stored.seats[0].societyID == "2000" && fixture.stored.outcome.tableReputation == 4)
+        let person = try #require(fixture.library.orgPlayPlayers.first { $0.id == valeros.id })
+        #expect(person.societyID.isEmpty)
+        #expect(fixture.library.keepEditsOnSessionOnly(of: draft, onOrgPlaySession: UUID()) == nil)
+    }
+
     @Test("A reported session keeps what it was reported with")
     func keepEditsAfterReport() throws {
         var fixture = recorded()
