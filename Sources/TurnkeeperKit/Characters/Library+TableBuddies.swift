@@ -43,7 +43,13 @@ public extension Library {
     /// The present Table Buddies a table's challenge points name. On a session's table only its Table Buddy seats,
     /// by the seat, not a person playing an iconic (R14.27.3); on any other table the members linked to a pregen.
     func presentTableBuddies(of table: Party) -> [PartyMember] {
-        guard let session = orgPlaySessions.first(where: { $0.tableID == table.id }) else {
+        presentTableBuddies(of: table, in: orgPlaySessionIndex)
+    }
+
+    /// `presentTableBuddies(of:)` with the session looked up in a kept index.
+    func presentTableBuddies(of table: Party, in sessions: OrgPlaySessionIndex) -> [PartyMember] {
+        guard let sessionID = sessions.sessionIDsByTableID[table.id],
+              let session = orgPlaySessions.first(where: { $0.id == sessionID }) else {
             return table.presentTableBuddies
         }
         let buddies = Set(session.seats.filter(\.isTableBuddy).map(\.id))
@@ -52,7 +58,13 @@ public extension Library {
 
     /// " (Ezren at level 3)" after a table's points, naming its present Table Buddies; empty with none.
     func tableBuddiesNote(of table: Party) -> String {
-        let names = presentTableBuddies(of: table).map { "\($0.name) at level \($0.level ?? table.level)" }
+        tableBuddiesNote(of: table, in: orgPlaySessionIndex)
+    }
+
+    /// `tableBuddiesNote(of:)` with the session looked up in a kept index.
+    func tableBuddiesNote(of table: Party, in sessions: OrgPlaySessionIndex) -> String {
+        let buddies = presentTableBuddies(of: table, in: sessions)
+        let names = buddies.map { "\($0.name) at level \($0.level ?? table.level)" }
         return names.isEmpty ? "" : " (\(names.joined(separator: ", ")))"
     }
 

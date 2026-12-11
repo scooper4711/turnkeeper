@@ -199,11 +199,12 @@ struct ChallengePointsLine: View {
         if let scenario, let party, let scheme = scenario.pointScheme {
             let counted = model.countingTableBuddies(party, in: scenario)
             if let pick = scenario.difficulty(for: counted) {
-                let note = model.library.tableBuddiesNote(of: counted)
+                let sessions = model.orgPlaySessionIndex
+                let note = model.library.tableBuddiesNote(of: counted, in: sessions)
                 LabeledContent(scheme == .challengePoints ? "Challenge points" : "Party points",
                                value: pick.pointsText + note + (pick.label.map { " → \($0)" } ?? ""))
-                if !model.library.presentTableBuddies(of: party).isEmpty
-                    && model.library.presentTableBuddies(of: counted).isEmpty {
+                if !model.library.presentTableBuddies(of: party, in: sessions).isEmpty
+                    && model.library.presentTableBuddies(of: counted, in: sessions).isEmpty {
                     Text("The Guide adds no pregens to adventures for level 7 and up, so Table Buddies aren't counted.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }

@@ -83,6 +83,25 @@ struct SessionIconicTests {
         #expect(fixture.library.tableBuddiesNote(of: home) == " (Ezren at level 4, Valeros at level 3)")
     }
 
+    @Test("Looking a table's session up in a kept index gives the same Table Buddies and note")
+    func pointsNoteThroughTheIndex() throws {
+        var fixture = IconicFixture()
+        fixture.seatBen(playing: "ezren", level: 4)
+        let added = fixture.library.seatTableBuddy("valeros", from: FakePregens(), in: &fixture.session)
+        try #require(added != nil)
+        let index = fixture.library.orgPlaySessionIndex
+        let sessionTable = fixture.library.table(for: fixture.session)
+        var home = sessionTable
+        home.id = UUID()
+        for table in [sessionTable, home] {
+            #expect(fixture.library.presentTableBuddies(of: table, in: index).map(\.name)
+                    == fixture.library.presentTableBuddies(of: table).map(\.name))
+            #expect(fixture.library.tableBuddiesNote(of: table, in: index)
+                    == fixture.library.tableBuddiesNote(of: table))
+        }
+        #expect(fixture.library.tableBuddiesNote(of: sessionTable, in: index) == " (Valeros at level 3)")
+    }
+
     @Test("A Table Buddy seat is in neither the report nor the Guide's count of players")
     func tableBuddyInNeither() throws {
         var fixture = IconicFixture()
