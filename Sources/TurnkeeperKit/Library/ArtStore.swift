@@ -20,6 +20,16 @@ public struct ArtStore: Sendable {
         return ArtStore(directory: folder)
     }
 
+    /// `Forms/` in the app's Application Support folder, for the PDFs of sessions' kept forms (R14.28). It is a
+    /// folder of its own: a build from before kept forms sweeps `Art/` of every file it doesn't know.
+    public static func forms() throws -> ArtStore {
+        let folder = try FileManager.default.url(
+            for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+        ).appendingPathComponent("Turnkeeper/Forms", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return ArtStore(directory: folder)
+    }
+
     public func url(for fileName: String) -> URL {
         directory.appendingPathComponent(fileName)
     }
