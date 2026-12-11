@@ -169,7 +169,7 @@ private struct ScenarioRows: View {
                 }
             }
             if let session = model.reportableSession(of: scenario) {
-                Button("Report to Paizo…", systemImage: "paperplane") { model.report(session) }
+                Button("Report to Paizo (\(session.label()))…", systemImage: "paperplane") { model.report(session) }
             }
             Button("Delete \(scenarioTitle)", systemImage: "trash", role: .destructive) {
                 model.library.deleteScenario(scenario.id)

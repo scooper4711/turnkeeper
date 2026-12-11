@@ -20,7 +20,7 @@ public extension Library {
     /// An event's sessions, the newest day first, and on one day the one started last.
     func orgPlaySessions(in campaignID: UUID) -> [OrgPlaySession] {
         orgPlaySessions.filter { $0.campaignID == campaignID && !$0.isDeleted }
-            .sorted { ($0.day, $0.createdAt) > ($1.day, $1.createdAt) }
+            .sorted(by: { OrgPlaySession.isLater($0, than: $1) })
     }
 
     /// A scenario's live sessions, the newest first.

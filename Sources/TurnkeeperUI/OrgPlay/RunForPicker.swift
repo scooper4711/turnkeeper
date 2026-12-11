@@ -16,7 +16,7 @@ struct RunTablePicker: View {
     }
 }
 
-/// Run for (R14.25): one of the scenario's sessions, "Sat, Dec 12 · Playing", or No session (trial run), whose
+/// Run for (R14.25): one of the scenario's sessions, "Sat, Dec 12, 2:00 PM · Playing", or No session (trial run), whose
 /// stand-ins land the fight in Other fights.
 struct RunForPicker: View {
     let scenario: Scenario
@@ -26,7 +26,7 @@ struct RunForPicker: View {
     var body: some View {
         Picker("Run for", selection: $tableID) {
             ForEach(model.runForSessions(of: scenario)) { session in
-                Text("\(OrgPlayDay.short(session.day)) · \(session.step.title)").tag(UUID?.some(session.tableID))
+                Text("\(session.label()) · \(session.step.title)").tag(UUID?.some(session.tableID))
             }
             Text("No session (trial run)").tag(UUID?.some(scenario.trialTableID))
         }

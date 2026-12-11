@@ -63,7 +63,7 @@ public extension Library {
     /// their last character.
     func lastCharacter(of player: OrgPlayPlayer) -> OrgPlayCharacter? {
         let seats = orgPlaySessions.filter { !$0.isDeleted }
-            .sorted { ($0.day, $0.createdAt) > ($1.day, $1.createdAt) }
+            .sorted(by: { OrgPlaySession.isLater($0, than: $1) })
             .flatMap(\.seats).filter { $0.playerID == player.id }
         let ids = Set(player.characters.map(\.id))
         if let seat = seats.first(where: { ids.contains($0.characterID) }) {

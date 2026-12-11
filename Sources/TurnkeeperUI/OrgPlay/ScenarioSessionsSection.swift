@@ -12,7 +12,7 @@ struct ScenarioSessionsSection: View {
                 Button {
                     model.selection = .orgPlaySession(session.id)
                 } label: {
-                    LabeledContent(OrgPlayDay.short(session.day), value: session.step.title)
+                    LabeledContent(session.label(), value: session.step.title)
                 }
                 .buttonStyle(.borderless)
             }

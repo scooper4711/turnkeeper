@@ -52,8 +52,7 @@ extension AppModel {
     /// Starts a session of a scenario today, and shows it.
     func startOrgPlaySession(scenarioID: UUID) {
         guard let scenario = scenario(scenarioID) else { return }
-        let session = OrgPlaySession(campaignID: scenario.campaignID, scenarioID: scenario.id,
-                                     day: ReportDraft.day(Date()))
+        let session = OrgPlaySession.starting(campaignID: scenario.campaignID, scenarioID: scenario.id)
         library.save(session)
         selection = .orgPlaySession(session.id)
     }
@@ -72,7 +71,8 @@ extension AppModel {
         library.addFight(fightID, toOrgPlaySession: session.id)
     }
 
-    /// The board's title for a fight: its name, after the session it belongs to ("#7-22 · Sat · A: Ambush · Base").
+    /// The board's title for a fight: its name, after the session it belongs to
+    /// ("#7-22 · Sat 2:00 PM · A: Ambush · Base").
     func boardTitle(of fight: CombatSession) -> String {
         guard let session = library.orgPlaySessions.first(where: { !$0.isDeleted && $0.fightIDs.contains(fight.id) })
         else { return fight.name }
@@ -117,7 +117,7 @@ extension AppModel {
                 seat.playerID == player.id || (!societyID.isEmpty && seat.societyID == societyID)
             }
         }
-        .sorted { ($0.day, $0.createdAt) > ($1.day, $1.createdAt) }
+        .sorted(by: { OrgPlaySession.isLater($0, than: $1) })
     }
 
     /// The people seated at an event's sessions, by name.
