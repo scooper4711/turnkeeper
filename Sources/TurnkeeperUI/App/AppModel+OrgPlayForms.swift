@@ -10,7 +10,8 @@ extension AppModel {
 
     /// The kept form's PDF; nil while its file hasn't arrived on this device.
     func pdf(of form: OrgPlayForm) -> Data? {
-        formStore?.data(for: form.fileName)
+        guard let formStore else { return nil }
+        return formPDFs.data(for: form.fileName, load: formStore.data(for:))
     }
 
     /// Keeps a scan as the session's form, in place of one it has (R14.28.2).
