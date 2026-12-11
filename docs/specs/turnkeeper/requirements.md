@@ -703,8 +703,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   started, the GM, the seats, the difficulty, the fights it ran, the outcome, the GM's notes, and its report to Paizo once there is one. An event's
   sessions are listed newest day first, and on one day the one started last first. Cons and store play are served alike,
   without asking which.
-  - R14.1.1 The scenario can be changed until the session is reported, for the wrong one picked. After a report
-    it is fixed.
+  - R14.1.1 The scenario can be changed until the session is reported, for the wrong one picked: the session's
+    page picks it from the event's scenarios. The fights already run stay with the session, and the difficulty
+    goes back to the one the new scenario's points pick. After a report it is fixed.
   - R14.1.2 A session goes with its event when the event is deleted, and with its scenario, as a report does.
   - R14.1.3 Deleting a session asks first, and says when its fights go with it: they are deleted too.
   - R14.1.4 A session has a start time: on Start Session the quarter hour nearest now (halfway rounds up, so 2:07

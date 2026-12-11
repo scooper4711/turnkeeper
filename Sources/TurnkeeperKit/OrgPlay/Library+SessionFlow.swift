@@ -46,6 +46,22 @@ public extension Library {
         return sessions(in: campaignID).filter { !owned.contains($0.id) }
     }
 
+    /// Moves a session to another scenario of its event, for the wrong one picked (R14.1.1). Its fights stay with
+    /// it, and its difficulty goes back to the one the new scenario's points pick. Refused, returning false, once
+    /// the session is reported, or when it or the scenario is gone or the scenario is another event's.
+    @discardableResult
+    mutating func changeScenario(of sessionID: UUID, to scenarioID: UUID) -> Bool {
+        guard let session = liveOrgPlaySession(sessionID), session.reportID == nil,
+              scenarios.contains(where: { $0.id == scenarioID && !$0.isDeleted && $0.campaignID == session.campaignID })
+        else { return false }
+        guard session.scenarioID != scenarioID else { return true }
+        changeOrgPlaySession(sessionID) { session in
+            session.scenarioID = scenarioID
+            session.difficulty = ""
+        }
+        return true
+    }
+
     // MARK: Steps (R14.2, R14.9)
 
     /// The session to offer Wrap Up for once a fight has ended (R14.7.1): the live session the fight belongs to,

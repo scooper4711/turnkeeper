@@ -16,7 +16,7 @@ struct OrgPlaySessionView: View {
                 DatePicker("Starts", selection: startsAt)
                     .disabled(session.reportID != nil)
                     .accessibilityIdentifier("sessionStartsAt")
-                LabeledContent("Scenario", value: scenario?.name ?? "Deleted scenario")
+                ScenarioPicker(session: session)
                 LabeledContent("Step", value: session.step.title)
                     .accessibilityIdentifier("sessionStep")
             }
@@ -81,6 +81,31 @@ struct OrgPlaySessionView: View {
     private func markReported() {
         guard let draft = model.library.reportDraft(for: session) else { return }
         model.markReported(orgPlaySession: session.id, with: draft.report())
+    }
+}
+
+/// The session's scenario, one of its event's, which can be changed until it is reported (R14.1.1).
+private struct ScenarioPicker: View {
+    let session: OrgPlaySession
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Picker("Scenario", selection: scenarioID) {
+            ForEach(model.library.scenarios(in: session.campaignID)) { Text($0.name).tag($0.id) }
+            if model.scenario(session.scenarioID) == nil {
+                Text("Deleted scenario").tag(session.scenarioID)
+            }
+        }
+        .disabled(session.reportID != nil)
+        .accessibilityIdentifier("sessionScenario")
+    }
+
+    private var scenarioID: Binding<UUID> {
+        Binding {
+            session.scenarioID
+        } set: { id in
+            model.library.changeScenario(of: session.id, to: id)
+        }
     }
 }
 
