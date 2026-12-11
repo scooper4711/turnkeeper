@@ -23,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a party, starting on the one being played, so a fight started there runs for that session's table. No session
   (trial run) tries an encounter with four stand-ins at the scenario's lowest level, and the fight lands in Other
   fights
+- Keep the paper reporting form with its session: Scan Form on a session's page, in its row's menu or in Report
+  to Paizo scans it with the camera or takes it from Photos or Files (Attach Form… on the Mac, or drop a PDF on
+  the session). Report to Paizo shows the form beside its fields, so you can read the handwriting while you
+  type, and the form opens full screen, shares as a PDF and syncs to your other devices
 - Not Handed to HQ takes back a session marked Handed to HQ by mistake
 
 ### Changed

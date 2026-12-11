@@ -2,13 +2,16 @@ import TurnkeeperKit
 import SwiftUI
 
 /// One run of a Society scenario (R14): its start, which the GM can change, its step, the GM, the seats, the
-/// scenario's encounters at the session's difficulty with its fights, and Wrap Up Session.
+/// scenario's encounters at the session's difficulty with its fights, its kept reporting form, and Wrap Up
+/// Session.
 struct OrgPlaySessionView: View {
     let session: OrgPlaySession
     @Environment(AppModel.self) private var model
     @State private var isWrappingUp = false
     @State private var isPickingPeople = false
     @State private var isMarkingReported = false
+    @State private var isShowingForm = false
+    @State private var isRemovingForm = false
 
     var body: some View {
         Form {
@@ -22,10 +25,14 @@ struct OrgPlaySessionView: View {
             OrgPlayGMSection(session: session).id(session.id)
             OrgPlaySeatsSection(session: session) { isPickingPeople = true }
             OrgPlayFightsSection(session: session)
+            OrgPlayFormSection(session: session, isShowingForm: $isShowingForm, isRemovingForm: $isRemovingForm)
             actions
         }
         .formStyle(.grouped)
         .navigationTitle(title)
+        .takesDroppedForms(for: session.id)
+        .showsKeptForm(of: session, isPresented: $isShowingForm)
+        .asksBeforeRemovingForm(of: session.id, isPresented: $isRemovingForm)
         .sheet(isPresented: $isWrappingUp) {
             OrgPlayWrapUpSheet(session: session, isPathfinder: model.campaign(session.campaignID)?.game == .pathfinder)
                 .unpaintedSheet()

@@ -875,17 +875,20 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
 - R14.28 The paper Event Reporting Form can be kept with its session (#245), so the GM reads the handwriting when
   reporting, or shows it months later. A kept form is one PDF of one or more pages. No form is ever required
   (R14.7), and a form can be kept at any step: at sit-down, mid-game, after the wrap-up or after the report.
-  - R14.28.1 Scan Form is on the session's page, in its row's menu and in Report to Paizo. On an iPhone or iPad it
-    offers the camera's document scanner, the photo library and files; on the Mac it is Attach Form…, which picks
-    PDFs and pictures, and they can also be dropped on the session's page. Several pages, pictures or files make
-    one form, in the order given.
-  - R14.28.2 When the session already has a form, a new scan asks: Replace, which keeps only the new pages, or Add
-    Pages, which puts them after the ones kept. Cancel leaves the form as it was. A form added to stays kept from
-    its first page; a replaced one is kept from the new scan.
+  - R14.28.1 Scan Form is on the session's page, in its row's menu and in Report to Paizo's Form menu. On an iPhone
+    or iPad it offers the camera's document scanner, the photo library and files; on the Mac it is Attach Form…,
+    which picks PDFs and pictures. PDFs and pictures can also be dropped on the session's page, on the Mac and on
+    an iPad. Several pages, pictures or files make one form, in the order given.
+  - R14.28.2 When the session already has a form, a new scan asks, once the scanner or picker has closed: Replace,
+    which keeps only the new pages, or Add Pages, which puts them after the ones kept. Cancel leaves the form as it
+    was. A form added to stays kept from its first page; a replaced one is kept from the new scan. Adding needs the
+    kept pages on the device: without them nothing is changed, and the GM is told.
   - R14.28.3 A session with a kept form shows a form mark on its row, and its page says how many pages are kept
-    and since when.
-  - R14.28.4 Report to Paizo shows the kept form beside its fields, scrollable and zoomable by pinching: side by
-    side where the sheet is wide enough (an iPad in landscape, the Mac), and behind Show Form where it is narrow.
+    and since when. While the pages haven't arrived on a device, its page says so, and Open Form is off.
+  - R14.28.4 Report to Paizo shows the kept form with its fields, scrollable and zoomable by pinching: to the left
+    of them where there is room for both (an iPad on its side, the Mac), else above them. Hide Form in the Form
+    menu puts it away, and Show Form brings it back. Opened for a session with a kept form, the report takes the
+    whole screen on an iPhone or iPad, and a wider sheet on the Mac.
   - R14.28.5 The kept form opens full screen from the session's page, can be shared as a PDF named after the
     scenario and the session's day, and can be removed, which asks first. Removing it leaves the session as it was.
   - R14.28.6 A form goes with its session: deleting the session deletes its form, and so does deleting the
