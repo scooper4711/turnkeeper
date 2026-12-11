@@ -2,9 +2,11 @@ import TurnkeeperKit
 import SwiftUI
 
 /// A Society event's sessions (R14.2), the ones being played pinned first, then the newest day first, with
-/// + New Session, which first asks for one of the event's scenarios.
+/// + New Session, which first asks for one of the event's scenarios. Delete Session asks first, from the list
+/// (see `asksBeforeDeletingSession(_:)`).
 struct OrgPlaySessionsSection: View {
     let campaign: Campaign
+    @Binding var deleting: OrgPlaySession?
     @Environment(AppModel.self) private var model
     @State private var isPickingScenario = false
 
@@ -18,8 +20,8 @@ struct OrgPlaySessionsSection: View {
                         if session.reportID == nil {
                             Button("Report to Paizo…", systemImage: "paperplane") { model.report(session) }
                         }
-                        Button("Delete Session", systemImage: "trash", role: .destructive) {
-                            model.library.deleteOrgPlaySession(session.id)
+                        Button("Delete Session…", systemImage: "trash", role: .destructive) {
+                            deleting = session
                         }
                     }
             }
@@ -49,7 +51,45 @@ struct OrgPlaySessionsSection: View {
     }
 }
 
-/// "▶ Sat, Dec 12 · The Handmaiden's Gaze", with its step or the round of a fight in progress.
+extension View {
+    /// Asks before deleting a session, saying that its fights go too. On the list, not on its Sessions section,
+    /// where the dialog would close itself on the iPad when the section is made again.
+    func asksBeforeDeletingSession(_ session: Binding<OrgPlaySession?>) -> some View {
+        modifier(DeleteSessionDialog(session: session))
+    }
+}
+
+private struct DeleteSessionDialog: ViewModifier {
+    @Binding var session: OrgPlaySession?
+    @Environment(AppModel.self) private var model
+
+    func body(content: Content) -> some View {
+        content.confirmationDialog("Delete this session?", isPresented: isAsking, titleVisibility: .visible,
+                                   presenting: session) { session in
+            Button("Delete Session", role: .destructive) { model.deleteOrgPlaySession(session.id) }
+            Button("Cancel", role: .cancel) {}
+        } message: { session in
+            Text(message(for: session))
+        }
+    }
+
+    private var isAsking: Binding<Bool> {
+        Binding(get: { session != nil }, set: { isShown in if !isShown { session = nil } })
+    }
+
+    private func message(for session: OrgPlaySession) -> String {
+        let fights = model.library.fights(of: session)
+        let count = fights.inProgress.count + fights.finished.count
+        let seats = "Its seats and wrap-up are deleted"
+        switch count {
+        case 0: return seats + "."
+        case 1: return seats + ", and so is its fight."
+        default: return seats + ", and so are its \(count) fights."
+        }
+    }
+}
+
+/// "▶ Sat, Dec 12, 2:00 PM · The Handmaiden's Gaze", with its step or the round of a fight in progress.
 private struct OrgPlaySessionRow: View {
     let session: OrgPlaySession
     @Environment(AppModel.self) private var model
@@ -60,7 +100,7 @@ private struct OrgPlaySessionRow: View {
                 .accessibilityIdentifier("sessionRowStep")
         } label: {
             Label {
-                PlannerName("\(OrgPlayDay.short(session.day)) · \(scenarioName)")
+                PlannerName("\(session.label()) · \(scenarioName)")
             } icon: {
                 Image(systemName: session.step == .playing ? "play.fill" : "checkmark.circle")
             }
@@ -77,17 +117,19 @@ private struct OrgPlaySessionRow: View {
     }
 }
 
-/// A session's day, stored as "2026-12-04", as the planner shows it.
+/// How the board names a session, by its scenario and when it was played.
 enum OrgPlayDay {
-    /// "Fri, Dec 4"; the stored text when it isn't a day.
-    static func short(_ day: String) -> String {
-        guard let date = ReportDraft.date(ofDay: day) else { return day }
-        return date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+    /// "#7-22 · Sat 2:00 PM": the scenario's code, else its name, and the session's weekday and start, else its
+    /// weekday, else its stored day.
+    static func sessionLabel(_ session: OrgPlaySession, scenario: Scenario?) -> String {
+        let code = scenario.map { $0.code.isEmpty ? $0.name : $0.code } ?? "Session"
+        return "\(code) · \(when(session))"
     }
 
-    /// "Friday, December 4, 2026"; the stored text when it isn't a day.
-    static func long(_ day: String) -> String {
-        guard let date = ReportDraft.date(ofDay: day) else { return day }
-        return date.formatted(date: .complete, time: .omitted)
+    private static func when(_ session: OrgPlaySession) -> String {
+        if let startsAt = session.startsAt {
+            return startsAt.formatted(.dateTime.weekday(.abbreviated).hour().minute())
+        }
+        return ReportDraft.date(ofDay: session.day)?.formatted(.dateTime.weekday(.abbreviated)) ?? session.day
     }
 }

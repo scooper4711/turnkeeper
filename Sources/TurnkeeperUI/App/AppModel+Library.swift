@@ -60,9 +60,10 @@ extension AppModel {
         library.campaigns.first { $0.id == id && !$0.isDeleted }
     }
 
-    /// A table by ID: a saved party, else the in-memory table of an Org Play session's seats.
+    /// A table by ID: a saved party, else the in-memory table of an Org Play session's seats or of a trial run.
     func party(_ id: UUID?) -> Party? {
         library.parties.first { $0.id == id && !$0.isDeleted } ?? orgPlaySessionTable(id)
+            ?? library.trialTable(id, in: trialTableIndex)
     }
 
     /// A party member by ID, from any party or session table; members are unique across them.
@@ -94,27 +95,21 @@ extension AppModel {
         isSociety(scenario.campaignID) ? scenario.variantLabels : [scenario.baseVariantLabel]
     }
 
-    /// Whether a scenario offers Report to Paizo: it belongs to a Society event (R13.1). What a report still needs
-    /// is said beside the button and in the sheet.
-    func offersReport(_ scenario: Scenario) -> Bool {
-        campaign(scenario.campaignID)?.isSociety == true
+    /// The session a scenario's Report to Paizo reports (R13.1, R14.25): in a Society event its current session;
+    /// nil without one, and in any other campaign, which offers no report.
+    func reportableSession(of scenario: Scenario) -> OrgPlaySession? {
+        guard isSociety(scenario.campaignID) else { return nil }
+        return library.currentOrgPlaySession(of: scenario)
     }
 
-    /// What the app uses in place of the demo's stand-ins: Warhorn, the Keychain, paizo.com, the clipboard, and the
-    /// report sheets' file beside the library.
+    /// What the app uses in place of the demo's stand-ins: Warhorn, the Keychain, paizo.com and the clipboard. The
+    /// report sheets' old file beside the library, which can hold players' Org Play IDs, is deleted.
     func useTheSystem(beside file: LibraryFile) {
         adventureSearch = WarhornCatalog()
         paizoCredentials = KeychainCredentialStore()
         makeReportPage = { WebReportPage() }
         pasteboard = SystemImagePasteboard()
-        openReportDrafts(beside: file)
-    }
-
-    /// Opens what report sheets kept (R13.14), dropping the entries of scenarios and tables deleted since. A file
-    /// that can't be written now says so when a sheet next keeps something.
-    func openReportDrafts(beside file: LibraryFile) {
-        reportDrafts = ReportDraftStore.standard(beside: file)
-        try? reportDrafts.prune(to: library)
+        ReportDraftStore.deleteLeftover(beside: file)
     }
 
     /// The party used for budgets: the campaign's first party, if any.

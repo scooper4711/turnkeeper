@@ -53,7 +53,7 @@ struct DifficultyControls: View {
                 }
             }
         }
-        PartyPicker(campaignID: scenario?.campaignID ?? UUID(), partyID: $selection.partyID)
+        RunTablePicker(scenario: scenario, tableID: $selection.partyID)
         if model.isSociety(scenario?.campaignID) {
             ChallengePointsLine(scenario: scenario, party: model.party(selection.partyID))
         }
@@ -104,7 +104,7 @@ private struct EncounterRunner: ViewModifier {
     /// Run, or Resume when one is in progress, with Start Over in its menu.
     @ViewBuilder
     private var runButton: some View {
-        if model.inProgressSession(encounterID: encounter.id, variantLabel: selection.label) != nil {
+        if model.inProgressFight(encounterID: encounter.id, variantLabel: selection.label, table: party) != nil {
             Menu {
                 Button("Start Over…", systemImage: "arrow.counterclockwise", role: .destructive) {
                     isConfirmingStartOver = true
@@ -112,13 +112,13 @@ private struct EncounterRunner: ViewModifier {
             } label: {
                 Label("Resume", systemImage: "play.fill")
             } primaryAction: {
-                model.startCombat(encounter: encounter, variantLabel: selection.label, party: party)
+                model.run(encounter: encounter, variantLabel: selection.label, table: party)
             }
             .help("Return to the \(isSubsystem ? "run" : "fight") in progress at \(selection.label)")
             .confirmationDialog(isSubsystem ? "Start this encounter over?" : "Start this fight over?",
                                 isPresented: $isConfirmingStartOver, titleVisibility: .visible) {
                 Button("Start Over", role: .destructive) {
-                    model.startOver(encounter: encounter, variantLabel: selection.label, party: party)
+                    model.startOver(encounter: encounter, variantLabel: selection.label, table: party)
                 }
             } message: {
                 Text("The \(isSubsystem ? "run" : "fight") in progress ends, and a new one starts from the plan.")
@@ -128,7 +128,7 @@ private struct EncounterRunner: ViewModifier {
                 researchElsewhere = model.library.researchInProgress(encounterID: encounter.id,
                                                                      otherThan: selection.label)
                 if researchElsewhere == nil {
-                    model.startCombat(encounter: encounter, variantLabel: selection.label, party: party)
+                    model.run(encounter: encounter, variantLabel: selection.label, table: party)
                 }
             }
             .disabled(!hasWhatItNeeds)
@@ -138,7 +138,7 @@ private struct EncounterRunner: ViewModifier {
                     if let session = researchElsewhere { model.resumeCombat(session.id) }
                 }
                 Button("Start New Research") {
-                    model.startCombat(encounter: encounter, variantLabel: selection.label, party: party)
+                    model.run(encounter: encounter, variantLabel: selection.label, table: party)
                 }
             } message: {
                 Text("\(encounter.name) is being researched at \(researchElsewhere?.variantLabel ?? ""). "
@@ -158,10 +158,11 @@ private struct EncounterRunner: ViewModifier {
         isSubsystem ? encounter.canRun(with: party) : !encounter.variant(selection.label).slots.isEmpty
     }
 
-    /// Picks the difficulty: the one the party's points call for, else the last one run. Outside Society play it
+    /// Picks the table, in a Society event the one with this encounter's newest unfinished fight, and the difficulty:
+    /// that fight's, else the one the party's points call for, else the last one run. Outside Society play it
     /// is always the scenario's base one, so what is planned can't end up at a difficulty nobody can see.
     private func setUp() {
-        selection.partyID = selection.partyID ?? model.defaultParty(for: scenario?.campaignID)?.id
+        selection.partyID = selection.partyID ?? model.startingRunTable(for: encounter, in: scenario)?.id
         selection.label = pickedLabel ?? scenario.map(startingLabel) ?? VariantScheme.single.labels[0]
     }
 
@@ -171,7 +172,7 @@ private struct EncounterRunner: ViewModifier {
     }
 
     private var pickedLabel: String? {
-        guard let scenario, model.isSociety(scenario.campaignID), let party else { return nil }
-        return scenario.difficulty(for: party)?.label
+        guard let scenario, model.isSociety(scenario.campaignID) else { return nil }
+        return model.runLabel(for: encounter, table: party, in: scenario)
     }
 }

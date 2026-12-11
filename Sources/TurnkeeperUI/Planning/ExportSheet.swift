@@ -2,7 +2,7 @@ import SwiftUI
 import TurnkeeperKit
 
 /// Asks what to put in a `.turnkeeper` file (R1.2a): a campaign's scenarios with their encounters and handouts,
-/// and its parties, each with a check mark. Export… then asks where to save the file.
+/// and a home campaign's party, each with a check mark. Export… then asks where to save the file.
 struct ExportSheet: View {
     /// What's checked, starting from what Export… was chosen on.
     @State var selection: ExportSelection
@@ -25,10 +25,13 @@ struct ExportSheet: View {
                         ScenarioChecks(scenario: scenario, selection: $selection)
                     }
                 }
-                Section(campaign?.allowsMultipleParties == false ? "Party" : "Parties") {
-                    ForEach(model.shownParties(in: selection.campaignID)) { party in
-                        CheckRow(title: "\(party.name) · level \(party.level)", systemImage: "person.3",
-                                 isOn: $selection.isChecked(.party(party), in: model.library))
+                let parties = model.library.exportedParties(in: selection.campaignID)
+                if !parties.isEmpty {
+                    Section("Party") {
+                        ForEach(parties) { party in
+                            CheckRow(title: "\(party.name) · level \(party.level)", systemImage: "person.3",
+                                     isOn: $selection.isChecked(.party(party), in: model.library))
+                        }
                     }
                 }
             }

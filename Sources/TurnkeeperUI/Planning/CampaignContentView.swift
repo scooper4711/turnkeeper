@@ -8,11 +8,13 @@ struct CampaignContentView: View {
     let campaign: Campaign
     @Environment(AppModel.self) private var model
     @State private var isAddingScenario = false
+    @State private var isShowingAllPeople = false
+    @State private var deletingSession: OrgPlaySession?
 
     var body: some View {
         @Bindable var model = model
         List(selection: $model.selection) {
-            if campaign.isSociety { OrgPlaySessionsSection(campaign: campaign) }
+            if campaign.isSociety { OrgPlaySessionsSection(campaign: campaign, deleting: $deletingSession) }
             Section {
                 ForEach(model.library.scenarios(in: campaign.id)) { scenario in
                     ScenarioRows(scenario: scenario, scenarioTitle: campaign.scenarioTitle)
@@ -23,7 +25,7 @@ struct CampaignContentView: View {
                 Text("\(campaign.scenarioTitle)s").plannerListTitle()
             }
             if campaign.isSociety {
-                PeopleSection(campaignID: campaign.id)
+                PeopleSection(campaignID: campaign.id) { isShowingAllPeople = true }
                 SavedFightsSection(fights: model.library.otherFights(in: campaign.id), title: "Other fights")
             } else {
                 partiesSection
@@ -33,6 +35,9 @@ struct CampaignContentView: View {
         .plannerPage()
         .renamableTitle(campaign.name, rename: rename)
         .sheet(isPresented: $isAddingScenario) { NewScenarioSheet(campaign: campaign).unpaintedSheet() }
+        // On the list, not on People: a sheet on a list's section closes itself on the iPad.
+        .sheet(isPresented: $isShowingAllPeople) { AllPeopleSheet().unpaintedSheet() }
+        .asksBeforeDeletingSession($deletingSession)
     }
 
     private var partiesSection: some View {
@@ -118,6 +123,12 @@ private struct ScenarioRows: View {
     /// Collapsed scenarios on this device, as comma-separated IDs. New scenarios start expanded.
     @AppStorage("collapsedScenarios") private var collapsed = ""
 
+    /// "3 sessions · 1 to report" in a Society event; empty elsewhere or without sessions.
+    private var sessionCount: String {
+        guard model.isSociety(scenario.campaignID) else { return "" }
+        return ScenarioSessionCount.text(model.orgPlaySessions(of: scenario))
+    }
+
     var body: some View {
         HStack {
             Button {
@@ -137,6 +148,9 @@ private struct ScenarioRows: View {
             }
             .scenarioNameFont()
             Spacer()
+            if !sessionCount.isEmpty {
+                Text(sessionCount).quiet().accessibilityIdentifier("scenarioSessionCount")
+            }
             if !isExpanded {
                 Text("\(model.library.encounters(in: scenario.id).count)").quiet()
             }
@@ -154,10 +168,8 @@ private struct ScenarioRows: View {
                     model.startOrgPlaySession(scenarioID: scenario.id)
                 }
             }
-            if model.offersReport(scenario) {
-                Button("Report to Paizo…", systemImage: "paperplane") {
-                    model.reportTarget = ReportTarget(scenarioID: scenario.id)
-                }
+            if let session = model.reportableSession(of: scenario) {
+                Button("Report to Paizo (\(session.label()))…", systemImage: "paperplane") { model.report(session) }
             }
             Button("Delete \(scenarioTitle)", systemImage: "trash", role: .destructive) {
                 model.library.deleteScenario(scenario.id)

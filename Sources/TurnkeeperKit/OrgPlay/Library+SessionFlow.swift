@@ -25,6 +25,14 @@ public extension Library {
         }
     }
 
+    /// Deletes a session and its fights, in progress or finished, as the GM does from the event's list. A session
+    /// deleted on its own, as a moved-in twin is, leaves its fights to Other fights.
+    mutating func deleteOrgPlaySessionAndFights(_ sessionID: UUID) {
+        guard let session = liveOrgPlaySession(sessionID) else { return }
+        for fightID in session.fightIDs { deleteSession(fightID) }
+        deleteOrgPlaySession(sessionID)
+    }
+
     /// The session's fights that aren't deleted, unfinished ones apart from finished ones.
     func fights(of session: OrgPlaySession) -> SessionFights {
         let fights = session.fightIDs.compactMap { id in sessions.first { $0.id == id && !$0.isDeleted } }
@@ -38,7 +46,35 @@ public extension Library {
         return sessions(in: campaignID).filter { !owned.contains($0.id) }
     }
 
+    /// Moves a session to another scenario of its event, for the wrong one picked (R14.1.1). Its fights stay with
+    /// it, and its difficulty goes back to the one the new scenario's points pick. Refused, returning false, once
+    /// the session is reported, or when it or the scenario is gone or the scenario is another event's.
+    @discardableResult
+    mutating func changeScenario(of sessionID: UUID, to scenarioID: UUID) -> Bool {
+        guard let session = liveOrgPlaySession(sessionID), session.reportID == nil,
+              scenarios.contains(where: { $0.id == scenarioID && !$0.isDeleted && $0.campaignID == session.campaignID })
+        else { return false }
+        guard session.scenarioID != scenarioID else { return true }
+        changeOrgPlaySession(sessionID) { session in
+            session.scenarioID = scenarioID
+            session.difficulty = ""
+        }
+        return true
+    }
+
     // MARK: Steps (R14.2, R14.9)
+
+    /// The session to offer Wrap Up for once a fight has ended (R14.7.1): the live session the fight belongs to,
+    /// when the fight was of its scenario's last encounter in the planner's order, the session is still being
+    /// played, and none of its other fights is unfinished. Nil for any other fight: the GM may skip encounters, so
+    /// how many fights were run says nothing.
+    func sessionToWrapUp(afterFinishing fightID: UUID) -> OrgPlaySession? {
+        guard let fight = sessions.first(where: { $0.id == fightID && !$0.isDeleted }),
+              let session = orgPlaySessions.first(where: { !$0.isDeleted && $0.fightIDs.contains(fightID) }),
+              session.step == .playing,
+              encounters(in: session.scenarioID).last?.id == fight.encounterID else { return nil }
+        return fights(of: session).inProgress.isEmpty ? session : nil
+    }
 
     /// Wraps the session up (R14.7). Wrapping it up again keeps the first time, so editing the outcome later
     /// doesn't move it.

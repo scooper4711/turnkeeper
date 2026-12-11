@@ -19,8 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Report to Paizo from a session's page: the sheet starts from its seats, day, GM and wrap-up, keeps what you
   change on the session, and closes the session's fights once it is reported. Mark as Reported does the same for a
   session reported another way, and Reported to Paizo lists a session's report by its day and scenario
+- Run for: in a Society event, a scenario's page and its encounters pick one of the scenario's sessions in place of
+  a party, starting on the one being played, so a fight started there runs for that session's table. No session
+  (trial run) tries an encounter with four stand-ins at the scenario's lowest level, and the fight lands in Other
+  fights
 
 ### Changed
+- Export… no longer lists a Society event's tables, which are its sessions and People now
 - Add Creature sets its level range from two menus in one row, as Field Guide does, each level with its
   distance from the party's
 - The planner's lists are painted too: campaigns under a Pathfinder and a Starfinder heading, each game in its own

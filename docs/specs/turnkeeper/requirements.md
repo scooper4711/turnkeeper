@@ -26,7 +26,7 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
 - R1.2c On the Mac a `.turnkeeper` file shows an icon of its own, a page with the app icon on it, and never a
   picture of its contents.
 - R1.2a Export… opens a dialog that lists a campaign's scenarios, each with its encounters and handouts, and its
-  parties. Every line has a check mark, and the GM picks what goes in the file.
+  party; a Society event lists no tables, which are its sessions and People now (R14). Every line has a check mark, and the GM picks what goes in the file.
   - Export… is in the menu of a campaign, a scenario, an encounter and a party, and in the File menu. From a
     campaign everything starts checked; from a scenario, that scenario with what's in it; from an encounter or a
     party, that one alone. The File menu's starts from what the planner has selected, or with everything when
@@ -387,7 +387,9 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   - Until a scenario has levels, the party's level.
   The challenge points count each Table Buddy at its level and name it ("20 CP (Amiri at level 3)").
   Starting a fight puts the Table Buddy at that level, with that level's card. A session's pregen seat is not
-  settled (R14.20.2).
+  settled (R14.20.2): a session seats its Table Buddy at that level and offers the GM a new one when the players
+  change (R14.27). Pathfinder's table has rows for two and three real PCs; a smaller or larger table uses the
+  nearest row.
 
 ## R7 About
 - R7.1 An About screen (the app menu's About Turnkeeper on the Mac, the campaign list's More menu on the iPad and
@@ -621,8 +623,12 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
     no player of the party is present, or a player lacks an Org Play ID or a character number (paizo.com needs
     both). Players who are away aren't reported and don't count. The GM's ID isn't asked for here: it is entered in
     the sheet.
-  - R13.1.2 The row's menu item is there for every Society scenario and opens the sheet for the event's first table.
-    The sheet says what is missing (R13.6).
+  - R13.1.2 The row's menu item is there while the scenario has a session not yet reported, and opens that
+    session's sheet (R14.24): the one Run for starts on (R14.25). Without one the item is left out. The sheet says
+    what is missing (R13.6).
+  - R13.1.3 Since sessions (R14), a Society scenario reports only from a session: its page's button reports the
+    session Run for picks and is left out for a trial run, so a table from before sessions, which no Society page
+    shows any longer, is never reported from there.
 - R13.2 The report sheet has: the table (preselected to the scenario's party), the date (today), the GM's Org Play ID
   (from the event's Default GM Org Play ID) and the character getting GM credit, checkboxes A to D, and one row for
   each player who isn't away, with their name, their ID and character number, and Slow track, Replay and Died. A Table
@@ -677,7 +683,10 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
     is then marked deleted, on every device, and the table can be reported again without being asked.
 - R13.13 Nothing is sent to paizo.com until Submit, and nothing but the report and the sign-in. The privacy policy
   says so.
-- R13.14 The sheet remembers what was entered. When it closes without a report, everything the GM changed in it (the
+- R13.14 (Superseded by R14.24 since Society events report from sessions, #258: a session keeps the sheet's edits
+  on itself. The device-only store below is no longer used, and the file an earlier build kept it in, which
+  can hold players' Org Play IDs, is deleted when the library opens.) The sheet remembers what was entered. When it
+  closes without a report, everything the GM changed in it (the
   date, the GM's ID and credit character, A to D, the reputation, and each player's Slow track, Replay and Died) is
   kept for that scenario and table and is there when the sheet opens again, also after the app was quit. A sheet in
   which nothing was changed keeps nothing, so it opens with today's date the next time.
@@ -694,14 +703,28 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 ## R14 Org Play sessions and People (#243)
 In a Society event the session is the unit of play: one run of a scenario on one day, with the people seated, the GM
 and the outcome. It replaces the event's tables. Home campaigns keep their tables (R3) unchanged.
-- R14.1 A session is a synced record. It has a scenario (always), a day, when it was started, the GM, the seats, the
-  difficulty, the fights it ran, the outcome, the GM's notes, and its report to Paizo once there is one. An event's
+- R14.1 A session is a synced record. It has a scenario (always), a day, a start time (R14.1.4), when it was
+  started, the GM, the seats, the difficulty, the fights it ran, the outcome, the GM's notes, and its report to Paizo once there is one. An event's
   sessions are listed newest day first, and on one day the one started last first. Cons and store play are served alike,
   without asking which.
-  - R14.1.1 The scenario can be changed until the session is reported, for the wrong one picked. After a report
-    it is fixed.
+  - R14.1.1 The scenario can be changed until the session is reported, for the wrong one picked: the session's
+    page picks it from the event's scenarios. The fights already run stay with the session, and the difficulty
+    goes back to the one the new scenario's points pick. After a report it is fixed.
   - R14.1.2 A session goes with its event when the event is deleted, and with its scenario, as a report does.
+  - R14.1.3 Deleting a session asks first, and says when its fights go with it: they are deleted too.
+  - R14.1.4 A session has a start time: on Start Session the quarter hour nearest now (halfway rounds up, so 2:07
+    is 2:00, 2:08 and 2:07:30 are 2:15), which the GM can change on the session's page; changing it moves the day
+    with it. A session moved in from a report has none until the GM sets one. Wherever sessions are told apart (the
+    event's list, the scenario's page, Run for, the board's title, the scenario's Report to Paizo… and Reported to
+    Paizo) a session is named by its day and start, "Sat, Dec 12, 2:00 PM", or by its day alone without a start: at
+    a con a GM may run the same scenario back to back. Sessions are listed by day, then start, then when they were
+    made, the latest first. Once a session is reported its start can't be changed, since its report went out with
+    its day. The start is kept in the device's time zone and shown in the one the device is in: after a con in
+    another zone the labels shift, which is accepted: sessions are usually deleted after the con. The report uses
+    the stored day.
 - R14.2 A session's step is Playing, To report (wrapped up), Handed to HQ, or Reported.
+  The session's page shows the steps in a row with the current one marked, the ones it went through checked and
+  Handed to HQ struck through when it was skipped; where the row doesn't fit, only the current step.
 - R14.3 People: a person (in the code a player) has a name, an Org Play ID (optional), notes, and characters. A
   character has a name, a character number, a level, a faction, a Demiplane link with its sheet, and a max HP the
   GM typed. People are kept once for the whole library, so a store regular who comes to a con is one person, and
@@ -710,14 +733,22 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     the ones that get GM credit, which is picked per session.
 - R14.4 A seat is a copy of a person and one of their characters as they sat down: name, Org Play ID, character
   name and number, and level. Later edits to the person never rewrite a played session. Each seat also has Slow
-  track, Replay, Died, Infamy and the XP earned for the wrap-up.
+  track, Replay, Died, Infamy and the XP earned for the wrap-up. A person can sit down on an iconic pregen as their
+  character, a seat like any other (R14.27.3). A seat can instead be a Table Buddy: an extra pregen someone at the
+  table plays, with no person behind it (R14.27).
 - R14.5 The GM types only what combat needs: player name and character name, and the level. Org Play numbers can
-  wait until the report. A number typed at report time is saved to the person.
+  wait until the report. A number typed at report time is saved to the person. For a person playing an iconic the GM
+  picks the pregen and the level. For a Table Buddy the GM only picks the pregen: its level comes from the Guide
+  (R14.27).
 - R14.6 An Org Play ID and character number seen with two different character names warns, and never blocks play.
 - R14.7 Wrap Up Session is reachable at any time. The wrap-up is the record of the outcome: A to D, the reputation
   and the bonus faction goal (Pathfinder), the treasure bundles earned (for the chronicles), and each seat's flags and XP. No form scan is ever required.
   Until the GM enters them, a seat's XP shows as 4 (2 on slow track) and the treasure bundles as 0, and Done
   records what the sheet shows.
+  - R14.7.1 When End Combat ends a session's fight of the scenario's last encounter (in the planner's order),
+    while the session is still being played and none of its other fights is unfinished, Turnkeeper offers Wrap Up
+    Session, which shows the session and opens its Wrap Up. Not Now leaves the session as it is; the offer is
+    never forced, and Wrap Up stays on the session's page. Encounters the GM skips never bring the offer.
 - R14.8 A session can report for another GM by their Org Play ID and character; it starts as Me as GM.
   The session page takes digits only for both and saves them when the GM presses Return or leaves the page. Saving
   the same Org Play ID keeps the name paizo.com gave for that GM.
@@ -765,13 +796,20 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
 - R14.13 Housekeeping in People:
   - R14.13.1 People not seated within a year, or never, fold into "Not seen lately".
   - R14.13.2 Merging is suggested for two people with the same Org Play ID, or the same player name and a
-    character name, never for two with different Org Play IDs. A merge keeps one person with both's characters
-    (one per character number, else per name; per name only when their Org Play IDs differ, since each ID counts
-    its characters from 2001), events and latest seating, and the name, ID and notes it lacked, and deletes the
-    other. An Org Play ID dropped because the kept person has another is shown to the GM. Sessions keep their
-    seats. Me as GM is always the one kept.
-  - R14.13.3 A person, or one of their characters, can be deleted; sessions keep their seats. Me as GM can't be
-    deleted.
+    character name, never for two with different Org Play IDs. All People shows the suggestions at the top ("These
+    look like the same person"), each with Merge, and the GM can also pick any two people to merge. A merge keeps
+    one person: Me as GM, else the one with an Org Play ID, else the one made first (a person moved in counts as
+    the oldest). The one kept gets both's characters (one per character number, else per name; per name only when
+    their Org Play IDs differ, since each ID counts its characters from 2001), events and latest seating, both's
+    notes (the other's on a new line when they differ), and the name and ID it lacked; the other is deleted. The
+    GM confirms each merge; when both have an Org Play ID and they differ, the confirmation says, before the
+    merge, that the kept person keeps theirs and names the other's, which is dropped. The other's seats point at the one kept and its matching character, so the kept person's
+    sessions list them; what a seat copied stays (R14.4). In a session that seats both, the other's seat is left
+    as it was, since a person has one seat in a session.
+  - R14.13.3 A person, or one of their characters, can be deleted, after the GM confirms; sessions keep their
+    seats. Me as GM can't be deleted, and All People doesn't offer it.
+  - R14.13.4 All People can add a person ahead of their first session: a name, an Org Play ID (numbers only) and
+    notes. A person isn't added without a name.
 - R14.20 A session's seats are its table for the board and the report: one character each, with the seat's name,
   level, player and numbers, and the sheet and max HP of the person's character while People still has it. When
   the person is gone, as after a merge, the sheet comes from a person with the seat's Org Play ID: their character
@@ -784,7 +822,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     the person in People. A session's table is never saved as a table, not even a deleted session's.
   - R14.20.2 A session's pregen seat keeps the level the GM gave it, at Who's here? or with the session page's
     stepper: starting or opening a fight doesn't settle it at the scenario's Table Buddy level (R6.8), and the
-    challenge points count it at that level, as every seat. Other tables' Table Buddies still settle.
+    challenge points count it at that level, as every seat. Other tables' Table Buddies still settle. A Table
+    Buddy seat (R14.27) keeps its level too: a change the Guide calls for is only offered, never made silently.
 - R14.21 The session's difficulty starts on the one its challenge points pick: a Pathfinder Society CP band, or
   Starfinder Society's Easier, Base or Harder. Points below every band pick the lowest and above them the highest; a
   scenario without points starts on its base difficulty. The GM's choice wins while the scenario still has it.
@@ -793,9 +832,41 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   they were first done.
 - R14.23 Removing a table's line under Reported to Paizo (R13.12.1) also takes the report off the session that
   pointed to it, which is then To report (or Handed to HQ) again.
-- R14.24 Report to Paizo from a session starts from the session: a row for each seat but a pregen Table Buddy
-  without an Org Play ID, the session's day, Me as GM (or the session's other GM; an override with Me's ID is Me),
+- R14.24 Report to Paizo from a session starts from the session: a row for each seat but a Table Buddy's
+  (R14.27.1; decided by the seat, so a person playing an iconic is reported, Org Play ID or not), the session's day, Me as GM (or the session's other GM; an override with Me's ID is Me),
   the credit character, A to D, the reputation, and each seat's Slow track, Replay and Died. What the GM changes in
   the sheet (the day, the GM, the credit character, A to D, the reputation, each seat's numbers and flags) is kept
   on the session when the sheet closes, so it syncs, and the numbers go to the people (R14.12.4). A reported
-  session's sheet changes nothing (R14.1.1).
+  session's sheet changes nothing (R14.1.1). Report to Paizo always starts from a session: a Society event has no
+  tables to report, and a home campaign doesn't report.
+- R14.25 In a Society event the scenario's page and its encounters' pages pick Run for in place of a party: one of the
+  scenario's sessions not yet reported, shown by its day, start (R14.1.4) and step, or No session (trial run). It starts on the
+  newest session being played, else the newest one To report or Handed to HQ, so the page still reports a session
+  after Wrap Up; the trial run only when there is none. A trial run reports nothing (R13.1.3). A fight started for a session uses its table and is recorded on
+  it (R14.22), and Run goes back to that session's own unfinished fight. A trial run seats four stand-ins at the
+  scenario's lowest level, else 1, kept in memory and never saved; its fights are Other fights, and Run goes back to
+  the newest unfinished one of them, its own or one left open on a table from before sessions, so closing the board
+  never strands a fight. Home campaigns keep their party.
+  - R14.25.1 An encounter's page starts on the session still being played (not wrapped up) whose unfinished fight of
+    the encounter is the newest, else as the scenario's page does, so Resume shows for that fight. Its difficulty
+    starts on that of the unfinished fight Run for would go back to, else on the table's own. A session never takes up another
+    session's fight or an Other fight.
+- R14.27 A Table Buddy is a Society seat (#261): an extra iconic pregen that someone at the table plays when there
+  aren't enough players, for no one's credit. Who's here? offers Add a Table Buddy: the GM picks an iconic pregen
+  for the event's game, which is seated with its sheet at the level the Guide gives (R6.8) for the scenario's
+  levels and the seated players' number and levels (Table Buddies left out), or the nearest level the pregen comes
+  at below it. Where the Guide adds no pregens (Pathfinder level 7 and up) none can be added.
+  - R14.27.1 A Table Buddy seat has no person: it isn't in People, Who's here? never offers it, and Report to Paizo
+    and the wrap-up leave it out. It counts for challenge points at its level like any seat, and the
+    points name it ("20 CP (Amiri at level 3)"); a person playing an iconic is counted but not named so.
+  - R14.27.2 When players sit down or leave and the Guide now gives another level, the session's seats offer
+    "Table Buddy Ezren should be level 3" with Change and Keep. Nothing changes until the GM picks one (R14.20.2);
+    Keep stops that offer until the Guide's level changes again. The GM can also set its level with its stepper.
+  - R14.27.3 A person who plays an iconic as their character is not a Table Buddy. At Who's here? the GM types a new
+    player's name, or opens a person's … menu (which also seats them on any of their characters; a tap on the row
+    still seats them on their last one), and chooses Play an Iconic…: the pregen, then the level (the GM's, not the Guide's). The
+    person gets a character linked to the pregen, with its sheet and max HP at that level or the nearest the pregen
+    comes at below, so the board has its full sheet; one who played that iconic before gets the same character back,
+    with its number. The seat has the person, counts as a player for the Guide's Table Buddy level, keeps the GM's
+    level (R14.20.2), and is reported under the person's Org Play ID like any seat, its numbers typed at report time
+    if need be (R14.5).
