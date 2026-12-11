@@ -740,6 +740,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   wait until the report. A number typed at report time is saved to the person. For a person playing an iconic the GM
   picks the pregen and the level. For a Table Buddy the GM only picks the pregen: its level comes from the Guide
   (R14.27).
+  - R14.5.1 Every Org Play ID and character number field takes digits only, up to the number's length, and keeps
+    every digit typed, however fast, or pasted; a paste's spaces and dashes are left out.
 - R14.6 An Org Play ID and character number seen with two different character names warns, and never blocks play.
 - R14.7 Wrap Up Session is reachable at any time. The wrap-up is the record of the outcome: A to D, the reputation
   and the bonus faction goal (Pathfinder), the treasure bundles earned (for the chronicles), and each seat's flags and XP. No form scan is ever required.

@@ -78,6 +78,26 @@ struct SocietyCampaignTests {
         #expect(SocietyNumber.digits("٣x", limit: 4).isEmpty)
     }
 
+    @Test("A pasted Org Play ID keeps all its digits, spaces and dashes or not")
+    func pastedNumber() {
+        #expect(SocietyNumber.digits("200001", limit: SocietyNumber.organizedPlayIDLength) == "200001")
+        #expect(SocietyNumber.digits("20 00-01", limit: SocietyNumber.organizedPlayIDLength) == "200001")
+    }
+
+    @Test("A digits field keeps its typed text over the echo of an earlier key (#267)")
+    func echoKeepsTypedText() {
+        let echoes: Set = ["2", "20", "200", "2000"]
+        #expect(SocietyNumber.shownText(typed: "200001", stored: "2000", ownEchoes: echoes) == "200001")
+        #expect(SocietyNumber.shownText(typed: "200001", stored: "200001", ownEchoes: echoes) == "200001")
+    }
+
+    @Test("A value the digits field never stored replaces its text, as Start Over or a sync does")
+    func outsideChangeIsShown() {
+        #expect(SocietyNumber.shownText(typed: "1234567", stored: "123456", ownEchoes: ["1234567"]) == "123456")
+        #expect(SocietyNumber.shownText(typed: "2000", stored: "123456", ownEchoes: []) == "123456")
+        #expect(SocietyNumber.shownText(typed: "123456", stored: "", ownEchoes: []).isEmpty)
+    }
+
     /// A Society campaign with two parties and one scenario of Easier, Base and Harder, with one encounter.
     private func eventLibrary() -> (library: Library, campaign: Campaign) {
         var library = Library()
