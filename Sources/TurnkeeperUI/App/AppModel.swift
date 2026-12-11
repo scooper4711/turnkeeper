@@ -104,6 +104,10 @@ final class AppModel {
     /// Where Copy Player Screen puts its picture: the system clipboard in the app, memory in the demo.
     @ObservationIgnored var pasteboard: any ImagePasteboard = InMemoryImagePasteboard()
 
+    /// The session whose last fight just ended, to offer its Wrap Up (R14.7.1).
+    var wrapUpOffer: OrgPlaySession?
+    /// The session whose Wrap Up sheet is open from that offer.
+    var wrappingUp: OrgPlaySession?
     /// The session whose report sheet is open.
     var reportTarget: ReportTarget?
     /// The Paizo account for reporting sessions (R13): the Keychain in the app, memory in the demo.

@@ -105,6 +105,7 @@ final class BoardController {
         endingEvents = []
         model.finishSession(sessionID)
         model.closeBoard()
+        model.offerWrapUp(afterFinishing: sessionID)
     }
 
     func reopen() {

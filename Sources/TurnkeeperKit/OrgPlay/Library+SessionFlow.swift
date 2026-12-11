@@ -48,6 +48,14 @@ public extension Library {
 
     // MARK: Steps (R14.2, R14.9)
 
+    /// The session to offer Wrap Up for once a fight has ended (R14.7.1): the live session the fight belongs to,
+    /// while it is still being played and none of its other fights is unfinished. Nil for any other fight.
+    func sessionToWrapUp(afterFinishing fightID: UUID) -> OrgPlaySession? {
+        guard let session = orgPlaySessions.first(where: { !$0.isDeleted && $0.fightIDs.contains(fightID) }),
+              session.step == .playing else { return nil }
+        return fights(of: session).inProgress.isEmpty ? session : nil
+    }
+
     /// Wraps the session up (R14.7). Wrapping it up again keeps the first time, so editing the outcome later
     /// doesn't move it.
     mutating func wrapUp(orgPlaySession sessionID: UUID, at time: Date = Date()) {

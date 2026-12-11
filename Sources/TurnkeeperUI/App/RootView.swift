@@ -67,6 +67,18 @@ struct RootView: View {
         }
         .sheet(item: $model.exportSelection) { ExportSheet(selection: $0) }
         .sheet(item: $model.reportTarget) { ReportSessionSheet(target: $0) }
+        .sheet(item: $model.wrappingUp) { session in
+            OrgPlayWrapUpSheet(session: session, isPathfinder: model.campaign(session.campaignID)?.game == .pathfinder)
+                .unpaintedSheet()
+        }
+        // Offered, not forced: the GM may have another fight to run, or wrap up later from the session's page.
+        .alert("That was the session's last fight", isPresented: wrapUpOfferBinding,
+               presenting: model.wrapUpOffer) { _ in
+            Button("Wrap Up Session") { model.acceptWrapUpOffer() }
+            Button("Not Now", role: .cancel) {}
+        } message: { session in
+            Text("Wrap up \(session.label()) now? You can also do it later from the session.")
+        }
     }
 
     private static var demoCardBackKey: String? {
@@ -74,6 +86,10 @@ struct RootView: View {
         guard let index = arguments.firstIndex(of: "--demo"), arguments.indices.contains(index + 2),
               arguments[index + 1] == "back" else { return nil }
         return arguments[index + 2]
+    }
+
+    private var wrapUpOfferBinding: Binding<Bool> {
+        Binding(get: { model.wrapUpOffer != nil }, set: { if !$0 { model.wrapUpOffer = nil } })
     }
 
     private var errorBinding: Binding<Bool> {

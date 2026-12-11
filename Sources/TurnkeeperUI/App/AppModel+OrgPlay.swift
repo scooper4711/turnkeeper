@@ -94,6 +94,19 @@ extension AppModel {
             .joined(separator: " · ")
     }
 
+    /// After End Combat: offers the session's Wrap Up when that was its last unfinished fight (R14.7.1).
+    func offerWrapUp(afterFinishing fightID: UUID) {
+        wrapUpOffer = library.sessionToWrapUp(afterFinishing: fightID)
+    }
+
+    /// Takes up the offer: shows the session and opens its Wrap Up sheet.
+    func acceptWrapUpOffer() {
+        guard let session = wrapUpOffer.flatMap({ orgPlaySession($0.id) }) else { return }
+        wrapUpOffer = nil
+        selection = .orgPlaySession(session.id)
+        wrappingUp = session
+    }
+
     /// Opens Report to Paizo for a session (R14.24).
     func report(_ session: OrgPlaySession) {
         reportTarget = ReportTarget(session: session)
