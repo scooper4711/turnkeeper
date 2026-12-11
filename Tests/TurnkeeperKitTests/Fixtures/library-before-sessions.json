@@ -1,0 +1,1497 @@
+{
+ "campaigns": [
+  {
+   "eventID": "1,000,001",
+   "game": "pf2e",
+   "id": "84581A7B-7A6F-50F4-88B8-9FA6DA8E2692",
+   "isSociety": true,
+   "modifiedAt": 764843423.001038,
+   "name": "Event 1",
+   "sharedVersion": 764843423.001038,
+   "sharedVersions": [
+    760177900.342421,
+    764626663.097419,
+    764628869.652753,
+    764629071.729318,
+    764843423.001038
+   ]
+  },
+  {
+   "eventID": "1,000,001",
+   "game": "sf2e",
+   "id": "27759760-2FE3-5FAC-98CB-513FA6E84E91",
+   "isSociety": true,
+   "modifiedAt": 765765353.435712,
+   "name": "Event 2",
+   "sharedVersion": 765765353.435712,
+   "sharedVersions": [
+    760177892.518744,
+    765765353.435712
+   ]
+  },
+  {
+   "deletedAt": 764529862.926005,
+   "eventID": "",
+   "game": "pf2e",
+   "id": "DBD0B604-B86C-50BF-A7A9-D542F63B75E0",
+   "isSociety": true,
+   "modifiedAt": 764529862.926005,
+   "name": "Event 3",
+   "sharedVersion": 764529862.926005,
+   "sharedVersions": [
+    764529581.459295,
+    764529862.926005
+   ]
+  },
+  {
+   "deletedAt": 764531891.642822,
+   "eventID": "",
+   "game": "pf2e",
+   "id": "52E9BB27-A15D-58D5-B926-A04AF2952EA4",
+   "isSociety": true,
+   "modifiedAt": 764531891.642822,
+   "name": "Event 3",
+   "sharedVersion": 764531891.642822,
+   "sharedVersions": [
+    764531785.680756,
+    764531891.642822
+   ]
+  },
+  {
+   "deletedAt": 764535515.775259,
+   "eventID": "",
+   "game": "pf2e",
+   "id": "E579FF60-D300-5974-A0D9-F47010847409",
+   "isSociety": true,
+   "modifiedAt": 764535515.775259,
+   "name": "Event 3",
+   "sharedVersion": 764535515.775259,
+   "sharedVersions": [
+    764535442.75442,
+    764535515.775259
+   ]
+  },
+  {
+   "eventID": "",
+   "game": "pf2e",
+   "id": "18C7927B-AD74-5F7B-B311-F27C49B92D53",
+   "isSociety": true,
+   "modifiedAt": 764543574.5944,
+   "name": "Event 3",
+   "sharedVersion": 764543574.5944,
+   "sharedVersions": [
+    764543574.5944
+   ]
+  },
+  {
+   "deletedAt": 764625904.391003,
+   "eventID": "",
+   "game": "pf2e",
+   "id": "422167A5-B0F7-54A1-8212-C2D5C62EF8D0",
+   "isSociety": true,
+   "modifiedAt": 764625904.391003,
+   "name": "Event 4",
+   "sharedVersion": 764625904.391003,
+   "sharedVersions": [
+    763809328.056357,
+    764625904.391003
+   ]
+  },
+  {
+   "eventID": "",
+   "game": "pf2e",
+   "id": "66E0AA3C-6913-54BE-9BF4-BF65591D5753",
+   "isSociety": false,
+   "modifiedAt": 764625921.050114,
+   "name": "Event 5",
+   "sharedVersion": 764625921.050114,
+   "sharedVersions": [
+    764625921.050114
+   ]
+  },
+  {
+   "defaultGMID": "123457",
+   "eventID": "1,000,001",
+   "game": "pf2e",
+   "id": "2CC8A0BD-ECC5-5CB6-9834-F23145D7C2F9",
+   "isSociety": true,
+   "modifiedAt": 765493607.946285,
+   "name": "Event 6",
+   "sharedVersion": 765493607.946285,
+   "sharedVersions": [
+    764784219.335895,
+    765493607.946285
+   ]
+  }
+ ],
+ "creatureNotes": [],
+ "customArt": [],
+ "customCreatures": [],
+ "encounters": [],
+ "format": 5,
+ "handouts": [],
+ "parties": [
+  {
+   "campaignID": "27759760-2FE3-5FAC-98CB-513FA6E84E91",
+   "id": "6CD03908-D273-5AB9-9FA0-DC697825B951",
+   "level": 2,
+   "members": [
+    {
+     "characterNumber": "2002",
+     "id": "8FA79EB9-DA7D-5170-9041-FFB1AB689BF2",
+     "isAway": true,
+     "level": 2,
+     "link": {
+      "characterID": "32DD8DB8-DCD0-50F6-9DFE-6BC3D04B9090",
+      "fetchedAt": 761931974.780585,
+      "game": "sf2e",
+      "linkedNames": 21,
+      "revision": "revision-1",
+      "source": "demiplane",
+      "totalNames": 25
+     },
+     "modifiedAt": 765765316.941346,
+     "name": "Quilla",
+     "notes": "Note 1",
+     "playerName": "A. Player",
+     "societyID": "123458"
+    },
+    {
+     "characterNumber": "2002",
+     "id": "DAD383CE-1067-5151-8926-8C8B2C9022E7",
+     "isAway": true,
+     "level": 2,
+     "link": {
+      "characterID": "5696950C-530B-53A5-956D-BC621D44BDF5",
+      "fetchedAt": 761931996.792184,
+      "game": "sf2e",
+      "linkedNames": 44,
+      "revision": "revision-2",
+      "source": "demiplane",
+      "totalNames": 49
+     },
+     "modifiedAt": 765765707.27794,
+     "name": "Nevin",
+     "notes": "Note 2",
+     "playerName": "B. Player",
+     "societyID": "123459"
+    },
+    {
+     "characterNumber": "2004",
+     "id": "F359B7B1-DE1C-58AA-BD5C-36775CD4353D",
+     "isAway": false,
+     "level": 2,
+     "link": {
+      "characterID": "164705C5-1D19-5767-AACC-8F9240916F6A",
+      "fetchedAt": 761932005.09511,
+      "game": "sf2e",
+      "linkedNames": 22,
+      "revision": "revision-3",
+      "source": "demiplane",
+      "totalNames": 25
+     },
+     "modifiedAt": 765765418.133,
+     "name": "Sable",
+     "notes": "Note 3",
+     "playerName": "C. Player",
+     "societyID": "123460"
+    },
+    {
+     "characterNumber": "2002",
+     "id": "5711FDA2-170F-5F47-B3D8-EE39B6944F09",
+     "isAway": true,
+     "level": 2,
+     "link": {
+      "characterID": "F65A9CCF-816F-5A07-B2EA-2C968779D9DE",
+      "fetchedAt": 761932059.075876,
+      "game": "sf2e",
+      "linkedNames": 19,
+      "revision": "revision-4",
+      "source": "demiplane",
+      "totalNames": 21
+     },
+     "modifiedAt": 764891268.347969,
+     "name": "Hollis",
+     "notes": "Note 4",
+     "playerName": "D. Player",
+     "societyID": "123461"
+    },
+    {
+     "characterNumber": "2002",
+     "id": "52B212DD-0866-5382-B6A2-EFAE39FE5F18",
+     "isAway": true,
+     "modifiedAt": 764891285.952541,
+     "name": "Arden",
+     "notes": "",
+     "playerName": "E. Player",
+     "societyID": "123462"
+    },
+    {
+     "characterNumber": "2002",
+     "id": "523D3D42-E6A7-5CD4-97E8-8670FE497F73",
+     "isAway": true,
+     "level": 1,
+     "link": {
+      "characterID": "D6A02D67-9690-56FE-BB53-3952B0DC1C50",
+      "fetchedAt": 761779866.859255,
+      "game": "sf2e",
+      "linkedNames": 27,
+      "revision": "revision-5",
+      "source": "demiplane",
+      "totalNames": 29
+     },
+     "modifiedAt": 764891327.095222,
+     "name": "Maribel",
+     "notes": "",
+     "playerName": "",
+     "societyID": "123463"
+    },
+    {
+     "characterNumber": "2005",
+     "id": "3FE3569E-7F45-5A2F-BE0A-56691A55E069",
+     "isAway": false,
+     "level": 2,
+     "link": {
+      "characterID": "7B782DF2-AD10-58E5-9094-9D0AA1D2984D",
+      "fetchedAt": 765765528.7689,
+      "game": "sf2e",
+      "linkedNames": 17,
+      "revision": "revision-6",
+      "source": "demiplane",
+      "totalNames": 34
+     },
+     "modifiedAt": 765765559.114416,
+     "name": "Lorcan",
+     "notes": "",
+     "playerName": "",
+     "societyID": "123457"
+    },
+    {
+     "characterNumber": "2005",
+     "id": "0B9B2FF8-560A-5EA7-8083-F3A8E59AC708",
+     "isAway": false,
+     "modifiedAt": 765765742.687746,
+     "name": "Kestrel",
+     "notes": "",
+     "playerName": "B. Player",
+     "societyID": "123459"
+    }
+   ],
+   "modifiedAt": 765765742.6887461,
+   "name": "Table 1",
+   "removedMembers": [
+    {
+     "id": "E5C3CE13-B9F0-511A-9EB4-8D37F968EF70",
+     "removedAt": 763124870.568078
+    },
+    {
+     "id": "CBC04BDA-3119-54C8-95EA-05D5B6FF4756",
+     "removedAt": 763124873.425845
+    },
+    {
+     "id": "94B58882-F582-5E2A-8EDC-11E82DBD88CB",
+     "removedAt": 765765434.346323
+    },
+    {
+     "id": "2924DAE0-62AB-533E-AD8D-1F29C0506ADA",
+     "removedAt": 765765436.639457
+    }
+   ],
+   "seating": [],
+   "sharedVersion": 765765742.6887461,
+   "sharedVersions": [
+    761993298.935834,
+    761994987.7526001,
+    763116286.709243,
+    763125153.304442,
+    764891327.096222,
+    765765742.6887461
+   ]
+  },
+  {
+   "campaignID": "84581A7B-7A6F-50F4-88B8-9FA6DA8E2692",
+   "deletedAt": 763572715.308628,
+   "id": "935268B2-B8F6-5EDC-AD0A-251ED849480D",
+   "level": 2,
+   "members": [
+    {
+     "characterNumber": "",
+     "id": "408D8F30-C65C-5675-80AA-1343C5918DEC",
+     "isAway": false,
+     "level": 5,
+     "link": {
+      "characterID": "21E4E735-514D-52B7-8A5A-7D05CA0AAD02",
+      "fetchedAt": 760365390.080595,
+      "game": "pf2e",
+      "linkedNames": 14,
+      "revision": "revision-7",
+      "source": "demiplane",
+      "totalNames": 22
+     },
+     "modifiedAt": -63114076800,
+     "name": "Vesna",
+     "notes": "",
+     "playerName": "",
+     "societyID": ""
+    },
+    {
+     "characterNumber": "",
+     "id": "1E86E18C-DC88-59E1-9FAF-9C0AC5CCAC7E",
+     "isAway": false,
+     "level": 5,
+     "link": {
+      "characterID": "A7154703-93BB-5F54-A91C-B7604DC58875",
+      "fetchedAt": 760365328.599173,
+      "game": "pf2e",
+      "linkedNames": 38,
+      "revision": "revision-8",
+      "source": "demiplane",
+      "totalNames": 53
+     },
+     "modifiedAt": -63114076800,
+     "name": "Odalys",
+     "notes": "",
+     "playerName": "",
+     "societyID": ""
+    },
+    {
+     "characterNumber": "",
+     "id": "13F5D70A-9B85-5180-9884-49489A9FBB6D",
+     "isAway": false,
+     "level": 5,
+     "link": {
+      "characterID": "31066816-F39E-5DC0-9BC0-FD14A50E970E",
+      "fetchedAt": 760365336.185005,
+      "game": "pf2e",
+      "linkedNames": 69,
+      "revision": "revision-9",
+      "source": "demiplane",
+      "totalNames": 88
+     },
+     "modifiedAt": -63114076800,
+     "name": "Jorun",
+     "notes": "",
+     "playerName": "",
+     "societyID": ""
+    },
+    {
+     "characterNumber": "",
+     "id": "5DCD3373-AE50-54FF-8317-BF92F6122B59",
+     "isAway": false,
+     "level": 5,
+     "link": {
+      "characterID": "04D8BBE0-A873-5D17-8F23-D10B3EA580FE",
+      "fetchedAt": 760365376.110901,
+      "game": "pf2e",
+      "linkedNames": 41,
+      "revision": "revision-10",
+      "source": "demiplane",
+      "totalNames": 57
+     },
+     "modifiedAt": -63114076800,
+     "name": "Brisa",
+     "notes": "",
+     "playerName": "",
+     "societyID": ""
+    }
+   ],
+   "modifiedAt": 763572715.308628,
+   "name": "Table 2",
+   "removedMembers": [],
+   "seating": [],
+   "sharedVersion": 763572715.308628,
+   "sharedVersions": [
+    760365390.080655,
+    763572715.308628
+   ]
+  },
+  {
+   "campaignID": "27759760-2FE3-5FAC-98CB-513FA6E84E91",
+   "id": "FEAA6D68-1D01-5833-BCD6-59C5FFD4C46D",
+   "level": 1,
+   "members": [
+    {
+     "characterNumber": "",
+     "id": "C0EA3EDC-9D0E-5F69-B17A-6F3F5124FE78",
+     "isAway": false,
+     "modifiedAt": -63114076800,
+     "name": "Player 1",
+     "notes": "",
+     "playerName": "",
+     "societyID": ""
+    },
+    {
+     "characterNumber": "",
+     "id": "6C215528-73ED-58AF-A63A-86CF35E8530C",
+     "isAway": false,
+     "modifiedAt": -63114076800,
+     "name": "Player 2",
+     "notes": "",
+     "playerName": "",
+     "societyID": ""
+    },
+    {
+     "characterNumber": "",
+     "id": "5380AD96-0008-5C9F-B3B0-2D1E2D986958",
+     "isAway": false,
+     "modifiedAt": -63114076800,
+     "name": "Player 3",
+     "notes": "",
+     "playerName": "",
+     "societyID": ""
+    },
+    {
+     "characterNumber": "",
+     "id": "879F21B3-F3E7-5C95-B5BC-A798DC42FF15",
+     "isAway": false,
+     "modifiedAt": -63114076800,
+     "name": "Player 4",
+     "notes": "",
+     "playerName": "",
+     "societyID": ""
+    }
+   ],
+   "modifiedAt": 760993844.057819,
+   "name": "Table 3",
+   "removedMembers": [],
+   "seating": [],
+   "sharedVersion": 760993844.057819,
+   "sharedVersions": [
+    760993844.057819
+   ]
+  },
+  {
+   "campaignID": "84581A7B-7A6F-50F4-88B8-9FA6DA8E2692",
+   "id": "8DE1C5A4-E85C-5ADA-9005-50CB0A518B46",
+   "level": 1,
+   "members": [
+    {
+     "characterNumber": "2006",
+     "id": "C7B8C881-E2DE-5CAD-A410-6A03BF53F274",
+     "isAway": false,
+     "modifiedAt": 764626013.986507,
+     "name": "Ulric",
+     "notes": "Note 5",
+     "playerName": "A. Player",
+     "societyID": "123458"
+    },
+    {
+     "characterNumber": "2006",
+     "id": "CE564F02-BFE9-5D88-945A-F1D88C931F64",
+     "isAway": false,
+     "modifiedAt": 764628949.79502,
+     "name": "Isolde",
+     "notes": "",
+     "playerName": "B. Player",
+     "societyID": "123464"
+    },
+    {
+     "characterNumber": "",
+     "id": "ACC82F31-C98C-5970-8DBB-749CB09263D9",
+     "isAway": false,
+     "level": 1,
+     "link": {
+      "characterID": "seelah",
+      "fetchedAt": 763730289.929268,
+      "game": "pf2e",
+      "linkedNames": 30,
+      "revision": "",
+      "source": "pregen",
+      "totalNames": 32
+     },
+     "maxHitPoints": 20,
+     "modifiedAt": 763730289.929303,
+     "name": "Seelah",
+     "notes": "",
+     "playerName": "",
+     "societyID": ""
+    },
+    {
+     "characterNumber": "",
+     "id": "4619EDBD-7A57-5D07-A4AE-F527F37F656D",
+     "isAway": false,
+     "level": 1,
+     "link": {
+      "characterID": "valeros",
+      "fetchedAt": 763730302.263066,
+      "game": "pf2e",
+      "linkedNames": 23,
+      "revision": "",
+      "source": "pregen",
+      "totalNames": 25
+     },
+     "maxHitPoints": 20,
+     "modifiedAt": 763730310.582453,
+     "name": "Valeros",
+     "notes": "",
+     "playerName": "F. Player",
+     "societyID": ""
+    }
+   ],
+   "modifiedAt": 764628949.79602,
+   "name": "Table 1",
+   "removedMembers": [
+    {
+     "id": "E7C5EE6E-9178-5E60-A7C5-3BF31218ED93",
+     "removedAt": 763730276.057458
+    },
+    {
+     "id": "F44C14D4-2F49-5704-92A5-0B1938D8F6AB",
+     "removedAt": 763730294.523282
+    }
+   ],
+   "seating": [],
+   "sharedVersion": 764628949.79602,
+   "sharedVersions": [
+    763572757.2557861,
+    763730310.583453,
+    764626013.9875071,
+    764628949.79602
+   ]
+  },
+  {
+   "campaignID": "18C7927B-AD74-5F7B-B311-F27C49B92D53",
+   "id": "38CE43CB-A677-5312-A44F-1873B8503FC6",
+   "level": 1,
+   "members": [
+    {
+     "characterNumber": "",
+     "id": "3D745668-8A3C-50AF-B160-1557A29085E4",
+     "isAway": false,
+     "level": 2,
+     "link": {
+      "characterID": "353C8212-58BF-5637-A3B8-EBB87D3FC327",
+      "fetchedAt": 764545138.287691,
+      "game": "pf2e",
+      "linkedNames": 18,
+      "revision": "revision-11",
+      "source": "demiplane",
+      "totalNames": 32
+     },
+     "modifiedAt": 764545138.287777,
+     "name": "Tobin",
+     "notes": "",
+     "playerName": "",
+     "societyID": ""
+    },
+    {
+     "characterNumber": "",
+     "id": "CCB23781-BFE9-54AD-9646-88B77B227CF4",
+     "isAway": false,
+     "modifiedAt": 764543863.212548,
+     "name": "Player 2",
+     "notes": "",
+     "playerName": "",
+     "societyID": ""
+    },
+    {
+     "characterNumber": "",
+     "id": "8B655870-BED6-522C-9B45-D0B025149A96",
+     "isAway": false,
+     "modifiedAt": 764543863.212548,
+     "name": "Player 3",
+     "notes": "",
+     "playerName": "",
+     "societyID": ""
+    },
+    {
+     "characterNumber": "",
+     "id": "F23EBA3D-E198-5888-931B-C4291C7F20A4",
+     "isAway": false,
+     "modifiedAt": 764543863.212548,
+     "name": "Player 4",
+     "notes": "",
+     "playerName": "",
+     "societyID": ""
+    }
+   ],
+   "modifiedAt": 764545138.288777,
+   "name": "Table 4",
+   "removedMembers": [],
+   "seating": [],
+   "sharedVersion": 764545138.288777,
+   "sharedVersions": [
+    764543863.2135481,
+    764543870.1529241,
+    764543873.4941951,
+    764543874.317191,
+    764543894.670863,
+    764544855.739362,
+    764545138.288777
+   ]
+  },
+  {
+   "campaignID": "422167A5-B0F7-54A1-8212-C2D5C62EF8D0",
+   "deletedAt": 764625904.391003,
+   "id": "BE65CF3F-AE23-597B-816D-8FBDD50CB6D1",
+   "level": 1,
+   "members": [
+    {
+     "characterNumber": "",
+     "id": "11E70437-3248-522E-91E0-956F39C22152",
+     "isAway": false,
+     "modifiedAt": 763823640.314023,
+     "name": "Player 1",
+     "notes": "",
+     "playerName": "",
+     "societyID": ""
+    },
+    {
+     "characterNumber": "",
+     "id": "8657129A-123E-5DC4-9CBE-F47E1F93FBF9",
+     "isAway": false,
+     "modifiedAt": 763823640.314023,
+     "name": "Player 2",
+     "notes": "",
+     "playerName": "",
+     "societyID": ""
+    },
+    {
+     "characterNumber": "",
+     "id": "E0838AF0-F3BB-5437-BBF0-897EB7AF546A",
+     "isAway": false,
+     "modifiedAt": 763823640.314023,
+     "name": "Player 3",
+     "notes": "",
+     "playerName": "",
+     "societyID": ""
+    },
+    {
+     "characterNumber": "",
+     "id": "A2562303-6955-5DE9-8BE9-535437B53F0B",
+     "isAway": false,
+     "modifiedAt": 763823640.314023,
+     "name": "Player 4",
+     "notes": "",
+     "playerName": "",
+     "societyID": ""
+    }
+   ],
+   "modifiedAt": 764625904.391003,
+   "name": "Table 3",
+   "removedMembers": [],
+   "seating": [],
+   "sharedVersion": 764625904.391003,
+   "sharedVersions": [
+    763823640.31643,
+    764625904.391003
+   ]
+  },
+  {
+   "campaignID": "66E0AA3C-6913-54BE-9BF4-BF65591D5753",
+   "id": "CC0BDC16-8487-5486-9A9F-B81B72545DCE",
+   "level": 1,
+   "members": [
+    {
+     "characterNumber": "",
+     "id": "4368AD9E-CA99-598C-8761-AF567B6D05FB",
+     "isAway": false,
+     "modifiedAt": 764625959.997964,
+     "name": "Player 1",
+     "notes": "",
+     "playerName": "G. Player",
+     "societyID": ""
+    },
+    {
+     "characterNumber": "",
+     "id": "E3075069-376A-56FE-88EC-560F5FC5E17E",
+     "isAway": false,
+     "modifiedAt": 764625951.18783,
+     "name": "Player 2",
+     "notes": "",
+     "playerName": "H. Player",
+     "societyID": ""
+    },
+    {
+     "characterNumber": "",
+     "id": "25BDED2D-E869-528B-8DD8-51DC720DEF45",
+     "isAway": false,
+     "modifiedAt": 764625954.534376,
+     "name": "Player 3",
+     "notes": "",
+     "playerName": "I. Player",
+     "societyID": ""
+    },
+    {
+     "characterNumber": "",
+     "id": "B3039D43-F1D4-5887-9D2D-E91BA3DDEDBD",
+     "isAway": false,
+     "modifiedAt": 764625921.0511141,
+     "name": "Player 4",
+     "notes": "",
+     "playerName": "",
+     "societyID": ""
+    }
+   ],
+   "modifiedAt": 764625959.9989641,
+   "name": "Table 5",
+   "removedMembers": [],
+   "seating": [],
+   "sharedVersion": 764625959.9989641,
+   "sharedVersions": [
+    764625959.9989641
+   ]
+  },
+  {
+   "campaignID": "2CC8A0BD-ECC5-5CB6-9834-F23145D7C2F9",
+   "id": "F691FF46-0D1F-5C1B-A036-1B9B21E6A1DF",
+   "level": 1,
+   "members": [
+    {
+     "characterNumber": "2006",
+     "id": "E68EB9E4-8707-53F9-8410-C0DC0CE679AD",
+     "isAway": false,
+     "level": 1,
+     "link": {
+      "characterID": "EDC395A1-74CD-5576-AC1E-91A06E0A7FD1",
+      "fetchedAt": 764784387.295609,
+      "game": "pf2e",
+      "linkedNames": 16,
+      "revision": "revision-12",
+      "source": "demiplane",
+      "totalNames": 24
+     },
+     "modifiedAt": 764784419.545667,
+     "name": "Ulric",
+     "notes": "Note 1",
+     "playerName": "A. Player",
+     "societyID": "123458"
+    },
+    {
+     "characterNumber": "2007",
+     "id": "31CB05A1-FAD4-5771-9089-3FC75634ACDC",
+     "isAway": false,
+     "level": 2,
+     "link": {
+      "characterID": "ED0665B9-B244-5D4E-8101-C83FA77DB07D",
+      "fetchedAt": 764784482.964952,
+      "game": "pf2e",
+      "linkedNames": 36,
+      "revision": "revision-13",
+      "source": "demiplane",
+      "totalNames": 49
+     },
+     "modifiedAt": 765493069.077698,
+     "name": "Roswen",
+     "notes": "",
+     "playerName": "J. Player",
+     "societyID": "123457"
+    },
+    {
+     "characterNumber": "2006",
+     "id": "3E26A295-E533-5B99-A12F-D6C228E9F0F8",
+     "isAway": false,
+     "modifiedAt": 765494431.749439,
+     "name": "Corvin",
+     "notes": "",
+     "playerName": "F. Player",
+     "societyID": "123460"
+    },
+    {
+     "characterNumber": "",
+     "id": "354FE564-C150-55FD-8033-4BDE56EC13D4",
+     "isAway": false,
+     "level": 1,
+     "link": {
+      "characterID": "kyra",
+      "fetchedAt": 765493516.93612,
+      "game": "pf2e",
+      "linkedNames": 34,
+      "revision": "",
+      "source": "pregen",
+      "totalNames": 39
+     },
+     "maxHitPoints": 16,
+     "modifiedAt": 765493516.936208,
+     "name": "Kyra",
+     "notes": "",
+     "playerName": "",
+     "societyID": ""
+    }
+   ],
+   "modifiedAt": 765494431.750439,
+   "name": "Table 6",
+   "removedMembers": [
+    {
+     "id": "C62825E2-520C-5540-8273-2C7607C0CAC3",
+     "removedAt": 765493507.80138
+    }
+   ],
+   "seating": [],
+   "sharedVersion": 765494431.750439,
+   "sharedVersions": [
+    764784328.6750051,
+    764784446.3321301,
+    764784460.967646,
+    764784482.9661931,
+    764784668.496474,
+    765494431.750439
+   ]
+  }
+ ],
+ "reports": [
+  {
+   "day": "2025-03-29",
+   "flags": {
+    "letters": "BC"
+   },
+   "gmCharacterNumber": "2006",
+   "gmSocietyID": "123457",
+   "id": "6B1FDA1B-DD00-51E8-B94C-B60C8018906D",
+   "modifiedAt": 765494340.977561,
+   "partyID": "F691FF46-0D1F-5C1B-A036-1B9B21E6A1DF",
+   "players": [
+    {
+     "characterNumber": "2006",
+     "died": false,
+     "id": "E68EB9E4-8707-53F9-8410-C0DC0CE679AD",
+     "isKnownToPaizo": true,
+     "isSlowTrack": false,
+     "name": "Ulric",
+     "societyID": "123458",
+     "usesReplay": false
+    },
+    {
+     "characterNumber": "2007",
+     "died": false,
+     "id": "31CB05A1-FAD4-5771-9089-3FC75634ACDC",
+     "isKnownToPaizo": true,
+     "isSlowTrack": false,
+     "name": "Roswen",
+     "societyID": "123457",
+     "usesReplay": false
+    },
+    {
+     "characterNumber": "2006",
+     "died": false,
+     "id": "3E26A295-E533-5B99-A12F-D6C228E9F0F8",
+     "isKnownToPaizo": true,
+     "isSlowTrack": false,
+     "name": "Perrin",
+     "societyID": "123460",
+     "usesReplay": false
+    }
+   ],
+   "reportedAt": 765494340.976828,
+   "scenarioID": "EF79DCCB-2678-581E-B0A2-2C8738E5B97D",
+   "scenarioName": "#6-08",
+   "sharedVersion": 765494340.977561,
+   "sharedVersions": [
+    765494340.977561
+   ],
+   "tableReputation": 4
+  },
+  {
+   "day": "2025-03-29",
+   "flags": {
+    "letters": "BC"
+   },
+   "gmCharacterNumber": "2006",
+   "gmSocietyID": "123459",
+   "id": "5E2D2C2C-E32B-52E3-A8C0-6BF0314D2236",
+   "modifiedAt": 765495908.944388,
+   "partyID": "F691FF46-0D1F-5C1B-A036-1B9B21E6A1DF",
+   "players": [
+    {
+     "characterNumber": "2006",
+     "died": false,
+     "id": "E68EB9E4-8707-53F9-8410-C0DC0CE679AD",
+     "isKnownToPaizo": true,
+     "isSlowTrack": false,
+     "name": "Ulric",
+     "societyID": "123458",
+     "usesReplay": false
+    },
+    {
+     "characterNumber": "2007",
+     "died": false,
+     "id": "31CB05A1-FAD4-5771-9089-3FC75634ACDC",
+     "isKnownToPaizo": true,
+     "isSlowTrack": false,
+     "name": "Roswen",
+     "societyID": "123457",
+     "usesReplay": false
+    },
+    {
+     "characterNumber": "2006",
+     "died": false,
+     "id": "3E26A295-E533-5B99-A12F-D6C228E9F0F8",
+     "isKnownToPaizo": true,
+     "isSlowTrack": false,
+     "name": "Corvin",
+     "societyID": "123460",
+     "usesReplay": false
+    }
+   ],
+   "reportedAt": 765495908.944231,
+   "scenarioID": "EF79DCCB-2678-581E-B0A2-2C8738E5B97D",
+   "scenarioName": "#6-08",
+   "sharedVersion": 765495908.944388,
+   "sharedVersions": [
+    765495908.944388
+   ],
+   "tableReputation": 4
+  },
+  {
+   "day": "2025-04-05",
+   "flags": {
+    "letters": "A"
+   },
+   "gmCharacterNumber": "2005",
+   "gmSocietyID": "123458",
+   "id": "B9B4A706-30F2-5CD7-BF76-2A858A1758BE",
+   "modifiedAt": 765765941.942347,
+   "partyID": "6CD03908-D273-5AB9-9FA0-DC697825B951",
+   "players": [
+    {
+     "characterNumber": "2004",
+     "died": false,
+     "id": "F359B7B1-DE1C-58AA-BD5C-36775CD4353D",
+     "isKnownToPaizo": true,
+     "isSlowTrack": false,
+     "name": "Sable",
+     "societyID": "123460",
+     "usesReplay": false
+    },
+    {
+     "characterNumber": "2005",
+     "died": false,
+     "id": "3FE3569E-7F45-5A2F-BE0A-56691A55E069",
+     "isKnownToPaizo": true,
+     "isSlowTrack": false,
+     "name": "Lorcan",
+     "societyID": "123457",
+     "usesReplay": false
+    },
+    {
+     "characterNumber": "2005",
+     "died": false,
+     "id": "0B9B2FF8-560A-5EA7-8083-F3A8E59AC708",
+     "isKnownToPaizo": true,
+     "isSlowTrack": false,
+     "name": "Kestrel",
+     "societyID": "123459",
+     "usesReplay": false
+    }
+   ],
+   "reportedAt": 765765941.941674,
+   "scenarioID": "7EAE911F-94F2-5986-9A4A-F692A9B04368",
+   "scenarioName": "#1-09",
+   "sharedVersion": 765765941.942347,
+   "sharedVersions": [
+    765765941.942347
+   ],
+   "tableReputation": 0
+  }
+ ],
+ "scenarios": [
+  {
+   "campaignID": "84581A7B-7A6F-50F4-88B8-9FA6DA8E2692",
+   "deletedAt": 761780540.247275,
+   "id": "74F66345-8441-51EA-B2AC-76256A961E90",
+   "lastVariantLabel": "Standard",
+   "levelRange": "",
+   "modifiedAt": 761780540.247275,
+   "name": "Scenario 1",
+   "notes": "",
+   "sharedVersion": 761780540.247275,
+   "sharedVersions": [
+    761780540.247275
+   ],
+   "sortIndex": 1,
+   "variantLabels": [
+    "Standard"
+   ]
+  },
+  {
+   "campaignID": "27759760-2FE3-5FAC-98CB-513FA6E84E91",
+   "deletedAt": 760194463.806377,
+   "id": "88D56CE8-A14F-5330-A496-EC035B179FEE",
+   "lastVariantLabel": "Base",
+   "levelRange": "",
+   "modifiedAt": 760194463.806377,
+   "name": "Scenario 1",
+   "notes": "Note 6",
+   "sharedVersion": 760194463.806377,
+   "sharedVersions": [
+    760194463.806377
+   ],
+   "sortIndex": 1,
+   "variantLabels": [
+    "Easier",
+    "Base",
+    "Harder"
+   ]
+  },
+  {
+   "campaignID": "27759760-2FE3-5FAC-98CB-513FA6E84E91",
+   "deletedAt": 760194466.751692,
+   "id": "FF0080FB-0EC1-5844-9191-839675A68CFE",
+   "lastVariantLabel": "Base",
+   "levelRange": "",
+   "modifiedAt": 760194466.751692,
+   "name": "Scenario 2",
+   "notes": "",
+   "sharedVersion": 760194466.751692,
+   "sharedVersions": [
+    760194466.751692
+   ],
+   "sortIndex": 1,
+   "variantLabels": [
+    "Easier",
+    "Base",
+    "Harder"
+   ]
+  },
+  {
+   "campaignID": "27759760-2FE3-5FAC-98CB-513FA6E84E91",
+   "deletedAt": 760194468.859384,
+   "id": "7F8B75A7-7EC7-5659-A929-F514C8DE83FC",
+   "lastVariantLabel": "Base",
+   "levelRange": "",
+   "modifiedAt": 760194468.859384,
+   "name": "Scenario 2",
+   "notes": "",
+   "sharedVersion": 760194468.859384,
+   "sharedVersions": [
+    760194468.859384
+   ],
+   "sortIndex": 1,
+   "variantLabels": [
+    "Easier",
+    "Base",
+    "Harder"
+   ]
+  },
+  {
+   "campaignID": "84581A7B-7A6F-50F4-88B8-9FA6DA8E2692",
+   "id": "2D89DD78-AABE-5376-B76E-2ED2703E998E",
+   "lastVariantLabel": "12–13 CP",
+   "levelRange": "1-4",
+   "modifiedAt": 760192233.267413,
+   "name": "4-02",
+   "notes": "",
+   "sharedVersion": 760192233.267413,
+   "sharedVersions": [
+    760192233.267413
+   ],
+   "sortIndex": 2,
+   "variantLabels": [
+    "10–11 CP",
+    "12–13 CP",
+    "14–15 CP",
+    "16–18 CP"
+   ]
+  },
+  {
+   "campaignID": "27759760-2FE3-5FAC-98CB-513FA6E84E91",
+   "id": "3929125D-CDEE-5757-B333-970A9DBCD75C",
+   "lastVariantLabel": "Base",
+   "levelRange": "1-2",
+   "modifiedAt": 760710522.672019,
+   "name": "1-07",
+   "notes": "",
+   "sharedVersion": 760710522.672019,
+   "sharedVersions": [
+    760710522.672019
+   ],
+   "sortIndex": 1,
+   "variantLabels": [
+    "Easier",
+    "Base",
+    "Harder"
+   ]
+  },
+  {
+   "campaignID": "84581A7B-7A6F-50F4-88B8-9FA6DA8E2692",
+   "deletedAt": 761780526.447887,
+   "id": "5BD4CAE9-5C6B-5C76-A5D7-DCC64D4FD5F3",
+   "lastVariantLabel": "14–15 CP",
+   "levelRange": "1-4",
+   "modifiedAt": 761780526.447887,
+   "name": "4-02",
+   "notes": "",
+   "sharedVersion": 761780526.447887,
+   "sharedVersions": [
+    761780526.447887
+   ],
+   "sortIndex": 2,
+   "variantLabels": [
+    "10–11 CP",
+    "12–13 CP",
+    "14–15 CP",
+    "16–18 CP"
+   ]
+  },
+  {
+   "campaignID": "84581A7B-7A6F-50F4-88B8-9FA6DA8E2692",
+   "deletedAt": 761780531.635591,
+   "id": "C8A144EF-863C-59D1-A9AB-C61B71FE76A4",
+   "lastVariantLabel": "14–15 CP",
+   "levelRange": "1-4",
+   "modifiedAt": 761780531.635591,
+   "name": "4-02",
+   "notes": "",
+   "sharedVersion": 761780531.635591,
+   "sharedVersions": [
+    761780531.635591
+   ],
+   "sortIndex": 2,
+   "variantLabels": [
+    "10–11 CP",
+    "12–13 CP",
+    "14–15 CP",
+    "16–18 CP"
+   ]
+  },
+  {
+   "campaignID": "27759760-2FE3-5FAC-98CB-513FA6E84E91",
+   "deletedAt": 761776250.769784,
+   "id": "2BF3B48B-9B5E-5874-8673-4DC305754DA2",
+   "lastVariantLabel": "Base",
+   "levelRange": "1-2",
+   "modifiedAt": 761776250.769784,
+   "name": "1-07",
+   "notes": "",
+   "sharedVersion": 761776250.769784,
+   "sharedVersions": [
+    761776250.769784
+   ],
+   "sortIndex": 1,
+   "variantLabels": [
+    "Easier",
+    "Base",
+    "Harder"
+   ]
+  },
+  {
+   "campaignID": "27759760-2FE3-5FAC-98CB-513FA6E84E91",
+   "id": "DFEBDA58-6006-574F-8114-BD3E086DCD39",
+   "lastVariantLabel": "Base",
+   "levelRange": "",
+   "modifiedAt": 761916232.2843101,
+   "name": "1-08",
+   "notes": "",
+   "sharedVersion": 761916232.2843101,
+   "sharedVersions": [
+    761916232.2843101
+   ],
+   "sortIndex": 2,
+   "variantLabels": [
+    "Easier",
+    "Base",
+    "Harder"
+   ]
+  },
+  {
+   "campaignID": "27759760-2FE3-5FAC-98CB-513FA6E84E91",
+   "deletedAt": 760365122.972295,
+   "id": "F578E97B-E97E-512E-9550-A1F247B34A59",
+   "lastVariantLabel": "Base",
+   "levelRange": "1-2",
+   "modifiedAt": 760365122.972295,
+   "name": "1-07",
+   "notes": "",
+   "sharedVersion": 760365122.972295,
+   "sharedVersions": [
+    760365122.972295
+   ],
+   "sortIndex": 1,
+   "variantLabels": [
+    "Easier",
+    "Base",
+    "Harder"
+   ]
+  },
+  {
+   "campaignID": "27759760-2FE3-5FAC-98CB-513FA6E84E91",
+   "id": "8DDDF11A-BF81-526D-9DF1-8DC5FC7C88B4",
+   "lastVariantLabel": "",
+   "levelRange": "",
+   "modifiedAt": 763115611.614336,
+   "name": "1-10",
+   "notes": "",
+   "sharedVersion": 763115611.614336,
+   "sharedVersions": [
+    763115611.614336
+   ],
+   "sortIndex": 3,
+   "variantLabels": [
+    "Easier",
+    "Base",
+    "Harder"
+   ]
+  },
+  {
+   "campaignID": "84581A7B-7A6F-50F4-88B8-9FA6DA8E2692",
+   "id": "EDD04C69-2FDD-54FF-B2CD-4F5E37586036",
+   "lastVariantLabel": "",
+   "levelRange": "",
+   "modifiedAt": 763663733.879236,
+   "name": "7-01",
+   "notes": "",
+   "sharedVersion": 763663733.879236,
+   "sharedVersions": [
+    763663733.879236
+   ],
+   "sortIndex": 3,
+   "variantLabels": [
+    "8-9 CP",
+    "10–11 CP",
+    "12–13 CP",
+    "14–15 CP",
+    "16–18 CP"
+   ]
+  },
+  {
+   "campaignID": "27759760-2FE3-5FAC-98CB-513FA6E84E91",
+   "id": "DF2B76DF-DC25-56D6-9EB1-542245168560",
+   "lastVariantLabel": "",
+   "levelRange": "",
+   "modifiedAt": 764083927.283636,
+   "name": "1-04",
+   "notes": "",
+   "sharedVersion": 764083927.283636,
+   "sharedVersions": [
+    764083927.283636
+   ],
+   "sortIndex": 4,
+   "variantLabels": [
+    "Easier",
+    "Base",
+    "Harder"
+   ]
+  },
+  {
+   "campaignID": "DBD0B604-B86C-50BF-A7A9-D542F63B75E0",
+   "deletedAt": 764529862.926005,
+   "id": "DA06B324-5119-58AC-980A-60A3B34F37C9",
+   "lastVariantLabel": "",
+   "levelRange": "",
+   "modifiedAt": 764529862.926005,
+   "name": "7-03",
+   "notes": "",
+   "sharedVersion": 764529862.926005,
+   "sharedVersions": [
+    764529606.175992,
+    764529804.504603,
+    764529816.405486,
+    764529862.926005,
+    764529862.995793
+   ],
+   "sortIndex": 1,
+   "variantLabels": [
+    "8–9 CP",
+    "10–11 CP",
+    "12–13 CP",
+    "14–15 CP",
+    "16–18 CP"
+   ]
+  },
+  {
+   "campaignID": "DBD0B604-B86C-50BF-A7A9-D542F63B75E0",
+   "deletedAt": 764529862.926005,
+   "id": "DDD01200-B970-5989-BCB3-959624EE32F8",
+   "lastVariantLabel": "",
+   "levelRange": "",
+   "modifiedAt": 764529862.926005,
+   "name": "7-03",
+   "notes": "",
+   "sharedVersion": 764529862.926005,
+   "sharedVersions": [
+    764529804.504603,
+    764529862.926005
+   ],
+   "sortIndex": 1,
+   "variantLabels": [
+    "8–9 CP",
+    "10–11 CP",
+    "12–13 CP",
+    "14–15 CP",
+    "16–18 CP"
+   ]
+  },
+  {
+   "campaignID": "52E9BB27-A15D-58D5-B926-A04AF2952EA4",
+   "deletedAt": 764531891.642822,
+   "id": "212E5239-22C2-5783-849E-F74924B03387",
+   "lastVariantLabel": "",
+   "levelRange": "",
+   "modifiedAt": 764531891.642822,
+   "name": "Scenario 3",
+   "notes": "",
+   "sharedVersion": 764531891.642822,
+   "sharedVersions": [
+    764531816.751518,
+    764531839.57331,
+    764531847.465015,
+    764531891.642822
+   ],
+   "sortIndex": 1,
+   "variantLabels": [
+    "Easier",
+    "Base",
+    "Harder"
+   ]
+  },
+  {
+   "campaignID": "52E9BB27-A15D-58D5-B926-A04AF2952EA4",
+   "deletedAt": 764531891.642822,
+   "id": "935A72FC-1265-520A-A82D-460573C8E988",
+   "lastVariantLabel": "",
+   "levelRange": "",
+   "modifiedAt": 764531891.642822,
+   "name": "Scenario 4",
+   "notes": "",
+   "sharedVersion": 764531891.642822,
+   "sharedVersions": [
+    764531839.57331,
+    764531891.642822
+   ],
+   "sortIndex": 1,
+   "variantLabels": [
+    "Easier",
+    "Base",
+    "Harder"
+   ]
+  },
+  {
+   "campaignID": "E579FF60-D300-5974-A0D9-F47010847409",
+   "deletedAt": 764535515.775259,
+   "id": "2500E2CB-35B1-55FC-A644-A7BB8C3E7E60",
+   "lastVariantLabel": "",
+   "levelRange": "",
+   "modifiedAt": 764535527.380379,
+   "name": "Scenario 5",
+   "notes": "Note 7",
+   "sharedVersion": 764535527.380379,
+   "sharedVersions": [
+    764535454.133647,
+    764535474.06779,
+    764535479.235642,
+    764535515.775259,
+    764535527.380379
+   ],
+   "sortIndex": 1,
+   "variantLabels": [
+    "16–18 CP",
+    "19–22 CP",
+    "23–27 CP",
+    "28–32 CP",
+    "33–42 CP"
+   ]
+  },
+  {
+   "campaignID": "E579FF60-D300-5974-A0D9-F47010847409",
+   "deletedAt": 764535515.775259,
+   "id": "33BDEA77-E3BA-51DF-B20F-C07D4058568D",
+   "lastVariantLabel": "",
+   "levelRange": "",
+   "modifiedAt": 764535515.775259,
+   "name": "Scenario 4",
+   "notes": "",
+   "sharedVersion": 764535515.775259,
+   "sharedVersions": [
+    764535474.06779,
+    764535515.775259
+   ],
+   "sortIndex": 1,
+   "variantLabels": [
+    "16–18 CP",
+    "19–22 CP",
+    "23–27 CP",
+    "28–32 CP",
+    "33–42 CP"
+   ]
+  },
+  {
+   "campaignID": "18C7927B-AD74-5F7B-B311-F27C49B92D53",
+   "id": "8177651C-53A5-5E0B-A2AA-415471136495",
+   "lastVariantLabel": "",
+   "levelRange": "",
+   "modifiedAt": 764545052.961678,
+   "name": "Scenario 6",
+   "notes": "",
+   "sharedVersion": 764545052.961678,
+   "sharedVersions": [
+    764543581.592319,
+    764545052.961678
+   ],
+   "sortIndex": 1,
+   "variantLabels": [
+    "Easier",
+    "Base",
+    "Harder"
+   ]
+  },
+  {
+   "campaignID": "422167A5-B0F7-54A1-8212-C2D5C62EF8D0",
+   "deletedAt": 764625904.391003,
+   "id": "E8448B7F-8D66-5951-B1B6-AE51D43E277C",
+   "lastVariantLabel": "",
+   "levelRange": "",
+   "modifiedAt": 764625904.391003,
+   "name": "Scenario 7",
+   "notes": "",
+   "sharedVersion": 764625904.391003,
+   "sharedVersions": [
+    763823519.86045,
+    764625904.391003
+   ],
+   "sortIndex": 1,
+   "variantLabels": [
+    "8–9 CP",
+    "10–11 CP",
+    "12–13 CP",
+    "14–15 CP",
+    "16–18 CP"
+   ]
+  },
+  {
+   "campaignID": "2CC8A0BD-ECC5-5CB6-9834-F23145D7C2F9",
+   "coverURL": "https://example.com/cover-1.jpg",
+   "id": "EF79DCCB-2678-581E-B0A2-2C8738E5B97D",
+   "lastVariantLabel": "",
+   "levelRange": "1-4",
+   "modifiedAt": 765493689.402001,
+   "name": "#6-08",
+   "notes": "",
+   "sharedVersion": 765493689.402001,
+   "sharedVersions": [
+    764784257.750878,
+    764785432.493964,
+    765493689.402001
+   ],
+   "sortIndex": 1,
+   "variantLabels": [
+    "8–9 CP",
+    "10–11 CP",
+    "12–13 CP",
+    "14–15 CP",
+    "16–18 CP"
+   ]
+  },
+  {
+   "campaignID": "27759760-2FE3-5FAC-98CB-513FA6E84E91",
+   "coverURL": "https://example.com/cover-2.jpg",
+   "id": "7EAE911F-94F2-5986-9A4A-F692A9B04368",
+   "lastVariantLabel": "",
+   "levelRange": "1–2",
+   "modifiedAt": 765765882.487791,
+   "name": "#1-09",
+   "notes": "",
+   "sharedVersion": 765765882.487791,
+   "sharedVersions": [
+    765216218.317151,
+    765765882.487791
+   ],
+   "sortIndex": 5,
+   "variantLabels": [
+    "Easier",
+    "Base",
+    "Harder"
+   ]
+  }
+ ],
+ "sessions": []
+}

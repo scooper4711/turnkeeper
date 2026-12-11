@@ -51,7 +51,8 @@ let package = Package(
             dependencies: ["TurnkeeperKit", .product(name: "TablesideShared", package: "tabletop-kit"),
                            .product(name: "OrganizedPlay", package: "tabletop-kit"),
                            .product(name: "SharedLibraries", package: "tabletop-kit"),
-                           .product(name: "TablesideSync", package: "tabletop-kit")]
+                           .product(name: "TablesideSync", package: "tabletop-kit")],
+            resources: [.copy("Fixtures")]
         ),
         .testTarget(
             name: "PaizoReportingTests",
