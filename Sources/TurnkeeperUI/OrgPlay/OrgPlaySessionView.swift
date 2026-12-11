@@ -123,33 +123,23 @@ private struct ScenarioPicker: View {
 }
 
 /// Who reports the session: Me as GM, or another GM's Org Play # for a host reporting for them, and the
-/// character # that gets the GM credit. Typing is kept here and saved when the GM presses Return or leaves the page,
-/// not on every keystroke.
+/// character # that gets the GM credit. Each field reads from the session and writes to it as the GM types, so the
+/// number pad, which has no Return, can't leave Report to Paizo or Mark as Reported with old values (#301), and an
+/// edit kept from the report sheet shows here at once. The model saves the library a moment after the last change.
 private struct OrgPlayGMSection: View {
     let session: OrgPlaySession
     @Environment(AppModel.self) private var model
-    @State private var overrideID = ""
-    @State private var creditNumber = ""
-    /// What the fields started with, so leaving without typing doesn't write back over a change synced meanwhile.
-    @State private var loaded = ["", ""]
 
     var body: some View {
         Section("GM") {
             LabeledContent("Me as GM", value: meText)
             LabeledContent("Report for another GM (Org Play #)") {
-                DigitsField(prompt: "Org Play #", limit: SocietyNumber.organizedPlayIDLength, value: $overrideID)
+                DigitsField(prompt: "Org Play #", limit: SocietyNumber.organizedPlayIDLength, value: overrideID)
             }
             LabeledContent("Credit to character #") {
-                DigitsField(prompt: "Char #", limit: SocietyNumber.characterNumberLength, value: $creditNumber)
+                DigitsField(prompt: "Char #", limit: SocietyNumber.characterNumberLength, value: creditNumber)
             }
         }
-        .onAppear {
-            overrideID = session.gmOverride?.societyID ?? ""
-            creditNumber = session.creditCharacterNumber
-            loaded = [overrideID, creditNumber]
-        }
-        .onSubmit(save)
-        .onDisappear(perform: save)
     }
 
     private var meText: String {
@@ -157,13 +147,23 @@ private struct OrgPlayGMSection: View {
         return me.societyID.isEmpty ? me.displayName : me.societyID
     }
 
-    private func save() {
-        let (overrideID, creditNumber) = (overrideID, creditNumber)
-        guard [overrideID, creditNumber] != loaded else { return }
-        loaded = [overrideID, creditNumber]
-        model.changeOrgPlaySession(session.id) { session in
-            session.reportFor(gmSocietyID: overrideID)
-            session.creditCharacterNumber = creditNumber
+    /// The other GM's Org Play #. Writes only a change from the live session, so showing the page writes nothing.
+    private var overrideID: Binding<String> {
+        Binding {
+            session.gmOverride?.societyID ?? ""
+        } set: { typed in
+            guard let live = model.orgPlaySession(session.id), typed != live.gmOverride?.societyID ?? "" else { return }
+            model.changeOrgPlaySession(session.id) { $0.reportFor(gmSocietyID: typed) }
+        }
+    }
+
+    /// The character # that gets the GM credit; writes only a change from the live session.
+    private var creditNumber: Binding<String> {
+        Binding {
+            session.creditCharacterNumber
+        } set: { typed in
+            guard let live = model.orgPlaySession(session.id), typed != live.creditCharacterNumber else { return }
+            model.changeOrgPlaySession(session.id) { $0.creditCharacterNumber = typed }
         }
     }
 }

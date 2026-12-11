@@ -754,8 +754,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     Session, which shows the session and opens its Wrap Up. Not Now leaves the session as it is; the offer is
     never forced, and Wrap Up stays on the session's page. Encounters the GM skips never bring the offer.
 - R14.8 A session can report for another GM by their Org Play ID and character; it starts as Me as GM.
-  The session page takes digits only for both and saves them when the GM presses Return or leaves the page. Saving
-  the same Org Play ID keeps the name paizo.com gave for that GM.
+  The session page takes digits only for both and keeps them on the session as the GM types (the number pad has no
+  Return), so Report to Paizo and Mark as Reported on the page read what was typed, and the page shows what the
+  report sheet kept (#301). Keeping the same Org Play ID keeps the name paizo.com gave for that GM.
 - R14.9 Reporting a session (sent, or marked reported by hand) deletes its fights; Handed to HQ doesn't.
   Reporting it again deletes its earlier report, so no report is left without its session.
 - R14.10 Older builds never lose data. New data goes only into the session and person records, and a session's kept
