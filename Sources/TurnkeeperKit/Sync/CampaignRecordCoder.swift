@@ -7,7 +7,7 @@ struct RemoteCampaignRecord {
     var format: Int64
     var payload: Data
     var systemFields: Data
-    /// A handout's image: the name it is stored under and where CloudKit put the download.
+    /// A handout's image or a kept form's PDF: the name it is stored under and where CloudKit put the download.
     var imageName: String?
     var imageFile: URL?
 }

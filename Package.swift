@@ -11,7 +11,7 @@ let package = Package(
         .executable(name: "BestiaryImport", targets: ["BestiaryImport"])
     ],
     dependencies: [
-        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.36.2")
+        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.39.0")
     ],
     targets: [
         .target(name: "TurnkeeperKit", dependencies: [
@@ -30,6 +30,7 @@ let package = Package(
             .product(name: "PaintedSkins", package: "tabletop-kit"),
             .product(name: "CreatureArt", package: "tabletop-kit"),
             .product(name: "AppNotices", package: "tabletop-kit"),
+            .product(name: "DocumentCapture", package: "tabletop-kit"),
             .product(name: "OrganizedPlay", package: "tabletop-kit"),
             .product(name: "SharedLibraries", package: "tabletop-kit"),
             .product(name: "TablesideShared", package: "tabletop-kit"),

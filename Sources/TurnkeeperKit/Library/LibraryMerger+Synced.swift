@@ -19,8 +19,7 @@ extension LibraryMerger {
     static func mergeSynced(
         _ incoming: SyncedPayload, into library: inout Library, summary: inout MergeSummary
     ) throws -> String {
-        let (payload, baseDigest) = (incoming.payload, incoming.baseDigest)
-        let decoder = JSONDecoder()
+        let (payload, baseDigest, decoder) = (incoming.payload, incoming.baseDigest, JSONDecoder())
         switch incoming.kind {
         case .campaign:
             return try mergeSynced(try decoder.decode(Campaign.self, from: payload), into: &library.campaigns,
@@ -47,7 +46,27 @@ extension LibraryMerger {
         case .sessionReport:
             return try mergeSynced(try decoder.decode(SessionReport.self, from: payload), into: &library.reports,
                                    baseDigest: baseDigest, summary: &summary)
+        case .orgPlaySession, .orgPlayPlayer, .orgPlayForm:
+            return try mergeSyncedOrgPlay(incoming, into: &library, summary: &summary)
         }
+    }
+
+    /// A Society session, its kept form or a person (R14).
+    private static func mergeSyncedOrgPlay(
+        _ incoming: SyncedPayload, into library: inout Library, summary: inout MergeSummary
+    ) throws -> String {
+        let decoder = JSONDecoder()
+        if incoming.kind == .orgPlayForm {
+            return try mergeSynced(try decoder.decode(OrgPlayForm.self, from: incoming.payload),
+                                   into: &library.orgPlayForms, baseDigest: incoming.baseDigest, summary: &summary)
+        }
+        guard incoming.kind == .orgPlayPlayer else {
+            return try mergeSynced(try decoder.decode(OrgPlaySession.self, from: incoming.payload),
+                                   into: &library.orgPlaySessions, baseDigest: incoming.baseDigest, summary: &summary)
+        }
+        return try mergeSynced(try decoder.decode(OrgPlayPlayer.self, from: incoming.payload),
+                               into: &library.orgPlayPlayers, baseDigest: incoming.baseDigest, summary: &summary,
+                               rules: MergeRules(combine: OrgPlayPlayer.merging(newer:older:)))
     }
 
     private static func mergeSynced<Record: LibraryRecord>(

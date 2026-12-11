@@ -21,6 +21,15 @@ struct CampaignSyncState: Codable, Equatable {
     var account: String?
     var entries: [String: CampaignSyncEntry] = [:]
     var held: [String: HeldCampaignRecord] = [:]
+    /// The kinds of record the state was built with; nil in a state from before they were kept. A build that
+    /// didn't know a kind dropped its records while the engine's change token moved past them.
+    var kinds: [String]?
+
+    /// Every kind this build syncs.
+    static var currentKinds: [String] { CampaignRecordKind.allCases.map(\.rawValue) }
+
+    /// Whether the state was built with every kind this build knows; if not, the zone is fetched from the start.
+    var knowsEveryKind: Bool { Set(kinds ?? []).isSuperset(of: Self.currentKinds) }
 
     /// Whether a newer version of the app wrote any of the held records, so only an update can apply them.
     var holdsLaterFormat: Bool { held.values.contains { $0.format > StoredFormat.current } }

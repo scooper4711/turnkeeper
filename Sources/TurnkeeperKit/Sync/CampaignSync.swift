@@ -10,6 +10,9 @@ public protocol CampaignSyncHost: AnyObject {
     var activeSessionID: UUID? { get }
     /// Where handout images are kept.
     var handoutImages: ArtStore? { get }
+    /// Where the PDFs of sessions' kept forms are, a folder of their own: a build from before kept forms sweeps
+    /// the handouts' folder of every file it doesn't know.
+    var formFiles: ArtStore? { get }
     /// Whether the user deleted the app's iCloud data; the shared library keeps this for all zones.
     var isCloudSyncPaused: Bool { get }
     func pauseCloudSync()
@@ -21,22 +24,23 @@ public protocol CampaignSyncHost: AnyObject {
     var needsUpdateToSync: Bool { get set }
 }
 
-/// Syncs campaigns, parties, scenarios, encounters, fights, handouts and creature notes through the zone `Turnkeeper`
+/// Syncs campaigns, parties, scenarios, encounters, fights, handouts, creature notes, reports, and Society sessions,
+/// people and kept forms through the zone `Turnkeeper`
 /// of the suite's private CloudKit database: one of the owners of zones on the toolkit's engine, beside the shared
 /// library's own, which syncs custom creatures and art.
 @MainActor
 public final class CampaignSync: SyncZoneHandler {
-    private weak var host: (any CampaignSyncHost)?
+    weak var host: (any CampaignSyncHost)?
     private let coder: CampaignRecordCoder
     private let stateFile: URL
-    private var state: CampaignSyncState
+    var state: CampaignSyncState
     /// The digests of records handed to the engine, until the server takes them.
     private var outgoing: [String: String] = [:]
     /// Digests by record name and stamp, so a change doesn't re-encode the whole library.
     private var digests: [String: (modifiedAt: Date, digest: String)] = [:]
     private var isStorageFull = false
     /// Why the last save of the sync state or merge failed; nil when all is well.
-    public private(set) var problem: String?
+    public internal(set) var problem: String?
 
     /// - Parameter folder: Where the sync state and uploads in progress are kept, beside `library.json`.
     public init(host: any CampaignSyncHost, folder: URL) {
@@ -87,9 +91,7 @@ public final class CampaignSync: SyncZoneHandler {
 
     // MARK: SyncZoneHandler
 
-    public func zones() -> [CKRecordZone.ID] {
-        [CampaignRecordCoder.zone]
-    }
+    public func zones() -> [CKRecordZone.ID] { [CampaignRecordCoder.zone] }
 
     /// The records whose content differs from what the server holds; none while paused or iCloud is full.
     public func pendingChanges() -> [SyncChange] {
@@ -189,7 +191,7 @@ public final class CampaignSync: SyncZoneHandler {
 
     // MARK: Helpers
 
-    private func apply(_ records: [RemoteCampaignRecord]) {
+    func apply(_ records: [RemoteCampaignRecord]) {
         guard let host else { return }
         var library = host.library
         var summary = MergeSummary()
@@ -213,6 +215,8 @@ public final class CampaignSync: SyncZoneHandler {
             }
         }
         if library.retireOrphans(keepingSession: host.activeSessionID) { digests = [:] }
+        // Records from an older build move into sessions and People (R14.11), on every device the same.
+        library.adoptOrgPlayRecords()
         if library != host.library {
             host.library = library
             // Before the state: a library older than its state would look like an edit, and overwrite the change.
@@ -236,30 +240,17 @@ public final class CampaignSync: SyncZoneHandler {
         HeldCampaignRecord(format: record.format, payload: record.payload, systemFields: record.systemFields)
     }
 
-    /// Copies a handout's image out of CloudKit's cache before the record that points to it is merged.
-    private func storeImage(of record: RemoteCampaignRecord) {
-        guard let store = host?.handoutImages, let name = record.imageName, Self.isPlainFileName(name),
-              !store.contains(name), let file = record.imageFile, let data = try? Data(contentsOf: file) else { return }
-        do {
-            try store.write(data, as: name)
-        } catch {
-            problem = error.localizedDescription
-        }
-    }
-
-    /// A name from the server stays inside the image folder.
-    static func isPlainFileName(_ name: String) -> Bool {
-        !name.isEmpty && name != "." && name != ".." && !name.contains("/") && !name.contains("\\")
-    }
-
     private func cloudRecord(for record: any LibraryRecord, reference: CampaignRecordReference) -> CKRecord? {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         guard let payload = try? encoder.encode(record) else { return nil }
-        let imageName = (record as? Handout).flatMap { $0.hasImage ? $0.fileName : nil }
+        let imageName = Self.fileName(of: record)
         let imageFile = imageName.flatMap { name in
-            host?.handoutImages.flatMap { $0.contains(name) ? $0.url(for: name) : nil }
+            fileStore(for: reference.kind).flatMap { $0.contains(name) ? $0.url(for: name) : nil }
         }
+        // A live form whose PDF isn't on this device stays as the server has it: sent without its file, the
+        // record would take the PDF off the server for every device.
+        if let form = record as? OrgPlayForm, !form.isDeleted, imageFile == nil { return nil }
         let outgoing = OutgoingCampaignRecord(
             reference: reference, format: StoredFormat.required(for: record), payload: payload,
             systemFields: state.entries[reference.recordName]?.systemFields, imageName: imageName, imageFile: imageFile)
@@ -286,7 +277,7 @@ public final class CampaignSync: SyncZoneHandler {
         saveState()
     }
 
-    private func saveState() {
+    func saveState() {
         do {
             try state.save(to: stateFile)
         } catch {
@@ -294,7 +285,7 @@ public final class CampaignSync: SyncZoneHandler {
         }
     }
 
-    private func finish() {
+    func finish() {
         host?.finishCloudSyncWork()
     }
 }

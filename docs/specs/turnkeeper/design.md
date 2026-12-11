@@ -677,7 +677,7 @@ Ported from the pf2e system, with tests.
   GM's other devices: a CAPTCHA in answer, or a form still there with no message (a slow or troubled site), stops the
   report and keeps the account, and says to Sign Out if the password has changed. A new password that isn't taken is
   asked for again. The script checks the page's address itself, too, before it types. (2) Find the `tr` whose "#
-  8,538,127", commas removed, is the Event ID, and follow its `reportEvent` link. (3) Wait for
+  7,654,321", commas removed, is the Event ID, and follow its `reportEvent` link. (3) Wait for
   `form[name=editObject]`, set the session type, and let the page post back. (4) Choose the one scenario option that
   contains the needle, and post back; none or several is a `scenarioNotListed` stop. (5) Fill in the date, flags and
   GM, then the players one row at a time, failing closed: a field or box the report has a value for and the form
@@ -732,6 +732,93 @@ Ported from the pf2e system, with tests.
   the password field: with the keyboard on it XCUITest waits a minute before each step, and iOS then offers to save
   the password (which it will for a GM too, after the first sign-in: the price of fields that Passwords AutoFill can
   fill). What paizo.com shows after a save isn't known yet: the first live report, Stephen's, settles it.
+
+## Org Play sessions (R14)
+
+- **Records.** `OrgPlaySession` and `OrgPlayPlayer` (`Sources/TurnkeeperKit/OrgPlay/`) are library records like the
+  others, kept in `Library.orgPlaySessions` and `Library.orgPlayPlayers` (written only when not empty, so a library
+  without them is saved as before). The code's *session* is a fight (`CombatSession`); the new record is always
+  `OrgPlaySession`, and the UI never says "session" for a fight.
+- **Start time** (R14.1.4). `OrgPlaySession.startsAt` is optional, so a record without it decodes as before and no
+  format change was needed (no build had written sessions yet). `OrgPlaySession.starting(campaignID:scenarioID:)`
+  sets it with `Date.roundedToQuarterHour(calendar:)`; `start(at:)` moves it and the day together; `label()` is the
+  name the UI shows. It merges with the rest of the record, by its newer edit.
+- **Sync.** Two new `CampaignRecordKind`s, `orgPlaySession` and `orgPlayPlayer`, so the CloudKit record types are
+  `TurnkeeperOrgPlaySession` and `TurnkeeperOrgPlayPlayer` (`TurnkeeperSession` is already the fight's). An older
+  build can't read the record name's kind (`CampaignRecordReference(recordName:)` is nil), so it skips the record and
+  never deletes it. Both types must be deployed to CloudKit Production before the first TestFlight build that
+  writes them.
+- **Records an older build skipped** (#248). The skipped record isn't held, and the engine's change token moves past
+  it, so an update alone would never bring it. `campaign-sync-state.json` therefore keeps the kinds it was built
+  with (`kinds`; none in a state from before). While this build knows a kind the state lacks, `CampaignSync` asks
+  the kit to fetch the zone `Turnkeeper` from the start (`zonesToRefetch`, tabletop-kit 1.37.0 or later), applies
+  only the records the state has no entry for (`refetched`: every other record comes through the engine, and an
+  older page must not undo a newer change), and records the current kinds when every page came
+  (`refetchFinished`). A failed refetch is tried again at the next start. A new install, or an older build saving
+  the state again without `kinds`, costs one more fetch of the zone. The same covers `sessionReport` records made
+  before a device had a build that knew that kind.
+- **Format.** `StoredFormat` 6 (`orgPlay`) is asked of both new records, and so of any library that holds one: an
+  older build on the same device refuses that `library.json` rather than saving it without them. A dev build from
+  before this work therefore can't open the library once it has moved in.
+- **The fields are complete from the start.** A field added later to either record is a new field on an existing
+  record, which needs format 7. So the session already holds what later phases fill in: `fightIDs`, `difficulty`,
+  `outcome` (A to D, reputation, bonus faction goal, treasure bundles), each seat's flags and XP, `wrappedUpAt`, `handedInAt`, `reportID`
+  and `formScans` (unused: the kept form became a record of its own, below).
+- **Links point one way.** The session points to its fights (`fightIDs`) and its report (`reportID`); neither points
+  back, so `CombatSession` and `SessionReport` are unchanged.
+- **Merging.** A session: the newer edit wins. A person: when both sides changed it, the newer one wins field by
+  field and the characters are combined by ID, less those either side removed (`removedCharacterIDs`), as a party's
+  members are.
+- **Moving in** (`Library.adoptOrgPlayRecords()`, R14.11) is idempotent and gives each record it makes an ID seeded
+  from its source (`UUID(seed:)`): a session from its report's ID, a person from their Org Play ID (else player
+  name and character name), Me as GM from a fixed seed. Two devices moving in on their own make the same records,
+  whose contents digest alike, so the sync sees no conflict. A seeded ID already present, deleted or not, is never
+  made again, so a removed record stays removed. What it makes is appended, not upserted, with `modifiedAt` set to
+  `OrgPlayAdoption.movedInAt` (the reference date): `CampaignSync.apply` moves in after every batch, so a new
+  device moves in from the old tables and reports before the sessions and people another device made arrive, and a
+  copy stamped now would beat their edits and tombstones in the merge. Characters keep their source's stamp. A
+  party whose ID is a session's `tableID` is skipped (R14.11.6).
+- **The seats as a table** (`Library.table(for:)`, R14.20): an in-memory `Party` whose ID is seeded from the
+  session's (`OrgPlaySession.tableID`) and whose members have the seats' IDs. It is what `startCombat` gets, what the
+  CP are counted from, and the report's `partyID`, so `deleteReports(scenarioID:partyID:)` finds a session's reports.
+  Use `forgetReports(scenarioID:partyID:)` instead, which also clears the sessions' `reportID` (R14.23).
+  Since `AppModel.party(_:)` also gives sessions' tables, every save of a table goes through `AppModel.saveTable`
+  (`Library.saveTable(_:)`), never `library.save(_: Party)`: a session's table goes back to the session with
+  `OrgPlaySession.takeBack(_:)` (seat order and levels; the rest is dropped, R14.20.1), so it never becomes a party
+  that moving in would copy into People. `AppModel` finds sessions' tables and seats through an
+  `OrgPlaySessionIndex` it builds again only when `library.orgPlaySessions` changes.
+- **Reporting from a session** (`Library.reportDraft(for:)`, `keepEdits(of:onOrgPlaySession:)`, R14.24): the
+  draft is built from the seats' table with the event's Default GM swapped for Me as GM's ID, so the draft's
+  `defaultGMID` is Me's and an override equal to it is no override. `markReported(orgPlaySession:with:)` saves the
+  report, points the session to it and tombstones its fights (R14.9).
+- **Twins** (`deleteMovedInTwins()`, run at the end of `adoptOrgPlayRecords()`, R14.11.5): a session whose ID is
+  `OrgPlaySession.movedInID(reportID:)` is deleted while another live session has the same `reportID`. Call it
+  after a sync brings in sessions, too.
+- **The kept form** (R14.28, #245). `OrgPlayForm` (`Library.orgPlayForms`, written only when not empty) is a record
+  of its own, kind `orgPlayForm`, CloudKit type `TurnkeeperOrgPlayForm`: `sessionID`, `fileName`, `pageCount`,
+  `byteCount` and `keptAt`. Its PDF goes with the record as a handout's image does (`imageName`, `image`), into
+  `ArtStore.forms()`, the folder `Forms` beside `Art`. It is not a field of the session, whose `formScans` stays
+  empty: the first build with sessions writes `TurnkeeperOrgPlaySession`, and saving a session there would set the
+  record's `image` to nil. That build skips the new kind in iCloud, never sweeps `Forms`, and refuses a
+  `library.json` that holds a form: `StoredFormat` 7 (`orgPlayForms`) is asked of every form record, removed or
+  not, because rewriting the file without `orgPlayForms` would lose the forms on that device for good (the sync
+  state would still say they are in step).
+  - A session has one form: `Library.orgPlayForm(of:)` is its live form changed last, so two devices that each kept
+    one agree. `keepForm` (replace) and `addFormPages` point the same record at a new file; `FormFile.newFileName()`
+    names each file anew, since the sync takes a file it has by name as the same pages. Files no live form names
+    are swept at launch.
+  - `CampaignSync.cloudRecord` never sends a live form whose PDF isn't on the device.
+  - `Library.markOrgPlaySessions(_:where:)` deletes sessions with their forms, and `retireOrphans` retires a form
+    under a deleted session at the session's time. A form kept on a moved-in twin goes with the twin.
+  - Scanning is tabletop-kit's `DocumentCapture` (1.39.0). `FormScan` holds one place's capture and the scan that
+    waits for Replace or Add Pages; `formScanHost(_:)` presents them and is applied twice, on the planner and
+    inside the report sheet, since a picker comes up over the view that presents it. `ScanFormItems` are the menu
+    items, and `takesDroppedForms(for:)` the session page's drop target.
+  - `ReportWithForm` lays the form beside the report's fields from 900 pt of width, else above them. A report
+    asked for while its session has a form opens over the whole screen on an iPhone or iPad
+    (`ReportTarget.opensFullScreen`), decided when it opens so a form scanned in the sheet doesn't reopen it.
+  - `--demo-form` adds Demo Form to Scan Form (`DemoForm`), a drawn page handed over as a scan is, for
+    `KeptFormUITests`.
 
 ## Testing on devices
 - `scripts/run-ipad-uitests.sh` runs the UI tests on an iPad, or with `DEVICE_KIND=iPhone` on an iPhone

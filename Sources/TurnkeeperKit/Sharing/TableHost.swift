@@ -13,6 +13,8 @@ public final class TableHost: @unchecked Sendable {
     private let listener: NWListener
     private let queue = DispatchQueue(label: "turnkeeper.table.host")
     private let followers = Followers()
+    /// Nil when the table isn't advertised.
+    private let advertised: AdvertisedName?
     private let art: @Sendable (String) async -> Data?
     private let followersChanged: @Sendable ([String]) -> Void
     /// What `show` was given and hasn't been sent yet. Each snapshot is whole, so only the newest needs sending.
@@ -29,6 +31,9 @@ public final class TableHost: @unchecked Sendable {
         parameters.includePeerToPeer = true
         listener = try NWListener(using: parameters)
         if let name { listener.service = NWListener.Service(name: name, type: tableServiceType) }
+        let advertised = name.map { _ in AdvertisedName() }
+        listener.serviceRegistrationUpdateHandler = { advertised?.update($0) }
+        self.advertised = advertised
         self.code = code
         self.art = art
         self.followersChanged = followersChanged
@@ -62,6 +67,12 @@ public final class TableHost: @unchecked Sendable {
             }
             listener.start(queue: queue)
         }
+    }
+
+    /// The name other devices find this table under, once Bonjour has registered it; nil when it isn't advertised.
+    /// Usually the name given, but another when a device on the network has that one already.
+    public func advertisedName() async -> String? {
+        await advertised?.value()
     }
 
     /// Stops sharing and drops every follower.

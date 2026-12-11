@@ -1,0 +1,36 @@
+import Foundation
+
+/// The files that go with synced records: a handout's image and a kept form's PDF.
+extension CampaignSync {
+    /// Copies a handout's image or a kept form's PDF out of CloudKit's cache before the record that points to it
+    /// is merged.
+    func storeImage(of record: RemoteCampaignRecord) {
+        guard let store = fileStore(for: record.reference.kind), let name = record.imageName,
+              Self.isPlainFileName(name), !store.contains(name), let file = record.imageFile,
+              let data = try? Data(contentsOf: file) else { return }
+        do {
+            try store.write(data, as: name)
+        } catch {
+            problem = error.localizedDescription
+        }
+    }
+
+    /// Where the file that goes with a record of this kind is kept.
+    func fileStore(for kind: CampaignRecordKind) -> ArtStore? {
+        kind == .orgPlayForm ? host?.formFiles : host?.handoutImages
+    }
+
+    /// A name from the server stays inside the image folder.
+    static func isPlainFileName(_ name: String) -> Bool {
+        !name.isEmpty && name != "." && name != ".." && !name.contains("/") && !name.contains("\\")
+    }
+
+    /// The file that goes up with a record: a handout's image, or a kept form's PDF until the form is deleted.
+    static func fileName(of record: any LibraryRecord) -> String? {
+        switch record {
+        case let handout as Handout: handout.hasImage ? handout.fileName : nil
+        case let form as OrgPlayForm: form.isDeleted ? nil : form.fileName
+        default: nil
+        }
+    }
+}

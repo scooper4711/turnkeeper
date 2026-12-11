@@ -2,9 +2,14 @@ import CryptoKit
 import Foundation
 
 /// The kinds of library record Turnkeeper syncs in its own CloudKit zone. Custom creatures and pasted art aren't
-/// among them: they live in the shared library, which `LibrarySync` syncs.
+/// among them: they live in the shared library, which `LibrarySync` syncs. A build that doesn't know a kind skips its
+/// records and never deletes them, so a new kind reaches no older build (R14.10).
 public enum CampaignRecordKind: String, CaseIterable, Sendable {
     case campaign, party, scenario, encounter, session, handout, creatureNote, sessionReport
+    /// A Society session and a person (R14); `session` is a fight.
+    case orgPlaySession, orgPlayPlayer
+    /// A session's kept reporting form (R14.28), whose PDF goes with the record as a handout's image does.
+    case orgPlayForm
 
     /// The CloudKit record type.
     var recordType: String {
@@ -53,7 +58,8 @@ extension Library {
         Self.entries(campaigns, .campaign) + Self.entries(parties, .party) + Self.entries(scenarios, .scenario)
             + Self.entries(encounters, .encounter) + Self.entries(sessions, .session)
             + Self.entries(handouts, .handout) + Self.entries(creatureNotes, .creatureNote)
-            + Self.entries(reports, .sessionReport)
+            + Self.entries(reports, .sessionReport) + Self.entries(orgPlaySessions, .orgPlaySession)
+            + Self.entries(orgPlayPlayers, .orgPlayPlayer) + Self.entries(orgPlayForms, .orgPlayForm)
     }
 
     /// The record a reference names.
@@ -68,6 +74,18 @@ extension Library {
         case .handout: return handouts.first { $0.id == id }
         case .creatureNote: return creatureNotes.first { $0.id == id }
         case .sessionReport: return reports.first { $0.id == id }
+        case .orgPlaySession, .orgPlayPlayer, .orgPlayForm: return orgPlaySyncRecord(reference)
+        }
+    }
+
+    /// The Society session, person or kept form a reference names.
+    private func orgPlaySyncRecord(_ reference: CampaignRecordReference) -> (any LibraryRecord)? {
+        let id = reference.id
+        switch reference.kind {
+        case .orgPlaySession: return orgPlaySessions.first { $0.id == id }
+        case .orgPlayPlayer: return orgPlayPlayers.first { $0.id == id }
+        case .orgPlayForm: return orgPlayForms.first { $0.id == id }
+        default: return nil
         }
     }
 
