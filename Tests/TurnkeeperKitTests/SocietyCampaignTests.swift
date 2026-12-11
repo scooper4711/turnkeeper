@@ -84,16 +84,18 @@ struct SocietyCampaignTests {
         #expect(SocietyNumber.digits("20 00-01", limit: SocietyNumber.organizedPlayIDLength) == "200001")
     }
 
-    @Test("A digits field being edited keeps its typed text over the echo of an earlier key (#267)")
-    func shownWhileEditing() {
-        #expect(SocietyNumber.shownText(typed: "200001", stored: "2000", isEditing: true) == "200001")
-        #expect(SocietyNumber.shownText(typed: "", stored: "2", isEditing: true).isEmpty)
+    @Test("A digits field keeps its typed text over the echo of an earlier key (#267)")
+    func echoKeepsTypedText() {
+        let echoes: Set = ["2", "20", "200", "2000"]
+        #expect(SocietyNumber.shownText(typed: "200001", stored: "2000", ownEchoes: echoes) == "200001")
+        #expect(SocietyNumber.shownText(typed: "200001", stored: "200001", ownEchoes: echoes) == "200001")
     }
 
-    @Test("A digits field not being edited shows the stored value")
-    func shownWhenIdle() {
-        #expect(SocietyNumber.shownText(typed: "2000", stored: "123456", isEditing: false) == "123456")
-        #expect(SocietyNumber.shownText(typed: "123456", stored: "", isEditing: false).isEmpty)
+    @Test("A value the digits field never stored replaces its text, as Start Over or a sync does")
+    func outsideChangeIsShown() {
+        #expect(SocietyNumber.shownText(typed: "1234567", stored: "123456", ownEchoes: ["1234567"]) == "123456")
+        #expect(SocietyNumber.shownText(typed: "2000", stored: "123456", ownEchoes: []) == "123456")
+        #expect(SocietyNumber.shownText(typed: "123456", stored: "", ownEchoes: []).isEmpty)
     }
 
     /// A Society campaign with two parties and one scenario of Easier, Base and Harder, with one encounter.

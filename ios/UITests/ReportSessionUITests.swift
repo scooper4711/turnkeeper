@@ -77,14 +77,32 @@ final class ReportSessionUITests: XCTestCase {
     /// back over the keys typed since, and "200001" became "2000".
     func testAnOrgPlayIDTypedQuicklyKeepsEveryDigit() {
         openReportSheet()
-        // Tapped at its end, so the deletes take out the default GM's whole ID; whatever they leave shows below.
-        gmField.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
-        gmField.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: societyIDLength))
+        // The deletes take out the default GM's whole ID; whatever they leave shows below.
+        typeAtTheEnd(String(repeating: XCUIKeyboardKey.delete.rawValue, count: societyIDLength), into: gmField)
         gmField.typeText("200001")
         XCTAssertTrue(waitUntil { self.gmField.value as? String == "200001" },
                       "The GM's ID lost digits: \(String(describing: gmField.value))")
         XCTAssertFalse(waitUntil(timeout: 1) { self.gmField.value as? String != "200001" },
                        "A late echo changed the GM's ID: \(String(describing: gmField.value))")
+    }
+
+    /// Start Over pressed while the GM's ID still has the cursor shows the default GM there (#267): the field takes a
+    /// change from outside even while it is being edited, so what is sent is what the form shows.
+    func testStartOverWhileTypingShowsTheDefaultGM() {
+        let submit = openReportSheet()
+        typeAtTheEnd("7", into: gmField)
+        XCTAssertTrue(waitUntil { self.gmField.value as? String == "1234567" }, "The GM's ID didn't take the digit")
+        cancelSheet(submit)
+
+        pressReport()
+        typeAtTheEnd("8", into: gmField)
+        XCTAssertTrue(waitUntil { self.gmField.value as? String == "12345678" }, "The GM's ID didn't take the digit")
+        let startOver = app.buttons["reportStartOver"]
+        startOver.tap()
+        // With a hardware keyboard the first tap may only close the number pad's popover.
+        if !waitUntil(timeout: 2, { !startOver.exists }) && startOver.exists { startOver.tap() }
+        XCTAssertTrue(waitUntil { self.gmField.value as? String == "123456" },
+                      "The field kept the typed ID: \(String(describing: gmField.value))")
     }
 
     /// A reported table's line can be removed (R13.12.1): the question says paizo.com keeps its session, and the
@@ -115,6 +133,12 @@ final class ReportSessionUITests: XCTestCase {
         cancel.tap()
         if !waitUntil(timeout: 2, { !submit.exists }) && cancel.exists { cancel.tap() }
         XCTAssertTrue(waitUntil { !submit.exists }, "Cancel didn't close the sheet: \(app.debugDescription)")
+    }
+
+    /// Types into a field with the cursor at the end of what it holds: tapped at its end, not wherever its middle is.
+    private func typeAtTheEnd(_ keys: String, into field: XCUIElement) {
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        field.typeText(keys)
     }
 
     /// The longest Org Play ID (SocietyNumber.organizedPlayIDLength).
