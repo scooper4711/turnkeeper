@@ -7,14 +7,16 @@ import Network
 final class AdvertisedName: @unchecked Sendable {
     private let lock = NSLock()
     private var name: String?
-    private var waiting: [CheckedContinuation<String, Never>] = []
+    private var isFinished = false
+    private var waiting: [CheckedContinuation<String?, Never>] = []
 
-    /// The registered name, waiting for Bonjour to register it.
-    func value() async -> String {
+    /// The registered name, waiting for Bonjour to register it; nil when the table stopped or failed first.
+    func value() async -> String? {
         await withCheckedContinuation { continuation in
             lock.lock()
             defer { lock.unlock() }
             if let name { return continuation.resume(returning: name) }
+            if isFinished { return continuation.resume(returning: nil) }
             waiting.append(continuation)
         }
     }
@@ -28,6 +30,17 @@ final class AdvertisedName: @unchecked Sendable {
         waiting = []
         lock.unlock()
         resumed.forEach { $0.resume(returning: registered) }
+    }
+
+    /// Ends the wait, as when the listener stops or fails before Bonjour registered the table: every waiter gets
+    /// nil, and so does anyone asking later who has no name.
+    func finish() {
+        lock.lock()
+        isFinished = true
+        let resumed = waiting
+        waiting = []
+        lock.unlock()
+        resumed.forEach { $0.resume(returning: nil) }
     }
 
     /// The service name a registration added; nil for a removal or another kind of endpoint.
