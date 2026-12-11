@@ -26,33 +26,3 @@ struct PeopleSection: View {
             .tag(PlannerSelection.orgPlayPlayer(player.id))
     }
 }
-
-/// Everyone in People; picking one shows them in the detail column.
-struct AllPeopleSheet: View {
-    @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            List(model.library.activeOrgPlayPlayers) { player in
-                Button {
-                    model.selection = .orgPlayPlayer(player.id)
-                    dismiss()
-                } label: {
-                    LabeledContent(player.displayName, value: player.societyID)
-                }
-            }
-            .overlay {
-                if model.library.activeOrgPlayPlayers.isEmpty {
-                    ContentUnavailableView("No people yet", systemImage: "person.2",
-                                           description: Text("People are added when they sit down at a session."))
-                }
-            }
-            .navigationTitle("All People")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
-            }
-        }
-        .sheetFrame(minWidth: 360, minHeight: 420)
-    }
-}
