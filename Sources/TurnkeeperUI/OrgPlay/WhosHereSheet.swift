@@ -2,18 +2,21 @@ import TurnkeeperKit
 import SwiftUI
 
 /// Who's here? (R14.12): the event's regulars first, then people seen lately, then everyone else, with a search.
-/// A tap seats a person on their last character; New player makes one from a name, a character and a level.
+/// A tap seats a person on their last character; New player makes one from a name, a character and a level; Add a
+/// Table Buddy seats an iconic pregen at the Guide's level (R14.26).
 struct WhosHereSheet: View {
     let sessionID: UUID
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var search = ""
     @State private var newPlayer = NewPlayer(name: "", characterName: "")
+    @State private var isPickingTableBuddy = false
 
     var body: some View {
         NavigationStack {
             Form {
                 newPlayerSection
+                tableBuddySection
                 if let session {
                     let choices = model.library.whosHereChoices(in: session, search: search)
                     group("At this event", choices.atThisEvent)
@@ -29,6 +32,11 @@ struct WhosHereSheet: View {
             }
         }
         .sheetFrame(minWidth: 420, minHeight: 520)
+        .sheet(isPresented: $isPickingTableBuddy) {
+            TableBuddyPicker(choices: session.map(model.tableBuddyChoices(for:)) ?? []) {
+                await model.seatTableBuddy($0, in: sessionID)
+            }
+        }
     }
 
     private var session: OrgPlaySession? { model.orgPlaySession(sessionID) }
@@ -55,6 +63,26 @@ struct WhosHereSheet: View {
                 .accessibilityIdentifier("seatNewPlayer")
                 .disabled(newPlayer.name.trimmingCharacters(in: .whitespaces).isEmpty
                           || newPlayer.characterName.trimmingCharacters(in: .whitespaces).isEmpty)
+        }
+    }
+
+    /// Add a Table Buddy, at the level the Guide gives for who's seated; none for adventures it adds no pregens to.
+    @ViewBuilder
+    private var tableBuddySection: some View {
+        if let session, !model.tableBuddyChoices(for: session).isEmpty {
+            Section {
+                if let level = model.library.tableBuddyLevel(for: session) {
+                    Button("Add a Table Buddy…", systemImage: "person.2.badge.plus") { isPickingTableBuddy = true }
+                        .accessibilityIdentifier("addTableBuddy")
+                    Text("An iconic pregen fills out a small table. For who's seated the Guide puts it at level "
+                         + "\(level). It isn't reported, and it counts for challenge points.")
+                        .font(.caption).foregroundStyle(.secondary)
+                } else {
+                    Text("The Guide adds no pregens to adventures for level 7 and up.").foregroundStyle(.secondary)
+                }
+            } header: {
+                Text("Table Buddy")
+            }
         }
     }
 

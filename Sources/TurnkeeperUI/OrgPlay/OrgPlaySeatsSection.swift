@@ -17,12 +17,32 @@ struct OrgPlaySeatsSection: View {
                             model.changeOrgPlaySession(session.id) { $0.seats.removeAll { $0.id == seat.id } }
                         }
                     }
+                if let offer = model.tableBuddyLevelOffer(for: seat, in: session) {
+                    tableBuddyOffer(offer, for: seat)
+                }
             }
             if session.seats.isEmpty { Text("No one is seated yet.").foregroundStyle(.secondary) }
             Button("Who's here?", systemImage: "person.badge.plus", action: pickPeople)
                 .accessibilityIdentifier("whosHere")
         } header: {
             Text("Seats")
+        }
+    }
+
+    /// "Table Buddy should be level 3: Change", offered once players sat down or left; never applied without the GM
+    /// (R14.26). Keep stops this offer until the Guide's level changes again.
+    private func tableBuddyOffer(_ level: Int, for seat: Seat) -> some View {
+        HStack {
+            Label("Table Buddy \(seat.characterName) should be level \(level)", systemImage: "arrow.up.arrow.down")
+                .foregroundStyle(.secondary)
+            Spacer()
+            Button("Keep") {
+                model.changeOrgPlaySession(session.id) { $0.keepTableBuddyLevel(against: level, seatID: seat.id) }
+            }
+            Button("Change") {
+                model.changeOrgPlaySession(session.id) { $0.takeTableBuddyLevel(level, seatID: seat.id) }
+            }
+            .accessibilityIdentifier("changeTableBuddyLevel")
         }
     }
 
@@ -78,6 +98,7 @@ private struct OrgPlaySeatRow: View {
     }
 
     private var numberText: String {
+        if seat.isTableBuddy { return "Table Buddy · not reported" }
         guard !seat.societyID.isEmpty else { return "Org Play # later" }
         return seat.characterNumber.isEmpty ? seat.societyID : "\(seat.societyID)-\(seat.characterNumber)"
     }

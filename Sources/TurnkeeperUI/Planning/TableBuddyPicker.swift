@@ -1,17 +1,19 @@
 import CharacterImport
 import SwiftUI
 
-/// Picks an iconic pregen to add as a Table Buddy: each with its portrait, name and class.
+/// Picks an iconic pregen to add as a Table Buddy: each with its portrait, name and class. Used by a party and by a
+/// session's Who's here?.
 struct TableBuddyPicker: View {
-    let partyID: UUID
+    let choices: [PregenCatalog.Character]
+    let add: (String) async -> Void
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
-            List(model.tableBuddyChoices) { pregen in
+            List(choices) { pregen in
                 Button {
-                    Task { await model.addTableBuddy(pregen.key, to: partyID) }
+                    Task { await add(pregen.key) }
                     dismiss()
                 } label: {
                     HStack(spacing: 12) {

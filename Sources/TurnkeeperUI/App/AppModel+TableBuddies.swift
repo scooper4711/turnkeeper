@@ -12,6 +12,38 @@ extension AppModel {
     func addTableBuddy(_ key: String, to partyID: UUID) async {
         guard var party = party(partyID), let memberID = party.addTableBuddy(key, from: linkedPregens) else { return }
         saveTable(party)
+        await setPregenArt(key, for: memberID)
+    }
+
+    /// The pregens for a session's game, for Who's here?'s Add a Table Buddy.
+    func tableBuddyChoices(for session: OrgPlaySession) -> [PregenCatalog.Character] {
+        pregens.characters(for: library.game(of: session))
+    }
+
+    /// Seats a pregen in a session as a Table Buddy at the Guide's level (R14.26), with its Community Use portrait
+    /// as the card's art.
+    func seatTableBuddy(_ key: String, in sessionID: UUID) async {
+        guard var session = orgPlaySession(sessionID),
+              let seat = library.seatTableBuddy(key, from: linkedPregens, in: &session) else { return }
+        await setPregenArt(key, for: seat.id)
+    }
+
+    /// The level the Guide now gives a session's Table Buddy, when the GM should be offered it (R14.26).
+    func tableBuddyLevelOffer(for seat: Seat, in session: OrgPlaySession) -> Int? {
+        library.tableBuddyLevelOffer(for: seat, in: session, from: pregens)
+    }
+
+    /// A session's table with its Table Buddies' sheets, each at its seat's level (R14.26).
+    func sheetedTable(for session: OrgPlaySession) -> Party {
+        library.table(for: session).dressingTableBuddySeats(from: linkedPregens)
+    }
+
+    /// A seat as its table's member, a Table Buddy with its sheet.
+    func sheetedMember(for seat: Seat) -> PartyMember {
+        library.tableMember(for: seat).dressingTableBuddy(from: linkedPregens)
+    }
+
+    private func setPregenArt(_ key: String, for memberID: UUID) async {
         guard let url = pregenArtURL(key), let data = try? Data(contentsOf: url) else { return }
         await setArtwork(data, for: PlayerCharacter.key(memberID: memberID))
     }
