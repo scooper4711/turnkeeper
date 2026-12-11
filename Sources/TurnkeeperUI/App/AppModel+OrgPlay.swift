@@ -19,7 +19,7 @@ extension AppModel {
 
     /// The in-memory table of the live session whose table has this ID.
     func orgPlaySessionTable(_ id: UUID?) -> Party? {
-        orgPlaySession(table: id).map(library.table(for:))
+        orgPlaySession(table: id).map(sheetedTable(for:))
     }
 
     /// The live session whose table has this ID.
@@ -31,7 +31,7 @@ extension AppModel {
     /// A seat of a live session, as the member its table shows on the board.
     func orgPlaySessionMember(_ id: UUID) -> PartyMember? {
         let session = orgPlaySession(orgPlaySessionIndex.sessionIDsBySeatID[id])
-        return session?.seats.first { $0.id == id }.map(library.tableMember(for:))
+        return session?.seats.first { $0.id == id }.map(sheetedMember(for:))
     }
 
     /// Saves a table: a session's goes back to its session and is never saved as a party (R14.20). Every save of a
@@ -87,7 +87,7 @@ extension AppModel {
             return
         }
         let before = activeSessionID
-        startSeparateCombat(encounter: encounter, variantLabel: variantLabel, party: library.table(for: session))
+        startSeparateCombat(encounter: encounter, variantLabel: variantLabel, party: sheetedTable(for: session))
         guard let fightID = activeSessionID, fightID != before else { return }
         library.addFight(fightID, toOrgPlaySession: session.id)
     }

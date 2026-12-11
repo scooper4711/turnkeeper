@@ -65,6 +65,8 @@ final class OrgPlaySessionUITests: XCTestCase {
         tap(app.buttons["seatNewPlayer"])
 
         let kyra = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Kyra'")).firstMatch
+        // Who's here? holds only the rows in view, and People come after New player and Table Buddy.
+        app.scroll(to: kyra)
         XCTAssertTrue(kyra.waitForExistence(timeout: 5), "People doesn't offer Kyra: \(app.debugDescription)")
         kyra.tap()
         XCTAssertTrue(waitUntil { !kyra.exists }, "Kyra is still offered once seated")

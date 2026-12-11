@@ -109,6 +109,14 @@ public struct Seat: Codable, Sendable, Hashable, Identifiable {
     public var gainedInfamy = false
     /// The XP on the character's chronicle, usually 4, or 2 on slow track; nil until the GM enters it.
     public var experience: Int?
+    /// An iconic pregen the GM seated to fill out the table (R14.27): it plays for no one, so it has no person in
+    /// People (its `playerID` and `characterID` are its own ID, which no person has) and isn't reported.
+    public var isTableBuddy = false
+    /// A Table Buddy's pregen, such as `ezren`; empty for every other seat.
+    public var pregenKey = ""
+    /// The Guide's level for a Table Buddy when the GM last took or kept it, so a level isn't offered again until
+    /// the seated players change what the Guide gives (R14.27); nil for every other seat.
+    public var guideLevel: Int?
 
     /// The XP shown until the GM enters it: 4, or 2 on slow track.
     public var shownExperience: Int { experience ?? (isSlowTrack ? 2 : 4) }
@@ -121,6 +129,29 @@ public struct Seat: Codable, Sendable, Hashable, Identifiable {
         characterName = character.name
         characterNumber = character.characterNumber
         level = character.level
+    }
+}
+
+extension Seat {
+    /// Decodes a seat; one saved before Table Buddy seats (R14.27) is a player's.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        playerID = try container.decode(UUID.self, forKey: .playerID)
+        characterID = try container.decode(UUID.self, forKey: .characterID)
+        playerName = try container.decode(String.self, forKey: .playerName)
+        societyID = try container.decode(String.self, forKey: .societyID)
+        characterName = try container.decode(String.self, forKey: .characterName)
+        characterNumber = try container.decode(String.self, forKey: .characterNumber)
+        level = try container.decode(Int.self, forKey: .level)
+        isSlowTrack = try container.decode(Bool.self, forKey: .isSlowTrack)
+        usesReplay = try container.decode(Bool.self, forKey: .usesReplay)
+        died = try container.decode(Bool.self, forKey: .died)
+        gainedInfamy = try container.decode(Bool.self, forKey: .gainedInfamy)
+        experience = try container.decodeIfPresent(Int.self, forKey: .experience)
+        isTableBuddy = try container.decodeIfPresent(Bool.self, forKey: .isTableBuddy) ?? false
+        pregenKey = try container.decodeIfPresent(String.self, forKey: .pregenKey) ?? ""
+        guideLevel = try container.decodeIfPresent(Int.self, forKey: .guideLevel)
     }
 }
 

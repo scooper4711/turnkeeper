@@ -80,6 +80,10 @@ final class AppModel {
     /// The iconic pregens a GM can add as Table Buddies, read when first needed.
     @ObservationIgnored lazy var pregens: PregenCatalog = BestiaryStore.locateGeneratedDirectory()
         .map { PregenCatalog(folder: $0.appendingPathComponent("Pregens")) } ?? PregenCatalog()
+    /// The pregens with their spells, abilities and items linked to the rules like a Demiplane sheet's, each built
+    /// once: boards and cards ask for a session's Table Buddies on every redraw. The bestiary never changes and loads
+    /// its glossary on first use, so a pregen built early is linked as fully as one built later.
+    @ObservationIgnored lazy var linkedPregens = CachedPregens(LinkedPregens(catalog: pregens, glossary: bestiary))
     @ObservationIgnored private var saveTask: Task<Void, Never>?
     /// Syncing through iCloud, once started; nil on a build or device without it.
     @ObservationIgnored var librarySync: LibrarySync?

@@ -387,7 +387,9 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   - Until a scenario has levels, the party's level.
   The challenge points count each Table Buddy at its level and name it ("20 CP (Amiri at level 3)").
   Starting a fight puts the Table Buddy at that level, with that level's card. A session's pregen seat is not
-  settled (R14.20.2).
+  settled (R14.20.2): a session seats its Table Buddy at that level and offers the GM a new one when the players
+  change (R14.27). Pathfinder's table has rows for two and three real PCs; a smaller or larger table uses the
+  nearest row.
 
 ## R7 About
 - R7.1 An About screen (the app menu's About Turnkeeper on the Mac, the campaign list's More menu on the iPad and
@@ -731,9 +733,13 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     the ones that get GM credit, which is picked per session.
 - R14.4 A seat is a copy of a person and one of their characters as they sat down: name, Org Play ID, character
   name and number, and level. Later edits to the person never rewrite a played session. Each seat also has Slow
-  track, Replay, Died, Infamy and the XP earned for the wrap-up.
+  track, Replay, Died, Infamy and the XP earned for the wrap-up. A person can sit down on an iconic pregen as their
+  character, a seat like any other (R14.27.3). A seat can instead be a Table Buddy: an extra pregen someone at the
+  table plays, with no person behind it (R14.27).
 - R14.5 The GM types only what combat needs: player name and character name, and the level. Org Play numbers can
-  wait until the report. A number typed at report time is saved to the person.
+  wait until the report. A number typed at report time is saved to the person. For a person playing an iconic the GM
+  picks the pregen and the level. For a Table Buddy the GM only picks the pregen: its level comes from the Guide
+  (R14.27).
 - R14.6 An Org Play ID and character number seen with two different character names warns, and never blocks play.
 - R14.7 Wrap Up Session is reachable at any time. The wrap-up is the record of the outcome: A to D, the reputation
   and the bonus faction goal (Pathfinder), the treasure bundles earned (for the chronicles), and each seat's flags and XP. No form scan is ever required.
@@ -816,7 +822,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     the person in People. A session's table is never saved as a table, not even a deleted session's.
   - R14.20.2 A session's pregen seat keeps the level the GM gave it, at Who's here? or with the session page's
     stepper: starting or opening a fight doesn't settle it at the scenario's Table Buddy level (R6.8), and the
-    challenge points count it at that level, as every seat. Other tables' Table Buddies still settle.
+    challenge points count it at that level, as every seat. Other tables' Table Buddies still settle. A Table
+    Buddy seat (R14.27) keeps its level too: a change the Guide calls for is only offered, never made silently.
 - R14.21 The session's difficulty starts on the one its challenge points pick: a Pathfinder Society CP band, or
   Starfinder Society's Easier, Base or Harder. Points below every band pick the lowest and above them the highest; a
   scenario without points starts on its base difficulty. The GM's choice wins while the scenario still has it.
@@ -825,8 +832,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   they were first done.
 - R14.23 Removing a table's line under Reported to Paizo (R13.12.1) also takes the report off the session that
   pointed to it, which is then To report (or Handed to HQ) again.
-- R14.24 Report to Paizo from a session starts from the session: a row for each seat but a pregen Table Buddy
-  without an Org Play ID, the session's day, Me as GM (or the session's other GM; an override with Me's ID is Me),
+- R14.24 Report to Paizo from a session starts from the session: a row for each seat but a Table Buddy's
+  (R14.27.1; decided by the seat, so a person playing an iconic is reported, Org Play ID or not), the session's day, Me as GM (or the session's other GM; an override with Me's ID is Me),
   the credit character, A to D, the reputation, and each seat's Slow track, Replay and Died. What the GM changes in
   the sheet (the day, the GM, the credit character, A to D, the reputation, each seat's numbers and flags) is kept
   on the session when the sheet closes, so it syncs, and the numbers go to the people (R14.12.4). A reported
@@ -841,6 +848,25 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   the newest unfinished one of them, its own or one left open on a table from before sessions, so closing the board
   never strands a fight. Home campaigns keep their party.
   - R14.25.1 An encounter's page starts on the session still being played (not wrapped up) whose unfinished fight of
-    the encounter is the newest, else as the scenario's page does, so Resume shows for that fight. Its difficulty starts on that of
-    the unfinished fight Run for would go back to, else on the table's own. A session never takes up another
+    the encounter is the newest, else as the scenario's page does, so Resume shows for that fight. Its difficulty
+    starts on that of the unfinished fight Run for would go back to, else on the table's own. A session never takes up another
     session's fight or an Other fight.
+- R14.27 A Table Buddy is a Society seat (#261): an extra iconic pregen that someone at the table plays when there
+  aren't enough players, for no one's credit. Who's here? offers Add a Table Buddy: the GM picks an iconic pregen
+  for the event's game, which is seated with its sheet at the level the Guide gives (R6.8) for the scenario's
+  levels and the seated players' number and levels (Table Buddies left out), or the nearest level the pregen comes
+  at below it. Where the Guide adds no pregens (Pathfinder level 7 and up) none can be added.
+  - R14.27.1 A Table Buddy seat has no person: it isn't in People, Who's here? never offers it, and Report to Paizo
+    and the wrap-up leave it out. It counts for challenge points at its level like any seat, and the
+    points name it ("20 CP (Amiri at level 3)"); a person playing an iconic is counted but not named so.
+  - R14.27.2 When players sit down or leave and the Guide now gives another level, the session's seats offer
+    "Table Buddy Ezren should be level 3" with Change and Keep. Nothing changes until the GM picks one (R14.20.2);
+    Keep stops that offer until the Guide's level changes again. The GM can also set its level with its stepper.
+  - R14.27.3 A person who plays an iconic as their character is not a Table Buddy. At Who's here? the GM types a new
+    player's name, or opens a person's … menu (which also seats them on any of their characters; a tap on the row
+    still seats them on their last one), and chooses Play an Iconic…: the pregen, then the level (the GM's, not the Guide's). The
+    person gets a character linked to the pregen, with its sheet and max HP at that level or the nearest the pregen
+    comes at below, so the board has its full sheet; one who played that iconic before gets the same character back,
+    with its number. The seat has the person, counts as a player for the Guide's Table Buddy level, keeps the GM's
+    level (R14.20.2), and is reported under the person's Org Play ID like any seat, its numbers typed at report time
+    if need be (R14.5).

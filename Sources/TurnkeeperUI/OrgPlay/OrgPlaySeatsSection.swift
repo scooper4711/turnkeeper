@@ -14,9 +14,12 @@ struct OrgPlaySeatsSection: View {
                 OrgPlaySeatRow(seat: seat, warning: warning(for: seat), level: level(of: seat))
                     .contextMenu {
                         Button("Remove from Session", systemImage: "person.badge.minus", role: .destructive) {
-                            model.changeOrgPlaySession(session.id) { $0.seats.removeAll { $0.id == seat.id } }
+                            model.removeSeat(seat, from: session.id)
                         }
                     }
+                if let offer = model.tableBuddyLevelOffer(for: seat, in: session) {
+                    tableBuddyOffer(offer, for: seat)
+                }
             }
             if session.seats.isEmpty { Text("No one is seated yet.").foregroundStyle(.secondary) }
             Button("Who's here?", systemImage: "person.badge.plus", action: pickPeople)
@@ -24,6 +27,27 @@ struct OrgPlaySeatsSection: View {
         } header: {
             Text("Seats")
         }
+    }
+
+    /// "Table Buddy should be level 3: Change", offered once players sat down or left; never applied without the GM
+    /// (R14.27). Keep stops this offer until the Guide's level changes again.
+    private func tableBuddyOffer(_ level: Int, for seat: Seat) -> some View {
+        HStack {
+            Label("Table Buddy \(seat.characterName) should be level \(level)", systemImage: "arrow.up.arrow.down")
+                .foregroundStyle(.secondary)
+                .accessibilityIdentifier("tableBuddyLevelOffer")
+            Spacer()
+            Button("Keep") {
+                model.changeOrgPlaySession(session.id) { $0.keepTableBuddyLevel(against: level, seatID: seat.id) }
+            }
+            .accessibilityIdentifier("keepTableBuddyLevel")
+            Button("Change") {
+                model.changeOrgPlaySession(session.id) { $0.takeTableBuddyLevel(level, seatID: seat.id) }
+            }
+            .accessibilityIdentifier("changeTableBuddyLevel")
+        }
+        // Two buttons in one row of a list: without this a tap anywhere on the row presses both.
+        .buttonStyle(.borderless)
     }
 
     private func warning(for seat: Seat) -> String? {
@@ -78,6 +102,7 @@ private struct OrgPlaySeatRow: View {
     }
 
     private var numberText: String {
+        if seat.isTableBuddy { return "Table Buddy · not reported" }
         guard !seat.societyID.isEmpty else { return "Org Play # later" }
         return seat.characterNumber.isEmpty ? seat.societyID : "\(seat.societyID)-\(seat.characterNumber)"
     }

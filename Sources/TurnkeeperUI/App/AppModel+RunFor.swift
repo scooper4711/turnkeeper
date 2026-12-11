@@ -21,7 +21,7 @@ extension AppModel {
         guard let scenario else { return nil }
         guard isSociety(scenario.campaignID) else { return defaultParty(for: scenario.campaignID) }
         if let session = library.currentOrgPlaySession(of: scenario) {
-            return library.table(for: session)
+            return sheetedTable(for: session)
         }
         return library.trialTable(for: scenario)
     }

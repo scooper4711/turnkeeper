@@ -4,7 +4,7 @@ import Testing
 @testable import TurnkeeperKit
 
 /// A Society event with a low-tier scenario (levels 1–4) and a session of four seats: Valeros (3), Kyra (3) and
-/// Merisiel (4), each a person in People, and Ezren, a pregen Table Buddy without an Org Play ID.
+/// Merisiel (4), each a person in People, and someone playing the iconic Ezren, without an Org Play ID yet.
 struct SessionFlowFixture {
     var library = Library()
     var campaign = Campaign(name: "Uppsala Society Play", game: .pathfinder)
