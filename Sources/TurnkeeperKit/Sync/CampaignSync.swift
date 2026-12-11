@@ -39,6 +39,10 @@ public final class CampaignSync: SyncZoneHandler {
     /// Digests by record name and stamp, so a change doesn't re-encode the whole library.
     private var digests: [String: (modifiedAt: Date, digest: String)] = [:]
     private var isStorageFull = false
+    /// Whether records were merged since the last move-in, which waits for the fetch to finish (#298).
+    var isMoveInDue = false
+    /// Where the engine's fetch stands; only a finished one leaves the library whole enough to move in.
+    var fetch = FetchProgress.finished
     /// Why the last save of the sync state or merge failed; nil when all is well.
     public internal(set) var problem: String?
 
@@ -75,7 +79,8 @@ public final class CampaignSync: SyncZoneHandler {
         host.library = library
     }
 
-    /// Applies what was held back and can be applied now, such as changes to a fight the GM has left.
+    /// Applies what was held back and can be applied now, such as changes to a fight the GM has left, and moves
+    /// it in unless a fetch is under way.
     public func releaseHeldRecords() {
         let activeSession = host?.activeSessionID
         let ready = state.held.compactMap { name, held -> RemoteCampaignRecord? in
@@ -87,6 +92,7 @@ public final class CampaignSync: SyncZoneHandler {
         guard !ready.isEmpty else { return }
         for record in ready { state.held[record.reference.recordName] = nil }
         apply(ready)
+        moveInFetchedRecords()
     }
 
     // MARK: SyncZoneHandler
@@ -215,8 +221,8 @@ public final class CampaignSync: SyncZoneHandler {
             }
         }
         if library.retireOrphans(keepingSession: host.activeSessionID) { digests = [:] }
-        // Records from an older build move into sessions and People (R14.11), on every device the same.
-        library.adoptOrgPlayRecords()
+        // Not moved in here: these records can be half of a change, with the rest in the fetch's next page.
+        isMoveInDue = true
         if library != host.library {
             host.library = library
             // Before the state: a library older than its state would look like an edit, and overwrite the change.

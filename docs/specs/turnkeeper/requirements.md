@@ -762,8 +762,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   form into a record of its own (R14.28.7), which older builds don't know and leave alone. No field is added to an
   event, table, scenario, encounter, fight or report record. An older build on the same device refuses a library
   that holds sessions, people or kept forms instead of rewriting it without them (R1).
-- R14.11 Moving in, when a build with sessions first opens a library, and again after each sync and each import of
-  a `.turnkeeper` file, for the old tables and reports they brought (#244):
+- R14.11 Moving in, when a build with sessions first opens a library, and again once a sync's fetch has finished
+  (R14.11.8) and after each import of a `.turnkeeper` file, for the old tables and reports they brought (#244):
   - R14.11.1 Each report to Paizo that no session points to gets one built from it: its scenario, day, GM, checkboxes,
     reputation, and a seat for each reported player, step Reported. The report itself is kept as it was.
   - R14.11.2 The members of every table in a Society event are copied into People, one person per Org Play ID,
@@ -777,6 +777,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     already in People isn't changed.
   - R14.11.5 Two devices can each move in a report before the session that reported it arrives. A session moved in
     from a report is deleted once another live session points to the same report; every device decides alike.
+    The people made only for its seats go with it (R14.11.9), and a form kept on it moves to that session
+    (R14.11.10).
   - R14.11.6 What moving in makes is dated to one old time, the same on every device, never to when it ran. A new
     device that moves in from the old tables and reports before the sessions and people made on another device
     arrive keeps those, with their edits and deletions, over its own copies. A table saved under a session's table
@@ -785,6 +787,28 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     tables: their characters go on Me and their seats point to Me, never to a second person with that ID. A Me
     made while moving in takes the first player name found for it; a Me already in People is left as it was, and
     only seated.
+  - R14.11.8 After a sync, moving in waits until the fetch has finished: a fetch arrives in pages, and a report
+    can come a page before the session that sent it. A fetch that failed moves nothing in; the next one that
+    finishes does, and so does the next start. Records held back, such as changes to the fight on screen, move
+    in when they are applied, unless a fetch is under way. What a move-in still makes of half a change, between
+    two fetches or at a start after a fetch was cut short, R14.11.5 and R14.11.9 to R14.11.11 take back (#298).
+  - R14.11.9 The people moving in made only for the seats of a session it then deleted (R14.11.5, R14.11.11) are
+    deleted with it, while nothing else is known of them: as moving in made them, not Me, with no seat in any
+    other session, deleted or not, and not a member of any Society table. Only a double goes: another live
+    person must stand for the same player, with the same Org Play ID or, for a person without one, with one of
+    the same characters (by number, else by name). The last person for a player stays, as when the GM deleted
+    the other one by hand. They are dated just after the move-in, so every device decides alike and any real
+    change to one wins (#298).
+  - R14.11.10 A form kept on a moved-in session that is deleted as another session's twin (R14.11.5) isn't deleted
+    with it, here or when the twin's deletion arrives from another device: it moves to the live session that
+    points to the report, the first by ID of several, dated just after its last change, so every device moves it
+    alike and a later change to it wins. A session that then has two forms keeps both, and the one changed last
+    is its form (R14.28.8), so neither PDF is deleted (#298).
+  - R14.11.11 A session can drop its report, forgotten (R13.12.1) or reported again, and reach a device before
+    the report's deletion does, so the report is moved in there. A session moved in from a report that a session
+    sent (the report's table is that session's, R14.20) and that is then deleted is deleted too, while it is as
+    moving in made it and keeps no form (#298). It is dated just after the move-in, so every device decides alike
+    and any real change to it wins. A session moved in from a table's report stays when that report is deleted.
 - R14.12 Who's here? seats people in a session. It offers the people seated at this event before, the one seated
   last first; then those seated elsewhere within a year, the same way; then everyone else, by name. People seated
   at the same time, or never, go by name. A search matches a player name or any character name, ignoring case,
@@ -904,7 +928,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   - R14.28.5 The kept form opens full screen from the session's page, can be shared as a PDF named after the
     scenario and the session's day, and can be removed, which asks first. Removing it leaves the session as it was.
   - R14.28.6 A form goes with its session: deleting the session deletes its form, and so does deleting the
-    session's event or scenario, however late either arrives from another device (R14.1.2).
+    session's event or scenario, however late either arrives from another device (R14.1.2). A form on a moved-in
+    twin moves to the session that stands for it instead (R14.11.10).
   - R14.28.7 The form syncs to the GM's devices as a record of its own, with the PDF as its file; keeping,
     replacing or removing a form never changes the session's record. An older build skips the record and never
     deletes it, and one on the same device refuses the library (R14.10), which is why a kept form, removed or not,

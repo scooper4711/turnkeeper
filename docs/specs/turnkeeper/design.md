@@ -774,10 +774,16 @@ Ported from the pf2e system, with tests.
   name and character name), Me as GM from a fixed seed. Two devices moving in on their own make the same records,
   whose contents digest alike, so the sync sees no conflict. A seeded ID already present, deleted or not, is never
   made again, so a removed record stays removed. What it makes is appended, not upserted, with `modifiedAt` set to
-  `OrgPlayAdoption.movedInAt` (the reference date): `CampaignSync.apply` moves in after every batch, so a new
-  device moves in from the old tables and reports before the sessions and people another device made arrive, and a
-  copy stamped now would beat their edits and tombstones in the merge. Characters keep their source's stamp. A
-  party whose ID is a session's `tableID` is skipped (R14.11.6).
+  `OrgPlayAdoption.movedInAt` (the reference date): a new device moves in at its start, from the old tables and
+  reports, before the sessions and people another device made arrive, and a copy stamped now would beat their
+  edits and tombstones in the merge. Characters keep their source's stamp. A party whose ID is a session's
+  `tableID` is skipped (R14.11.6).
+- **Moving in after a sync** (`CampaignSync.phaseChanged`, R14.11.8, #298). `CampaignSync.apply` only notes that
+  a move-in is due. It runs when the engine reports the end of a fetch (`SyncPhase.didFetch`) that didn't fail,
+  when a refetch finishes outside a fetch, and when held records are released outside one: a page can hold half
+  of a change, such as a report without the session that sent it. The app still moves in at every start and
+  after an import, so a move-in can see half of a change anyway (a fetch cut short, a sender's upload split in
+  two), and takes back what it then made.
 - **The seats as a table** (`Library.table(for:)`, R14.20): an in-memory `Party` whose ID is seeded from the
   session's (`OrgPlaySession.tableID`) and whose members have the seats' IDs. It is what `startCombat` gets, what the
   CP are counted from, and the report's `partyID`, so `deleteReports(scenarioID:partyID:)` finds a session's reports.
@@ -791,9 +797,21 @@ Ported from the pf2e system, with tests.
   draft is built from the seats' table with the event's Default GM swapped for Me as GM's ID, so the draft's
   `defaultGMID` is Me's and an override equal to it is no override. `markReported(orgPlaySession:with:)` saves the
   report, points the session to it and tombstones its fights (R14.9).
-- **Twins** (`deleteMovedInTwins()`, run at the end of `adoptOrgPlayRecords()`, R14.11.5): a session whose ID is
-  `OrgPlaySession.movedInID(reportID:)` is deleted while another live session has the same `reportID`. Call it
-  after a sync brings in sessions, too.
+- **What a move-in takes back** (`takeBackMoveIns()`, run at the end of `adoptOrgPlayRecords()`, #298). Every
+  rule reads only the records at hand, so devices decide alike whenever they run it:
+  - Twins (`deleteMovedInTwins()`, R14.11.5): a session whose ID is `OrgPlaySession.movedInID(reportID:)` is
+    deleted, stamped now, while another live session has the same `reportID`.
+  - People (R14.11.9): a person still stamped `movedInAt`, not Me, seated in a twin or ghost and in no other
+    session, whose seeded ID no Society table's member would get, is deleted at `Library.moveInTakenBackAt`
+    (`movedInAt` plus a second, as stand-ins are), but only while another live person has the same Org Play ID
+    or, without one, one of the same characters: a tester may have deleted the other copy by hand.
+  - Forms (R14.11.10): a live form on a deleted twin gets the `sessionID` of the live session with the twin's
+    `reportID`, and its `modifiedAt` plus a millisecond, so the change is sent and loses to any real edit.
+    `retireOrphans` leaves such a form alone, so a twin's deletion from another device can't tombstone it first.
+  - Ghosts (R14.11.11): a live moved-in session still stamped `movedInAt`, without a form, whose report is
+    deleted and has a session's `tableID` as its `partyID`, is deleted at `moveInTakenBackAt`. Only a session's
+    own report qualifies: a table's report forgotten on a build from before sessions leaves its moved-in session
+    as it was.
 - **The kept form** (R14.28, #245). `OrgPlayForm` (`Library.orgPlayForms`, written only when not empty) is a record
   of its own, kind `orgPlayForm`, CloudKit type `TurnkeeperOrgPlayForm`: `sessionID`, `fileName`, `pageCount`,
   `byteCount` and `keptAt`. Its PDF goes with the record as a handout's image does (`imageName`, `image`), into

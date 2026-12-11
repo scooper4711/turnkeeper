@@ -49,6 +49,15 @@ struct SyncDevice {
         sync.received(FetchedChanges(modifications: records))
     }
 
+    /// A whole fetch as the engine runs it: each page handed over as it arrives, between the fetch's start and
+    /// its end. A fetch without pages found nothing new.
+    func fetch(_ pages: [CKRecord]...) async {
+        let handler: any SyncZoneHandler = sync
+        await handler.phaseChanged(.willFetch)
+        for page in pages { await handler.received(FetchedChanges(modifications: page)) }
+        await handler.phaseChanged(.didFetch)
+    }
+
     var pendingCount: Int { sync.pendingChanges().count }
 }
 
