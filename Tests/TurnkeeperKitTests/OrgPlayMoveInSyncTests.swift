@@ -57,15 +57,14 @@ struct OrgPlayMoveInSyncTests {
         try expectEditsKept(in: library)
     }
 
-    @Test("An edit and a deletion that sync in after the old tables and reports beat the move-in they caused")
-    func editsWinSync() throws {
+    @Test("An edit and a deletion that sync in a fetch after the old tables and reports beat the move-in they caused")
+    func editsWinSync() async throws {
         let (mac, ipad) = SyncDevice.pair()
         mac.host.library = try MoveInFixture.editedElsewhere(MoveInFixture.library())
         let records = mac.upload()
-        let isOrgPlay = { (type: String) in type.hasPrefix("TurnkeeperOrgPlay") }
-        ipad.download(records.filter { !isOrgPlay($0.recordType) })
+        await ipad.fetch(records.beforeOrgPlay)
         #expect(!ipad.host.library.orgPlaySessions.isEmpty)
-        ipad.download(records.filter { isOrgPlay($0.recordType) })
+        await ipad.fetch(records.orgPlay)
         try expectEditsKept(in: ipad.host.library)
     }
 

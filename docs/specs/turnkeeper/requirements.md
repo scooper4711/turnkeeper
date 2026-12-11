@@ -762,8 +762,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   form into a record of its own (R14.28.7), which older builds don't know and leave alone. No field is added to an
   event, table, scenario, encounter, fight or report record. An older build on the same device refuses a library
   that holds sessions, people or kept forms instead of rewriting it without them (R1).
-- R14.11 Moving in, when a build with sessions first opens a library, and again after each sync and each import of
-  a `.turnkeeper` file, for the old tables and reports they brought (#244):
+- R14.11 Moving in, when a build with sessions first opens a library, and again once a sync's fetch has finished
+  (R14.11.8) and after each import of a `.turnkeeper` file, for the old tables and reports they brought (#244):
   - R14.11.1 Each report to Paizo that no session points to gets one built from it: its scenario, day, GM, checkboxes,
     reputation, and a seat for each reported player, step Reported. The report itself is kept as it was.
   - R14.11.2 The members of every table in a Society event are copied into People, one person per Org Play ID,
@@ -785,6 +785,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     tables: their characters go on Me and their seats point to Me, never to a second person with that ID. A Me
     made while moving in takes the first player name found for it; a Me already in People is left as it was, and
     only seated.
+  - R14.11.8 After a sync, moving in waits until the fetch has finished: a fetch arrives in pages, and a report
+    can come a page before the session that sent it. A fetch that failed moves nothing in; the next one that
+    finishes does, and so does the next start (#298).
 - R14.12 Who's here? seats people in a session. It offers the people seated at this event before, the one seated
   last first; then those seated elsewhere within a year, the same way; then everyone else, by name. People seated
   at the same time, or never, go by name. A search matches a player name or any character name, ignoring case,

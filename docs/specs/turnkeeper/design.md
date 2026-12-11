@@ -774,10 +774,15 @@ Ported from the pf2e system, with tests.
   name and character name), Me as GM from a fixed seed. Two devices moving in on their own make the same records,
   whose contents digest alike, so the sync sees no conflict. A seeded ID already present, deleted or not, is never
   made again, so a removed record stays removed. What it makes is appended, not upserted, with `modifiedAt` set to
-  `OrgPlayAdoption.movedInAt` (the reference date): `CampaignSync.apply` moves in after every batch, so a new
-  device moves in from the old tables and reports before the sessions and people another device made arrive, and a
-  copy stamped now would beat their edits and tombstones in the merge. Characters keep their source's stamp. A
-  party whose ID is a session's `tableID` is skipped (R14.11.6).
+  `OrgPlayAdoption.movedInAt` (the reference date): a new device moves in at its start, from the old tables and
+  reports, before the sessions and people another device made arrive, and a copy stamped now would beat their
+  edits and tombstones in the merge. Characters keep their source's stamp. A party whose ID is a session's
+  `tableID` is skipped (R14.11.6).
+- **Moving in after a sync** (`CampaignSync.phaseChanged`, R14.11.8, #298). `CampaignSync.apply` only notes that
+  a move-in is due. It runs when the engine reports the end of a fetch (`SyncPhase.didFetch`) that didn't fail,
+  and when a refetch finishes outside a fetch: a page can hold half of a change, such as a report without the
+  session that sent it. The app still moves in at every start and after an import, so a move-in can see half of a
+  change anyway (a fetch cut short, a sender's upload split in two), and takes back what it then made.
 - **The seats as a table** (`Library.table(for:)`, R14.20): an in-memory `Party` whose ID is seeded from the
   session's (`OrgPlaySession.tableID`) and whose members have the seats' IDs. It is what `startCombat` gets, what the
   CP are counted from, and the report's `partyID`, so `deleteReports(scenarioID:partyID:)` finds a session's reports.

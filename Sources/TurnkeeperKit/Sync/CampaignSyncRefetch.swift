@@ -24,10 +24,11 @@ extension CampaignSync {
         apply(missing)
     }
 
-    /// The state now holds every kind this build knows.
+    /// The state now holds every kind this build knows, and what the refetch brought moves in.
     public func refetchFinished(_ zoneID: CKRecordZone.ID) {
         guard zoneID == CampaignRecordCoder.zone else { return }
         state.kinds = CampaignSyncState.currentKinds
         saveState()
+        moveInFetchedRecords()
     }
 }
