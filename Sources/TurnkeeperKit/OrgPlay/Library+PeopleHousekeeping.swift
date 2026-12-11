@@ -39,11 +39,12 @@ public extension Library {
         return found.suggestions
     }
 
-    /// Makes two people one (R14.13): `keep` gains the other's characters, events and latest seating, and any name,
-    /// ID or notes it lacks; the other is deleted. Characters are one per character number, else per name; for two
-    /// different Org Play IDs per name only, since each ID counts its characters from 2001. Me as GM is always the
-    /// one kept. Sessions' seats are copies and stay as they were. Returns the merge, with the other's Org Play ID
-    /// when it differed, or nil when either person is missing or they are the same.
+    /// Makes two people one (R14.13): `keep` gains the other's characters, events, latest seating and notes (both's
+    /// when they differ), and any name or ID it lacks; the other is deleted. Characters are one per character
+    /// number, else per name; for two different Org Play IDs per name only, since each ID counts its characters
+    /// from 2001. Me as GM is always the one kept. The other's seats point at the one kept; what they copied stays.
+    /// Returns the merge, with the other's Org Play ID when it differed, or nil when either person is missing or
+    /// they are the same.
     @discardableResult
     mutating func merge(keep keepID: UUID, other otherID: UUID) -> PeopleMerge? {
         guard keepID != otherID,
@@ -51,8 +52,10 @@ public extension Library {
               var other = orgPlayPlayers.first(where: { $0.id == otherID && !$0.isDeleted }) else { return nil }
         if other.isGM && !kept.isGM { swap(&kept, &other) }
         let dropped = kept.societyIDAgrees(with: other) ? nil : other.societyID
+        kept.appendNotes(of: other)
         kept.absorb(other)
         save(kept)
+        pointSeats(of: other, at: kept)
         mark(\.orgPlayPlayers, ChangeClock.now()) { $0.id == other.id }
         return PeopleMerge(player: kept, droppedSocietyID: dropped)
     }

@@ -739,6 +739,10 @@ Ported from the pf2e system, with tests.
   others, kept in `Library.orgPlaySessions` and `Library.orgPlayPlayers` (written only when not empty, so a library
   without them is saved as before). The code's *session* is a fight (`CombatSession`); the new record is always
   `OrgPlaySession`, and the UI never says "session" for a fight.
+- **Start time** (R14.1.4). `OrgPlaySession.startsAt` is optional, so a record without it decodes as before and no
+  format change was needed (no build had written sessions yet). `OrgPlaySession.starting(campaignID:scenarioID:)`
+  sets it with `Date.roundedToQuarterHour(calendar:)`; `start(at:)` moves it and the day together; `label()` is the
+  name the UI shows. It merges with the rest of the record, by its newer edit.
 - **Sync.** Two new `CampaignRecordKind`s, `orgPlaySession` and `orgPlayPlayer`, so the CloudKit record types are
   `TurnkeeperOrgPlaySession` and `TurnkeeperOrgPlayPlayer` (`TurnkeeperSession` is already the fight's). An older
   build can't read the record name's kind (`CampaignRecordReference(recordName:)` is nil), so it skips the record and

@@ -13,8 +13,8 @@ public enum SocietyNumber {
 
     /// What a digits field shows when its stored value changes. A value the field itself stored a moment ago, and
     /// which hasn't come back yet, is the echo of an earlier key: the typed text stays, or showing it would take out
-    /// the keys typed since (#267). Any other value is a change from outside (Start Over, a sync) and is shown, even
-    /// while the field is being edited.
+    /// the keys typed since (#267). Any other value is a change from outside (a sync, a form put back) and is shown,
+    /// even while the field is being edited.
     public static func shownText(typed: String, stored: String, ownEchoes: Set<String>) -> String {
         ownEchoes.contains(stored) ? typed : stored
     }

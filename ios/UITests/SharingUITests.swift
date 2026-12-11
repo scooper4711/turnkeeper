@@ -16,21 +16,20 @@ final class SharingUITests: XCTestCase {
         app.launchArguments = ["--demo", "board", "--demo-art", "--share-table", "4321",
                                "--follow-table", "self", "4321"]
         app.launch()
-        let warrior = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Goblin Warrior 2'")).firstMatch
+        let warrior = followedStrip("Goblin Warrior 2")
         XCTAssertTrue(warrior.waitForExistence(timeout: 15), "The follower never showed the fight")
         XCTAssertTrue(warrior.label.contains("Bloodied"), "The strip reads \(warrior.label)")
         XCTAssertFalse(warrior.label.contains("2/6"), "The strip gives away hit points: \(warrior.label)")
         XCTAssertTrue(warrior.label.contains("Frightened 2"), "The strip has no conditions: \(warrior.label)")
 
-        let chanter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Goblin War Chanter'")).firstMatch
-        chanter.tap()
+        followedStrip("Goblin War Chanter").tap()
         let enlarged = app.buttons["Goblin War Chanter, enlarged"]
         XCTAssertTrue(enlarged.waitForExistence(timeout: 5))
         enlarged.tap()
         XCTAssertTrue(waitUntil { !enlarged.exists })
 
         // Quick PCs have no card back to show.
-        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Kyra'")).firstMatch.tap()
+        followedStrip("Kyra").tap()
         XCTAssertFalse(app.buttons["Kyra, enlarged"].waitForExistence(timeout: 2))
 
         app.buttons["Leave Table"].tap()
@@ -90,6 +89,13 @@ final class SharingUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Waiting for the GM to start a fight"].waitForExistence(timeout: 10))
         app.buttons["Leave Table"].tap()
         XCTAssertTrue(waitUntil { self.app.buttons["More"].isHittable })
+    }
+
+    /// A combatant's strip on the followed player screen, whose label starts with the name ("Kyra, Slowed 1"). The
+    /// board's own strip is still there under the viewer and holds the name too, after its initiative
+    /// ("22, Kyra"), so a search for the name alone can find that one first.
+    private func followedStrip(_ name: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
     }
 
     /// Opens Follow a Table from the campaign list's More menu and joins the only table nearby, this device's.

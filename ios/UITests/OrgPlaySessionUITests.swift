@@ -27,7 +27,7 @@ final class OrgPlaySessionUITests: XCTestCase {
     private func assertTheEventListsSessionsAndPeople() {
         let scenario = app.staticTexts["#7-99: The Goblin Docks"].firstMatch
         XCTAssertTrue(scenario.waitForExistence(timeout: 10), "No scenario in the list: \(app.debugDescription)")
-        // The event's list, not the encounter's page beside it, whose picker still names a party.
+        // The event's list, not the encounter's page beside it.
         let list = app.collectionViews.containing(NSPredicate(format: "label == 'All People…'")).firstMatch
         XCTAssertTrue(list.exists, "No People section: \(app.debugDescription)")
         for title in ["Sessions", "People"] {
@@ -65,6 +65,8 @@ final class OrgPlaySessionUITests: XCTestCase {
         tap(app.buttons["seatNewPlayer"])
 
         let kyra = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Kyra'")).firstMatch
+        // Who's here? holds only the rows in view, and People come after New player and Table Buddy.
+        app.scroll(to: kyra)
         XCTAssertTrue(kyra.waitForExistence(timeout: 5), "People doesn't offer Kyra: \(app.debugDescription)")
         kyra.tap()
         XCTAssertTrue(waitUntil { !kyra.exists }, "Kyra is still offered once seated")
@@ -90,6 +92,10 @@ final class OrgPlaySessionUITests: XCTestCase {
         if app.buttons["Got It"].waitForExistence(timeout: 3) { app.buttons["Got It"].tap() }
         tap(app.buttons["Fight"])
         tap(app.buttons["End Combat"])
+        // Wrap Up is offered only after the scenario's last encounter (R14.7.1), which this one may not be in the
+        // demo; the test wraps up from the page either way.
+        let notNow = app.alerts.buttons["Not Now"]
+        if notNow.waitForExistence(timeout: 3) { notNow.tap() }
 
         XCTAssertTrue(app.buttons["whosHere"].waitForExistence(timeout: 10),
                       "End Combat didn't go back to the session: \(app.debugDescription)")

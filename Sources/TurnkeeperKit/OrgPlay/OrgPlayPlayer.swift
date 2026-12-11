@@ -20,6 +20,9 @@ public struct OrgPlayPlayer: LibraryRecord, Hashable {
     /// The events this person was seated at, so an event's regulars come first.
     public var campaignIDs: [UUID] = []
     public var lastSeatedAt: Date?
+    /// When the GM made the person, stamped by their first `Library.save`; nil for one moved in, who is older than
+    /// any. Of two people merged without Me or an Org Play ID to decide, the older is kept.
+    public var createdAt: Date?
     public var modifiedAt = Date()
     public var deletedAt: Date?
     public var sharedVersion: Date?
@@ -98,6 +101,7 @@ extension OrgPlayPlayer {
             .sorted { $0.id.uuidString < $1.id.uuidString }
         player.campaignIDs = newer.campaignIDs + older.campaignIDs.filter { !newer.campaignIDs.contains($0) }
         player.lastSeatedAt = [newer.lastSeatedAt, older.lastSeatedAt].compactMap(\.self).max()
+        player.createdAt = [newer.createdAt, older.createdAt].compactMap(\.self).min()
         return player
     }
 

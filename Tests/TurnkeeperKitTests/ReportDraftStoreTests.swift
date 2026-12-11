@@ -135,6 +135,19 @@ struct ReportDraftStoreTests {
         #expect(FileManager.default.fileExists(atPath: url.path))
     }
 
+    @Test("The leftover file beside the library is deleted, and nothing happens without one")
+    func deleteLeftover() throws {
+        let url = try temporaryFile()
+        let library = LibraryFile(url: url.deletingLastPathComponent().appendingPathComponent("library.json"))
+        var store = ReportDraftStore.standard(beside: library)
+        try store.remember(entered.entry, unless: fixture.draft.entry)
+        #expect(FileManager.default.fileExists(atPath: url.path))
+        ReportDraftStore.deleteLeftover(beside: library)
+        #expect(!FileManager.default.fileExists(atPath: url.path))
+        ReportDraftStore.deleteLeftover(beside: library)
+        #expect(!FileManager.default.fileExists(atPath: url.path))
+    }
+
     @Test("A file that can't be read counts as empty, and is written anew")
     func unreadable() throws {
         let url = try temporaryFile()

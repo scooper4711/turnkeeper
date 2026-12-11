@@ -1,18 +1,25 @@
 import XCTest
 
-/// Reports the demo scenario's session (R13). `--demo-report` gives the demo an Event ID and Org Play numbers; the
-/// report runs on a stand-in for paizo.com, so nothing leaves the simulator. `signin` and `unknown` make the
-/// stand-in ask to sign in and not know the first player.
+/// Reports a session of the demo scenario from the scenario's page (R13, R14.25). `--demo-report` gives the demo an
+/// Event ID and Org Play numbers and moves its table into People; each test starts a session there, seats the
+/// table's players from People, and reports the session Run for picks. The report runs on a stand-in for
+/// paizo.com, so nothing leaves the simulator. `signin` and `unknown` make the stand-in ask to sign in and not know
+/// the first player.
 final class ReportSessionUITests: XCTestCase {
     private var app: XCUIApplication!
+
+    private static let scenarioName = "#7-99: The Goblin Docks"
+    /// The demo table's players, Valeros first, whom the `unknown` stand-in doesn't know.
+    private static let players = ["Valeros", "Ezren", "Kyra", "Merisiel"]
 
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
     }
 
-    /// The line under Reported to Paizo names who was reported, in the stand-in's words for them (R13.12.2).
-    func testReportingATableMarksItReported() {
+    /// The line under Reported to Paizo names who was reported, in the stand-in's words for them (R13.12.2), and
+    /// the page then runs for no session, which offers no report.
+    func testReportingASessionMarksItReported() {
         let submit = openReportSheet()
         submit.tap()
         assertReported(submit)
@@ -20,9 +27,10 @@ final class ReportSessionUITests: XCTestCase {
             let shown = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
             XCTAssertTrue(shown.exists, "The line doesn't say “\(words)”: \(app.debugDescription)")
         }
+        XCTAssertFalse(app.buttons["reportToPaizo"].exists, "A trial run offers Report to Paizo")
     }
 
-    /// The stand-in doesn't know the first player: the warning names them, and Submit Anyway reports the table.
+    /// The stand-in doesn't know the first player: the warning names them, and Submit Anyway reports the session.
     func testSendingAnUnknownCharacterAnyway() {
         let submit = openReportSheet(["unknown"])
         submit.tap()
@@ -46,31 +54,26 @@ final class ReportSessionUITests: XCTestCase {
         XCTAssertTrue(signIn.exists && !signIn.isEnabled, "Sign In is offered without an account")
         app.navigationBars["Sign In to Paizo"].buttons["Cancel"].tap()
         XCTAssertTrue(waitUntil { !email.exists && submit.isEnabled }, "Cancel didn't go back to the form")
-        let reported = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Friday table, '")).firstMatch
-        XCTAssertFalse(reported.exists, "A report was recorded without signing in")
+        XCTAssertFalse(reportedLine.exists, "A report was recorded without signing in")
     }
 
-    /// What the GM enters is kept when the sheet closes without a report (R13.14): a changed GM is there when it
-    /// opens again, the sheet says it isn't the event's default, and Start Over puts the default back.
+    /// What the GM changes in a session's sheet is kept on the session when the sheet closes (R14.24): a changed GM
+    /// is there when it opens again, and the sheet says it isn't Me as GM. A session has no Start Over: that is
+    /// for a table's kept entries (R13.14).
     func testAChangedGMIsKeptWhenTheSheetCloses() {
         let submit = openReportSheet()
-        XCTAssertEqual(app.staticTexts["reportGMNote"].label, "The event's default GM.")
-        XCTAssertFalse(app.buttons["reportStartOver"].exists, "An untouched sheet says something is kept")
+        XCTAssertEqual(app.staticTexts["reportGMNote"].label, "Me as GM.")
         gmField.tap()
         gmField.typeText("7")
         let changed = gmField.value as? String
         XCTAssertNotEqual(changed, "123456", "The GM's ID didn't take the digit")
-        XCTAssertTrue(waitUntil { self.app.staticTexts["reportGMNote"].label.hasPrefix("Changed from the event's") },
+        XCTAssertTrue(waitUntil { self.app.staticTexts["reportGMNote"].label.hasPrefix("Changed from Me as GM") },
                       "The sheet doesn't say the GM was changed: \(app.debugDescription)")
         cancelSheet(submit)
 
         pressReport()
         XCTAssertEqual(gmField.value as? String, changed, "The changed GM wasn't kept: \(app.debugDescription)")
-        let startOver = app.buttons["reportStartOver"]
-        XCTAssertTrue(startOver.exists, "Nothing says the entries are kept: \(app.debugDescription)")
-        startOver.tap()
-        XCTAssertTrue(waitUntil { self.gmField.value as? String == "123456" }, "Start Over kept the changed GM")
-        XCTAssertTrue(waitUntil { !startOver.exists }, "Start Over is still offered")
+        XCTAssertFalse(app.buttons["reportStartOver"].exists, "A session's sheet offers Start Over")
     }
 
     /// An Org Play ID typed at full speed keeps every digit (#267): the field once put the echo of an earlier key
@@ -86,32 +89,13 @@ final class ReportSessionUITests: XCTestCase {
                        "A late echo changed the GM's ID: \(String(describing: gmField.value))")
     }
 
-    /// Start Over pressed while the GM's ID still has the cursor shows the default GM there (#267): the field takes a
-    /// change from outside even while it is being edited, so what is sent is what the form shows.
-    func testStartOverWhileTypingShowsTheDefaultGM() {
-        let submit = openReportSheet()
-        typeAtTheEnd("7", into: gmField)
-        XCTAssertTrue(waitUntil { self.gmField.value as? String == "1234567" }, "The GM's ID didn't take the digit")
-        cancelSheet(submit)
-
-        pressReport()
-        typeAtTheEnd("8", into: gmField)
-        XCTAssertTrue(waitUntil { self.gmField.value as? String == "12345678" }, "The GM's ID didn't take the digit")
-        let startOver = app.buttons["reportStartOver"]
-        startOver.tap()
-        // With a hardware keyboard the first tap may only close the number pad's popover.
-        if !waitUntil(timeout: 2, { !startOver.exists }) && startOver.exists { startOver.tap() }
-        XCTAssertTrue(waitUntil { self.gmField.value as? String == "123456" },
-                      "The field kept the typed ID: \(String(describing: gmField.value))")
-    }
-
-    /// A reported table's line can be removed (R13.12.1): the question says paizo.com keeps its session, and the
-    /// table is then reported again without the question a second report gets.
-    func testRemovingAReportedLineLetsTheTableBeReportedAgain() {
+    /// A reported session's line can be removed (R13.12.1, R14.23): the question says paizo.com keeps its session,
+    /// and the session, Playing again, is reported again without the question a second report gets.
+    func testRemovingAReportedLineLetsTheSessionBeReportedAgain() {
         let submit = openReportSheet()
         submit.tap()
         assertReported(submit)
-        let line = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Friday table, '")).firstMatch
+        let line = reportedLine
         line.swipeLeft()
         app.buttons["Remove"].firstMatch.tap()
         let question = app.alerts["Remove this line?"]
@@ -121,8 +105,64 @@ final class ReportSessionUITests: XCTestCase {
         question.buttons["Remove"].tap()
         XCTAssertTrue(waitUntil { !line.exists }, "The line is still there: \(app.debugDescription)")
 
+        // The page went to the trial run when the session was reported: Run for picks the session again.
+        runForTheSession()
         pressReport().tap()
         assertReported(submit)
+    }
+
+    // MARK: Helpers
+
+    /// Starts a session of the demo scenario with the demo table's players, then opens its report sheet from the
+    /// scenario's page, and returns its Submit button, ready to press. Before the session the page runs a trial,
+    /// which offers no report.
+    private func openReportSheet(_ arguments: [String] = []) -> XCUIElement {
+        app.launchArguments = ["--demo", "planner", "--demo-report"] + arguments
+        app.launch()
+        openScenario()
+        XCTAssertFalse(app.buttons["reportToPaizo"].waitForExistence(timeout: 2),
+                       "A trial run offers Report to Paizo: \(app.debugDescription)")
+        startSessionWithTheDemoTable()
+        openScenario()
+        return pressReport()
+    }
+
+    /// Selects the scenario in the event's list, not the page beside it, which can name it too.
+    private func openScenario() {
+        let list = app.collectionViews.containing(NSPredicate(format: "label == 'All People…'")).firstMatch
+        let scenario = list.staticTexts[Self.scenarioName].firstMatch
+        XCTAssertTrue(scenario.waitForExistence(timeout: 10), "No scenario in the list: \(app.debugDescription)")
+        scenario.tap()
+    }
+
+    /// Start Session on the scenario's page, then Who's here? seats the demo table's players from People.
+    private func startSessionWithTheDemoTable() {
+        let start = app.buttons["startSession"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5), "No Start Session: \(app.debugDescription)")
+        start.tap()
+        let whosHere = app.buttons["whosHere"]
+        XCTAssertTrue(whosHere.waitForExistence(timeout: 5), "Start Session didn't open the session")
+        whosHere.tap()
+        for name in Self.players {
+            let person = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
+            // Who's here? holds only the rows in view, and People come after New player and Table Buddy.
+            app.scroll(to: person)
+            XCTAssertTrue(person.waitForExistence(timeout: 5), "People doesn't offer \(name): \(app.debugDescription)")
+            person.tap()
+            XCTAssertTrue(waitUntil { !person.exists }, "\(name) is still offered once seated")
+        }
+        app.navigationBars["Who's here?"].buttons["Done"].tap()
+    }
+
+    /// Picks the session in the scenario page's Run for. Once reported it is wrapped up, so it reads "· To report"
+    /// after its line is removed; a session's option is the one with a step after " · ", unlike the trial run's.
+    private func runForTheSession() {
+        let runFor = app.buttons["runFor"]
+        XCTAssertTrue(runFor.waitForExistence(timeout: 5), "No Run for: \(app.debugDescription)")
+        runFor.tap()
+        let session = app.buttons.matching(NSPredicate(format: "label CONTAINS ' · '")).firstMatch
+        XCTAssertTrue(session.waitForExistence(timeout: 5), "Run for doesn't offer the session")
+        session.tap()
     }
 
     /// Cancels the report sheet after typing in a number field. With a hardware keyboard, as the CI Macs' simulators
@@ -149,14 +189,10 @@ final class ReportSessionUITests: XCTestCase {
         app.textFields.matching(NSPredicate(format: "placeholderValue == 'Org Play ID'")).firstMatch
     }
 
-    /// Opens the demo scenario's report sheet and returns its Submit button, ready to press.
-    private func openReportSheet(_ arguments: [String] = []) -> XCUIElement {
-        app.launchArguments = ["--demo", "planner", "--demo-report"] + arguments
-        app.launch()
-        let scenario = app.staticTexts["#7-99: The Goblin Docks"].firstMatch
-        XCTAssertTrue(scenario.waitForExistence(timeout: 10))
-        scenario.tap()
-        return pressReport()
+    /// The reported session's line under Reported to Paizo, found by its GM: its first line, the session's day and
+    /// scenario, is also the session's row in the event's list.
+    private var reportedLine: XCUIElement {
+        app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Demo GM (123456)'")).firstMatch
     }
 
     /// Presses Report to Paizo on the scenario's page and returns the sheet's Submit button, ready to press.
@@ -177,7 +213,7 @@ final class ReportSessionUITests: XCTestCase {
 
     private func assertReported(_ submit: XCUIElement) {
         XCTAssertTrue(waitUntil(timeout: 10) { !submit.exists }, "The sheet stayed open: \(app.debugDescription)")
-        let reported = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Friday table, '")).firstMatch
-        XCTAssertTrue(reported.waitForExistence(timeout: 5), "The table isn't marked reported: \(app.debugDescription)")
+        XCTAssertTrue(reportedLine.waitForExistence(timeout: 5),
+                      "The session isn't marked reported: \(app.debugDescription)")
     }
 }

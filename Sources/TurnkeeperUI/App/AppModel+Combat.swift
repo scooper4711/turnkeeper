@@ -164,7 +164,7 @@ extension AppModel {
     }
 
     /// Whether the encounter has the players it needs, telling the GM when it doesn't.
-    private func confirmPlayers(for encounter: Encounter, in party: Party?) -> Bool {
+    func confirmPlayers(for encounter: Encounter, in party: Party?) -> Bool {
         guard encounter.canRun(with: party) else {
             errorMessage = encounter.needsPlayersMessage
             return false

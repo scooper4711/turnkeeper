@@ -169,6 +169,7 @@ struct OrgPlayAdoptionTests {
         var library = library()
         library.adoptOrgPlayRecords()
         #expect(library.orgPlaySessions.first?.createdAt == library.reports[0].reportedAt)
+        #expect(library.orgPlaySessions.first?.startsAt == nil)
     }
 
     @Test("Two devices moving in on their own make the same records, which merge without conflict")

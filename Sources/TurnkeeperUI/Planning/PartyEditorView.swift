@@ -84,7 +84,9 @@ struct PartyEditorView: View {
         }
         .formStyle(.grouped)
         .navigationTitle(party.name)
-        .sheet(isPresented: $isPickingTableBuddy) { TableBuddyPicker(partyID: party.id) }
+        .sheet(isPresented: $isPickingTableBuddy) {
+            TableBuddyPicker(choices: model.tableBuddyChoices) { await model.addTableBuddy($0, to: party.id) }
+        }
         .sheet(item: $demiplaneTarget) { target in
             DemiplaneImportSheet(partyID: party.id, memberID: target.memberID)
         }

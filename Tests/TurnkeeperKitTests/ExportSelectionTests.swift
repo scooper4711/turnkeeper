@@ -96,12 +96,12 @@ struct ExportSelectionTests {
         #expect(selection.contains(.party(planned.heroes)) && !selection.contains(.party(planned.rivals)))
     }
 
-    @Test("Everything checks all a campaign shows, and nothing clears it")
+    @Test("Everything checks all a Society event shows but its tables, and nothing clears it")
     func everything() {
         var selection = ExportSelection.everything(in: planned.campaign.id, of: planned.library)
         #expect(selection.id == planned.campaign.id)
         #expect(selection.scenarioIDs.count == 2 && selection.encounterIDs.count == 3)
-        #expect(selection.handoutIDs.count == 1 && selection.partyIDs.count == 2)
+        #expect(selection.handoutIDs.count == 1 && selection.partyIDs.isEmpty)
         selection.excludeAll()
         #expect(selection.isEmpty && selection == ExportSelection(campaignID: planned.campaign.id))
     }
@@ -186,7 +186,9 @@ struct ExportedLibraryTests {
         let context = SessionContext(campaignID: planned.campaign.id, encounterID: planned.ambush.id,
                                      variantLabel: planned.docks.variantLabels[0], name: "A: Ambush")
         library.save(CombatSession(context: context, state: CombatState()))
-        let everything = ExportSelection.everything(in: planned.campaign.id, of: library)
+        var everything = ExportSelection.everything(in: planned.campaign.id, of: library)
+        everything.include(.party(planned.heroes), from: library)
+        everything.include(.party(planned.rivals), from: library)
         library.deleteEncounter(planned.chase.id)
         library.deleteHandout(planned.map.id)
         library.deleteParty(planned.rivals.id)
