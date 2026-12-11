@@ -109,13 +109,13 @@ public struct Seat: Codable, Sendable, Hashable, Identifiable {
     public var gainedInfamy = false
     /// The XP on the character's chronicle, usually 4, or 2 on slow track; nil until the GM enters it.
     public var experience: Int?
-    /// An iconic pregen the GM seated to fill out the table (R14.26): it plays for no one, so it has no person in
+    /// An iconic pregen the GM seated to fill out the table (R14.27): it plays for no one, so it has no person in
     /// People (its `playerID` and `characterID` are its own ID, which no person has) and isn't reported.
     public var isTableBuddy = false
     /// A Table Buddy's pregen, such as `ezren`; empty for every other seat.
     public var pregenKey = ""
     /// The Guide's level for a Table Buddy when the GM last took or kept it, so a level isn't offered again until
-    /// the seated players change what the Guide gives (R14.26); nil for every other seat.
+    /// the seated players change what the Guide gives (R14.27); nil for every other seat.
     public var guideLevel: Int?
 
     /// The XP shown until the GM enters it: 4, or 2 on slow track.
@@ -133,7 +133,7 @@ public struct Seat: Codable, Sendable, Hashable, Identifiable {
 }
 
 extension Seat {
-    /// Decodes a seat; one saved before Table Buddy seats (R14.26) is a player's.
+    /// Decodes a seat; one saved before Table Buddy seats (R14.27) is a player's.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(UUID.self, forKey: .id)

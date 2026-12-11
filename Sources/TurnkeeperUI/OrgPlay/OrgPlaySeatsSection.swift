@@ -14,7 +14,7 @@ struct OrgPlaySeatsSection: View {
                 OrgPlaySeatRow(seat: seat, warning: warning(for: seat), level: level(of: seat))
                     .contextMenu {
                         Button("Remove from Session", systemImage: "person.badge.minus", role: .destructive) {
-                            model.changeOrgPlaySession(session.id) { $0.seats.removeAll { $0.id == seat.id } }
+                            model.removeSeat(seat, from: session.id)
                         }
                     }
                 if let offer = model.tableBuddyLevelOffer(for: seat, in: session) {
@@ -30,7 +30,7 @@ struct OrgPlaySeatsSection: View {
     }
 
     /// "Table Buddy should be level 3: Change", offered once players sat down or left; never applied without the GM
-    /// (R14.26). Keep stops this offer until the Guide's level changes again.
+    /// (R14.27). Keep stops this offer until the Guide's level changes again.
     private func tableBuddyOffer(_ level: Int, for seat: Seat) -> some View {
         HStack {
             Label("Table Buddy \(seat.characterName) should be level \(level)", systemImage: "arrow.up.arrow.down")

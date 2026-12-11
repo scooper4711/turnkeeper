@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Who's here? (R14.12): the event's regulars first, then people seen lately, then everyone else, with a search.
 /// A tap seats a person on their last character; New player makes one from a name, a character and a level; Add a
-/// Table Buddy seats an iconic pregen at the Guide's level (R14.26).
+/// Table Buddy seats an iconic pregen at the Guide's level (R14.27).
 struct WhosHereSheet: View {
     let sessionID: UUID
     @Environment(AppModel.self) private var model

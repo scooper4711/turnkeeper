@@ -18,7 +18,7 @@ struct OrgPlayWrapUpSheet: View {
         NavigationStack {
             Form {
                 outcomeSection
-                // A Table Buddy plays for no one's credit, so it has no outcome to record (R14.26).
+                // A Table Buddy plays for no one's credit, so it has no outcome to record (R14.27).
                 ForEach($session.seats) { $seat in
                     if !seat.isTableBuddy {
                         Section(seat.characterName) { OrgPlaySeatOutcome(seat: $seat) }

@@ -388,7 +388,7 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   The challenge points count each Table Buddy at its level and name it ("20 CP (Amiri at level 3)").
   Starting a fight puts the Table Buddy at that level, with that level's card. A session's pregen seat is not
   settled (R14.20.2): a session seats its Table Buddy at that level and offers the GM a new one when the players
-  change (R14.26). Pathfinder's table has rows for two and three real PCs; a smaller or larger table uses the
+  change (R14.27). Pathfinder's table has rows for two and three real PCs; a smaller or larger table uses the
   nearest row.
 
 ## R7 About
@@ -728,10 +728,10 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
 - R14.4 A seat is a copy of a person and one of their characters as they sat down: name, Org Play ID, character
   name and number, and level. Later edits to the person never rewrite a played session. Each seat also has Slow
   track, Replay, Died, Infamy and the XP earned for the wrap-up. A seat can instead be a Table Buddy, a pregen
-  with no person behind it (R14.26).
+  with no person behind it (R14.27).
 - R14.5 The GM types only what combat needs: player name and character name, and the level. Org Play numbers can
   wait until the report. A number typed at report time is saved to the person. For a Table Buddy the GM only
-  picks the pregen: its level comes from the Guide (R14.26).
+  picks the pregen: its level comes from the Guide (R14.27).
 - R14.6 An Org Play ID and character number seen with two different character names warns, and never blocks play.
 - R14.7 Wrap Up Session is reachable at any time. The wrap-up is the record of the outcome: A to D, the reputation
   and the bonus faction goal (Pathfinder), the treasure bundles earned (for the chronicles), and each seat's flags and XP. No form scan is ever required.
@@ -804,7 +804,7 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   - R14.20.2 A session's pregen seat keeps the level the GM gave it, at Who's here? or with the session page's
     stepper: starting or opening a fight doesn't settle it at the scenario's Table Buddy level (R6.8), and the
     challenge points count it at that level, as every seat. Other tables' Table Buddies still settle. A Table
-    Buddy seat (R14.26) keeps its level too: a change the Guide calls for is only offered, never made silently.
+    Buddy seat (R14.27) keeps its level too: a change the Guide calls for is only offered, never made silently.
 - R14.21 The session's difficulty starts on the one its challenge points pick: a Pathfinder Society CP band, or
   Starfinder Society's Easier, Base or Harder. Points below every band pick the lowest and above them the highest; a
   scenario without points starts on its base difficulty. The GM's choice wins while the scenario still has it.
@@ -826,12 +826,12 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   it (R14.22), and Run goes back to that session's own unfinished fight. A trial run seats four stand-ins at the
   scenario's lowest level, else 1, kept in memory and never saved; its fights are Other fights, and Run goes back to
   its own unfinished one. Home campaigns keep their party.
-- R14.26 A Table Buddy is a Society seat (#261). Who's here? offers Add a Table Buddy: the GM picks an iconic pregen
+- R14.27 A Table Buddy is a Society seat (#261). Who's here? offers Add a Table Buddy: the GM picks an iconic pregen
   for the event's game, which is seated with its sheet at the level the Guide gives (R6.8) for the scenario's
   levels and the seated players' number and levels (Table Buddies left out), or the nearest level the pregen comes
   at below it. Where the Guide adds no pregens (Pathfinder level 7 and up) none can be added.
-  - R14.26.1 A Table Buddy seat has no person: it isn't in People, Who's here? never offers it, and Report to Paizo
+  - R14.27.1 A Table Buddy seat has no person: it isn't in People, Who's here? never offers it, and Report to Paizo
     and the wrap-up leave it out. It counts for challenge points at its level like any seat.
-  - R14.26.2 When players sit down or leave and the Guide now gives another level, the session's seats offer
+  - R14.27.2 When players sit down or leave and the Guide now gives another level, the session's seats offer
     "Table Buddy Ezren should be level 3" with Change and Keep. Nothing changes until the GM picks one (R14.20.2);
     Keep stops that offer until the Guide's level changes again. The GM can also set its level with its stepper.

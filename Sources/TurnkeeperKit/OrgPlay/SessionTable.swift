@@ -78,7 +78,7 @@ public extension Library {
     var orgPlaySessionIndex: OrgPlaySessionIndex { OrgPlaySessionIndex(orgPlaySessions) }
 
     /// A seat as the member its session's table shows (R14.20). A Table Buddy's seat is its pregen, linked by key
-    /// without a sheet: `Party.dressingTableBuddySeats(from:)` puts the sheet on (R14.26).
+    /// without a sheet: `Party.dressingTableBuddySeats(from:)` puts the sheet on (R14.27).
     func tableMember(for seat: Seat) -> PartyMember {
         var member = PartyMember(name: seat.characterName)
         member.id = seat.id

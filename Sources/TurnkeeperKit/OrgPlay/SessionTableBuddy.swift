@@ -1,7 +1,7 @@
 import Bestiary
 import Foundation
 
-/// A Table Buddy seated in a session (R14.26): an iconic pregen that fills out a small table, at the level the Guide
+/// A Table Buddy seated in a session (R14.27): an iconic pregen that fills out a small table, at the level the Guide
 /// gives for the seated players and the scenario (R6.8). It plays for no one: it has no person in People and isn't
 /// reported, but it counts for challenge points like any seat.
 public extension Seat {
@@ -72,7 +72,7 @@ public extension Library {
         return seat
     }
 
-    /// The level to offer a seated Table Buddy (R14.26): the Guide's, once players sat down or left, when it plays
+    /// The level to offer a seated Table Buddy (R14.27): the Guide's, once players sat down or left, when it plays
     /// at another and the GM hasn't kept it there against that level. Nil otherwise. It is only ever offered: the
     /// seat keeps the level the GM gave it until the GM takes the offer (R14.20.2).
     func tableBuddyLevelOffer(for seat: Seat, in session: OrgPlaySession, from source: any PregenSource) -> Int? {
@@ -93,7 +93,7 @@ public extension Library {
 }
 
 public extension Party {
-    /// The table with each Table Buddy without a sheet, as a session's table shows one (R14.26), given its pregen's
+    /// The table with each Table Buddy without a sheet, as a session's table shows one (R14.27), given its pregen's
     /// sheet and max HP at its own level, or the nearest the pregen comes at below. The level stays the seat's, which
     /// only the GM changes (R14.20.2).
     func dressingTableBuddySeats(from source: any PregenSource) -> Party {

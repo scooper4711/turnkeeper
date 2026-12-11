@@ -20,7 +20,7 @@ extension AppModel {
         pregens.characters(for: library.game(of: session))
     }
 
-    /// Seats a pregen in a session as a Table Buddy at the Guide's level (R14.26), with its Community Use portrait
+    /// Seats a pregen in a session as a Table Buddy at the Guide's level (R14.27), with its Community Use portrait
     /// as the card's art.
     func seatTableBuddy(_ key: String, in sessionID: UUID) async {
         guard var session = orgPlaySession(sessionID),
@@ -28,12 +28,18 @@ extension AppModel {
         await setPregenArt(key, for: seat.id)
     }
 
-    /// The level the Guide now gives a session's Table Buddy, when the GM should be offered it (R14.26).
+    /// Takes a seat out of a session; a Table Buddy's portrait, kept under the seat's ID, goes with it.
+    func removeSeat(_ seat: Seat, from sessionID: UUID) {
+        changeOrgPlaySession(sessionID) { $0.seats.removeAll { $0.id == seat.id } }
+        if seat.isTableBuddy { removeArtwork(for: PlayerCharacter.key(memberID: seat.id)) }
+    }
+
+    /// The level the Guide now gives a session's Table Buddy, when the GM should be offered it (R14.27).
     func tableBuddyLevelOffer(for seat: Seat, in session: OrgPlaySession) -> Int? {
         library.tableBuddyLevelOffer(for: seat, in: session, from: pregens)
     }
 
-    /// A session's table with its Table Buddies' sheets, each at its seat's level (R14.26).
+    /// A session's table with its Table Buddies' sheets, each at its seat's level (R14.27).
     func sheetedTable(for session: OrgPlaySession) -> Party {
         library.table(for: session).dressingTableBuddySeats(from: linkedPregens)
     }
@@ -71,12 +77,10 @@ extension AppModel {
         TableBuddyRules(game: game, levelRange: scenario.levelRange, source: linkedPregens)
     }
 
-    /// The pregens, with their spells, abilities and items linked to the rules like a Demiplane sheet's.
-    private var linkedPregens: LinkedPregens { LinkedPregens(catalog: pregens, glossary: bestiary) }
 }
 
 /// A pregen catalog whose sheets come linked to the glossary.
-private struct LinkedPregens: PregenSource {
+struct LinkedPregens: PregenSource {
     let catalog: PregenCatalog
     let glossary: BestiaryStore
 
