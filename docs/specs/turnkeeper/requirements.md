@@ -754,10 +754,10 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   the same Org Play ID keeps the name paizo.com gave for that GM.
 - R14.9 Reporting a session (sent, or marked reported by hand) deletes its fights; Handed to HQ doesn't.
   Reporting it again deletes its earlier report, so no report is left without its session.
-- R14.10 Older builds never lose data. New data goes only into the session and person records, which older builds
-  don't know and leave alone. No field is added to an event, table, scenario, encounter, fight or report record.
-  An older build on the same device refuses a library that holds sessions or people instead of rewriting it
-  without them (R1).
+- R14.10 Older builds never lose data. New data goes only into the session and person records, and a session's kept
+  form into a record of its own (R14.28.7), which older builds don't know and leave alone. No field is added to an
+  event, table, scenario, encounter, fight or report record. An older build on the same device refuses a library
+  that holds sessions, people or kept forms instead of rewriting it without them (R1).
 - R14.11 Moving in, when a build with sessions first opens a library, and again after each sync and each import of
   a `.turnkeeper` file, for the old tables and reports they brought (#244):
   - R14.11.1 Each report to Paizo that no session points to gets one built from it: its scenario, day, GM, checkboxes,
@@ -870,3 +870,31 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     with its number. The seat has the person, counts as a player for the Guide's Table Buddy level, keeps the GM's
     level (R14.20.2), and is reported under the person's Org Play ID like any seat, its numbers typed at report time
     if need be (R14.5).
+- R14.28 The paper Event Reporting Form can be kept with its session (#245), so the GM reads the handwriting when
+  reporting, or shows it months later. A kept form is one PDF of one or more pages. No form is ever required
+  (R14.7), and a form can be kept at any step: at sit-down, mid-game, after the wrap-up or after the report.
+  - R14.28.1 Scan Form is on the session's page, in its row's menu and in Report to Paizo. On an iPhone or iPad it
+    offers the camera's document scanner, the photo library and files; on the Mac it is Attach Form…, which picks
+    PDFs and pictures, and they can also be dropped on the session's page. Several pages, pictures or files make
+    one form, in the order given.
+  - R14.28.2 When the session already has a form, a new scan asks: Replace, which keeps only the new pages, or Add
+    Pages, which puts them after the ones kept. Cancel leaves the form as it was. A form added to stays kept from
+    its first page; a replaced one is kept from the new scan.
+  - R14.28.3 A session with a kept form shows a form mark on its row, and its page says how many pages are kept
+    and since when.
+  - R14.28.4 Report to Paizo shows the kept form beside its fields, scrollable and zoomable by pinching: side by
+    side where the sheet is wide enough (an iPad in landscape, the Mac), and behind Show Form where it is narrow.
+  - R14.28.5 The kept form opens full screen from the session's page, can be shared as a PDF named after the
+    scenario and the session's day, and can be removed, which asks first. Removing it leaves the session as it was.
+  - R14.28.6 A form goes with its session: deleting the session deletes its form, and so does deleting the
+    session's event or scenario, however late either arrives from another device (R14.1.2).
+  - R14.28.7 The form syncs to the GM's devices as a record of its own, with the PDF as its file; keeping,
+    replacing or removing a form never changes the session's record. An older build skips the record and never
+    deletes it, and one on the same device refuses the library (R14.10), which is why a kept form, removed or not,
+    needs stored format 7. The PDFs are in a folder of their own, which older builds never sweep. Every change of
+    a form's pages is a new file under a new name, and files no kept form points to are swept at launch. A device
+    that doesn't have a form's PDF never sends that form, so it can't take the PDF off the server.
+  - R14.28.8 Two devices can each keep a form for one session before they sync: the one changed last is the
+    session's form, on every device alike, and the next scan or removal clears the other.
+  - R14.28.9 Exported `.turnkeeper` files hold no sessions and so no forms: a form names the players and their
+    Org Play IDs, and stays in the GM's own library and iCloud.

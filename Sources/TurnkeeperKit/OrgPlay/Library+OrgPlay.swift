@@ -15,7 +15,8 @@ public extension Library {
 
     mutating func save(_ session: OrgPlaySession) { upsert(session, into: \.orgPlaySessions) }
 
-    mutating func deleteOrgPlaySession(_ id: UUID) { mark(\.orgPlaySessions, ChangeClock.now()) { $0.id == id } }
+    /// Deletes a session, and its kept form with it (R14.28.6).
+    mutating func deleteOrgPlaySession(_ id: UUID) { markOrgPlaySessions(ChangeClock.now()) { $0.id == id } }
 
     /// Deletes a person. Sessions keep their seats, which are copies. Me as GM is never deleted: their seeded ID
     /// couldn't be made again, which would leave no way back to a Me.

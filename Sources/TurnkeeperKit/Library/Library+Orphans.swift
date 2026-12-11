@@ -1,8 +1,8 @@
 import Foundation
 
-/// A deleted campaign or scenario takes what's in it along (a Society session goes with either), however late that
-/// arrives. A conflict copy made on another device can land after the delete, and would otherwise live on, unseen,
-/// under a parent that's gone.
+/// A deleted campaign or scenario takes what's in it along (a Society session goes with either, and its kept form
+/// with the session), however late that arrives. A conflict copy made on another device can land after the delete,
+/// and would otherwise live on, unseen, under a parent that's gone.
 extension Library {
     /// Marks what's inside a deleted campaign or scenario deleted at the parent's time, so that devices doing this
     /// on their own agree. The fight on screen, `activeSession`, isn't touched. Returns true when anything changed.
@@ -23,7 +23,10 @@ extension Library {
             retire(\.reports, under: deletedScenarios) { $0.scenarioID },
             retire(\.orgPlaySessions, under: deletedScenarios) { $0.scenarioID }
         ]
-        return (campaignChildren + scenarioChildren).contains(true)
+        // After the sessions, so a form goes with a session retired just now.
+        let deletedSessions = Self.deletionTimes(of: orgPlaySessions)
+        let hasRetiredForms = retire(\.orgPlayForms, under: deletedSessions) { $0.sessionID }
+        return (campaignChildren + scenarioChildren).contains(true) || hasRetiredForms
     }
 
     private static func deletionTimes<Record: LibraryRecord>(of records: [Record]) -> [UUID: Date] {
