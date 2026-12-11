@@ -73,6 +73,20 @@ final class ReportSessionUITests: XCTestCase {
         XCTAssertTrue(waitUntil { !startOver.exists }, "Start Over is still offered")
     }
 
+    /// An Org Play ID typed at full speed keeps every digit (#267): the field once put the echo of an earlier key
+    /// back over the keys typed since, and "200001" became "2000".
+    func testAnOrgPlayIDTypedQuicklyKeepsEveryDigit() {
+        openReportSheet()
+        // Tapped at its end, so the deletes take out the default GM's whole ID; whatever they leave shows below.
+        gmField.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        gmField.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: societyIDLength))
+        gmField.typeText("200001")
+        XCTAssertTrue(waitUntil { self.gmField.value as? String == "200001" },
+                      "The GM's ID lost digits: \(String(describing: gmField.value))")
+        XCTAssertFalse(waitUntil(timeout: 1) { self.gmField.value as? String != "200001" },
+                       "A late echo changed the GM's ID: \(String(describing: gmField.value))")
+    }
+
     /// A reported table's line can be removed (R13.12.1): the question says paizo.com keeps its session, and the
     /// table is then reported again without the question a second report gets.
     func testRemovingAReportedLineLetsTheTableBeReportedAgain() {
@@ -102,6 +116,9 @@ final class ReportSessionUITests: XCTestCase {
         if !waitUntil(timeout: 2, { !submit.exists }) && cancel.exists { cancel.tap() }
         XCTAssertTrue(waitUntil { !submit.exists }, "Cancel didn't close the sheet: \(app.debugDescription)")
     }
+
+    /// The longest Org Play ID (SocietyNumber.organizedPlayIDLength).
+    private let societyIDLength = 8
 
     /// The GM's Org Play ID in the sheet. A field with a prompt has only its placeholder to be found by.
     private var gmField: XCUIElement {

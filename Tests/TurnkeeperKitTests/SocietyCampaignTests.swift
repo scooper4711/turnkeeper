@@ -78,6 +78,24 @@ struct SocietyCampaignTests {
         #expect(SocietyNumber.digits("٣x", limit: 4).isEmpty)
     }
 
+    @Test("A pasted Org Play ID keeps all its digits, spaces and dashes or not")
+    func pastedNumber() {
+        #expect(SocietyNumber.digits("200001", limit: SocietyNumber.organizedPlayIDLength) == "200001")
+        #expect(SocietyNumber.digits("20 00-01", limit: SocietyNumber.organizedPlayIDLength) == "200001")
+    }
+
+    @Test("A digits field being edited keeps its typed text over the echo of an earlier key (#267)")
+    func shownWhileEditing() {
+        #expect(SocietyNumber.shownText(typed: "200001", stored: "2000", isEditing: true) == "200001")
+        #expect(SocietyNumber.shownText(typed: "", stored: "2", isEditing: true).isEmpty)
+    }
+
+    @Test("A digits field not being edited shows the stored value")
+    func shownWhenIdle() {
+        #expect(SocietyNumber.shownText(typed: "2000", stored: "123456", isEditing: false) == "123456")
+        #expect(SocietyNumber.shownText(typed: "123456", stored: "", isEditing: false).isEmpty)
+    }
+
     /// A Society campaign with two parties and one scenario of Easier, Base and Harder, with one encounter.
     private func eventLibrary() -> (library: Library, campaign: Campaign) {
         var library = Library()

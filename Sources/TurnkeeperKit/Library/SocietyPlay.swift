@@ -10,6 +10,13 @@ public enum SocietyNumber {
     public static func digits(_ text: String, limit: Int) -> String {
         String(text.filter { ("0"..."9").contains($0) }.prefix(limit))
     }
+
+    /// What a digits field shows when its stored value changes. While the field is being edited its own text wins:
+    /// a change of the value is then the echo of a key the field stored a moment ago, and showing it would take out
+    /// the keys typed since (#267). Otherwise the field shows the value, as another device or form changed it.
+    public static func shownText(typed: String, stored: String, isEditing: Bool) -> String {
+        isEditing ? typed : stored
+    }
 }
 
 public extension Library {

@@ -28,6 +28,8 @@ struct DigitsField: View {
     @Binding var value: String
     /// What the field shows. Kept apart from `value` so a rejected key is taken out of the field again.
     @State private var text = ""
+    /// While the field has focus its text wins over `value`, whose change may be the echo of an earlier key (#267).
+    @FocusState private var isEditing: Bool
 
     var body: some View {
         TextField(prompt, text: $text, prompt: Text(prompt))
@@ -36,12 +38,19 @@ struct DigitsField: View {
             #if os(iOS)
             .keyboardType(.numberPad)
             #endif
+            .focused($isEditing)
             .onAppear { text = value }
-            .onChange(of: value) { text = value }
+            .onChange(of: value) { show(value) }
+            .onChange(of: isEditing) { show(value) }
             .onChange(of: text) {
                 let digits = SocietyNumber.digits(text, limit: limit)
                 if digits != text { text = digits }
                 if digits != value { value = digits }
             }
+    }
+
+    private func show(_ stored: String) {
+        let shown = SocietyNumber.shownText(typed: text, stored: stored, isEditing: isEditing)
+        if shown != text { text = shown }
     }
 }
