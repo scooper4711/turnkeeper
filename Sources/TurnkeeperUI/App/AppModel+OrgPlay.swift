@@ -45,6 +45,10 @@ extension AppModel {
     var orgPlaySessionIndex: OrgPlaySessionIndex {
         if cachedOrgPlayIndex.sessions != library.orgPlaySessions {
             cachedOrgPlayIndex = (library.orgPlaySessions, library.orgPlaySessionIndex)
+        } else {
+            // Equal, but maybe in new storage (after a sync's merge): keeping the library's array makes the next
+            // compare a quick check of the storage instead of a full one.
+            cachedOrgPlayIndex.sessions = library.orgPlaySessions
         }
         return cachedOrgPlayIndex.index
     }
@@ -54,6 +58,9 @@ extension AppModel {
     var trialTableIndex: TrialTableIndex {
         if cachedTrialTableIndex.scenarios != library.scenarios {
             cachedTrialTableIndex = (library.scenarios, library.trialTableIndex)
+        } else {
+            // As for the session index: share the library's storage so the next compare is quick.
+            cachedTrialTableIndex.scenarios = library.scenarios
         }
         return cachedTrialTableIndex.index
     }
