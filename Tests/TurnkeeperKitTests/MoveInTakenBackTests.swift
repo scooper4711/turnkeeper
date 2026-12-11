@@ -86,6 +86,19 @@ struct MoveInTakenBackTests {
         #expect(half.here.orgPlayPlayers.map { [$0.modifiedAt, $0.deletedAt] } == stamps, "a merge changes no one")
     }
 
+    @Test("A person whose other entry was deleted by hand stays: they are the last one for that player")
+    func lastOneStays() throws {
+        var half = try HalfArrived()
+        var tidied = half.elsewhere
+        for person in tidied.liveOrgPlayPlayers where person.societyID == "200002" || person.societyID.isEmpty {
+            tidied.deleteOrgPlayPlayer(person.id)
+        }
+        LibraryMerger.merge(tidied, into: &half.here)
+        half.here.adoptOrgPlayRecords()
+        #expect(half.twin?.isDeleted == true)
+        #expect(half.livePeopleOfTwin == ["200002", ""], "Kyra's player, and the pregen's without an Org Play ID")
+    }
+
     @Test("A person changed since the move-in stays")
     func changedPersonStays() throws {
         var half = try HalfArrived()

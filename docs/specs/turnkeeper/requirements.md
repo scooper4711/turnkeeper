@@ -793,8 +793,11 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     or at a start after a fetch was cut short, R14.11.5 and R14.11.9 to R14.11.11 take back (#298).
   - R14.11.9 The people moving in made only for the seats of a session it then deleted (R14.11.5, R14.11.11) are
     deleted with it, while nothing else is known of them: as moving in made them, not Me, with no seat in any
-    other session, deleted or not, and not a member of any Society table. They are dated just after the move-in,
-    so every device decides alike and any real change to one wins (#298).
+    other session, deleted or not, and not a member of any Society table. Only a double goes: another live
+    person must stand for the same player, with the same Org Play ID or, for a person without one, with one of
+    the same characters (by number, else by name). The last person for a player stays, as when the GM deleted
+    the other one by hand. They are dated just after the move-in, so every device decides alike and any real
+    change to one wins (#298).
   - R14.11.10 A form kept on a moved-in session that is deleted as another session's twin (R14.11.5) isn't deleted
     with it, here or when the twin's deletion arrives from another device: it moves to the live session that
     points to the report, the first by ID of several, dated just after its last change, so every device moves it

@@ -74,7 +74,8 @@ extension Library {
 
     /// Deletes the people a move-in made only for the seats of sessions it has taken back (R14.11.9), `twins` and
     /// those deleted as a deleted report's: still as the move-in made them, not Me, with no seat in any other
-    /// session, deleted or not, and not a table's member.
+    /// session, deleted or not, and not a table's member. Only a double goes: the last person standing for a
+    /// player stays, as when the GM deleted the other one by hand.
     private mutating func deletePeopleOfTakenBackSessions(twins: Set<UUID>) -> Bool {
         let takenBack = orgPlaySessions.filter { session in
             twins.contains(session.id)
@@ -86,10 +87,13 @@ extension Library {
         let seatedElsewhere = Set(orgPlaySessions.filter { !takenBackIDs.contains($0.id) }.flatMap(\.seats)
             .map(\.playerID))
         let atTables = tablePeopleIDs
-        let strays = Set(orgPlayPlayers.filter { person in
+        let madeOnlyForThem = orgPlayPlayers.filter { person in
             person.isAsMovedIn && madeForThem.contains(person.id) && !seatedElsewhere.contains(person.id)
                 && !atTables.contains(person.id)
-        }.map(\.id))
+        }
+        let candidates = Set(madeOnlyForThem.map(\.id))
+        let others = orgPlayPlayers.filter { !$0.isDeleted && !candidates.contains($0.id) }
+        let strays = Set(madeOnlyForThem.filter { $0.hasDouble(among: others) }.map(\.id))
         mark(\.orgPlayPlayers, Self.moveInTakenBackAt) { strays.contains($0.id) }
         return !strays.isEmpty
     }
@@ -111,4 +115,13 @@ extension Library {
 private extension OrgPlayPlayer {
     /// Live, not Me, and still as a move-in made them: nothing has changed them since.
     var isAsMovedIn: Bool { !isDeleted && !isGM && modifiedAt == OrgPlayAdoption.movedInAt }
+
+    /// Whether one of `people` stands for the same player: with the same Org Play ID, or, for a person without
+    /// one, with one of the same characters (by number, else by name).
+    func hasDouble(among people: [OrgPlayPlayer]) -> Bool {
+        guard societyID.isEmpty else { return people.contains { $0.societyID == societyID } }
+        return people.contains { other in
+            other.characters.contains { character in characters.contains { $0.isSameCharacter(as: character) } }
+        }
+    }
 }
