@@ -7,13 +7,20 @@ import TurnkeeperKit
 /// sessions instead of tables, and home campaigns don't report, so a report always comes from a session.
 struct ReportTarget: Identifiable, Hashable {
     let orgPlaySessionID: UUID
+    /// Whether the session had a kept form when the sheet was asked for: the sheet then opens wide enough for
+    /// the form beside the fields (R14.28.4). Decided once, so a form scanned in the sheet doesn't reopen it.
+    var hasFormBeside = false
 
     var id: UUID { orgPlaySessionID }
-}
 
-extension ReportTarget {
-    init(session: OrgPlaySession) {
-        self.init(orgPlaySessionID: session.id)
+    /// Whether the sheet takes the whole screen: on an iPhone or iPad with a form beside it; never on the Mac,
+    /// whose sheet is made wider instead.
+    var opensFullScreen: Bool {
+        #if os(macOS)
+        false
+        #else
+        hasFormBeside
+        #endif
     }
 }
 
@@ -30,12 +37,18 @@ struct ReportSessionSheet: View {
     @State private var isAskingToRepeat = false
     /// A session's draft as last kept on it, so closing without a change writes nothing to the session.
     @State private var keptSessionDraft: ReportDraft?
+    /// Scan Form in this sheet: its pickers come up over the sheet, not under it.
+    @State private var formScan = FormScan()
+    /// Whether the kept form shows beside the fields; the GM can hide it.
+    @State private var showsForm = true
 
     var body: some View {
         NavigationStack {
             Group {
                 if let draft = Binding($draft) {
-                    ReportForm(draft: draft, session: session, signedOut: startRun)
+                    ReportWithForm(pdf: showsForm ? keptFormPDF : nil) {
+                        ReportForm(draft: draft, session: session, signedOut: startRun)
+                    }
                 } else {
                     ContentUnavailableView("Nothing to report", systemImage: "paperplane",
                                            description: Text("The session or its scenario is gone."))
@@ -46,6 +59,9 @@ struct ReportSessionSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }.disabled(run?.isWorking == true)
                 }
+                ToolbarItem(placement: .primaryAction) {
+                    ReportFormMenu(sessionID: target.orgPlaySessionID, showsForm: $showsForm)
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Submit", action: submitOrAsk)
                         .disabled(draft?.canSubmit != true || run?.isWorking == true)
@@ -53,7 +69,8 @@ struct ReportSessionSheet: View {
                 }
             }
         }
-        .sheetFrame(minWidth: 480, minHeight: 600)
+        .formScanHost(formScan)
+        .sheetFrame(minWidth: target.hasFormBeside ? 1000 : 480, minHeight: 600)
         // A report under way isn't left by a swipe or Escape: it would go on unseen, and might save.
         .interactiveDismissDisabled(run?.isWorking == true)
         .onAppear(perform: start)
@@ -76,6 +93,11 @@ struct ReportSessionSheet: View {
 
     /// The session reported, while it is there.
     private var session: OrgPlaySession? { model.orgPlaySession(target.orgPlaySessionID) }
+
+    /// The session's kept form, while its pages are on this device.
+    private var keptFormPDF: Data? {
+        model.orgPlayForm(of: target.orgPlaySessionID).flatMap(model.pdf(of:))
+    }
 
     private var lastReport: SessionReport? {
         draft.flatMap { model.library.lastReport(scenarioID: $0.scenarioID, partyID: $0.partyID) }

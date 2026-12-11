@@ -6,6 +6,8 @@ import SwiftUI
 /// scenario, encounter or party on the right.
 struct PlannerView: View {
     @Environment(AppModel.self) private var model
+    /// Scan Form for the sessions' rows and pages: one for the planner, as their pickers come up over it.
+    @State private var formScan = FormScan()
 
     var body: some View {
         NavigationSplitView {
@@ -23,6 +25,7 @@ struct PlannerView: View {
             // The pages are painted in later steps of #223; until then they are drawn as before.
             PlannerDetail().environment(\.skin, .flat)
         }
+        .formScanHost(formScan)
         .alert(pendingTitle, isPresented: pendingBinding, presenting: model.pendingPlanChange) { pending in
             Button("Change and Reset", role: .destructive) { model.confirm(pending) }
             Button.cancel()

@@ -91,7 +91,9 @@ struct WhosHereSheet: View {
     private var newPlayerSection: some View {
         Section {
             TextField("Player name", text: $newPlayer.name)
+                .fieldLabel("Player name")
             TextField("Character name", text: $newPlayer.characterName)
+                .fieldLabel("Character name")
             Stepper("Level \(newPlayerLevel)", value: newPlayerLevelBinding, in: 1...20)
             Button("Seat New Player", systemImage: "person.badge.plus", action: seatNewPlayer)
                 .accessibilityIdentifier("seatNewPlayer")

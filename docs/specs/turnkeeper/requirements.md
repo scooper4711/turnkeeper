@@ -725,6 +725,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
 - R14.2 A session's step is Playing, To report (wrapped up), Handed to HQ, or Reported.
   The session's page shows the steps in a row with the current one marked, the ones it went through checked and
   Handed to HQ struck through when it was skipped; where the row doesn't fit, only the current step.
+  A session To report has Handed to HQ on its page, for a form the event's organizer reports; a session handed in
+  has Not Handed to HQ, which takes it back to To report.
 - R14.3 People: a person (in the code a player) has a name, an Org Play ID (optional), notes, and characters. A
   character has a name, a character number, a level, a faction, a Demiplane link with its sheet, and a max HP the
   GM typed. People are kept once for the whole library, so a store regular who comes to a con is one person, and
@@ -756,10 +758,10 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   the same Org Play ID keeps the name paizo.com gave for that GM.
 - R14.9 Reporting a session (sent, or marked reported by hand) deletes its fights; Handed to HQ doesn't.
   Reporting it again deletes its earlier report, so no report is left without its session.
-- R14.10 Older builds never lose data. New data goes only into the session and person records, which older builds
-  don't know and leave alone. No field is added to an event, table, scenario, encounter, fight or report record.
-  An older build on the same device refuses a library that holds sessions or people instead of rewriting it
-  without them (R1).
+- R14.10 Older builds never lose data. New data goes only into the session and person records, and a session's kept
+  form into a record of its own (R14.28.7), which older builds don't know and leave alone. No field is added to an
+  event, table, scenario, encounter, fight or report record. An older build on the same device refuses a library
+  that holds sessions, people or kept forms instead of rewriting it without them (R1).
 - R14.11 Moving in, when a build with sessions first opens a library, and again after each sync and each import of
   a `.turnkeeper` file, for the old tables and reports they brought (#244):
   - R14.11.1 Each report to Paizo that no session points to gets one built from it: its scenario, day, GM, checkboxes,
@@ -857,6 +859,12 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     the encounter is the newest, else as the scenario's page does, so Resume shows for that fight. Its difficulty
     starts on that of the unfinished fight Run for would go back to, else on the table's own. A session never takes up another
     session's fight or an Other fight.
+  - R14.25.2 A stand-in never becomes a person: neither a trial run's stand-ins nor a table's members nobody named
+    ("Player 2", as Add Party made them before sessions) with no player name, Org Play ID, character number, sheet,
+    link or notes. Moving in (R14.11) leaves them and any table with a trial run's ID out of People. A person an
+    earlier move-in made from a stand-in is deleted while nothing else is known of them (never changed since, no
+    seat, no other character or detail), dated just after the move-in, so every device decides alike and any real
+    change to them wins.
 - R14.27 A Table Buddy is a Society seat (#261): an extra iconic pregen that someone at the table plays when there
   aren't enough players, for no one's credit. Who's here? offers Add a Table Buddy: the GM picks an iconic pregen
   for the event's game, which is seated with its sheet at the level the Guide gives (R6.8) for the scenario's
@@ -876,3 +884,34 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     with its number. The seat has the person, counts as a player for the Guide's Table Buddy level, keeps the GM's
     level (R14.20.2), and is reported under the person's Org Play ID like any seat, its numbers typed at report time
     if need be (R14.5).
+- R14.28 The paper Event Reporting Form can be kept with its session (#245), so the GM reads the handwriting when
+  reporting, or shows it months later. A kept form is one PDF of one or more pages. No form is ever required
+  (R14.7), and a form can be kept at any step: at sit-down, mid-game, after the wrap-up or after the report.
+  - R14.28.1 Scan Form is on the session's page, in its row's menu and in Report to Paizo's Form menu. On an iPhone
+    or iPad it offers the camera's document scanner, the photo library and files; on the Mac it is Attach Form…,
+    which picks PDFs and pictures. PDFs and pictures can also be dropped on the session's page, on the Mac and on
+    an iPad. Several pages, pictures or files make one form, in the order given.
+  - R14.28.2 When the session already has a form, a new scan asks, once the scanner or picker has closed: Replace,
+    which keeps only the new pages, or Add Pages, which puts them after the ones kept. Cancel leaves the form as it
+    was. A form added to stays kept from its first page; a replaced one is kept from the new scan. Adding needs the
+    kept pages on the device: without them nothing is changed, and the GM is told.
+  - R14.28.3 A session with a kept form shows a form mark on its row, and its page says how many pages are kept
+    and since when. While the pages haven't arrived on a device, its page says so, and Open Form is off.
+  - R14.28.4 Report to Paizo shows the kept form with its fields, scrollable and zoomable by pinching: to the left
+    of them where there is room for both (an iPad on its side, the Mac), else above them. Hide Form in the Form
+    menu puts it away, and Show Form brings it back. Opened for a session with a kept form, the report takes the
+    whole screen on an iPhone or iPad, and a wider sheet on the Mac.
+  - R14.28.5 The kept form opens full screen from the session's page, can be shared as a PDF named after the
+    scenario and the session's day, and can be removed, which asks first. Removing it leaves the session as it was.
+  - R14.28.6 A form goes with its session: deleting the session deletes its form, and so does deleting the
+    session's event or scenario, however late either arrives from another device (R14.1.2).
+  - R14.28.7 The form syncs to the GM's devices as a record of its own, with the PDF as its file; keeping,
+    replacing or removing a form never changes the session's record. An older build skips the record and never
+    deletes it, and one on the same device refuses the library (R14.10), which is why a kept form, removed or not,
+    needs stored format 7. The PDFs are in a folder of their own, which older builds never sweep. Every change of
+    a form's pages is a new file under a new name, and files no kept form points to are swept at launch. A device
+    that doesn't have a form's PDF never sends that form, so it can't take the PDF off the server.
+  - R14.28.8 Two devices can each keep a form for one session before they sync: the one changed last is the
+    session's form, on every device alike, and the next scan or removal clears the other.
+  - R14.28.9 Exported `.turnkeeper` files hold no sessions and so no forms: a form names the players and their
+    Org Play IDs, and stays in the GM's own library and iCloud.

@@ -37,7 +37,9 @@ struct EventEditor: View {
         NavigationStack {
             Form {
                 TextField("Label", text: $event.label, prompt: Text("Reinforcements arrive")).titleEntry()
+                    .fieldLabel("Label")
                 TextField("What happens", text: $event.text, axis: .vertical).lineLimit(2...6)
+                    .fieldLabel("What happens", stacked: true)
                 triggerSection
                 if kind != .endOfCombat {
                     timingSection

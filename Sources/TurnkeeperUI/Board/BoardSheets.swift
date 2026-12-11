@@ -52,6 +52,7 @@ private struct DurationEditor: View {
         NavigationStack {
             Form {
                 TextField("Label", text: $label, prompt: Text("Bless"))
+                    .fieldLabel("Label")
                 Stepper("\(rounds) round\(rounds == 1 ? "" : "s")", value: $rounds, in: 1...100)
                 Picker("Counts down on", selection: $anchor) {
                     ForEach(controller.state.ladder) { Text($0.name).tag(UUID?.some($0.id)) }
@@ -98,6 +99,7 @@ private struct RenameStripSheet: View {
                     .nameEntry()
                     .focused($isEditing)
                     .onSubmit(rename)
+                    .fieldLabel("Name")
             }
             .formStyle(.grouped)
             .navigationTitle("Rename")

@@ -29,7 +29,8 @@ public extension Library {
         orgPlayPlayers += adoption.players.map { $0.stamped(OrgPlayAdoption.movedInAt) }
         orgPlaySessions += sessions.map { $0.stamped(OrgPlayAdoption.movedInAt) }
         let deletedTwins = deleteMovedInTwins()
-        return !adoption.players.isEmpty || !sessions.isEmpty || deletedTwins
+        let deletedStandIns = deleteStandInPeople()
+        return !adoption.players.isEmpty || !sessions.isEmpty || deletedTwins || deletedStandIns
     }
 }
 
@@ -51,12 +52,17 @@ extension Library {
         return me
     }
 
-    /// The live tables of Society events, in an order every device agrees on, less any with a session's table ID.
+    /// The live tables of Society events, in an order every device agrees on, less any with a session's or a trial
+    /// run's table ID.
     private var societyParties: [Party] {
         let society = Set(campaigns.filter { $0.isSociety && !$0.isDeleted }.map(\.id))
         let sessionTables = Set(orgPlaySessions.map(\.tableID))
-        return parties.filter { society.contains($0.campaignID) && !$0.isDeleted && !sessionTables.contains($0.id) }
-            .sorted { $0.id.uuidString < $1.id.uuidString }
+        let trialTables = trialTableIndex
+        return parties.filter {
+            society.contains($0.campaignID) && !$0.isDeleted && !sessionTables.contains($0.id)
+                && !trialTables.isTrialTable($0.id)
+        }
+        .sorted { $0.id.uuidString < $1.id.uuidString }
     }
 
     /// The session a report records, Reported, with a seat for each player it named; nil when it was made already or
@@ -140,9 +146,10 @@ struct OrgPlayAdoption {
         peopleBySocietyID[me.societyID] = me
     }
 
-    /// Copies a table's members into People. A Table Buddy without an Org Play ID is a pregen, no one's character.
+    /// Copies a table's members into People. A Table Buddy without an Org Play ID is a pregen, no one's character,
+    /// and a stand-in no one at all (R14.25.2).
     mutating func addTable(_ party: Party) {
-        for member in party.members where member.isAPlayersCharacter {
+        for member in party.members where member.isAPlayersCharacter && !member.isStandIn {
             var character = OrgPlayCharacter(name: member.name, level: member.level ?? party.level)
             character.characterNumber = member.characterNumber
             character.link = member.link

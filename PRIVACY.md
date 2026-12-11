@@ -14,6 +14,9 @@ look up go to Warhorn (see "Looking up Society scenarios").
   showed for the GM and the characters. A report you started and didn't send is kept on that device only, until
   you send it or choose Start Over. Your Paizo email and password, once you report a session, are kept in your
   Keychain (see "Reporting sessions to Paizo").
+- **A session's reporting form.** When you choose Scan Form, Turnkeeper uses the camera while the scanner is open,
+  or takes the pictures or files you pick, and keeps the pages as a PDF with that session, on your device.
+  Turnkeeper doesn't read what is written on them. Removing the form, or deleting the session, deletes the pages.
 - **Voice initiative.** While the Voice Initiative screen is open, and only then, Turnkeeper listens through the
   microphone and turns what is said at the table into text with Apple's speech recognition, to pick out players'
   names and initiative totals. It runs on your device when it can; otherwise the audio goes to Apple's speech
@@ -57,11 +60,11 @@ forgets them. paizo.com's sign-in cookies are kept in memory while the report sh
 
 ## Syncing your devices
 
-When you are signed in to iCloud, Turnkeeper keeps your campaigns, parties, encounters, fights, handouts, notes, custom
-creatures and artwork in step across your devices through your own private iCloud database. It is stored under your
-Apple Account, subject to Apple's privacy policy, and counts toward your iCloud storage. The developer can't see it.
-To stop, turn off iCloud for Turnkeeper in your device's settings. To remove what is stored, delete Turnkeeper's data
-under iCloud storage in your Apple Account settings.
+When you are signed in to iCloud, Turnkeeper keeps your campaigns, parties, encounters, fights, handouts, notes, the
+reporting forms you keep with sessions, custom creatures and artwork in step across your devices through your own
+private iCloud database. It is stored under your Apple Account, subject to Apple's privacy policy, and counts toward
+your iCloud storage. The developer can't see it. To stop, turn off iCloud for Turnkeeper in your device's settings. To
+remove what is stored, delete Turnkeeper's data under iCloud storage in your Apple Account settings.
 
 ## Sharing the player screen
 

@@ -9,7 +9,8 @@ import Foundation
 /// Pathfinder demo's creatures drawn stand-in art; `--store-art` gives the App Store's pictures their Community Use
 /// art; `--demo-cover` gives the Pathfinder demo's scenario a drawn cover; `--demo-campaigns` adds campaigns of both
 /// games, to see the Campaigns column's two groups; `--demo-home` makes the Pathfinder demo's campaign a home game,
-/// which has a party where a Society event has sessions and People.
+/// which has a party where a Society event has sessions and People; `--demo-form` adds Demo Form to Scan Form
+/// (`DemoForm`).
 enum DemoLibrary {
     static let starfinderPlannerMode = "starfinder-planner"
     private static let starfinderModes = ["starfinder", starfinderPlannerMode, DemoSubsystems.starfinderChaseMode,
@@ -51,15 +52,25 @@ enum DemoLibrary {
         }
     }
 
+    /// A model without a saved library, which keeps its art and kept forms in temporary folders and looks up no
+    /// adventure on Warhorn.
+    @MainActor
+    private static func emptyModel(bestiary: BestiaryStore) -> AppModel {
+        let folder = FileManager.default.temporaryDirectory
+        let model = AppModel(bestiary: bestiary,
+                             artStore: ArtStore(directory: folder.appendingPathComponent("TurnkeeperDemoArt")))
+        model.formStore = ArtStore(directory: folder.appendingPathComponent("TurnkeeperDemoForms"))
+        model.adventureSearch = DemoAdventures()
+        return model
+    }
+
     @MainActor
     private static func demo(mode: String, bestiary: BestiaryStore) -> AppModel {
         // Demos (and the UI tests that drive them) start from the default card and notes split.
         UserDefaults.standard.removeObject(forKey: "cardNotesSplit")
         // And with the voice initiative help showing, as on a first run.
         UserDefaults.standard.removeObject(forKey: VoiceInitiativeHelp.hiddenKey)
-        let artFolder = FileManager.default.temporaryDirectory.appendingPathComponent("TurnkeeperDemoArt")
-        let model = AppModel(bestiary: bestiary, artStore: ArtStore(directory: artFolder))
-        model.adventureSearch = DemoAdventures()
+        let model = emptyModel(bestiary: bestiary)
         if starfinderModes.contains(mode) {
             return starfinder(model: model, bestiary: bestiary, mode: mode)
         }

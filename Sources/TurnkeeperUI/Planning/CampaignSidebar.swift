@@ -112,6 +112,7 @@ struct CampaignSheet: View {
             Form {
                 TextField("Name", text: $draft.name, prompt: Text("PFS Season 7"))
                     .nameEntry()
+                    .fieldLabel("Name")
                 Picker("Game", selection: $draft.game) {
                     Text("Pathfinder").tag(Game.pathfinder)
                     Text("Starfinder").tag(Game.starfinder)
@@ -120,8 +121,9 @@ struct CampaignSheet: View {
                 Toggle("Society play (PFS or SFS)", isOn: $draft.isSociety)
                 if !switchOffEffects.isEmpty { switchOffWarning }
                 if draft.isSociety {
-                    TextField("Event ID", text: $draft.eventID)
+                    TextField("Event ID", text: $draft.eventID).fieldLabel("Event ID")
                     TextField("Default GM Org Play ID", text: $draft.defaultGMID)
+                        .fieldLabel("Default GM Org Play ID")
                     Text("Reporting a session to Paizo checks the Event ID, and starts from this GM.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }

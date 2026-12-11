@@ -91,6 +91,11 @@ public extension Library {
         }
     }
 
+    /// Takes back Handed to HQ, for a form marked handed in by mistake: the session is To report again (R14.2).
+    mutating func undoHandIn(orgPlaySession sessionID: UUID) {
+        changeOrgPlaySession(sessionID) { $0.handedInAt = nil }
+    }
+
     /// Records the session as reported, sent or marked by hand: saves the report, points the session to it, and
     /// deletes the session's fights, in progress or finished. Other sessions' fights are left alone (R14.9). A
     /// report the session had already is deleted, so no report is left without its session for a move-in to build

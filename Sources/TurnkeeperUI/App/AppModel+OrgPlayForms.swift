@@ -1,0 +1,69 @@
+import DocumentCapture
+import Foundation
+import TurnkeeperKit
+
+/// The kept reporting forms of Society sessions (R14.28): the records are the library's, the PDFs the form store's.
+extension AppModel {
+    func orgPlayForm(of sessionID: UUID) -> OrgPlayForm? {
+        library.orgPlayForm(of: sessionID)
+    }
+
+    /// The kept form's PDF; nil while its file hasn't arrived on this device.
+    func pdf(of form: OrgPlayForm) -> Data? {
+        guard let formStore else { return nil }
+        return formPDFs.data(for: form.fileName, load: formStore.data(for:))
+    }
+
+    /// Keeps a scan as the session's form, in place of one it has (R14.28.2).
+    func keepForm(_ document: CapturedDocument, of sessionID: UUID) {
+        guard let file = store(document) else { return }
+        library.keepForm(file, of: sessionID)
+    }
+
+    /// Adds a scan's pages after the ones the session keeps. Without the kept pages on this device there is
+    /// nothing to add to: the form stays as it was, and the GM is told.
+    func addFormPages(_ document: CapturedDocument, of sessionID: UUID) {
+        guard let form = orgPlayForm(of: sessionID) else { return keepForm(document, of: sessionID) }
+        guard let kept = pdf(of: form), let combined = DocumentPDF.appending(document, to: kept) else {
+            errorMessage = "Adding pages failed: the kept form's pages aren't on this device. Nothing was changed."
+            return
+        }
+        guard let file = store(combined) else { return }
+        library.addFormPages(file, of: sessionID)
+    }
+
+    func removeForm(of sessionID: UUID) {
+        library.removeForm(of: sessionID)
+    }
+
+    /// Deletes the PDFs no kept form points to anymore, once the kept forms have changed: a removed or replaced
+    /// form's pages, and those of a deleted session, here or on another device.
+    func sweepFormFiles() {
+        let live = library.liveFormFileNames
+        guard live != sweptFormFiles else { return }
+        sweptFormFiles = live
+        formStore?.sweep(keeping: live)
+    }
+
+    /// What a shared copy of the session's form is called.
+    func formShareName(of session: OrgPlaySession) -> String {
+        FormFile.shareName(scenarioName: scenario(session.scenarioID)?.name ?? "", day: session.day)
+    }
+
+    /// Writes a document's PDF into the form store under a new name; nil, with the reason shown, when it can't.
+    private func store(_ document: CapturedDocument) -> FormFile? {
+        guard let formStore else {
+            errorMessage = "Keeping the form failed: there's no folder to keep it in."
+            return nil
+        }
+        let file = FormFile(fileName: FormFile.newFileName(), pageCount: document.pageCount,
+                            byteCount: document.pdf.count)
+        do {
+            try formStore.write(document.pdf, as: file.fileName)
+            return file
+        } catch {
+            errorMessage = "Keeping the form failed: \(error.localizedDescription)"
+            return nil
+        }
+    }
+}

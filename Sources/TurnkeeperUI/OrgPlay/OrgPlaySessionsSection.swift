@@ -20,6 +20,7 @@ struct OrgPlaySessionsSection: View {
                         if session.reportID == nil {
                             Button("Report to Paizo…", systemImage: "paperplane") { model.report(session) }
                         }
+                        ScanFormMenu(sessionID: session.id)
                         Button("Delete Session…", systemImage: "trash", role: .destructive) {
                             deleting = session
                         }
@@ -89,15 +90,24 @@ private struct DeleteSessionDialog: ViewModifier {
     }
 }
 
-/// "▶ Sat, Dec 12, 2:00 PM · The Handmaiden's Gaze", with its step or the round of a fight in progress.
+/// "▶ Sat, Dec 12, 2:00 PM · The Handmaiden's Gaze", with its step or the round of a fight in progress, and a form
+/// mark when its paper form is kept.
 private struct OrgPlaySessionRow: View {
     let session: OrgPlaySession
     @Environment(AppModel.self) private var model
 
     var body: some View {
         LabeledContent {
-            Text(detail).quiet()
-                .accessibilityIdentifier("sessionRowStep")
+            HStack(spacing: 6) {
+                if model.orgPlayForm(of: session.id) != nil {
+                    // The paper form is kept with the session (R14.28.3).
+                    Image(systemName: "doc.text").foregroundStyle(.secondary)
+                        .accessibilityLabel("Form kept")
+                        .accessibilityIdentifier("sessionRowForm")
+                }
+                Text(detail).quiet()
+                    .accessibilityIdentifier("sessionRowStep")
+            }
         } label: {
             Label {
                 PlannerName("\(session.label()) · \(scenarioName)")
