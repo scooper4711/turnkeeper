@@ -789,8 +789,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     only seated.
   - R14.11.8 After a sync, moving in waits until the fetch has finished: a fetch arrives in pages, and a report
     can come a page before the session that sent it. A fetch that failed moves nothing in; the next one that
-    finishes does, and so does the next start. What a move-in still makes of half a change, between two fetches
-    or at a start after a fetch was cut short, R14.11.5 and R14.11.9 to R14.11.11 take back (#298).
+    finishes does, and so does the next start. Records held back, such as changes to the fight on screen, move
+    in when they are applied, unless a fetch is under way. What a move-in still makes of half a change, between
+    two fetches or at a start after a fetch was cut short, R14.11.5 and R14.11.9 to R14.11.11 take back (#298).
   - R14.11.9 The people moving in made only for the seats of a session it then deleted (R14.11.5, R14.11.11) are
     deleted with it, while nothing else is known of them: as moving in made them, not Me, with no seat in any
     other session, deleted or not, and not a member of any Society table. Only a double goes: another live

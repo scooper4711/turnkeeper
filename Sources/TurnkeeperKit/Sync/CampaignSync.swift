@@ -79,7 +79,8 @@ public final class CampaignSync: SyncZoneHandler {
         host.library = library
     }
 
-    /// Applies what was held back and can be applied now, such as changes to a fight the GM has left.
+    /// Applies what was held back and can be applied now, such as changes to a fight the GM has left, and moves
+    /// it in unless a fetch is under way.
     public func releaseHeldRecords() {
         let activeSession = host?.activeSessionID
         let ready = state.held.compactMap { name, held -> RemoteCampaignRecord? in
@@ -91,6 +92,7 @@ public final class CampaignSync: SyncZoneHandler {
         guard !ready.isEmpty else { return }
         for record in ready { state.held[record.reference.recordName] = nil }
         apply(ready)
+        moveInFetchedRecords()
     }
 
     // MARK: SyncZoneHandler

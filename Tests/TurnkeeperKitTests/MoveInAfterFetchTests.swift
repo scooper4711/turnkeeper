@@ -44,6 +44,14 @@ extension [CKRecord] {
 }
 
 extension SyncDevice {
+    /// Holds records back as if they had arrived while they couldn't be applied.
+    func hold(_ records: [CKRecord]) {
+        for record in records.compactMap(CampaignRecordCoder.remote(from:)) {
+            sync.state.held[record.reference.recordName] = HeldCampaignRecord(
+                format: record.format, payload: record.payload, systemFields: record.systemFields)
+        }
+    }
+
     var liveSessionIDs: Set<UUID> { Set(host.library.liveOrgPlaySessions.map(\.id)) }
     var livePeopleIDs: Set<UUID> { Set(host.library.liveOrgPlayPlayers.map(\.id)) }
 }
@@ -165,6 +173,23 @@ struct MoveInAfterFetchTests {
         let movedIn = ipad.host.library
         await ipad.fetch()
         #expect(ipad.host.library == movedIn, "a fetch that brought nothing moves nothing in")
+    }
+
+    @Test("Records held back are moved in when they are released, unless a fetch is under way")
+    func heldRecordsMoveIn() async throws {
+        let table = try ReportedTable()
+        let ipad = table.ipad
+        let handler: any SyncZoneHandler = ipad.sync
+        ipad.hold(table.records.beforeOrgPlay)
+        ipad.sync.releaseHeldRecords()
+        #expect(ipad.liveSessionIDs == [table.twinID])
+
+        ipad.hold(table.records.orgPlay)
+        await handler.phaseChanged(.willFetch)
+        ipad.sync.releaseHeldRecords()
+        #expect(ipad.liveSessionIDs == [table.session.id, table.twinID], "the fetch under way may hold the rest")
+        await handler.phaseChanged(.didFetch)
+        #expect(ipad.liveSessionIDs == [table.session.id])
     }
 
     @Test("A refetch's pages are moved in when the refetch finishes, not while a fetch is under way")
