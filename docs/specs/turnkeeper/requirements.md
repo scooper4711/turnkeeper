@@ -777,7 +777,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     already in People isn't changed.
   - R14.11.5 Two devices can each move in a report before the session that reported it arrives. A session moved in
     from a report is deleted once another live session points to the same report; every device decides alike.
-    The people made only for its seats go with it (R14.11.9).
+    The people made only for its seats go with it (R14.11.9), and a form kept on it moves to that session
+    (R14.11.10).
   - R14.11.6 What moving in makes is dated to one old time, the same on every device, never to when it ran. A new
     device that moves in from the old tables and reports before the sessions and people made on another device
     arrive keeps those, with their edits and deletions, over its own copies. A table saved under a session's table
@@ -793,6 +794,11 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     deleted with it, while nothing else is known of them: as moving in made them, not Me, with no seat in any
     other session, deleted or not, and not a member of any Society table. They are dated just after the move-in,
     so every device decides alike and any real change to one wins (#298).
+  - R14.11.10 A form kept on a moved-in session that is deleted as another session's twin (R14.11.5) isn't deleted
+    with it, here or when the twin's deletion arrives from another device: it moves to the live session that
+    points to the report, the first by ID of several, dated just after its last change, so every device moves it
+    alike and a later change to it wins. A session that then has two forms keeps both, and the one changed last
+    is its form (R14.28.8), so neither PDF is deleted (#298).
 - R14.12 Who's here? seats people in a session. It offers the people seated at this event before, the one seated
   last first; then those seated elsewhere within a year, the same way; then everyone else, by name. People seated
   at the same time, or never, go by name. A search matches a player name or any character name, ignoring case,
@@ -912,7 +918,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   - R14.28.5 The kept form opens full screen from the session's page, can be shared as a PDF named after the
     scenario and the session's day, and can be removed, which asks first. Removing it leaves the session as it was.
   - R14.28.6 A form goes with its session: deleting the session deletes its form, and so does deleting the
-    session's event or scenario, however late either arrives from another device (R14.1.2).
+    session's event or scenario, however late either arrives from another device (R14.1.2). A form on a moved-in
+    twin moves to the session that stands for it instead (R14.11.10).
   - R14.28.7 The form syncs to the GM's devices as a record of its own, with the PDF as its file; keeping,
     replacing or removing a form never changes the session's record. An older build skips the record and never
     deletes it, and one on the same device refuses the library (R14.10), which is why a kept form, removed or not,

@@ -129,20 +129,20 @@ public extension Library {
 
     /// Deletes a session moved in from a report when another live session points to the same report: two devices
     /// can each move in a report before the session that sent it arrives. Every device decides from the same
-    /// records, so all delete the same twin. Returns true when one was deleted.
+    /// records, so all delete the same twin. A form kept on the twin isn't deleted with it: the next move-in gives
+    /// it to the other session (R14.11.10). Returns true when one was deleted.
     @discardableResult
     mutating func deleteMovedInTwins() -> Bool {
-        let twins = orgPlaySessions.filter { isMovedInTwin($0) }.map(\.id)
-        for id in twins { deleteOrgPlaySession(id) }
+        let twins = Set(orgPlaySessions.filter { isMovedInTwin($0) }.map(\.id))
+        mark(\.orgPlaySessions, ChangeClock.now()) { twins.contains($0.id) }
         return !twins.isEmpty
     }
 }
 
 extension Library {
     private func isMovedInTwin(_ session: OrgPlaySession) -> Bool {
-        guard !session.isDeleted, let reportID = session.reportID,
-              session.id == OrgPlaySession.movedInID(reportID: reportID) else { return false }
-        return orgPlaySessions.contains { $0.id != session.id && $0.reportID == reportID && !$0.isDeleted }
+        guard !session.isDeleted, session.isMovedIn else { return false }
+        return orgPlaySessions.contains { $0.id != session.id && $0.reportID == session.reportID && !$0.isDeleted }
     }
 
     private func liveOrgPlaySession(_ id: UUID) -> OrgPlaySession? {

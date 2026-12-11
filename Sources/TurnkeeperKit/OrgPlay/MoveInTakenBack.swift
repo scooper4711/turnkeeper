@@ -1,6 +1,6 @@
 import Foundation
 
-// What a move-in takes back (R14.11.5, R14.11.9). It can run on half of a change, such as a report
+// What a move-in takes back (R14.11.5, R14.11.9, R14.11.10). It can run on half of a change, such as a report
 // without the session that sent it: at a start after a fetch was cut short, or between two fetches. What it then
 // made goes once the rest is here, and every device decides alike from the records it holds (#298).
 
@@ -14,12 +14,14 @@ extension Library {
     /// all delete alike and any real change to the record, from any device, wins over the deletion.
     static let moveInTakenBackAt = standInsDeletedAt
 
-    /// Deletes the sessions a move-in shouldn't have built, and the people made only for their seats. Returns
-    /// true when anything changed.
+    /// Deletes the sessions a move-in shouldn't have built, moves the forms kept on them, and deletes the people
+    /// made only for their seats. Returns true when anything changed.
     mutating func takeBackMoveIns() -> Bool {
         let hasDeletedTwins = deleteMovedInTwins()
-        let hasDeletedPeople = deletePeopleOfTakenBackSessions(twins: Set(sessionsStandingForTwins.keys))
-        return hasDeletedTwins || hasDeletedPeople
+        let standingFor = sessionsStandingForTwins
+        let hasMovedForms = moveFormsOffTwins(to: standingFor)
+        let hasDeletedPeople = deletePeopleOfTakenBackSessions(twins: Set(standingFor.keys))
+        return hasDeletedTwins || hasMovedForms || hasDeletedPeople
     }
 
     /// The session that stands for each deleted twin: the live one that points to the twin's report, the first by
@@ -32,6 +34,20 @@ extension Library {
         return Dictionary(
             twins.compactMap { twin in twin.reportID.flatMap { reporting[$0] }.map { (twin.id, $0) } },
             uniquingKeysWith: { first, _ in first })
+    }
+
+    /// Moves each live form kept on a deleted twin to the session that stands for it (R14.11.10), so the PDF isn't
+    /// lost with the twin. The form is dated just after its last change, the same on every device, so a later
+    /// change to it wins, and of two forms the session then has, the one changed last is still its form (R14.28.8).
+    private mutating func moveFormsOffTwins(to standingFor: [UUID: UUID]) -> Bool {
+        var hasMoved = false
+        for index in orgPlayForms.indices where !orgPlayForms[index].isDeleted {
+            guard let sessionID = standingFor[orgPlayForms[index].sessionID] else { continue }
+            orgPlayForms[index].sessionID = sessionID
+            orgPlayForms[index].modifiedAt = orgPlayForms[index].modifiedAt.addingTimeInterval(0.001)
+            hasMoved = true
+        }
+        return hasMoved
     }
 
     /// Deletes the people a move-in made only for the seats of the `twins` it has deleted (R14.11.9): still as the

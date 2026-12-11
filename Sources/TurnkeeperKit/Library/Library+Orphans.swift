@@ -23,8 +23,10 @@ extension Library {
             retire(\.reports, under: deletedScenarios) { $0.scenarioID },
             retire(\.orgPlaySessions, under: deletedScenarios) { $0.scenarioID }
         ]
-        // After the sessions, so a form goes with a session retired just now.
-        let deletedSessions = Self.deletionTimes(of: orgPlaySessions)
+        // After the sessions, so a form goes with a session retired just now. A form on a moved-in twin doesn't go
+        // with it: the next move-in gives it to the session that stands for the twin (R14.11.10).
+        let standingFor = sessionsStandingForTwins
+        let deletedSessions = Self.deletionTimes(of: orgPlaySessions.filter { standingFor[$0.id] == nil })
         let hasRetiredForms = retire(\.orgPlayForms, under: deletedSessions) { $0.sessionID }
         return (campaignChildren + scenarioChildren).contains(true) || hasRetiredForms
     }

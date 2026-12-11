@@ -803,6 +803,9 @@ Ported from the pf2e system, with tests.
   - People (R14.11.9): a person still stamped `movedInAt`, not Me, seated in a deleted twin and in no other
     session, whose seeded ID no Society table's member would get, is deleted at `Library.moveInTakenBackAt`
     (`movedInAt` plus a second, as stand-ins are).
+  - Forms (R14.11.10): a live form on a deleted twin gets the `sessionID` of the live session with the twin's
+    `reportID`, and its `modifiedAt` plus a millisecond, so the change is sent and loses to any real edit.
+    `retireOrphans` leaves such a form alone, so a twin's deletion from another device can't tombstone it first.
 - **The kept form** (R14.28, #245). `OrgPlayForm` (`Library.orgPlayForms`, written only when not empty) is a record
   of its own, kind `orgPlayForm`, CloudKit type `TurnkeeperOrgPlayForm`: `sessionID`, `fileName`, `pageCount`,
   `byteCount` and `keptAt`. Its PDF goes with the record as a handout's image does (`imageName`, `image`), into

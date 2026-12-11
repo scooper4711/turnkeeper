@@ -119,4 +119,20 @@ struct MoveInTakenBackTests {
         half.arrive()
         #expect(half.here.orgPlayPlayers.first { $0.id == OrgPlayPlayer.meID }?.isDeleted == false)
     }
+
+    @Test("A form on a deleted twin goes with it when no live session stands for the twin")
+    func formWithoutSessionGoes() throws {
+        var half = try HalfArrived()
+        half.here.keepForm(FormFile(fileName: "form.pdf", pageCount: 1, byteCount: 10), of: half.twinID)
+        half.arrive()
+        #expect(half.here.orgPlayForm(of: half.session.id)?.fileName == "form.pdf")
+        half.here.deleteOrgPlaySession(half.session.id)
+        #expect(half.here.sessionsStandingForTwins.isEmpty && half.here.liveFormFileNames.isEmpty)
+
+        var late = try HalfArrived()
+        late.here.keepForm(FormFile(fileName: "form.pdf", pageCount: 1, byteCount: 10), of: late.twinID)
+        late.here.orgPlaySessions[0].deletedAt = Date()
+        late.here.retireOrphans(keepingSession: nil)
+        #expect(late.here.liveFormFileNames.isEmpty)
+    }
 }
