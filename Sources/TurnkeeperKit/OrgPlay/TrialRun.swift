@@ -12,12 +12,15 @@ public extension Library {
     /// How many stand-in characters a trial run seats.
     static let trialTableSize = 4
 
+    /// The name of a trial run's stand-in.
+    static func trialStandInName(number: Int) -> String { "Character \(number)" }
+
     /// A trial run's stand-in table: four characters at the scenario's lowest level, else 1. It lives in memory
     /// only and is never saved; it is the same table each time, so the board sees one table.
     func trialTable(for scenario: Scenario) -> Party {
         let level = ChallengePoints.lowestLevel(in: scenario.levelRange) ?? 1
         let members = (1...Self.trialTableSize).map { number in
-            var member = PartyMember(name: "Character \(number)")
+            var member = PartyMember(name: Self.trialStandInName(number: number))
             member.id = UUID(seed: "trial run member \(number) \(scenario.id.uuidString)")
             return member
         }
