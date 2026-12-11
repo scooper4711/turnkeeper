@@ -57,11 +57,13 @@ public final class TableHost: @unchecked Sendable {
         }
         return try await withCheckedThrowingContinuation { continuation in
             let once = Once()
-            listener.stateUpdateHandler = { [listener] state in
+            listener.stateUpdateHandler = { [listener, advertised] state in
                 switch state {
                 case .ready: once.run { continuation.resume(returning: listener.port ?? 0) }
                 case let .failed(error):
+                    advertised?.finish()
                     once.run { continuation.resume(throwing: TableError.connectionLost("\(error)")) }
+                case .cancelled: advertised?.finish()
                 default: break
                 }
             }
@@ -78,6 +80,7 @@ public final class TableHost: @unchecked Sendable {
     /// Stops sharing and drops every follower.
     public func stop() {
         listener.cancel()
+        advertised?.finish()
         changes.continuation.finish()
         Task { await followers.removeAll() }
     }

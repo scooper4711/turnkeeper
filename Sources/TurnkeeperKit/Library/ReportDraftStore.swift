@@ -23,14 +23,18 @@ public struct ReportDraftStore: Sendable {
 
     /// `report-drafts.json` in the library's folder.
     public static func standard(beside library: LibraryFile) -> ReportDraftStore {
-        ReportDraftStore(url: library.url.deletingLastPathComponent().appendingPathComponent("report-drafts.json"))
+        ReportDraftStore(url: fileURL(beside: library))
+    }
+
+    private static func fileURL(beside library: LibraryFile) -> URL {
+        library.url.deletingLastPathComponent().appendingPathComponent("report-drafts.json")
     }
 
     /// Deletes `report-drafts.json` beside the library, if it is there. Report sheets don't keep drafts on the
     /// device any more (a session keeps its own, R14.24), and the file an earlier build wrote can hold players'
     /// Org Play IDs. A file that can't be deleted is left; the next opening tries again.
     public static func deleteLeftover(beside library: LibraryFile) {
-        let url = library.url.deletingLastPathComponent().appendingPathComponent("report-drafts.json")
+        let url = fileURL(beside: library)
         guard FileManager.default.fileExists(atPath: url.path) else { return }
         try? FileManager.default.removeItem(at: url)
     }
