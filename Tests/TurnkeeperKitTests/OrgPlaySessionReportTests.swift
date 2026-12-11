@@ -89,6 +89,23 @@ struct OrgPlaySessionReportTests {
         #expect(session.seats[3].characterName == "Ezren")
     }
 
+    @Test("A new day moves the start with it, at the same time of day, so the label and the order agree")
+    func keepDayMovesStart() throws {
+        var fixture = recorded()
+        let start = try #require(ISO8601DateFormatter().date(from: "2026-12-04T14:30:00+01:00"))
+        fixture.session.start(at: start, timeZone: timeZone)
+        fixture.library.save(fixture.session)
+        var draft = try #require(fixture.library.reportDraft(for: fixture.stored, timeZone: timeZone))
+        draft.date = try #require(ReportDraft.date(ofDay: "2026-12-05", timeZone: timeZone))
+        fixture.library.keepEdits(of: draft, onOrgPlaySession: fixture.session.id, timeZone: timeZone)
+        let session = fixture.stored
+        let moved = try #require(ISO8601DateFormatter().date(from: "2026-12-05T14:30:00+01:00"))
+        #expect(session.day == "2026-12-05" && session.startsAt == moved)
+        let locale = Locale(identifier: "en_US")
+        #expect(session.label(timeZone: timeZone, locale: locale).contains("Dec 5"))
+        #expect(session.label(timeZone: timeZone, locale: locale).contains("2:30"))
+    }
+
     @Test("Keeping the sheet's edits saves typed numbers to the people and names the ones they have otherwise")
     func keepEditsSavesNumbers() throws {
         var fixture = recorded()

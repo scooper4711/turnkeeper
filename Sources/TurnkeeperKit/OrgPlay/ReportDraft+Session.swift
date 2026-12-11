@@ -82,7 +82,7 @@ extension OrgPlaySession {
     /// Takes the sheet's edits: the day, the GM (no override when it is the GM the sheet started from, Me as GM),
     /// the credit character, A to D, the reputation, and each reported seat's numbers and flags.
     mutating func keep(_ draft: ReportDraft, timeZone: TimeZone) {
-        day = ReportDraft.day(draft.date, timeZone: timeZone)
+        keepDay(of: draft, timeZone: timeZone)
         keepGM(of: draft)
         creditCharacterNumber = draft.gmCharacterNumber
         outcome.flags = draft.flags
@@ -95,6 +95,18 @@ extension OrgPlaySession {
             seats[index].usesReplay = player.usesReplay
             seats[index].died = player.died
         }
+    }
+
+    /// Takes the sheet's day. A start time moves with it, keeping its time of day, so the label and the order agree.
+    private mutating func keepDay(of draft: ReportDraft, timeZone: TimeZone) {
+        let newDay = ReportDraft.day(draft.date, timeZone: timeZone)
+        guard newDay != day, let startsAt else { return day = newDay }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let time = calendar.dateComponents([.hour, .minute, .second], from: startsAt)
+        guard let moved = calendar.date(bySettingHour: time.hour ?? 0, minute: time.minute ?? 0,
+                                        second: time.second ?? 0, of: draft.date) else { return day = newDay }
+        start(at: moved, timeZone: timeZone)
     }
 
     private mutating func keepGM(of draft: ReportDraft) {
