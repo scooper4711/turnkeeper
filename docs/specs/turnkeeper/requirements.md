@@ -682,7 +682,9 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 - R13.13 Nothing is sent to paizo.com until Submit, and nothing but the report and the sign-in. The privacy policy
   says so.
 - R13.14 (Superseded by R14.24 since Society events report from sessions, #258: a session keeps the sheet's edits
-  on itself. The device-only store below is no longer used.) The sheet remembers what was entered. When it closes without a report, everything the GM changed in it (the
+  on itself. The device-only store below is no longer used, and the file an earlier build kept it in, which
+  can hold players' Org Play IDs, is deleted when the library opens.) The sheet remembers what was entered. When it
+  closes without a report, everything the GM changed in it (the
   date, the GM's ID and credit character, A to D, the reputation, and each player's Slow track, Replay and Died) is
   kept for that scenario and table and is there when the sheet opens again, also after the app was quit. A sheet in
   which nothing was changed keeps nothing, so it opens with today's date the next time.

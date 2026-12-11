@@ -102,13 +102,14 @@ extension AppModel {
         return library.currentOrgPlaySession(of: scenario)
     }
 
-    /// What the app uses in place of the demo's stand-ins: Warhorn, the Keychain, paizo.com, the clipboard, and the
-    /// report sheets' file beside the library.
+    /// What the app uses in place of the demo's stand-ins: Warhorn, the Keychain, paizo.com and the clipboard. The
+    /// report sheets' old file beside the library, which can hold players' Org Play IDs, is deleted.
     func useTheSystem(beside file: LibraryFile) {
         adventureSearch = WarhornCatalog()
         paizoCredentials = KeychainCredentialStore()
         makeReportPage = { WebReportPage() }
         pasteboard = SystemImagePasteboard()
+        ReportDraftStore.deleteLeftover(beside: file)
     }
 
     /// The party used for budgets: the campaign's first party, if any.
