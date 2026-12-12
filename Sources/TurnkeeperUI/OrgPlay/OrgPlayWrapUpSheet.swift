@@ -1,8 +1,8 @@
 import TurnkeeperKit
 import SwiftUI
 
-/// Wrap Up Session (R14.7): the A to D boxes, the table's reputation and bonus faction goal in Pathfinder Society,
-/// the treasure bundles, and each seat's Slow track, Replay, Died, Infamy and XP. Done keeps them and wraps it up.
+/// Wrap Up Session (R14.7): the A to D boxes, the table's reputation, bonus faction goal and treasure bundles in
+/// Pathfinder Society, and each seat's Slow track, Replay, Died, Infamy and XP. Done keeps them and wraps it up.
 struct OrgPlayWrapUpSheet: View {
     let isPathfinder: Bool
     @Environment(AppModel.self) private var model
@@ -47,10 +47,11 @@ struct OrgPlayWrapUpSheet: View {
                     ForEach(ReportDraft.reputationChoices, id: \.self) { Text("\($0)").tag($0) }
                 }
                 Toggle("Bonus faction goal met", isOn: $session.outcome.metBonusFactionGoal)
+                // Starfinder Society doesn't use treasure bundles, and no report to Paizo reads them.
+                Stepper("Treasure bundles: \(session.outcome.shownTreasureBundles)",
+                        value: shown($session.outcome.treasureBundles, as: session.outcome.shownTreasureBundles),
+                        in: 0...10)
             }
-            Stepper("Treasure bundles: \(session.outcome.shownTreasureBundles)",
-                    value: shown($session.outcome.treasureBundles, as: session.outcome.shownTreasureBundles),
-                    in: 0...10)
         }
     }
 
