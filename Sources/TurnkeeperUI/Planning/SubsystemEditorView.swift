@@ -79,7 +79,8 @@ private struct SubsystemForm: View {
         } else if kind == .research {
             ResearchTopicEditor(target: target) { saved in editing.change { $0.setTarget(saved) } }
         } else {
-            SubsystemTargetEditor(kind: kind, target: target, objectives: editing.plan.objectives) { saved in
+            SubsystemTargetEditor(kind: kind, target: target, objectives: editing.plan.objectives,
+                                  hasPursuer: editing.plan.chase?.style != .beatTheClock) { saved in
                 editing.change { $0.setTarget(saved) }
             }
         }

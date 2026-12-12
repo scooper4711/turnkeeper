@@ -51,6 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Flat keeps the plain lists, now with the two headings
 
 ### Fixed
+- A "Beat the clock" chase no longer offers "The other side: N rounds" on its obstacles, since it has no pursuer; a value you set earlier is kept if you switch the chase type back
 - Text fields in the edit sheets, such as Event ID, keep their label on iPhone and iPad once they have a value.
 - An Org Play ID or character number typed quickly keeps every digit; before, the last digits could be
   lost
