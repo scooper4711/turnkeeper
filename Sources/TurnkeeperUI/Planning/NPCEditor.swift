@@ -35,6 +35,7 @@ struct NPCEditor: View {
                     TextField("Background, appearance, personality, penalty", text: $target.gmNotes, axis: .vertical)
                         .lineLimit(2...10)
                         .labelsHidden()
+                        .leadingMultiline()
                 }
             }
             .formStyle(.grouped)
@@ -67,6 +68,7 @@ struct NPCEditor: View {
                                 range: -1...25)
             }
             TextField("Description", text: $target.text, axis: .vertical).lineLimit(2...8)
+                .fieldLabel("Description", stacked: true)
         }
     }
 
