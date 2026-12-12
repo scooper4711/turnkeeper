@@ -76,6 +76,7 @@ struct ThresholdRows: View {
             PlanTextField(title: "What happens", prompt: "What happens", axis: .vertical,
                           asksFirst: editing.isBeingRun, text: field(threshold, \.note))
                 .labelsHidden()
+                .leadingMultiline()
         }
         .deleteCommand { remove(threshold.id) }
     }

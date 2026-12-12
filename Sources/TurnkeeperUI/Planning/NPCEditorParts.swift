@@ -14,6 +14,7 @@ struct CheckLineSection: View {
                 .lineLimit(1...4)
                 .autocorrectionDisabled()
                 .labelsHidden()
+                .leadingMultiline()
             if !checks.isEmpty {
                 Label("Preview: the checks Turnkeeper reads", systemImage: "eye")
                     .font(.caption.weight(.semibold))
@@ -45,6 +46,7 @@ struct PointThresholdRows: View {
                 VStack(alignment: .leading) {
                     AdjacentStepper(label: "\(threshold.points) \(unit)", value: $threshold.points, range: 1...99)
                     TextField("What it does", text: $threshold.note, prompt: Text(prompt), axis: .vertical)
+                        .leadingMultiline()
                 }
             }
             .onDelete { thresholds.remove(atOffsets: $0) }

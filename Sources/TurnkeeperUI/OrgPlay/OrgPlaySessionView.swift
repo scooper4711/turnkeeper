@@ -23,9 +23,9 @@ struct OrgPlaySessionView: View {
                 OrgPlayStepStrip(session: session)
             }
             OrgPlayGMSection(session: session).id(session.id)
+            OrgPlayFormSection(session: session, isShowingForm: $isShowingForm, isRemovingForm: $isRemovingForm)
             OrgPlaySeatsSection(session: session) { isPickingPeople = true }
             OrgPlayFightsSection(session: session)
-            OrgPlayFormSection(session: session, isShowingForm: $isShowingForm, isRemovingForm: $isRemovingForm)
             actions
         }
         .formStyle(.grouped)

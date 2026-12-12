@@ -7,6 +7,8 @@ struct SubsystemTargetEditor: View {
     @State var target: SubsystemTarget
     /// An infiltration's objectives, for its obstacles to belong to.
     var objectives: [Objective] = []
+    /// Whether a chase has a pursuer; a Beat the Clock chase doesn't, so its obstacles hide "The other side".
+    var hasPursuer = true
     let save: (SubsystemTarget) -> Void
     @Environment(\.dismiss) private var dismiss
     /// The Overcome line as typed; the target's checks are read from it.
@@ -90,7 +92,9 @@ struct SubsystemTargetEditor: View {
                     AdjacentStepper(label: "Chase Points: \(target.goal ?? 1)", value: number(\.goal, or: 1),
                                     range: 1...99)
                 }
-                AdjacentStepper(label: opponentRoundsTitle, value: number(\.opponentRounds, or: 1), range: 1...10)
+                if hasPursuer {
+                    AdjacentStepper(label: opponentRoundsTitle, value: number(\.opponentRounds, or: 1), range: 1...10)
+                }
             } else {
                 Toggle("Needs points", isOn: presence(\.goal, startingAt: 1))
                 if let goal = target.goal {
@@ -98,7 +102,7 @@ struct SubsystemTargetEditor: View {
                 }
             }
         } footer: {
-            if kind == .chase {
+            if kind == .chase, hasPursuer {
                 Text("The other side's rounds here: how long the NPCs take to get past it.")
             }
         }

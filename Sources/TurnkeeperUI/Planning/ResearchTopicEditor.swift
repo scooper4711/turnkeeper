@@ -35,6 +35,7 @@ struct ResearchTopicEditor: View {
                                    prompt: "The smugglers use the old north channel.", thresholds: $target.thresholds)
                 Section("GM notes") {
                     TextField("GM notes", text: $target.gmNotes, axis: .vertical).lineLimit(1...8).labelsHidden()
+                        .leadingMultiline()
                 }
             }
             .formStyle(.grouped)

@@ -121,9 +121,13 @@ private struct HazardDraftSection: View {
             NumberRow(title: "Stealth", value: $hazard.stealth, signed: true)
             TextField("Stealth note", text: $hazard.stealthNote, prompt: Text("(trained)"))
             TextField("Description", text: $hazard.description, axis: .vertical).lineLimit(2...6)
+                .fieldLabel("Description", stacked: true)
             TextField("Disable", text: $hazard.disable, axis: .vertical).lineLimit(2...6)
+                .fieldLabel("Disable", stacked: true)
             TextField("Routine", text: $hazard.routine, axis: .vertical).lineLimit(2...8)
+                .fieldLabel("Routine", stacked: true)
             TextField("Reset", text: $hazard.reset, axis: .vertical).lineLimit(1...4)
+                .fieldLabel("Reset", stacked: true)
         }
     }
 }
