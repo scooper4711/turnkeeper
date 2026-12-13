@@ -21,23 +21,22 @@ public struct NewPlayer: Sendable, Hashable {
     public var characterName: String
     /// Their level; nil for the scenario's lowest.
     public var level: Int?
+    /// Their Org Play ID, when the GM has it at hand, as on the paper reporting form; else empty, for later.
+    public var societyID = ""
+    /// The character's number; empty for later.
+    public var characterNumber = ""
 
     public init(name: String, characterName: String, level: Int? = nil) {
         self.name = name
         self.characterName = characterName
         self.level = level
     }
-}
 
-/// What saving a seat's numbers to its person (R14.5) couldn't do: a number the person already has otherwise is kept
-/// and named here for the GM, never overwritten.
-public struct NumbersConflict: Sendable, Hashable {
-    /// The person's own Org Play ID, when the seat's differs.
-    public var societyID: String?
-    /// The character's own number, when the seat's differs.
-    public var characterNumber: String?
-
-    public var isEmpty: Bool { societyID == nil && characterNumber == nil }
+    /// Whether they can be seated: they have a player name and a character name.
+    public var isComplete: Bool {
+        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && !characterName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
 }
 
 public extension Library {
@@ -57,13 +56,18 @@ public extension Library {
         return seat
     }
 
-    /// Makes a person from a name and a character, and seats them. Returns the seat.
+    /// Makes a person from a name and a character, and seats them. Their Org Play ID and character number, when
+    /// typed (R14.12.2), are the person's and the character's from the start, digits only. Returns the seat.
     @discardableResult
     mutating func seat(_ newPlayer: NewPlayer, in session: inout OrgPlaySession) -> Seat {
-        let player = OrgPlayPlayer(name: newPlayer.name.trimmingCharacters(in: .whitespacesAndNewlines))
+        let societyID = SocietyNumber.digits(newPlayer.societyID, limit: SocietyNumber.organizedPlayIDLength)
+        let player = OrgPlayPlayer(name: newPlayer.name.trimmingCharacters(in: .whitespacesAndNewlines),
+                                   societyID: societyID)
         let level = newPlayer.level ?? startingLevel(for: session)
         let name = newPlayer.characterName.trimmingCharacters(in: .whitespacesAndNewlines)
-        let character = OrgPlayCharacter(name: name, level: level)
+        var character = OrgPlayCharacter(name: name, level: level)
+        character.characterNumber = SocietyNumber.digits(newPlayer.characterNumber,
+                                                         limit: SocietyNumber.characterNumberLength)
         return seat(Seating(player: player, character: character, level: level), in: &session)
     }
 
@@ -71,22 +75,6 @@ public extension Library {
     func startingLevel(for session: OrgPlaySession) -> Int {
         let scenario = scenarios.first { $0.id == session.scenarioID }
         return scenario.flatMap { ChallengePoints.lowestLevel(in: $0.levelRange) } ?? 1
-    }
-
-    /// Saves the Org Play ID and character number typed on a seat to its person and character, filling only empty
-    /// ones (R14.5). A number they already have otherwise is kept and returned as a conflict.
-    @discardableResult
-    mutating func saveNumbers(from seat: Seat) -> NumbersConflict {
-        guard var player = orgPlayPlayers.first(where: { $0.id == seat.playerID && !$0.isDeleted }) else {
-            return NumbersConflict()
-        }
-        var conflict = NumbersConflict()
-        conflict.societyID = Self.fill(&player.societyID, with: seat.societyID)
-        if let index = player.characters.firstIndex(where: { $0.id == seat.characterID }) {
-            conflict.characterNumber = Self.fill(&player.characters[index].characterNumber, with: seat.characterNumber)
-        }
-        save(player)
-        return conflict
     }
 
     /// The other character names a seat's Org Play ID and character number were seen with (R14.6).
@@ -119,17 +107,6 @@ public extension Library {
         fresh.campaignIDs = stored.campaignIDs
         fresh.lastSeatedAt = stored.lastSeatedAt
         return fresh
-    }
-
-    /// Fills an empty value; returns the kept value when it differs from a typed one.
-    private static func fill(_ value: inout String, with typed: String) -> String? {
-        let typed = typed.trimmingCharacters(in: .whitespaces)
-        guard !typed.isEmpty else { return nil }
-        if value.isEmpty {
-            value = typed
-            return nil
-        }
-        return value == typed ? nil : value
     }
 }
 
