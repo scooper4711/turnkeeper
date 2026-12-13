@@ -9,15 +9,18 @@ public extension OrgPlayCharacter {
     /// The last character number of Starfinder Society; no game is known for a number above it.
     static let lastStarfinderNumber = 2799
 
-    /// The character's game: an iconic's is its pregen's, whatever its number; else Pathfinder below 2701 and
-    /// Starfinder from 2701 to 2799. Nil without a number, or with one that is neither, so the character is offered
-    /// in both games.
+    /// The character's game: Pathfinder below 2701 and Starfinder from 2701 to 2799. Nil without a number, or with
+    /// one that is neither, so the character is offered in both games.
     var game: Game? {
-        if let link, link.source == .pregen { return link.game }
         guard let number = UInt(characterNumber.trimmingCharacters(in: .whitespaces)) else { return nil }
         if number < Self.firstStarfinderNumber { return .pathfinder }
         return number <= Self.lastStarfinderNumber ? .starfinder : nil
     }
+
+    /// Whether the character is an iconic the person played (R14.27.3). An iconic is for the session it was
+    /// picked for: next time there may be no need for one, or another, so it is never offered as the person's
+    /// character again. Play an Iconic… gives the same one back when they do play it again.
+    var isIconic: Bool { link?.source == .pregen }
 
     /// Whether the character can be played in a game: it is that game's, or its game isn't known.
     func isOffered(in game: Game) -> Bool {
@@ -26,8 +29,9 @@ public extension OrgPlayCharacter {
 }
 
 public extension OrgPlayPlayer {
-    /// The person's characters for a game, in their order: that game's and the ones whose game isn't known yet.
+    /// The person's own characters for a game, in their order: that game's and the ones whose game isn't known
+    /// yet. The iconics they played are left out, as each was for one session.
     func characters(in game: Game) -> [OrgPlayCharacter] {
-        characters.filter { $0.isOffered(in: game) }
+        characters.filter { $0.isOffered(in: game) && !$0.isIconic }
     }
 }

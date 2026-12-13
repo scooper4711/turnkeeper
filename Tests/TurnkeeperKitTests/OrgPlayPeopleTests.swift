@@ -112,6 +112,25 @@ struct OrgPlayPeopleTests {
         #expect(library.lastCharacter(of: anna, in: .starfinder)?.name == "Zemir")
     }
 
+    @Test("An iconic played at the newest session isn't a person's last character: their own one before it is")
+    func lastCharacterSkipsAnIconic() {
+        var library = Library()
+        var anna = PeopleFixture.person("Anna", character: "Kyra")
+        var amiri = OrgPlayCharacter(name: "Amiri", level: 3)
+        amiri.link = CharacterLink(source: .pregen, characterID: "amiri", game: .pathfinder)
+        anna.characters.append(amiri)
+        library.save(anna)
+        var session = OrgPlaySession(campaignID: event, scenarioID: UUID(), day: "2026-12-10")
+        session.seats = [Seat(player: anna, character: amiri)]
+        library.save(session)
+        #expect(library.lastCharacter(of: anna, in: .pathfinder)?.name == "Kyra")
+        // Someone who has only ever played an iconic has no character to be offered on.
+        var ben = PeopleFixture.person("Ben", character: "Amiri")
+        ben.characters[0].link = amiri.link
+        library.save(ben)
+        #expect(library.lastCharacter(of: ben, in: .pathfinder) == nil)
+    }
+
     @Test("A person with no character of a game has no last one for it; one without a number counts for both")
     func lastCharacterOfAnotherGame() {
         var library = Library()

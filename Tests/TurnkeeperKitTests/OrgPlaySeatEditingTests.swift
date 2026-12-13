@@ -95,7 +95,7 @@ struct OrgPlaySeatEditingTests {
         #expect(seat.id == fixture.seat.id && seat.characterName == "Ezren" && seat.level == 4)
         let ezren = try #require(fixture.storedAnna?.characters.last)
         #expect(ezren.id == seat.characterID && ezren.link?.characterID == "ezren")
-        #expect(ezren.sheet?.defenses.armorClass == 3 && ezren.game == .pathfinder)
+        #expect(ezren.sheet?.defenses.armorClass == 3 && ezren.isIconic)
         #expect(fixture.library.table(for: fixture.session).members.first?.sheet?.defenses.armorClass == 3)
     }
 

@@ -736,8 +736,11 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   - R14.3.1 One person is the device's owner, Me as GM. Their Org Play ID is the GM's, and their characters are
     the ones that get GM credit, which is picked per session.
   - R14.3.2 A character's game follows from its character number, so nothing is stored for it: Pathfinder Society
-    below 2701, Starfinder Society from 2701 to 2799. An iconic's game is its pregen's, whatever its number. A
+    below 2701, Starfinder Society from 2701 to 2799. A
     character without a number, or with one that is neither game's, has no known game and is offered in both.
+    An iconic a person played (R14.27.3) is for that session alone: next time there may be no need for one, or
+    another, so it is not among the characters the person is offered or seated on later. Play an Iconic… gives
+    the same character back.
 - R14.4 A seat is a copy of a person and one of their characters as they sat down: name, Org Play ID, character
   name and number, and level. Later edits to the person never rewrite a played session. Each seat also has Slow
   track, Replay, Died, Infamy and the XP earned for the wrap-up. A person can sit down on an iconic pregen as their

@@ -18,16 +18,22 @@ struct CharacterGameTests {
         #expect(Self.character(number: number).game == nil)
     }
 
-    @Test("An iconic's game is its pregen's, whatever its number")
-    func pregenGame() {
-        var iconic = Self.character(number: "2001")
-        iconic.link = CharacterLink(source: .pregen, characterID: "obozaya", game: .starfinder)
-        #expect(iconic.game == .starfinder)
-        iconic.characterNumber = ""
-        #expect(iconic.game == .starfinder)
+    @Test("A link says nothing of the game: the number does")
+    func linkedCharactersGame() {
         var linked = Self.character(number: "2701")
         linked.link = CharacterLink(source: .demiplane, characterID: "abc", game: .pathfinder)
-        #expect(linked.game == .starfinder)
+        #expect(linked.game == .starfinder && !linked.isIconic)
+    }
+
+    @Test("An iconic a person played is for that session: it isn't among their characters for a later one")
+    func iconicsAreNotOfferedAgain() {
+        var iconic = Self.character("Amiri", number: "")
+        iconic.link = CharacterLink(source: .pregen, characterID: "amiri", game: .pathfinder)
+        var anna = OrgPlayPlayer(name: "Anna")
+        anna.characters = [Self.character("Kyra", number: "2003"), iconic]
+        #expect(iconic.isIconic)
+        #expect(anna.characters(in: .pathfinder).map(\.name) == ["Kyra"])
+        #expect(anna.characters(in: .starfinder).isEmpty)
     }
 
     @Test("A person's characters for a game are that game's and the ones without a game, in their order")
