@@ -30,28 +30,29 @@ final class SessionTableBuddyUITests: XCTestCase {
         tap(app.buttons["whosHere"])
         type("Ben", into: placeholder("Player name"))
         tap(app.buttons["newPlayerPlaysIconic"])
-        let level = app.steppers["iconicLevel"]
-        XCTAssertTrue(level.waitForExistence(timeout: 5), "No level for the iconic: \(app.debugDescription)")
-        let raised = (Int(level.label.dropFirst("Level ".count)) ?? 0) + 1
-        // A stepper with an identifier names its buttons after it.
-        tap(app.buttons["iconicLevel-Increment"])
-        XCTAssertTrue(waitUntil { level.label == "Level \(raised)" }, "The level didn't go up: \(level.label)")
+        let menu = app.buttons["iconicLevel"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 5), "No level for the iconic: \(app.debugDescription)")
+        let raised = (Int(menu.value as? String ?? "") ?? 0) + 1
+        app.pickLevel(raised, from: menu)
         pickIconic("Amiri")
 
         // A person from People, by the visible … menu on their row.
-        app.scroll(to: app.buttons["whosHereMore.Kyra"])
+        app.scrollWhosHerePeople(to: app.buttons["whosHereMore.Kyra"])
         tap(app.buttons["whosHereMore.Kyra"])
         // Not the New player section's button of the same name.
         tap(app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != %@", "Play an Iconic…",
                                              "newPlayerPlaysIconic")).firstMatch)
         pickIconic("Ezren")
-        app.navigationBars["Who's here?"].buttons["Done"].tap()
+        app.closeWhosHere()
 
-        for name in ["Ben", "Amiri", "Ezren"] {
-            XCTAssertTrue(sessionPage.staticTexts[name].firstMatch.waitForExistence(timeout: 5),
+        // On the page a seat's character is a menu, and its player the text under it.
+        XCTAssertTrue(sessionPage.staticTexts["Ben"].firstMatch.waitForExistence(timeout: 5),
+                      "Ben isn't seated: \(app.debugDescription)")
+        for name in ["Amiri", "Ezren"] {
+            XCTAssertTrue(app.seatCharacter(name).waitForExistence(timeout: 5),
                           "\(name) isn't seated: \(app.debugDescription)")
         }
-        XCTAssertTrue(sessionPage.steppers["Level \(raised)"].exists, "Ben isn't at level \(raised)")
+        XCTAssertEqual(level(of: "Amiri"), "\(raised)", "Ben isn't at level \(raised)")
         XCTAssertFalse(sessionPage.staticTexts["Table Buddy · not reported"].exists,
                        "Ben's iconic is marked a Table Buddy: \(app.debugDescription)")
         openTheReportAndFindTheIconics()
@@ -70,9 +71,9 @@ final class SessionTableBuddyUITests: XCTestCase {
         XCTAssertTrue(ezrenRow.exists, "Kyra's player on Ezren isn't on the report: \(app.debugDescription)")
     }
 
-    /// Taps an iconic in the Play an Iconic picker, whose list has the level stepper, and waits for it to close.
+    /// Taps an iconic in the Play an Iconic picker, whose list has the level menu, and waits for it to close.
     private func pickIconic(_ name: String) {
-        let picker = app.collectionViews.containing(.stepper, identifier: "iconicLevel").firstMatch
+        let picker = app.collectionViews.containing(.button, identifier: "iconicLevel").firstMatch
         XCTAssertTrue(picker.waitForExistence(timeout: 5), "The iconic picker isn't open: \(app.debugDescription)")
         let row = picker.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
         tap(row)
@@ -99,7 +100,7 @@ final class SessionTableBuddyUITests: XCTestCase {
         let amiri = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Amiri'")).firstMatch
         tap(amiri)
         XCTAssertTrue(waitUntil { !amiri.exists }, "The pregen picker stayed open: \(app.debugDescription)")
-        app.navigationBars["Who's here?"].buttons["Done"].tap()
+        app.closeWhosHere()
 
         XCTAssertTrue(sessionPage.staticTexts["Amiri"].firstMatch.waitForExistence(timeout: 5),
                       "Amiri isn't seated: \(app.debugDescription)")
@@ -111,40 +112,38 @@ final class SessionTableBuddyUITests: XCTestCase {
     /// Kyra and Valeros at level 3 make the Guide's level 3: offered, and taken with Change.
     private func seatPlayersAndChangeTheTableBuddysLevel() {
         tap(app.buttons["whosHere"])
-        for name in ["Kyra", "Valeros"] {
-            let person = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
-            // Who's here? holds only the rows in view, and People come after New player and Table Buddy.
-            app.scroll(to: person)
-            tap(person)
-            XCTAssertTrue(waitUntil { !person.exists }, "\(name) is still offered once seated")
-        }
-        app.navigationBars["Who's here?"].buttons["Done"].tap()
+        for name in ["Kyra", "Valeros"] { app.seatInWhosHere(name) }
+        // Who's here? shows the offer in its table too, as the players sit down.
+        XCTAssertTrue(offer.waitForExistence(timeout: 5), "No level offered at Who's here?: \(app.debugDescription)")
+        app.closeWhosHere()
 
         XCTAssertTrue(offer.waitForExistence(timeout: 5), "No level offered: \(app.debugDescription)")
         XCTAssertEqual(offer.label, "Table Buddy Amiri should be level 3")
         tap(app.buttons["changeTableBuddyLevel"])
         XCTAssertTrue(waitUntil { !self.offer.exists }, "The offer stayed after Change: \(app.debugDescription)")
-        // Kyra, Valeros and now Amiri.
-        let atThree = sessionPage.steppers.matching(NSPredicate(format: "label == 'Level 3'"))
-        XCTAssertTrue(waitUntil { atThree.count == 3 }, "Change didn't put Amiri at 3: \(app.debugDescription)")
+        XCTAssertTrue(waitUntil { self.level(of: "Amiri") == "3" }, "Change didn't put Amiri at 3")
+        for name in ["Kyra", "Valeros"] {
+            XCTAssertEqual(level(of: name), "3", "\(name) isn't at level 3: \(app.debugDescription)")
+        }
     }
 
-    /// Valeros leaving makes the Guide's level 1 again: offered, and turned down with Keep.
+    /// Valeros leaving, by his seat's Remove button, makes the Guide's level 1 again: offered, and turned down with
+    /// Keep.
     private func unseatAPlayerAndKeepTheTableBuddysLevel() {
-        let valeros = sessionPage.staticTexts["Valeros"].firstMatch
-        scrollSession(to: valeros)
-        XCTAssertTrue(valeros.waitForExistence(timeout: 5), "Valeros isn't seated: \(app.debugDescription)")
-        valeros.press(forDuration: 1.2)
-        tap(app.buttons["Remove from Session"])
-        XCTAssertTrue(waitUntil { !valeros.exists }, "Valeros is still seated: \(app.debugDescription)")
+        let remove = sessionPage.buttons["Remove Valeros from Session"]
+        scrollSession(to: remove)
+        tap(remove)
+        XCTAssertTrue(waitUntil { !self.app.seatCharacter("Valeros").exists },
+                      "Valeros is still seated: \(app.debugDescription)")
 
         XCTAssertTrue(offer.waitForExistence(timeout: 5), "No level offered: \(app.debugDescription)")
         XCTAssertEqual(offer.label, "Table Buddy Amiri should be level 1")
         tap(app.buttons["keepTableBuddyLevel"])
         XCTAssertTrue(waitUntil { !self.offer.exists }, "The offer stayed after Keep: \(app.debugDescription)")
-        // Kyra and Amiri stay at 3, Anna at 1.
-        let atThree = sessionPage.steppers.matching(NSPredicate(format: "label == 'Level 3'"))
-        XCTAssertEqual(atThree.count, 2, "Keep changed a level: \(app.debugDescription)")
+        // Kyra and Amiri stay at 3, Anna's Aria at 1.
+        for (name, expected) in [("Aria", "1"), ("Amiri", "3"), ("Kyra", "3")] {
+            XCTAssertEqual(level(of: name), expected, "Keep changed \(name)'s level: \(app.debugDescription)")
+        }
     }
 
     /// A fight from the session's grid, with Amiri at the table, ended.
@@ -188,6 +187,13 @@ final class SessionTableBuddyUITests: XCTestCase {
     }
 
     private var offer: XCUIElement { app.staticTexts["tableBuddyLevelOffer"].firstMatch }
+
+    /// The level a seat's level menu shows on the session's page, found by its character; nil when the seat isn't
+    /// in view. The seats are told apart by `seatLevel.<character>`.
+    private func level(of character: String) -> String? {
+        let menu = sessionPage.buttons["seatLevel.\(character)"].firstMatch
+        return menu.exists ? menu.value as? String : nil
+    }
 
     /// Swipes the session's page until the element is on screen.
     private func scrollSession(to element: XCUIElement) {

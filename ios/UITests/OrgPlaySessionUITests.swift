@@ -2,6 +2,7 @@ import XCTest
 
 /// Runs an Org Play session in a Society event from start to report (R14): Start Session on the scenario's page,
 /// Who's here? for a new player and one from People, a fight from the session's grid, Wrap Up, and Report to Paizo.
+/// What Who's here? itself does is in `WhosHereUITests`.
 /// `--demo-report` gives the event an Event ID, moves the demo's table into People, and reports on a stand-in for
 /// paizo.com, so nothing leaves the simulator.
 final class OrgPlaySessionUITests: XCTestCase {
@@ -73,32 +74,28 @@ final class OrgPlaySessionUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["sessionRowStep"].firstMatch.label, "Playing")
     }
 
-    /// New player makes a person from a name, a character and a level (R14.12.2); a tap seats someone from People,
-    /// who is then no longer offered.
+    /// New player makes a person from a name, a character and a level picked from a menu (R14.12.2); a tap seats
+    /// someone from People, who stays listed, marked seated (R14.12).
     private func seatANewPlayerAndOneFromPeople() {
         tap(app.buttons["whosHere"])
         type("Anna", into: placeholder("Player name"))
         type("Amiri", into: placeholder("Character name"))
-        let stepper = app.steppers.matching(NSPredicate(format: "label BEGINSWITH 'Level '")).firstMatch
-        XCTAssertTrue(stepper.waitForExistence(timeout: 5), "No level for the new player: \(app.debugDescription)")
-        let level = (Int(stepper.label.dropFirst("Level ".count)) ?? 0) + 1
-        stepper.buttons["Increment"].tap()
-        XCTAssertTrue(waitUntil { stepper.label == "Level \(level)" }, "The level didn't go up: \(stepper.label)")
+        let menu = app.buttons["newPlayerLevel"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 5), "No level for the new player: \(app.debugDescription)")
+        let level = (Int(menu.value as? String ?? "") ?? 0) + 1
+        app.pickLevel(level, from: menu)
         tap(app.buttons["seatNewPlayer"])
+        app.seatInWhosHere("Kyra")
+        app.closeWhosHere()
 
-        let kyra = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Kyra'")).firstMatch
-        // Who's here? holds only the rows in view, and People come after New player and Table Buddy.
-        app.scroll(to: kyra)
-        XCTAssertTrue(kyra.waitForExistence(timeout: 5), "People doesn't offer Kyra: \(app.debugDescription)")
-        kyra.tap()
-        XCTAssertTrue(waitUntil { !kyra.exists }, "Kyra is still offered once seated")
-        app.navigationBars["Who's here?"].buttons["Done"].tap()
-
-        for name in ["Anna", "Amiri", "Kyra"] {
-            XCTAssertTrue(app.staticTexts[name].firstMatch.waitForExistence(timeout: 5),
+        // On the page a seat's character is a menu, and its player the text under it.
+        XCTAssertTrue(app.staticTexts["Anna"].firstMatch.waitForExistence(timeout: 5),
+                      "Anna isn't seated: \(app.debugDescription)")
+        for name in ["Amiri", "Kyra"] {
+            XCTAssertTrue(app.seatCharacter(name).waitForExistence(timeout: 5),
                           "\(name) isn't seated: \(app.debugDescription)")
         }
-        XCTAssertTrue(app.steppers["Level \(level)"].exists, "Anna's seat isn't at level \(level)")
+        XCTAssertEqual(app.buttons["seatLevel.Amiri"].value as? String, "\(level)", "Anna's seat has another level")
     }
 
     /// A fight started from the session's grid is recorded on it, and is over once ended (R14.22).

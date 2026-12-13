@@ -9,21 +9,64 @@ struct LevelMenu: View {
 
     var body: some View {
         Menu {
-            Picker("Level", selection: $level) {
-                ForEach(levels, id: \.self) { Text("Level \($0)").tag($0) }
-            }
+            LevelChoices(level: $level)
         } label: {
-            HStack(spacing: 4) {
-                Text("Level \(level)")
-                Image(systemName: "chevron.up.chevron.down").imageScale(.small)
-            }
+            LevelMenuLabel(level: level)
         }
         .fixedSize()
         .accessibilityLabel("Level")
         .accessibilityValue("\(level)")
     }
+}
 
-    /// 1 to 20, widened to hold a level outside it (a member who follows a party at level 0 or 21), so the
-    /// menu always shows the level in effect.
-    private var levels: [Int] { Array(min(level, 1)...max(level, 20)) }
+/// A level menu that is a row of a list by itself: the menu is as wide as the row, so a tap anywhere on the row
+/// opens it. `LevelMenu` alone in a row opens only where its text is, though the row looks like one control.
+struct LevelMenuRow: View {
+    @Binding var level: Int
+
+    var body: some View {
+        Menu {
+            LevelChoices(level: $level)
+        } label: {
+            LevelMenuLabel(level: level)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel("Level")
+        .accessibilityValue("\(level)")
+    }
+}
+
+/// The levels to pick from: 1 to 20, widened to hold a level outside it (a member who follows a party at level 0
+/// or 21), so the menu always shows the level in effect.
+private struct LevelChoices: View {
+    @Binding var level: Int
+
+    var body: some View {
+        Picker("Level", selection: $level) {
+            ForEach(Array(min(level, 1)...max(level, 20)), id: \.self) { Text("Level \($0)").tag($0) }
+        }
+    }
+}
+
+/// "Level 7" with the chevron that marks it as a menu.
+private struct LevelMenuLabel: View {
+    let level: Int
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text("Level \(level)")
+            MenuChevron()
+        }
+    }
+}
+
+/// The up-and-down chevron that marks a text label as a pop-up menu, on iPhone and iPad.
+struct MenuChevron: View {
+    var body: some View {
+        // The Mac draws its own indicator on a menu button, so the chevron would show twice there.
+        #if !os(macOS)
+        Image(systemName: "chevron.up.chevron.down").imageScale(.small)
+        #endif
+    }
 }

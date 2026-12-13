@@ -79,6 +79,16 @@ public extension OrgPlaySession {
         guard societyID != gmOverride?.societyID ?? "" else { return }
         gmOverride = societyID.isEmpty ? nil : SessionGM(societyID: societyID)
     }
+
+    /// The people seated in the session, for marking them in Who's here? (R14.12). A Table Buddy is no one.
+    var seatedPlayerIDs: Set<UUID> {
+        Set(seats.filter { !$0.isTableBuddy }.map(\.playerID))
+    }
+
+    /// A person's seat in the session; a person has one at most (R14.12.1).
+    func seat(of playerID: UUID) -> Seat? {
+        seats.first { $0.playerID == playerID && !$0.isTableBuddy }
+    }
 }
 
 /// The GM a session reports for, by Org Play ID, with the name paizo.com gave for it once it has.

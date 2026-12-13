@@ -21,23 +21,22 @@ public struct NewPlayer: Sendable, Hashable {
     public var characterName: String
     /// Their level; nil for the scenario's lowest.
     public var level: Int?
+    /// Their Org Play ID, when the GM has it at hand, as on the paper reporting form; else empty, for later.
+    public var societyID = ""
+    /// The character's number; empty for later.
+    public var characterNumber = ""
 
     public init(name: String, characterName: String, level: Int? = nil) {
         self.name = name
         self.characterName = characterName
         self.level = level
     }
-}
 
-/// What saving a seat's numbers to its person (R14.5) couldn't do: a number the person already has otherwise is kept
-/// and named here for the GM, never overwritten.
-public struct NumbersConflict: Sendable, Hashable {
-    /// The person's own Org Play ID, when the seat's differs.
-    public var societyID: String?
-    /// The character's own number, when the seat's differs.
-    public var characterNumber: String?
-
-    public var isEmpty: Bool { societyID == nil && characterNumber == nil }
+    /// Whether they can be seated: they have a player name and a character name.
+    public var isComplete: Bool {
+        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && !characterName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
 }
 
 public extension Library {
@@ -57,13 +56,18 @@ public extension Library {
         return seat
     }
 
-    /// Makes a person from a name and a character, and seats them. Returns the seat.
+    /// Makes a person from a name and a character, and seats them. Their Org Play ID and character number, when
+    /// typed (R14.12.2), are the person's and the character's from the start, digits only. Returns the seat.
     @discardableResult
     mutating func seat(_ newPlayer: NewPlayer, in session: inout OrgPlaySession) -> Seat {
-        let player = OrgPlayPlayer(name: newPlayer.name.trimmingCharacters(in: .whitespacesAndNewlines))
+        let societyID = SocietyNumber.digits(newPlayer.societyID, limit: SocietyNumber.organizedPlayIDLength)
+        let player = OrgPlayPlayer(name: newPlayer.name.trimmingCharacters(in: .whitespacesAndNewlines),
+                                   societyID: societyID)
         let level = newPlayer.level ?? startingLevel(for: session)
         let name = newPlayer.characterName.trimmingCharacters(in: .whitespacesAndNewlines)
-        let character = OrgPlayCharacter(name: name, level: level)
+        var character = OrgPlayCharacter(name: name, level: level)
+        character.characterNumber = SocietyNumber.digits(newPlayer.characterNumber,
+                                                         limit: SocietyNumber.characterNumberLength)
         return seat(Seating(player: player, character: character, level: level), in: &session)
     }
 
@@ -73,40 +77,36 @@ public extension Library {
         return scenario.flatMap { ChallengePoints.lowestLevel(in: $0.levelRange) } ?? 1
     }
 
-    /// Saves the Org Play ID and character number typed on a seat to its person and character, filling only empty
-    /// ones (R14.5). A number they already have otherwise is kept and returned as a conflict.
-    @discardableResult
-    mutating func saveNumbers(from seat: Seat) -> NumbersConflict {
-        guard var player = orgPlayPlayers.first(where: { $0.id == seat.playerID && !$0.isDeleted }) else {
-            return NumbersConflict()
-        }
-        var conflict = NumbersConflict()
-        conflict.societyID = Self.fill(&player.societyID, with: seat.societyID)
-        if let index = player.characters.firstIndex(where: { $0.id == seat.characterID }) {
-            conflict.characterNumber = Self.fill(&player.characters[index].characterNumber, with: seat.characterNumber)
-        }
-        save(player)
-        return conflict
-    }
-
-    /// The other character names a seat's Org Play ID and character number were seen with (R14.6).
+    /// The other character names a seat's Org Play ID and character number were seen with (R14.6). None for a seat
+    /// that plays an iconic: its number is the character the play is credited to, whatever that one is called
+    /// (R14.27.4).
     func otherCharacterNames(for seat: Seat) -> [String] {
-        otherCharacterNames(societyID: seat.societyID, characterNumber: seat.characterNumber,
-                            characterName: seat.characterName)
+        guard !iconicCharacterIDs.contains(seat.characterID) else { return [] }
+        return otherCharacterNames(societyID: seat.societyID, characterNumber: seat.characterNumber,
+                                   characterName: seat.characterName)
     }
 
     /// The other character names an Org Play ID and character number were seen with, in People or in sessions'
     /// seats, for a warning such as "seen as Lem" that never blocks play (R14.6). Empty when either number is.
+    /// Iconics don't count, in People or in a seat: a number credited on Ezren one day and on Seoni the next is
+    /// one character's (R14.27.4).
     func otherCharacterNames(societyID: String, characterNumber: String, characterName: String) -> [String] {
         let societyID = societyID.trimmingCharacters(in: .whitespaces)
         let number = characterNumber.trimmingCharacters(in: .whitespaces)
         guard !societyID.isEmpty, !number.isEmpty else { return [] }
+        let iconics = iconicCharacterIDs
         let fromPeople = orgPlayPlayers.filter { !$0.isDeleted && $0.societyID == societyID }
-            .flatMap { $0.characters.filter { $0.characterNumber == number }.map(\.name) }
+            .flatMap { $0.characters.filter { $0.characterNumber == number && !$0.isIconic }.map(\.name) }
         let fromSeats = orgPlaySessions.filter { !$0.isDeleted }.flatMap(\.seats)
-            .filter { $0.societyID == societyID && $0.characterNumber == number }.map(\.characterName)
+            .filter { $0.societyID == societyID && $0.characterNumber == number && !iconics.contains($0.characterID) }
+            .map(\.characterName)
         var seen: Set = [PeopleText.normalized(characterName)]
         return (fromPeople + fromSeats).filter { seen.insert(PeopleText.normalized($0)).inserted }
+    }
+
+    /// The IDs of every iconic anyone played, a deleted person's too, to tell a seat that plays one.
+    private var iconicCharacterIDs: Set<UUID> {
+        Set(orgPlayPlayers.flatMap { $0.characters.filter(\.isIconic).map(\.id) })
     }
 
     /// The stored person to seat, else the one given; for a deleted one, a fresh copy under a new ID.
@@ -119,17 +119,6 @@ public extension Library {
         fresh.campaignIDs = stored.campaignIDs
         fresh.lastSeatedAt = stored.lastSeatedAt
         return fresh
-    }
-
-    /// Fills an empty value; returns the kept value when it differs from a typed one.
-    private static func fill(_ value: inout String, with typed: String) -> String? {
-        let typed = typed.trimmingCharacters(in: .whitespaces)
-        guard !typed.isEmpty else { return nil }
-        if value.isEmpty {
-            value = typed
-            return nil
-        }
-        return value == typed ? nil : value
     }
 }
 

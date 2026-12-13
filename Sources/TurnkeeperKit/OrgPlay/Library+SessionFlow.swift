@@ -145,7 +145,8 @@ extension Library {
         return orgPlaySessions.contains { $0.id != session.id && $0.reportID == session.reportID && !$0.isDeleted }
     }
 
-    private func liveOrgPlaySession(_ id: UUID) -> OrgPlaySession? {
+    /// A session by ID, unless it is deleted.
+    func liveOrgPlaySession(_ id: UUID) -> OrgPlaySession? {
         orgPlaySessions.first { $0.id == id && !$0.isDeleted }
     }
 

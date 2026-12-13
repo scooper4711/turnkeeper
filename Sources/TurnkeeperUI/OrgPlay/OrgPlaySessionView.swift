@@ -12,6 +12,7 @@ struct OrgPlaySessionView: View {
     @State private var isMarkingReported = false
     @State private var isShowingForm = false
     @State private var isRemovingForm = false
+    @State private var seatPrompts = SeatPrompts()
 
     var body: some View {
         Form {
@@ -24,7 +25,7 @@ struct OrgPlaySessionView: View {
             }
             OrgPlayGMSection(session: session).id(session.id)
             OrgPlayFormSection(session: session, isShowingForm: $isShowingForm, isRemovingForm: $isRemovingForm)
-            OrgPlaySeatsSection(session: session) { isPickingPeople = true }
+            OrgPlaySeatsSection(session: session, prompts: $seatPrompts) { isPickingPeople = true }
             OrgPlayFightsSection(session: session)
             actions
         }
@@ -39,6 +40,9 @@ struct OrgPlaySessionView: View {
         }
         // On the form, not on its Seats section: a sheet on a form's row closes when the row is made again.
         .sheet(isPresented: $isPickingPeople) { WhosHereSheet(sessionID: session.id).unpaintedSheet() }
+        // Here for the same reason: what a seat's row asks for is shown by the page.
+        .showsSeatPrompts($seatPrompts, pregens: model.tableBuddyChoices(for: session))
+        .savesSeatNumbers(of: session.id, whenClosed: isPickingPeople)
     }
 
     private var scenario: Scenario? { model.scenario(session.scenarioID) }

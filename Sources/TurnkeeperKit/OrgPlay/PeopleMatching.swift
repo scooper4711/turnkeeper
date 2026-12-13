@@ -1,3 +1,4 @@
+import Bestiary
 import Foundation
 
 /// The people *Who's here?* offers for a session (R14.12), in three groups shown in this order.
@@ -44,11 +45,10 @@ public extension Library {
         choices(campaignID: campaignID, matching: { PeopleText.matches($0, search: search) }, now: now)
     }
 
-    /// The people to offer for a session (R14.12), as for its event, less the people already seated in it.
+    /// The people to offer for a session (R14.12), as for its event. The people already seated in it stay among
+    /// them, so the GM sees who sat down: `OrgPlaySession.seatedPlayerIDs` and `seat(of:)` tell which they are.
     func whosHereChoices(in session: OrgPlaySession, search: String, now: Date = Date()) -> WhosHereChoices {
-        let seated = Set(session.seats.map(\.playerID))
-        return choices(campaignID: session.campaignID,
-                       matching: { !seated.contains($0.id) && PeopleText.matches($0, search: search) }, now: now)
+        whosHereChoices(campaignID: session.campaignID, search: search, now: now)
     }
 
     /// The people with this player name, compared without case, accents or extra spaces (R14.5). Two or more mean
@@ -62,14 +62,25 @@ public extension Library {
     /// The character a person last sat down with, for seating them with one tap: the newest session's seat, else
     /// their last character.
     func lastCharacter(of player: OrgPlayPlayer) -> OrgPlayCharacter? {
+        lastCharacter(of: player, among: player.characters)
+    }
+
+    /// The character of a game a person last sat down with (R14.12): of their characters for that game and the ones
+    /// without a known game, the newest session's seat, else the last. Nil when they have none for the game, and
+    /// the GM is asked for a new character.
+    func lastCharacter(of player: OrgPlayPlayer, in game: Game) -> OrgPlayCharacter? {
+        lastCharacter(of: player, among: player.characters(in: game))
+    }
+
+    private func lastCharacter(of player: OrgPlayPlayer, among characters: [OrgPlayCharacter]) -> OrgPlayCharacter? {
         let seats = orgPlaySessions.filter { !$0.isDeleted }
             .sorted(by: { OrgPlaySession.isLater($0, than: $1) })
             .flatMap(\.seats).filter { $0.playerID == player.id }
-        let ids = Set(player.characters.map(\.id))
+        let ids = Set(characters.map(\.id))
         if let seat = seats.first(where: { ids.contains($0.characterID) }) {
-            return player.characters.first { $0.id == seat.characterID }
+            return characters.first { $0.id == seat.characterID }
         }
-        return player.characters.last
+        return characters.last
     }
 
     /// Everyone in People but Me as GM, by name.

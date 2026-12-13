@@ -735,18 +735,30 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   each remembers the events they were seated at and when they were last seated.
   - R14.3.1 One person is the device's owner, Me as GM. Their Org Play ID is the GM's, and their characters are
     the ones that get GM credit, which is picked per session.
+  - R14.3.2 A character's game follows from its character number, so nothing is stored for it: Pathfinder Society
+    below 2701, Starfinder Society from 2701 to 2799. A
+    character without a number, or with one that is neither game's, has no known game and is offered in both.
+    An iconic a person played (R14.27.3) is for that session alone: next time there may be no need for one, or
+    another, so it is not among the characters the person is offered or seated on later. Play an Iconic… gives
+    the same character back.
 - R14.4 A seat is a copy of a person and one of their characters as they sat down: name, Org Play ID, character
   name and number, and level. Later edits to the person never rewrite a played session. Each seat also has Slow
   track, Replay, Died, Infamy and the XP earned for the wrap-up. A person can sit down on an iconic pregen as their
   character, a seat like any other (R14.27.3). A seat can instead be a Table Buddy: an extra pregen someone at the
   table plays, with no person behind it (R14.27).
+  - R14.4.1 A seat's row, on the session's page and in Who's here?, shows the character, the level as a menu of 1
+    to 20, the player's name under the character ("Unnamed player" for a seat without one), the Org Play ID and
+    character number as fields (R14.5), the warning of R14.6, and a Remove button. A Table Buddy's row reads
+    "Table Buddy · not reported" in place of a player and has no number fields.
 - R14.5 The GM types only what combat needs: player name and character name, and the level. Org Play numbers can
-  wait until the report. A number typed at report time is saved to the person. For a person playing an iconic the GM
-  picks the pregen and the level. For a Table Buddy the GM only picks the pregen: its level comes from the Guide
-  (R14.27).
+  wait until the report, and can be typed at any time before it: on the seat (R14.4.1), where the GM has the paper
+  form at hand, or with a new player (R14.12.2). A number typed on a seat or at report time is saved to the person
+  (R14.12.4). For a person playing an iconic the GM picks the pregen and the level. For a Table Buddy the GM only
+  picks the pregen: its level comes from the Guide (R14.27).
   - R14.5.1 Every Org Play ID and character number field takes digits only, up to the number's length, and keeps
     every digit typed, however fast, or pasted; a paste's spaces and dashes are left out.
 - R14.6 An Org Play ID and character number seen with two different character names warns, and never blocks play.
+  An iconic a person played is not such a name (R14.27.4).
 - R14.7 Wrap Up Session is reachable at any time. The wrap-up is the record of the outcome: A to D, the reputation
   and the bonus faction goal (Pathfinder), the treasure bundles earned (for the chronicles), and each seat's flags and XP. No form scan is ever required.
   Until the GM enters them, a seat's XP shows as 4 (2 on slow track) and the treasure bundles as 0, and Done
@@ -812,22 +824,55 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     sent (the report's table is that session's, R14.20) and that is then deleted is deleted too, while it is as
     moving in made it and keeps no form (#298). It is dated just after the move-in, so every device decides alike
     and any real change to it wins. A session moved in from a table's report stays when that report is deleted.
-- R14.12 Who's here? seats people in a session. It offers the people seated at this event before, the one seated
-  last first; then those seated elsewhere within a year, the same way; then everyone else, by name. People seated
-  at the same time, or never, go by name. A search matches a player name or any character name, ignoring case,
-  accents and extra spaces. Me as GM and people already seated in the session are never offered.
+- R14.12 Who's here? seats people in a session, on one screen (#320): the table being built, with its seats as on
+  the session's page (R14.4.1) under their number and the challenge points they make, and the people to seat. On
+  an iPad and a Mac the table and the people are side by side; on an iPhone they are one list, the table first,
+  which folds to one line ("At the table: Kyra, Valeros, Amiri") while the GM searches. It offers the people
+  seated at this event before, the one seated last first; then those seated elsewhere within a year, the same
+  way; then everyone else, by name. People seated at the same time, or never, go by name. A search matches a
+  player name or any character name, ignoring case, accents and extra spaces; while the GM searches, the people
+  found come first, above New player. Me as GM is never offered. A person seated in the session stays listed,
+  dimmed, with a checkmark and "seated": a tap on them seats no one again, and points out their seat.
   - R14.12.1 Seating copies the person and character into the session at the level shown, which goes back to the
     character; the event and the time go back to the person. A new character is added to the person. A person
     already seated in the session keeps their one seat. A deleted person is seated as a fresh copy under a new ID,
-    so every seat points at someone in People.
-  - R14.12.2 New player makes a person from a name, a character name and a level, which starts at the scenario's
-    lowest level, else 1.
+    so every seat points at someone in People. A tap seats a person on their last character for the session's
+    game (R14.3.2): the one of their newest seat, else the one added last, among their characters of that game
+    and those without a known game. A person with none, as a Starfinder regular at a Pathfinder session, is asked
+    for a new character's name first. The person's … menu seats them on any of those characters, on a new one
+    (New Character…) or on an iconic (R14.27.3). A person sitting down moves into the table in view.
+  - R14.12.2 New player makes a person from a name, a character name and a level, picked from a menu, which
+    starts at the scenario's lowest level, else 1. Their Org Play ID and character number can be typed with them
+    (#321), and are then the person's and the character's from the start; left empty, they wait (R14.5).
   - R14.12.3 A typed player name matches every person with that name. Two or more offer a choice; the app never
     guesses.
   - R14.12.4 A number typed at report time fills the person's empty Org Play ID or the character's empty number.
     One they already have otherwise is kept, and the GM is told. When two devices change a person before they
     sync, an empty name, Org Play ID or notes on the newer side takes the older side's, so a seating never wipes
-    a number typed on another device.
+    a number typed on another device. A number typed on a seat (R14.4.1) stays on the seat with every key, and
+    goes to the person the same way when Who's here? closes or the session's page is left, not as it is typed:
+    a number may be half typed, and it would fill a person's empty one for good. A number the GM corrects on a
+    seat corrects the person's too: when the person's number is the one the seat held when the page was opened
+    or Who's here? last closed, or when the seat sat down or took its character since, the person takes the
+    typed one. A field emptied on a seat leaves the person's number as it was. The GM is told of a kept number
+    only for a seat typed on since then: an old session's seat keeps the numbers it was played with, and looking
+    at it tells nothing.
+  - R14.12.5 A seat's character can be changed. The character in a seat's row is a menu, also for a person with
+    one character: the person's characters for the session's game and those without a known game (R14.3.2), New
+    Character…, which asks its name and starts it at the scenario's lowest level (R14.12.2), and Play an Iconic…
+    (R14.27.3), which starts on the seat's level. The seat takes the character's name, number and level (from
+    an iconic, which has no number, the name and level: the seat keeps the number it had, R14.27.4), and
+    keeps its place at the table, the player's name and Org Play ID, and its Slow track, Replay, Died, Infamy
+    and XP. The person sits down on the character as at a seating (R14.12.1), so a new one is added to them. A
+    number typed for the character being left fills that character's empty number first. An iconic's portrait
+    leaves the seat with the iconic. A Table Buddy's seat, which has no person, and a seat whose person is gone
+    from People show the character's name alone.
+  - R14.12.6 Undo takes back the last seating made in Who's here?, whether of a person, a new player, a person on
+    an iconic or a Table Buddy. Under the table, "Ben seated" has Undo until the next seating, until that seat is
+    removed, or until Who's here? closes. The seat leaves the session, an iconic's portrait with it. A person the
+    seating made is deleted. A person who was in People before is as they were before sitting down: their
+    characters at the levels they had, without the ones added since, and the events and last seating they had.
+    Their name, notes and Org Play ID, and a character number that reached them since, stay.
 - R14.13 Housekeeping in People:
   - R14.13.1 People not seated within a year, or never, fold into "Not seen lately".
   - R14.13.2 Merging is suggested for two people with the same Org Play ID, or the same player name and a
@@ -855,8 +900,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     seats, and a level set on a member is the seat's. Nothing else on the table maps to a seat and is dropped: a
     member added (such as a Table Buddy), removed or renamed, or a sheet, link or max HP put on one, which belong to
     the person in People. A session's table is never saved as a table, not even a deleted session's.
-  - R14.20.2 A session's pregen seat keeps the level the GM gave it, at Who's here? or with the session page's
-    stepper: starting or opening a fight doesn't settle it at the scenario's Table Buddy level (R6.8), and the
+  - R14.20.2 A session's pregen seat keeps the level the GM gave it, at Who's here? or with the seat's level
+    menu (R14.4.1): starting or opening a fight doesn't settle it at the scenario's Table Buddy level (R6.8), and the
     challenge points count it at that level, as every seat. Other tables' Table Buddies still settle. A Table
     Buddy seat (R14.27) keeps its level too: a change the Guide calls for is only offered, never made silently.
 - R14.21 The session's difficulty starts on the one its challenge points pick: a Pathfinder Society CP band, or
@@ -904,15 +949,26 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     points name it ("20 CP (Amiri at level 3)"); a person playing an iconic is counted but not named so.
   - R14.27.2 When players sit down or leave and the Guide now gives another level, the session's seats offer
     "Table Buddy Ezren should be level 3" with Change and Keep. Nothing changes until the GM picks one (R14.20.2);
-    Keep stops that offer until the Guide's level changes again. The GM can also set its level with its stepper.
+    Keep stops that offer until the Guide's level changes again. The GM can also set its level with its seat's
+    level menu. Who's here? shows the offer in its table too, as people sit down.
   - R14.27.3 A person who plays an iconic as their character is not a Table Buddy. At Who's here? the GM types a new
-    player's name, or opens a person's … menu (which also seats them on any of their characters; a tap on the row
-    still seats them on their last one), and chooses Play an Iconic…: the pregen, then the level (the GM's, not the Guide's). The
+    player's name, or opens a person's … menu (which also seats them on any of their characters for the session's
+    game or on a new one; a tap on the row still seats them on their last one, R14.12.1), and chooses Play an Iconic…: the pregen, then the level (the GM's, not the Guide's). The
     person gets a character linked to the pregen, with its sheet and max HP at that level or the nearest the pregen
-    comes at below, so the board has its full sheet; one who played that iconic before gets the same character back,
-    with its number. The seat has the person, counts as a player for the Guide's Table Buddy level, keeps the GM's
-    level (R14.20.2), and is reported under the person's Org Play ID like any seat, its numbers typed at report time
-    if need be (R14.5).
+    comes at below, so the board has its full sheet; one who played that iconic before gets the same character back.
+    The seat has the person, counts as a player for the Guide's Table Buddy level, keeps the GM's
+    level (R14.20.2), and is reported under the person's Org Play ID like any seat, its numbers typed on the seat or
+    at report time (R14.5). A person already seated changes to an iconic from their seat's character menu
+    (R14.12.5). The iconic's level is picked from a menu of 1 to 20. Only the iconics of the session's game are
+    offered.
+  - R14.27.4 The character number on an iconic's seat is the character the play is credited to, and it is that
+    seat's alone. A player trying out classes may play one iconic at one session and another at the next, both
+    credited to the same number, and paizo.com may know that character under a placeholder name until the player
+    names it. So the number typed on the seat, or for a new player who plays an iconic, is reported with the
+    session and never saved to the person's iconic; their Org Play ID is saved to the person as for any seat
+    (R14.5). The iconic character itself has no number: a person who plays an iconic again sits down with the
+    number empty, to be typed for that session. The warning of R14.6 leaves iconics out on both sides: a seat
+    on an iconic never warns, and an iconic is never one of the other names a number was seen with.
 - R14.28 The paper Event Reporting Form can be kept with its session (#245), so the GM reads the handwriting when
   reporting, or shows it months later. A kept form is one PDF of one or more pages. No form is ever required
   (R14.7), and a form can be kept at any step: at sit-down, mid-game, after the wrap-up or after the report.

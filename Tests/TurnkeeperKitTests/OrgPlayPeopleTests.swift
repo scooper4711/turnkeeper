@@ -47,17 +47,20 @@ struct OrgPlayPeopleTests {
         #expect(Library.seatedLastFirst(seated, anna))
     }
 
-    @Test("Who's here? for a session leaves out the people already seated in it")
+    @Test("Who's here? for a session keeps offering the people seated in it, with the event's regulars, never Me")
     func choicesForSession() {
         var (library, session) = PeopleFixture.library()
         let anna = PeopleFixture.person("Anna")
         let ben = PeopleFixture.person("Ben")
         library.save(anna)
         library.save(ben)
+        library.orgPlayPlayers.append(PeopleFixture.me(at: [session.campaignID]))
         library.seat(Seating(player: anna, character: anna.characters[0], level: 3), in: &session)
-        #expect(library.whosHereChoices(in: session, search: "").all.map(\.name) == ["Ben"])
-        let byEvent = library.whosHereChoices(campaignID: session.campaignID, search: "")
-        #expect(byEvent.all.map(\.name) == ["Anna", "Ben"])
+        let choices = library.whosHereChoices(in: session, search: "")
+        #expect(choices.atThisEvent.map(\.name) == ["Anna"] && choices.everyoneElse.map(\.name) == ["Ben"])
+        #expect(session.seatedPlayerIDs == [anna.id])
+        #expect(library.whosHereChoices(in: session, search: "ben").all.map(\.name) == ["Ben"])
+        #expect(choices == library.whosHereChoices(campaignID: session.campaignID, search: ""))
     }
 
     @Test("A typed name finds every person with it, so two of them offer a choice")
@@ -88,6 +91,57 @@ struct OrgPlayPeopleTests {
         session.seats = [Seat(player: anna, character: anna.characters[0])]
         library.save(session)
         #expect(library.lastCharacter(of: anna)?.name == "Kyra")
+    }
+
+    @Test("A person's last character of a game is their newest seat of that game, else their last one of it")
+    func lastCharacterOfAGame() {
+        var library = Library()
+        var anna = PeopleFixture.person("Anna", character: "Kyra")
+        anna.characters[0].characterNumber = "2003"
+        anna.characters += [CharacterGameTests.character("Zemir", number: "2701"),
+                            CharacterGameTests.character("Lini", number: "2004"),
+                            CharacterGameTests.character("Obo", number: "2702")]
+        library.save(anna)
+        #expect(library.lastCharacter(of: anna, in: .pathfinder)?.name == "Lini")
+        #expect(library.lastCharacter(of: anna, in: .starfinder)?.name == "Obo")
+        var session = OrgPlaySession(campaignID: event, scenarioID: UUID(), day: "2026-12-10")
+        session.seats = [Seat(player: anna, character: anna.characters[0]),
+                         Seat(player: anna, character: anna.characters[1])]
+        library.save(session)
+        #expect(library.lastCharacter(of: anna, in: .pathfinder)?.name == "Kyra")
+        #expect(library.lastCharacter(of: anna, in: .starfinder)?.name == "Zemir")
+    }
+
+    @Test("An iconic played at the newest session isn't a person's last character: their own one before it is")
+    func lastCharacterSkipsAnIconic() {
+        var library = Library()
+        var anna = PeopleFixture.person("Anna", character: "Kyra")
+        var amiri = OrgPlayCharacter(name: "Amiri", level: 3)
+        amiri.link = CharacterLink(source: .pregen, characterID: "amiri", game: .pathfinder)
+        anna.characters.append(amiri)
+        library.save(anna)
+        var session = OrgPlaySession(campaignID: event, scenarioID: UUID(), day: "2026-12-10")
+        session.seats = [Seat(player: anna, character: amiri)]
+        library.save(session)
+        #expect(library.lastCharacter(of: anna, in: .pathfinder)?.name == "Kyra")
+        // Someone who has only ever played an iconic has no character to be offered on.
+        var ben = PeopleFixture.person("Ben", character: "Amiri")
+        ben.characters[0].link = amiri.link
+        library.save(ben)
+        #expect(library.lastCharacter(of: ben, in: .pathfinder) == nil)
+    }
+
+    @Test("A person with no character of a game has no last one for it; one without a number counts for both")
+    func lastCharacterOfAnotherGame() {
+        var library = Library()
+        var ben = PeopleFixture.person("Ben", character: "Zemir")
+        ben.characters[0].characterNumber = "2701"
+        library.save(ben)
+        #expect(library.lastCharacter(of: ben, in: .pathfinder) == nil)
+        #expect(library.lastCharacter(of: ben, in: .starfinder)?.name == "Zemir")
+        let cleo = PeopleFixture.person("Cleo", character: "Merisiel")
+        #expect(library.lastCharacter(of: cleo, in: .pathfinder)?.name == "Merisiel")
+        #expect(library.lastCharacter(of: cleo, in: .starfinder)?.name == "Merisiel")
     }
 }
 

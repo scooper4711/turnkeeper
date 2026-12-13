@@ -143,15 +143,10 @@ final class ReportSessionUITests: XCTestCase {
         let whosHere = app.buttons["whosHere"]
         XCTAssertTrue(whosHere.waitForExistence(timeout: 5), "Start Session didn't open the session")
         whosHere.tap()
-        for name in Self.players {
-            let person = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
-            // Who's here? holds only the rows in view, and People come after New player and Table Buddy.
-            app.scroll(to: person)
-            XCTAssertTrue(person.waitForExistence(timeout: 5), "People doesn't offer \(name): \(app.debugDescription)")
-            person.tap()
-            XCTAssertTrue(waitUntil { !person.exists }, "\(name) is still offered once seated")
-        }
-        app.navigationBars["Who's here?"].buttons["Done"].tap()
+        // Who's here? holds only the rows in view, and People come after New player and Table Buddy: each person
+        // is scrolled to, and stays listed, marked seated.
+        for name in Self.players { app.seatInWhosHere(name) }
+        app.closeWhosHere()
     }
 
     /// Picks the session in the scenario page's Run for. Once reported it is wrapped up, so it reads "· To report"
