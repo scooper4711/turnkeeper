@@ -26,11 +26,13 @@ public struct PeopleMerge: Sendable, Hashable {
 public extension Library {
     /// People not seated within a year of `now`: People folds them into "Not seen lately" (R14.13.1). A person
     /// never seated counts from when the GM added them, so one added for next week's game isn't folded away at
-    /// once. One moved in and never seated has no such time and counts from when they were last changed, which
-    /// is the move-in at the earliest: a library that has just moved in doesn't open with everyone folded away.
+    /// once. One moved in and never seated has no time at all (the move-in stamps every device's copy alike,
+    /// with no clock), and stays listed: a library that has just moved in doesn't open with everyone folded away.
     func notSeenLately(now: Date = Date()) -> [OrgPlayPlayer] {
         let yearAgo = Self.yearBefore(now)
-        return seatablePlayers.filter { ($0.lastSeatedAt ?? $0.createdAt ?? $0.modifiedAt) < yearAgo }
+        return seatablePlayers.filter { player in
+            (player.lastSeatedAt ?? player.createdAt).map { $0 < yearAgo } ?? false
+        }
     }
 
     /// Pairs of people who may be one person: the same Org Play ID, or the same player name and a character name.

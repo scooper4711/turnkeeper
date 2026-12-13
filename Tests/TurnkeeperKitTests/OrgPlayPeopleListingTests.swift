@@ -7,7 +7,7 @@ struct OrgPlayPeopleListingTests {
     private let now = Date(timeIntervalSinceReferenceDate: 800_000_000)
 
     /// Me as GM, Anna and an unnamed player seen lately, and Ben and Cleo who weren't: Ben last sat down over a
-    /// year ago, and Cleo moved in over a year ago and never sat down.
+    /// year ago, and Cleo was added over a year ago and never sat down.
     private func library() -> Library {
         var library = Library()
         var gm = PeopleFixture.me()
@@ -16,7 +16,7 @@ struct OrgPlayPeopleListingTests {
         var unnamed = PeopleFixture.person("", character: "Lem", seatedAt: now.addingTimeInterval(-86_400))
         unnamed.societyID = "456789"
         var cleo = PeopleFixture.person("Cleo", character: "Merisiel")
-        cleo.modifiedAt = now.addingTimeInterval(-500 * 86_400)
+        cleo.createdAt = now.addingTimeInterval(-500 * 86_400)
         library.orgPlayPlayers = [
             cleo,
             unnamed,
