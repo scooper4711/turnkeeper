@@ -41,11 +41,27 @@ public extension Library {
     @discardableResult
     mutating func seat(_ iconic: IconicSeating, from source: any PregenSource,
                        in session: inout OrgPlaySession) -> Seat? {
+        guard let character = iconicCharacter(for: iconic, from: source) else { return nil }
+        return seat(Seating(player: iconic.player, character: character, level: iconic.level), in: &session)
+    }
+
+    /// Gives a seated person an iconic as their character, at the level the GM chose, in the seat they have
+    /// (R14.12.5): the character is the one `seat(_:from:in:)` would seat them on. Nil when the person has no seat
+    /// in the session, or the source has no such pregen.
+    @discardableResult
+    mutating func changeCharacter(to iconic: IconicSeating, from source: any PregenSource,
+                                  in session: inout OrgPlaySession) -> Seat? {
+        guard let seat = session.seat(of: iconic.player.id),
+              let character = iconicCharacter(for: iconic, from: source) else { return nil }
+        return changeCharacter(ofSeat: seat.id, to: character, in: &session)
+    }
+
+    /// The person's character for the iconic, with the pregen's sheet at the level or the nearest it comes at below.
+    private func iconicCharacter(for iconic: IconicSeating, from source: any PregenSource) -> OrgPlayCharacter? {
         let key = iconic.pregenKey
         guard let sheetLevel = PregenLevel.available(iconic.level, among: source.levels(of: key)),
               let pregen = source.pregen(key, level: sheetLevel) else { return nil }
         let stored = orgPlayPlayers.first { $0.id == iconic.player.id } ?? iconic.player
-        let character = stored.iconicCharacter(pregen, level: iconic.level)
-        return seat(Seating(player: iconic.player, character: character, level: iconic.level), in: &session)
+        return stored.iconicCharacter(pregen, level: iconic.level)
     }
 }
