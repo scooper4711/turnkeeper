@@ -17,7 +17,7 @@ struct TableBuddyPicker: View {
             List {
                 if let level {
                     Section {
-                        LevelMenu(level: level)
+                        LevelMenuRow(level: level)
                             .accessibilityIdentifier("iconicLevel")
                     } footer: {
                         Text("The sheet is the iconic's at this level, or the nearest level below it comes at.")
