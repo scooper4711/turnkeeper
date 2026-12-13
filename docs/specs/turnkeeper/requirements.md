@@ -644,9 +644,10 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 - R13.4 The event has a Default GM Org Play ID, beside its Event ID. The GM's ID and the credit character are typed in
   the sheet and kept in the report (and, until it is sent, in what the sheet remembers, R13.14), so a host can report
   for another GM. Since sessions (R14), reports start from Me as GM's Org Play ID (R14.24), so the event's sheet
-  shows that as its Default GM Org Play ID once Me has one, for a new event too, and saving the sheet keeps what
-  it shows on the event. An ID typed there is Me's from then on (R14.3.1), and makes Me as GM at once when there
-  is none; an emptied field only leaves the event without one.
+  shows that as its Default GM Org Play ID once Me has one, for a new event too. An ID typed there is Me's from
+  then on (R14.3.1) and the event's, and makes Me as GM at once when there is none; an emptied field only leaves
+  the event without one. A field left as it was shown never replaces an ID the event already has, such as
+  another GM's from before sessions; an event without one takes what is shown.
 - R13.5 The scenario is found on paizo.com by its code, read from its name when the report is sent (R12.2), or by its
   whole name when it has none. The game picks the session type: Pathfinder Society (second edition) or Starfinder
   Society (second edition).

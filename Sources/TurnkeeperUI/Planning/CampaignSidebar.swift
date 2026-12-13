@@ -118,6 +118,8 @@ struct CampaignSheet: View {
     /// The Default GM Org Play ID as the sheet shows it: Me as GM's once there is one, which reports start from
     /// (R14.24), else the event's own. Kept apart from the draft, so a home campaign never takes it.
     @State private var gmID = ""
+    /// What the field showed when the sheet opened, to tell a typed ID from an untouched one.
+    @State private var shownGMID = ""
     /// The last choice made when adding a campaign, so a Society GM gets the box checked and a home GM doesn't.
     @AppStorage("lastCampaignWasSociety") private var lastWasSociety = false
 
@@ -147,6 +149,7 @@ struct CampaignSheet: View {
             .onAppear {
                 if let campaign { draft = campaign } else { draft.isSociety = lastWasSociety }
                 gmID = model.gmSocietyID ?? draft.defaultGMID
+                shownGMID = gmID
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -182,13 +185,15 @@ struct CampaignSheet: View {
 
     /// The Event ID is kept when Society play is switched off, so switching it back on brings it back. A Society
     /// event's Default GM Org Play ID is also Me as GM's (R14.3.1): a typed one goes to Me, and an emptied one
-    /// only leaves the event without.
+    /// only leaves the event without. An untouched field never replaces an ID the event already has, such as
+    /// another GM's from before sessions: renaming the event must not rewrite it.
     private func save() {
         draft.name = trimmedName
         draft.eventID = draft.eventID.trimmingCharacters(in: .whitespaces)
-        if draft.isSociety {
-            draft.defaultGMID = SocietyNumber.digits(gmID, limit: SocietyNumber.organizedPlayIDLength)
-            if !draft.defaultGMID.isEmpty { model.library.setGMSocietyID(draft.defaultGMID) }
+        let typedGMID = SocietyNumber.digits(gmID, limit: SocietyNumber.organizedPlayIDLength)
+        if draft.isSociety, typedGMID != shownGMID || draft.defaultGMID.isEmpty {
+            draft.defaultGMID = typedGMID
+            if !typedGMID.isEmpty { model.library.setGMSocietyID(typedGMID) }
         }
         if campaign == nil {
             lastWasSociety = draft.isSociety
