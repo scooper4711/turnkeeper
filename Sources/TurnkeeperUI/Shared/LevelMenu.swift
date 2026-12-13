@@ -15,7 +15,7 @@ struct LevelMenu: View {
         } label: {
             HStack(spacing: 4) {
                 Text("Level \(level)")
-                Image(systemName: "chevron.up.chevron.down").imageScale(.small)
+                MenuChevron()
             }
         }
         .fixedSize()
@@ -26,4 +26,14 @@ struct LevelMenu: View {
     /// 1 to 20, widened to hold a level outside it (a member who follows a party at level 0 or 21), so the
     /// menu always shows the level in effect.
     private var levels: [Int] { Array(min(level, 1)...max(level, 20)) }
+}
+
+/// The up-and-down chevron that marks a text label as a pop-up menu, on iPhone and iPad.
+struct MenuChevron: View {
+    var body: some View {
+        // The Mac draws its own indicator on a menu button, so the chevron would show twice there.
+        #if !os(macOS)
+        Image(systemName: "chevron.up.chevron.down").imageScale(.small)
+        #endif
+    }
 }

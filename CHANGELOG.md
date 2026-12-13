@@ -10,10 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Society events run in sessions: Start Session on a scenario (or New Session in the event's list) starts one
   today, and Who's here? seats your regulars on their last character or a new player in a few taps. The session's
-  page shows the seats with their levels, highlights the difficulty the challenge points pick (change it any time),
+  page shows the seats, highlights the difficulty the challenge points pick (change it any time),
   starts each encounter for the seated table and keeps its fights, and Wrap Up Session records A to D, reputation,
   treasure bundles and each player's outcome. Your existing Society tables and reports move into sessions and
   People by themselves
+- A seat's character is a menu: a regular switches to another of their characters, a new one or an iconic in two
+  taps, and only their characters for the event's game are offered (a character number below 2701 is Pathfinder
+  Society's, 2701 to 2799 Starfinder Society's). The level is picked from a menu of 1 to 20, and the Org Play #
+  and character # can be typed on the seat as soon as you have the paper form: they are saved to the person when
+  you leave the page, and a number you correct there corrects the person's too
 - People: everyone seated at an event's sessions is listed under it, with their Org Play #, characters and the
   sessions they played
 - Report to Paizo from a session's page: the sheet starts from its seats, day, GM and wrap-up, keeps what you
@@ -32,8 +37,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   time, so the same scenario run twice at a con keeps two sessions apart
 - Table Buddies: Who's here? adds an extra iconic someone plays when the table is short, at the level the Guide
   gives for the players and the scenario, and offers to change its level when players come or go. A Table Buddy is
-  not reported. A player can also play an iconic as their own character, from New player or the … menu on their
-  name: their seat has the iconic's full sheet and is reported under their Org Play ID
+  not reported. A player can also play an iconic as their own character, from New player, the … menu on their
+  name or their seat's character menu: their seat has the iconic's full sheet and is reported under their Org
+  Play ID
 - All People: add a person, delete one, and merge two that are the same player, with suggestions for likely
   duplicates; a merge keeps both sets of notes and tells you first which Org Play # is dropped
 - Wrap Up Session is offered when you end the fight of the scenario's last encounter, and a session's page shows

@@ -13,7 +13,7 @@ struct WhosHereSheet: View {
     @State private var search = ""
     @State private var newPlayer = NewPlayer(name: "", characterName: "")
     @State private var isPickingTableBuddy = false
-    @State private var iconicFor: IconicChoice?
+    @State private var prompts = SeatPrompts()
 
     var body: some View {
         NavigationStack {
@@ -38,11 +38,7 @@ struct WhosHereSheet: View {
         .sheet(isPresented: $isPickingTableBuddy) {
             TableBuddyPicker(choices: pregenChoices) { await model.seatTableBuddy($0, in: sessionID) }
         }
-        .sheet(item: $iconicFor) { choice in
-            IconicPicker(choice: choice, choices: pregenChoices, sessionID: sessionID) {
-                if choice.isNewPlayer { newPlayer = NewPlayer(name: "", characterName: "") }
-            }
-        }
+        .showsSeatPrompts($prompts, pregens: pregenChoices)
     }
 
     private var session: OrgPlaySession? { model.orgPlaySession(sessionID) }
@@ -100,8 +96,9 @@ struct WhosHereSheet: View {
                 .disabled(newPlayerName.isEmpty || newPlayer.characterName.trimmingCharacters(in: .whitespaces).isEmpty)
             if !pregenChoices.isEmpty {
                 Button("Play an Iconic…", systemImage: "person.crop.square") {
-                    iconicFor = IconicChoice(player: OrgPlayPlayer(name: newPlayerName), level: newPlayerLevel,
-                                             isNewPlayer: true)
+                    playIconic(OrgPlayPlayer(name: newPlayerName), level: newPlayerLevel) {
+                        newPlayer = NewPlayer(name: "", characterName: "")
+                    }
                 }
                 .accessibilityIdentifier("newPlayerPlaysIconic")
                 .disabled(newPlayerName.isEmpty)
@@ -168,45 +165,20 @@ struct WhosHereSheet: View {
     private func playIconic(_ player: OrgPlayPlayer) {
         let level = model.library.lastCharacter(of: player)?.level
             ?? session.map(model.library.startingLevel(for:)) ?? 1
-        iconicFor = IconicChoice(player: player, level: level, isNewPlayer: false)
+        playIconic(player, level: level) {}
+    }
+
+    /// Asks for the iconic and seats the person on it; `seated` then tidies up after the caller.
+    private func playIconic(_ player: OrgPlayPlayer, level: Int, seated: @escaping @MainActor () -> Void) {
+        prompts.iconic = IconicChoice(player: player, level: level) { iconic in
+            await model.seat(iconic, in: sessionID)
+            seated()
+        }
     }
 
     private func seatNewPlayer() {
         guard var session else { return }
         model.library.seat(newPlayer, in: &session)
         newPlayer = NewPlayer(name: "", characterName: "")
-    }
-}
-
-/// A person about to be given an iconic as their character, and the level to start the picker on.
-private struct IconicChoice: Identifiable {
-    let id = UUID()
-    var player: OrgPlayPlayer
-    var level: Int
-    var isNewPlayer: Bool
-}
-
-/// Play an Iconic: the level the person plays at, then the iconic, which seats them on it (R14.27.3).
-private struct IconicPicker: View {
-    let choice: IconicChoice
-    let choices: [PregenCatalog.Character]
-    let sessionID: UUID
-    let seated: () -> Void
-    @Environment(AppModel.self) private var model
-    @State private var level: Int
-
-    init(choice: IconicChoice, choices: [PregenCatalog.Character], sessionID: UUID, seated: @escaping () -> Void) {
-        self.choice = choice
-        self.choices = choices
-        self.sessionID = sessionID
-        self.seated = seated
-        _level = State(initialValue: choice.level)
-    }
-
-    var body: some View {
-        TableBuddyPicker(choices: choices, title: "\(choice.player.displayName) Plays", level: $level) { key in
-            await model.seat(IconicSeating(player: choice.player, pregenKey: key, level: level), in: sessionID)
-            seated()
-        }
     }
 }

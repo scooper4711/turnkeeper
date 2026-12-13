@@ -1,26 +1,17 @@
 import TurnkeeperKit
 import SwiftUI
 
-/// The session's seats (R14.4): player, character, level with a stepper, Org Play #, and a warning when the numbers
-/// were seen with another character (R14.6), then Who's here? to seat more, which the page opens.
+/// The session's seats (R14.4): for each the character, the level, the player, the Org Play ID and character number,
+/// and a warning when the numbers were seen with another character (R14.6), then Who's here? to seat more, which
+/// the page opens.
 struct OrgPlaySeatsSection: View {
     let session: OrgPlaySession
+    @Binding var prompts: SeatPrompts
     let pickPeople: () -> Void
-    @Environment(AppModel.self) private var model
 
     var body: some View {
         Section {
-            ForEach(session.seats) { seat in
-                OrgPlaySeatRow(seat: seat, warning: warning(for: seat), level: level(of: seat))
-                    .contextMenu {
-                        Button("Remove from Session", systemImage: "person.badge.minus", role: .destructive) {
-                            model.removeSeat(seat, from: session.id)
-                        }
-                    }
-                if let offer = model.tableBuddyLevelOffer(for: seat, in: session) {
-                    tableBuddyOffer(offer, for: seat)
-                }
-            }
+            SessionSeatRows(session: session, prompts: $prompts)
             if session.seats.isEmpty { Text("No one is seated yet.").foregroundStyle(.secondary) }
             Button("Who's here?", systemImage: "person.badge.plus", action: pickPeople)
                 .accessibilityIdentifier("whosHere")
@@ -28,82 +19,55 @@ struct OrgPlaySeatsSection: View {
             Text("Seats")
         }
     }
+}
 
-    /// "Table Buddy should be level 3: Change", offered once players sat down or left; never applied without the GM
-    /// (R14.27). Keep stops this offer until the Guide's level changes again.
-    private func tableBuddyOffer(_ level: Int, for seat: Seat) -> some View {
-        HStack {
-            Label("Table Buddy \(seat.characterName) should be level \(level)", systemImage: "arrow.up.arrow.down")
-                .foregroundStyle(.secondary)
-                .accessibilityIdentifier("tableBuddyLevelOffer")
-            Spacer()
-            Button("Keep") {
-                model.changeOrgPlaySession(session.id) { $0.keepTableBuddyLevel(against: level, seatID: seat.id) }
-            }
-            .accessibilityIdentifier("keepTableBuddyLevel")
-            Button("Change") {
-                model.changeOrgPlaySession(session.id) { $0.takeTableBuddyLevel(level, seatID: seat.id) }
-            }
-            .accessibilityIdentifier("changeTableBuddyLevel")
-        }
-        // Two buttons in one row of a list: without this a tap anywhere on the row presses both.
-        .buttonStyle(.borderless)
-    }
-
-    private func warning(for seat: Seat) -> String? {
-        let others = model.library.otherCharacterNames(for: seat)
-        return others.isEmpty ? nil : "Seen as \(others.formatted(.list(type: .or)))"
-    }
-
-    /// The seat's level; a change goes to the seat and back to the person's character.
-    private func level(of seat: Seat) -> Binding<Int> {
-        Binding(get: { seat.level },
-                set: { level in
-                    model.changeOrgPlaySession(session.id) { session in
-                        guard let index = session.seats.firstIndex(where: { $0.id == seat.id }) else { return }
-                        session.seats[index].level = level
-                    }
-                    updateCharacterLevel(of: seat, to: level)
-                })
-    }
-
-    private func updateCharacterLevel(of seat: Seat, to level: Int) {
-        guard var player = model.orgPlayPlayer(seat.playerID),
-              let index = player.characters.firstIndex(where: { $0.id == seat.characterID }) else { return }
-        player.characters[index].level = level
-        model.library.save(player)
+extension View {
+    /// Saves the numbers typed on a session's seats to their people (R14.12.4) when this view, the session's page,
+    /// goes away or shows another session, and when Who's here?, shown over it, closes. Until then they are only on
+    /// the seats: a number may be half typed, and it would fill a person's empty one for good (#301).
+    func savesSeatNumbers(of sessionID: UUID, whenClosed isPickingPeople: Bool) -> some View {
+        modifier(SeatNumbersSaver(sessionID: sessionID, isPickingPeople: isPickingPeople))
     }
 }
 
-/// "Anna · Kyra · level 10 · 123456-2003", with the "seen as" warning under it.
-private struct OrgPlaySeatRow: View {
-    let seat: Seat
-    let warning: String?
-    @Binding var level: Int
+private struct SeatNumbersSaver: ViewModifier {
+    let sessionID: UUID
+    let isPickingPeople: Bool
+    @Environment(AppModel.self) private var model
+    /// What the seats held when the GM came to the page or last left Who's here?; nil before the page shows.
+    @State private var sitting: NumbersSitting?
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack {
-                // A seat without a player's name, as one moved in from a table, shows its character once.
-                if seat.playerName.isEmpty {
-                    Text(seat.characterName).bold()
-                } else {
-                    Text(seat.playerName).bold()
-                    Text(seat.characterName)
-                }
-                Spacer()
-                Stepper("Level \(level)", value: $level, in: 1...20).fixedSize()
+    func body(content: Content) -> some View {
+        content
+            .onAppear(perform: begin)
+            .onDisappear { save(sessionID) }
+            .onChange(of: sessionID) { shown, _ in
+                save(shown)
+                begin()
             }
-            Text(numberText).font(.caption).foregroundStyle(.secondary)
-            if let warning {
-                Label(warning, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange)
+            .onChange(of: isPickingPeople) { wasPicking, _ in
+                guard wasPicking else { return }
+                save(sessionID)
+                begin()
             }
-        }
+            .onChange(of: seatedCharacters) {
+                guard let session = model.orgPlaySession(sessionID) else { return }
+                sitting?.follow(session)
+            }
     }
 
-    private var numberText: String {
-        if seat.isTableBuddy { return "Table Buddy · not reported" }
-        guard !seat.societyID.isEmpty else { return "Org Play # later" }
-        return seat.characterNumber.isEmpty ? seat.societyID : "\(seat.societyID)-\(seat.characterNumber)"
+    /// Who sits where on which character: a change means a seating or another character, which the sitting takes
+    /// in. Typing a number changes none of it.
+    private var seatedCharacters: [[UUID]] {
+        model.orgPlaySession(sessionID)?.seats.map { [$0.id, $0.characterID] } ?? []
+    }
+
+    private func begin() {
+        sitting = model.orgPlaySession(sessionID).map(NumbersSitting.init)
+    }
+
+    private func save(_ sessionID: UUID) {
+        guard let sitting else { return }
+        model.saveSeatNumbers(of: sessionID, since: sitting)
     }
 }

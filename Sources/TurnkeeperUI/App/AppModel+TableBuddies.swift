@@ -37,6 +37,14 @@ extension AppModel {
         await setPregenArt(iconic.pregenKey, for: seat.id)
     }
 
+    /// Gives a seated person an iconic as their character, in the seat they have (R14.12.5), with its Community Use
+    /// portrait as the card's art.
+    func changeCharacter(to iconic: IconicSeating, in sessionID: UUID) async {
+        guard var session = orgPlaySession(sessionID),
+              let seat = library.changeCharacter(to: iconic, from: linkedPregens, in: &session) else { return }
+        await setPregenArt(iconic.pregenKey, for: seat.id)
+    }
+
     /// Takes a seat out of a session; any art put on it, kept under the seat's ID, such as an iconic's portrait, goes
     /// with it.
     func removeSeat(_ seat: Seat, from sessionID: UUID) {
