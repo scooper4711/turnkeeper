@@ -1,10 +1,14 @@
 import Foundation
 
-/// A person the GM adds in All People ahead of time (R14.13.4), before they ever sit down.
+/// A person the GM adds in People ahead of time (R14.13.4), before they ever sit down.
 public struct NewPerson: Sendable, Hashable {
     public var name = ""
     public var societyID = ""
     public var notes = ""
+    /// Their first character's name; without one they are added without a character.
+    public var characterName = ""
+    public var characterNumber = ""
+    public var characterLevel = 1
 
     public init(name: String = "", societyID: String = "", notes: String = "") {
         self.name = name
@@ -14,11 +18,20 @@ public struct NewPerson: Sendable, Hashable {
 
     /// Whether it can be added: it has a name.
     public var isComplete: Bool { !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    /// The first character, when the GM named one: its name trimmed, and digits only for its number.
+    var firstCharacter: OrgPlayCharacter? {
+        let name = characterName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return nil }
+        var character = OrgPlayCharacter(name: name, level: characterLevel)
+        character.characterNumber = SocietyNumber.digits(characterNumber, limit: SocietyNumber.characterNumberLength)
+        return character
+    }
 }
 
 public extension Library {
-    /// Adds a person to People (R14.13.4), with the name and notes trimmed and digits only for the Org Play ID.
-    /// Returns them as stored, or nil without a name.
+    /// Adds a person to People (R14.13.4), with the name and notes trimmed and digits only for the Org Play ID,
+    /// and with their first character when one was named. Returns them as stored, or nil without a name.
     @discardableResult
     mutating func addPerson(_ new: NewPerson) -> OrgPlayPlayer? {
         guard new.isComplete else { return nil }
@@ -26,6 +39,7 @@ public extension Library {
                                    societyID: SocietyNumber.digits(new.societyID,
                                                                    limit: SocietyNumber.organizedPlayIDLength))
         player.notes = new.notes.trimmingCharacters(in: .whitespacesAndNewlines)
+        player.characters = [new.firstCharacter].compactMap(\.self)
         save(player)
         return orgPlayPlayers.first { $0.id == player.id }
     }

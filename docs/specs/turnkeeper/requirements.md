@@ -885,7 +885,11 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     characters at the levels they had, without the ones added since, and the events and last seating they had.
     Their name, notes and Org Play ID, and a character number that reached them since, stay.
 - R14.13 Housekeeping in People:
-  - R14.13.1 People not seated within a year, or never, fold into "Not seen lately".
+  - R14.13.1 People lists Me as GM first, then everyone by name (R14.13.5). People not seated within a year fold
+    into "Not seen lately", with their number. A person never seated counts from when the GM added them, so one
+    added for next week's game isn't folded away at once; a person moved in and never seated is folded. A search
+    finds a person by their name, a character's name or their Org Play ID, and "unnamed" finds the people
+    without a name; while the GM searches no one is folded away.
   - R14.13.2 Merging is suggested for two people with the same Org Play ID, or the same player name and a
     character name, never for two with different Org Play IDs. All People shows the suggestions at the top ("These
     look like the same person"), each with Merge, and the GM can also pick any two people to merge. A merge keeps
@@ -899,8 +903,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     as it was, since a person has one seat in a session.
   - R14.13.3 A person, or one of their characters, can be deleted, after the GM confirms; sessions keep their
     seats. Me as GM can't be deleted, and All People doesn't offer it.
-  - R14.13.4 All People can add a person ahead of their first session: a name, an Org Play ID (numbers only) and
-    notes. A person isn't added without a name.
+  - R14.13.4 People can add a person ahead of their first session: a name, an Org Play ID (numbers only) and
+    notes, and optionally their first character: its name, character number and level, from a menu of 1 to 20.
+    A person isn't added without a name, and a character without a name isn't added with them.
   - R14.13.5 A person without a player name, as one moved in from a table that had none (R14.11.2), is never
     shown under their character's name, which read as if the character were a player (#287). They are "Unnamed
     player", with their Org Play ID when they have one ("Unnamed player · 123456"), and wherever people are
