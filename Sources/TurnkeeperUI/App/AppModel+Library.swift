@@ -20,7 +20,8 @@ extension AppModel {
     func deleteCampaign(_ id: UUID) {
         library.deleteCampaign(id)
         if selectedCampaignID == id { selectedCampaignID = library.activeCampaign(preferring: nil)?.id }
-        selection = nil
+        // While People shows, the page is a person's, who is in no campaign.
+        if !isShowingPeople { selection = nil }
     }
 
     func addParty(to campaignID: UUID) {
