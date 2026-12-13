@@ -890,6 +890,14 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     seats. Me as GM can't be deleted, and All People doesn't offer it.
   - R14.13.4 All People can add a person ahead of their first session: a name, an Org Play ID (numbers only) and
     notes. A person isn't added without a name.
+  - R14.13.5 A person without a player name, as one moved in from a table that had none (R14.11.2), is never
+    shown under their character's name, which read as if the character were a player (#287). They are "Unnamed
+    player", with their Org Play ID when they have one ("Unnamed player · 123456"), and wherever people are
+    listed or named in a question their own character added last is beside it ("Unnamed player · 123456 ·
+    Kyra"), so the GM can tell who it is and fill in the name; Who's here? shows the character it offers them
+    on. An iconic they played is never that character (R14.3.2). People without a name are listed after
+    everyone who has one, by that character, then by Org Play ID. The name stays empty in the library. Me as GM
+    without a name is "Me as GM", and with one is marked, "A. Player (Me as GM)".
 - R14.20 A session's seats are its table for the board and the report: one character each, with the seat's name,
   level, player and numbers, and the sheet and max HP of the person's character while People still has it. When
   the person is gone, as after a merge, the sheet comes from a person with the seat's Org Play ID: their character

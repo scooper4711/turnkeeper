@@ -33,9 +33,6 @@ public enum PeopleText {
 public extension OrgPlayPlayer {
     /// Me as GM: never offered as a player, and never deleted, since the seeded ID couldn't be made again.
     var isGM: Bool { isMe || id == Self.meID }
-
-    /// The name People shows: the player's, else, for one moved in without a player name, their first character's.
-    var displayName: String { name.isEmpty ? characters.first?.name ?? "" : name }
 }
 
 public extension Library {
@@ -83,10 +80,10 @@ public extension Library {
         return characters.last
     }
 
-    /// Everyone in People but Me as GM, by name.
+    /// Everyone in People but Me as GM, by name; the people without a name come last.
     internal var seatablePlayers: [OrgPlayPlayer] {
         orgPlayPlayers.filter { !$0.isDeleted && !$0.isGM }
-            .sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
+            .sorted(by: { OrgPlayPlayer.isListed($0, before: $1) })
     }
 
     /// The seatable people who match, in the three groups of *Who's here?*.
@@ -118,6 +115,6 @@ public extension Library {
     internal static func seatedLastFirst(_ first: OrgPlayPlayer, _ second: OrgPlayPlayer) -> Bool {
         let (firstSeated, secondSeated) = (first.lastSeatedAt ?? .distantPast, second.lastSeatedAt ?? .distantPast)
         guard firstSeated == secondSeated else { return firstSeated > secondSeated }
-        return first.displayName.localizedStandardCompare(second.displayName) == .orderedAscending
+        return OrgPlayPlayer.isListed(first, before: second)
     }
 }

@@ -6,7 +6,7 @@ import Foundation
 public struct OrgPlayPlayer: LibraryRecord, Hashable {
     public var id = UUID()
     /// The player's own name, as the GM typed it. Empty for one moved in from a table without player names; the UI
-    /// then shows their character's.
+    /// then shows "Unnamed player" (`displayName`), with their character beside it.
     public var name: String
     /// Their Organized Play ID; often typed only at report time.
     public var societyID = ""

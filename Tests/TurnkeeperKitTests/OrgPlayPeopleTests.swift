@@ -74,12 +74,6 @@ struct OrgPlayPeopleTests {
         #expect(library.orgPlayPlayers(named: "  ").isEmpty)
     }
 
-    @Test("A person moved in without a player name is listed by their character")
-    func displayName() {
-        #expect(PeopleFixture.person("", character: "Kyra").displayName == "Kyra")
-        #expect(OrgPlayPlayer(name: "").displayName.isEmpty)
-    }
-
     @Test("A person's last character is the one in their newest session, else their last one")
     func lastCharacter() {
         var library = Library()
