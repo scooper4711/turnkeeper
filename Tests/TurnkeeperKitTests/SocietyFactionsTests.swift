@@ -19,28 +19,20 @@ struct SocietyFactionsTests {
         ("2003", true), ("", true), ("2800", true), ("2701", false)
     ])
     func offeredPerCharacter(number: String, takesFaction: Bool) {
-        let character = CharacterGameTests.character(number: number)
-        #expect(character.takesFaction == takesFaction)
-        #expect(character.offeredFactions == (takesFaction ? pathfinder : []))
+        let game = CharacterGameTests.character(number: number).game
+        #expect(SocietyFactions.offered(for: game, keeping: "") == (takesFaction ? pathfinder : []))
     }
 
     @Test("A faction a character already has that isn't in the list is still offered for it, after the list")
     func storedFactionIsKept() {
-        var character = CharacterGameTests.character(number: "2003")
-        character.faction = "Envoy's Alliance"
-        #expect(character.offeredFactions == pathfinder + ["Envoy's Alliance"])
-        character.faction = "Radiant Oath"
-        #expect(character.offeredFactions == pathfinder)
-        character.characterNumber = ""
-        character.faction = "Exchange"
-        #expect(character.offeredFactions.last == "Exchange")
+        #expect(SocietyFactions.offered(for: .pathfinder, keeping: "Envoy's Alliance")
+                == pathfinder + ["Envoy's Alliance"])
+        #expect(SocietyFactions.offered(for: .pathfinder, keeping: "Radiant Oath") == pathfinder)
+        #expect(SocietyFactions.offered(for: nil, keeping: "Exchange").last == "Exchange")
     }
 
-    @Test("A Starfinder character is offered no faction, and keeps the one stored on it")
+    @Test("A Starfinder character is offered no faction, whatever is stored on it")
     func starfinderShowsNone() {
-        var character = CharacterGameTests.character("Zemir", number: "2701")
-        character.faction = "Radiant Oath"
-        #expect(character.offeredFactions.isEmpty && !character.takesFaction)
-        #expect(character.faction == "Radiant Oath")
+        #expect(SocietyFactions.offered(for: .starfinder, keeping: "Radiant Oath").isEmpty)
     }
 }

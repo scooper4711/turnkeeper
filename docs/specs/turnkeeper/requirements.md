@@ -734,7 +734,11 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   GM typed. People are kept once for the whole library, so a store regular who comes to a con is one person, and
   each remembers the events they were seated at and when they were last seated.
   - R14.3.1 One person is the device's owner, Me as GM. Their Org Play ID is the GM's, and their characters are
-    the ones that get GM credit, which is picked per session.
+    the ones that get GM credit, which is picked per session. After moving in (R14.11.3) Me's Org Play ID is
+    written in one way, whether typed on Me's page (R14.13.6) or as an event's Default GM Org Play ID (R13.4):
+    Me takes it, and the Society events whose Default GM Org Play ID was Me's old one take it too, so a
+    corrected ID is corrected for the builds that still report from the event's. An event with another GM's ID,
+    or none, keeps it, and an emptied ID changes no event. Without a Me as GM yet, an ID makes one.
   - R14.3.2 A character's game follows from its character number, so nothing is stored for it: Pathfinder Society
     below 2701, Starfinder Society from 2701 to 2799. A
     character without a number, or with one that is neither game's, has no known game and is offered in both.

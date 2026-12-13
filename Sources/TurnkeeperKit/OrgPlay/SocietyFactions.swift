@@ -15,17 +15,13 @@ public enum SocietyFactions {
     public static func offered(for game: Game?) -> [String] {
         game == .starfinder ? [] : pathfinder
     }
-}
 
-public extension OrgPlayCharacter {
-    /// Whether the character has a faction to show and ask for: every character but a Starfinder Society one.
-    var takesFaction: Bool { game != .starfinder }
-
-    /// The factions the character's menu offers: its game's, and after them the one it already has when that
-    /// isn't among them, as one typed in an older list's spelling, so opening the menu never loses it.
-    var offeredFactions: [String] {
-        let factions = SocietyFactions.offered(for: game)
-        guard takesFaction, !faction.isEmpty, !factions.contains(faction) else { return factions }
+    /// The factions a character's menu offers: its game's, and after them the one it already has when that isn't
+    /// among them, as one in an older list's spelling, so opening the menu never loses it. A Starfinder character
+    /// is offered none, whatever is stored on it.
+    public static func offered(for game: Game?, keeping faction: String) -> [String] {
+        let factions = offered(for: game)
+        guard game != .starfinder, !faction.isEmpty, !factions.contains(faction) else { return factions }
         return factions + [faction]
     }
 }

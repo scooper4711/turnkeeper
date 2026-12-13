@@ -11,10 +11,13 @@ public extension OrgPlayCharacter {
 
     /// The character's game: Pathfinder below 2701 and Starfinder from 2701 to 2799. Nil without a number, or with
     /// one that is neither, so the character is offered in both games.
-    var game: Game? {
+    var game: Game? { Self.game(ofNumber: characterNumber) }
+
+    /// The game a character number is of; nil for an empty one and for one that is neither game's.
+    static func game(ofNumber characterNumber: String) -> Game? {
         guard let number = UInt(characterNumber.trimmingCharacters(in: .whitespaces)) else { return nil }
-        if number < Self.firstStarfinderNumber { return .pathfinder }
-        return number <= Self.lastStarfinderNumber ? .starfinder : nil
+        if number < firstStarfinderNumber { return .pathfinder }
+        return number <= lastStarfinderNumber ? .starfinder : nil
     }
 
     /// Whether the character is an iconic the person played (R14.27.3). An iconic is for the session it was
