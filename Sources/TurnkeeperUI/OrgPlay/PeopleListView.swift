@@ -114,8 +114,9 @@ struct PeopleListView: View {
             if !player.isGM { Button("Delete…", systemImage: "trash", role: .destructive) { deleting = player } }
         }
         // No destructive role: SwiftUI takes such a swipe's row out at once, and deleting the person after the
-        // confirmation then made the list remove it again, which crashed it.
-        .swipeActions {
+        // confirmation then made the list remove it again, which crashed it. No full swipe either: it pressed
+        // Delete… while the row was still sliding shut, and the question it asks never showed.
+        .swipeActions(allowsFullSwipe: false) {
             if !player.isGM { Button("Delete…", systemImage: "trash") { deleting = player }.tint(.red) }
         }
     }
