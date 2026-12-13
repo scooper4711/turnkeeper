@@ -62,6 +62,15 @@ public struct NumbersSitting: Sendable, Hashable {
         }
     }
 
+    /// Whether the GM typed on a seat's numbers during the sitting: they differ from what it began with. A seat
+    /// the sitting never saw counts, as one whose character it didn't follow. Only such a seat's kept numbers are
+    /// worth telling the GM about: an old session's seat keeps the numbers it was played with, whatever its person
+    /// has now.
+    public func wasEdited(_ seat: Seat) -> Bool {
+        guard let start = starts[seat.id], start.characterID == seat.characterID else { return true }
+        return seat.societyID != start.societyID || seat.characterNumber != start.characterNumber
+    }
+
     /// What a seat held when the sitting began; nothing for a seat it never saw, or for another character's number.
     public func heldNumbers(of seat: Seat) -> HeldNumbers {
         guard let start = starts[seat.id] else { return HeldNumbers() }
@@ -96,15 +105,16 @@ public extension Library {
 
     /// Saves the numbers typed on a session's seats to their people when Who's here? or the session's page is left
     /// (R14.12.4), not on every keystroke: a number may be half typed, and it would fill a person's empty one for
-    /// good. Returns the numbers a person already has otherwise, by seat ID, for the GM. Nothing happens when the
-    /// session is gone.
+    /// good. Returns the numbers a person already has otherwise, by seat ID, for the GM: only for the seats typed
+    /// on during the sitting, so looking at an old session whose seat differs from its person tells nothing.
+    /// Nothing happens when the session is gone.
     @discardableResult
     mutating func saveSeatNumbers(of sessionID: UUID, since sitting: NumbersSitting) -> [UUID: NumbersConflict] {
         guard let session = liveOrgPlaySession(sessionID) else { return [:] }
         var conflicts: [UUID: NumbersConflict] = [:]
         for seat in session.seats {
             let conflict = saveNumbers(from: seat, correcting: sitting.heldNumbers(of: seat))
-            if !conflict.isEmpty { conflicts[seat.id] = conflict }
+            if !conflict.isEmpty && sitting.wasEdited(seat) { conflicts[seat.id] = conflict }
         }
         return conflicts
     }

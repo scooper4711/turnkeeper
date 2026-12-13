@@ -850,7 +850,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     a number may be half typed, and it would fill a person's empty one for good. A number the GM corrects on a
     seat corrects the person's too: when the person's number is the one the seat held when the page was opened
     or Who's here? last closed, or when the seat sat down or took its character since, the person takes the
-    typed one. A field emptied on a seat leaves the person's number as it was.
+    typed one. A field emptied on a seat leaves the person's number as it was. The GM is told of a kept number
+    only for a seat typed on since then: an old session's seat keeps the numbers it was played with, and looking
+    at it tells nothing.
   - R14.12.5 A seat's character can be changed. The character in a seat's row is a menu, also for a person with
     one character: the person's characters for the session's game and those without a known game (R14.3.2), New
     Character…, which asks its name and starts it at the scenario's lowest level (R14.12.2), and Play an Iconic…

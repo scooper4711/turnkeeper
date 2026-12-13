@@ -101,6 +101,25 @@ struct OrgPlaySeatNumbersTests {
         #expect(NumbersConflict(characterNumber: "2009").keptText == "character number 2009")
     }
 
+    @Test("A seat nobody typed on tells the GM nothing, though its person's numbers differ by now")
+    func untouchedSeatIsNotReported() throws {
+        var typed = NewPlayer(name: "Ben", characterName: "Lem")
+        typed.societyID = "234567"
+        typed.characterNumber = "2001"
+        var fixture = NumbersFixture(typed)
+        var ben = try #require(fixture.ben)
+        ben.societyID = "111111"
+        ben.characters[0].characterNumber = "2009"
+        fixture.library.save(ben)
+        fixture.sitting = NumbersSitting(fixture.session)
+        #expect(fixture.leave().isEmpty)
+        #expect(fixture.ben?.societyID == "111111" && fixture.ben?.characters[0].characterNumber == "2009")
+        fixture.type(societyID: "234567", characterNumber: "2002")
+        // Once typed on, the seat tells of both its numbers.
+        let kept = NumbersConflict(societyID: "111111", characterNumber: "2009")
+        #expect(fixture.leave() == [fixture.session.seats[0].id: kept])
+    }
+
     @Test("A field emptied on the seat leaves the person's number as it was")
     func emptiedFieldKeepsThePersons() {
         var typed = NewPlayer(name: "Ben", characterName: "Lem")
