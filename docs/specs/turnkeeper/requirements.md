@@ -920,6 +920,12 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     on. An iconic they played is never that character (R14.3.2). People without a name are listed after
     everyone who has one, by that character, then by Org Play ID. The name stays empty in the library. Me as GM
     without a name is "Me as GM", and with one is marked, "A. Player (Me as GM)".
+  - R14.13.7 A person's page lists their sessions, the newest first: the ones they played, with the character
+    of their seat, and the ones they were the GM of ("GM", or "GM · Kyra" for a GM who also played). Me as GM
+    is the GM of every session that names no other GM. A seat is theirs when it points at them, else when it
+    has their Org Play ID; a Table Buddy's seat is no one's. An iconic they played shows here and nowhere else
+    on the page (R14.3.2). A session's row shows the session in its event, also from People and from another
+    event's list.
 - R14.20 A session's seats are its table for the board and the report: one character each, with the seat's name,
   level, player and numbers, and the sheet and max HP of the person's character while People still has it. When
   the person is gone, as after a merge, the sheet comes from a person with the seat's Org Play ID: their character

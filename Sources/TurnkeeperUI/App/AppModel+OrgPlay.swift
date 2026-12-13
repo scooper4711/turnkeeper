@@ -143,17 +143,6 @@ extension AppModel {
         library.save(session)
     }
 
-    /// The live sessions a person sat in, newest first: matched by person, else by Org Play ID.
-    func orgPlaySessions(of player: OrgPlayPlayer) -> [OrgPlaySession] {
-        let societyID = player.societyID.trimmingCharacters(in: .whitespaces)
-        return library.orgPlaySessions.filter { session in
-            !session.isDeleted && session.seats.contains { seat in
-                seat.playerID == player.id || (!societyID.isEmpty && seat.societyID == societyID)
-            }
-        }
-        .sorted(by: { OrgPlaySession.isLater($0, than: $1) })
-    }
-
     /// The people seated at an event's sessions, by name.
     func orgPlayPeople(in campaignID: UUID) -> [OrgPlayPlayer] {
         let ids = Set(library.orgPlaySessions(in: campaignID).flatMap(\.seats).map(\.playerID))
