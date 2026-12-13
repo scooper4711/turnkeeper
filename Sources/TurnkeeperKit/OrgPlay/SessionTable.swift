@@ -150,8 +150,9 @@ extension Library {
     }
 
     /// The character a seat was copied from, while its person is in People and still has it. When that person is
-    /// gone, as after a merge, it is a character of a live person with the seat's Org Play ID: the one with the
-    /// seat's character number, else the one with its name.
+    /// gone, as after a merge, it is a character of a live person with the seat's Org Play ID: an iconic of the
+    /// seat's name (the seat's number is then another character's, the one the play is credited to, R14.27.4),
+    /// else the one with the seat's character number, else the one with its name.
     /// A character the person took out of People stays gone. A Table Buddy is no one's character.
     func seatedCharacter(_ seat: Seat) -> OrgPlayCharacter? {
         guard !seat.isTableBuddy else { return nil }
@@ -166,7 +167,8 @@ extension Library {
         let characters = orgPlayPlayers.filter { !$0.isDeleted && $0.societyID == seat.societyID }
             .flatMap(\.characters)
         let name = PeopleText.normalized(seat.characterName)
-        return characters.first { !seat.characterNumber.isEmpty && $0.characterNumber == seat.characterNumber }
+        return characters.first { $0.isIconic && PeopleText.normalized($0.name) == name }
+            ?? characters.first { !seat.characterNumber.isEmpty && $0.characterNumber == seat.characterNumber }
             ?? characters.first { PeopleText.normalized($0.name) == name }
     }
 }

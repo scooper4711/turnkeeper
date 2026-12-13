@@ -41,7 +41,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   gives for the players and the scenario, and offers to change its level when players come or go. A Table Buddy is
   not reported. A player can also play an iconic as their own character, from New player, the … menu on their
   name or their seat's character menu: their seat has the iconic's full sheet and is reported under their Org
-  Play ID. An iconic is for that session: next time the player is offered on their own character again
+  Play ID. An iconic is for that session: next time the player is offered on their own character again, and
+  the character number typed on the iconic's seat (the character the play is credited to) stays with that
+  session instead of going to the player
 - All People: add a person, delete one, and merge two that are the same player, with suggestions for likely
   duplicates; a merge keeps both sets of notes and tells you first which Org Play # is dropped
 - Wrap Up Session is offered when you end the fight of the scenario's last encounter, and a session's page shows

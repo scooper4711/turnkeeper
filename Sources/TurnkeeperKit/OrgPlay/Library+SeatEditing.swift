@@ -43,11 +43,12 @@ public extension Library {
 }
 
 extension Seat {
-    /// Takes another character of the same person: its ID, name, number and level. All else stays.
+    /// Takes another character of the same person: its ID, name, number and level. All else stays. An iconic has
+    /// no number of its own, so the seat keeps the one it had: the play is credited to that character (R14.27.4).
     mutating func play(_ character: OrgPlayCharacter) {
         characterID = character.id
         characterName = character.name
-        characterNumber = character.characterNumber
+        if !character.isIconic { characterNumber = character.characterNumber }
         level = character.level
     }
 }

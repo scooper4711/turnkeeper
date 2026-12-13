@@ -95,7 +95,8 @@ public extension Library {
         guard var player = livePerson(of: seat) else { return NumbersConflict() }
         var conflict = NumbersConflict()
         conflict.societyID = Self.fill(&player.societyID, with: seat.societyID, correcting: held.societyID)
-        if let index = player.characters.firstIndex(where: { $0.id == seat.characterID }) {
+        // An iconic's seat keeps its character number to itself (R14.27.4).
+        if let index = player.characters.firstIndex(where: { $0.id == seat.characterID && !$0.isIconic }) {
             conflict.characterNumber = Self.fill(&player.characters[index].characterNumber,
                                                  with: seat.characterNumber, correcting: held.characterNumber)
         }

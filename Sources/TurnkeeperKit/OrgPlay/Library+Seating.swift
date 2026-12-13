@@ -77,24 +77,36 @@ public extension Library {
         return scenario.flatMap { ChallengePoints.lowestLevel(in: $0.levelRange) } ?? 1
     }
 
-    /// The other character names a seat's Org Play ID and character number were seen with (R14.6).
+    /// The other character names a seat's Org Play ID and character number were seen with (R14.6). None for a seat
+    /// that plays an iconic: its number is the character the play is credited to, whatever that one is called
+    /// (R14.27.4).
     func otherCharacterNames(for seat: Seat) -> [String] {
-        otherCharacterNames(societyID: seat.societyID, characterNumber: seat.characterNumber,
-                            characterName: seat.characterName)
+        guard !iconicCharacterIDs.contains(seat.characterID) else { return [] }
+        return otherCharacterNames(societyID: seat.societyID, characterNumber: seat.characterNumber,
+                                   characterName: seat.characterName)
     }
 
     /// The other character names an Org Play ID and character number were seen with, in People or in sessions'
     /// seats, for a warning such as "seen as Lem" that never blocks play (R14.6). Empty when either number is.
+    /// Iconics don't count, in People or in a seat: a number credited on Ezren one day and on Seoni the next is
+    /// one character's (R14.27.4).
     func otherCharacterNames(societyID: String, characterNumber: String, characterName: String) -> [String] {
         let societyID = societyID.trimmingCharacters(in: .whitespaces)
         let number = characterNumber.trimmingCharacters(in: .whitespaces)
         guard !societyID.isEmpty, !number.isEmpty else { return [] }
+        let iconics = iconicCharacterIDs
         let fromPeople = orgPlayPlayers.filter { !$0.isDeleted && $0.societyID == societyID }
-            .flatMap { $0.characters.filter { $0.characterNumber == number }.map(\.name) }
+            .flatMap { $0.characters.filter { $0.characterNumber == number && !$0.isIconic }.map(\.name) }
         let fromSeats = orgPlaySessions.filter { !$0.isDeleted }.flatMap(\.seats)
-            .filter { $0.societyID == societyID && $0.characterNumber == number }.map(\.characterName)
+            .filter { $0.societyID == societyID && $0.characterNumber == number && !iconics.contains($0.characterID) }
+            .map(\.characterName)
         var seen: Set = [PeopleText.normalized(characterName)]
         return (fromPeople + fromSeats).filter { seen.insert(PeopleText.normalized($0)).inserted }
+    }
+
+    /// The IDs of every iconic anyone played, a deleted person's too, to tell a seat that plays one.
+    private var iconicCharacterIDs: Set<UUID> {
+        Set(orgPlayPlayers.flatMap { $0.characters.filter(\.isIconic).map(\.id) })
     }
 
     /// The stored person to seat, else the one given; for a deleted one, a fresh copy under a new ID.

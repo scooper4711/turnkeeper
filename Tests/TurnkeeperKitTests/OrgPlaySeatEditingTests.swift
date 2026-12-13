@@ -86,7 +86,7 @@ struct OrgPlaySeatEditingTests {
         #expect(session.seats[0].societyID == "234567")
     }
 
-    @Test("A seated person changes to an iconic through the iconic's character, with its sheet")
+    @Test("A seated person changes to an iconic, with its sheet; the seat keeps its number, the iconic has none")
     func changeToAnIconic() throws {
         var fixture = SeatedFixture()
         let iconic = IconicSeating(player: fixture.anna, pregenKey: "ezren", level: 4)
@@ -96,6 +96,8 @@ struct OrgPlaySeatEditingTests {
         let ezren = try #require(fixture.storedAnna?.characters.last)
         #expect(ezren.id == seat.characterID && ezren.link?.characterID == "ezren")
         #expect(ezren.sheet?.defenses.armorClass == 3 && ezren.isIconic)
+        #expect(seat.characterNumber == "2003" && ezren.characterNumber.isEmpty)
+        #expect(fixture.storedAnna?.characters.first?.characterNumber == "2003")
         #expect(fixture.library.table(for: fixture.session).members.first?.sheet?.defenses.armorClass == 3)
     }
 

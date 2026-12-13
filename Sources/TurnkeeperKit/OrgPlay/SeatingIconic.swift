@@ -4,11 +4,14 @@ import Foundation
 /// reported under their own Org Play ID, and linked to the pregen so the GM has its sheet on the board. Not to be
 /// confused with a Table Buddy, which has no person and isn't reported.
 public extension OrgPlayPlayer {
-    /// The person's character for an iconic at a level: the one they played that iconic on before, keeping its
-    /// number, else a new one. Either way it carries the pregen's sheet and max HP.
+    /// The person's character for an iconic at a level: the one they played that iconic on before, else a new one.
+    /// Either way it carries the pregen's sheet and max HP, and no character number: the number a play of an
+    /// iconic is credited to is the seat's alone (R14.27.4), since the same number may be credited on another
+    /// iconic next time.
     func iconicCharacter(_ pregen: Pregen, level: Int) -> OrgPlayCharacter {
         var character = characters.first { $0.link?.source == .pregen && $0.link?.characterID == pregen.key }
             ?? OrgPlayCharacter(name: pregen.name, level: level)
+        character.characterNumber = ""
         character.level = level
         character.sheet = pregen.sheet
         character.maxHitPoints = pregen.hitPoints

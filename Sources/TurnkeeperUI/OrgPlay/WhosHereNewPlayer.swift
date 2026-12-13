@@ -66,7 +66,7 @@ struct WhosHereNewPlayer: View {
     }
 
     /// Picks the iconic the new person plays. Their Org Play ID is theirs from the start; a character number typed
-    /// here goes on the seat, and from there to their iconic character when Who's here? closes (R14.12.4).
+    /// here goes on the seat and stays there: it is the character the play is credited to (R14.27.4).
     private func playIconic() {
         let typed = state.newPlayer
         let player = OrgPlayPlayer(name: name, societyID: typed.societyID)

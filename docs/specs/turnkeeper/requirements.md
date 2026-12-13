@@ -758,6 +758,7 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   - R14.5.1 Every Org Play ID and character number field takes digits only, up to the number's length, and keeps
     every digit typed, however fast, or pasted; a paste's spaces and dashes are left out.
 - R14.6 An Org Play ID and character number seen with two different character names warns, and never blocks play.
+  An iconic a person played is not such a name (R14.27.4).
 - R14.7 Wrap Up Session is reachable at any time. The wrap-up is the record of the outcome: A to D, the reputation
   and the bonus faction goal (Pathfinder), the treasure bundles earned (for the chronicles), and each seat's flags and XP. No form scan is ever required.
   Until the GM enters them, a seat's XP shows as 4 (2 on slow track) and the treasure bundles as 0, and Done
@@ -859,7 +860,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   - R14.12.5 A seat's character can be changed. The character in a seat's row is a menu, also for a person with
     one character: the person's characters for the session's game and those without a known game (R14.3.2), New
     Character…, which asks its name and starts it at the scenario's lowest level (R14.12.2), and Play an Iconic…
-    (R14.27.3), which starts on the seat's level. The seat takes the character's name, number and level, and
+    (R14.27.3), which starts on the seat's level. The seat takes the character's name, number and level (from
+    an iconic, which has no number, the name and level: the seat keeps the number it had, R14.27.4), and
     keeps its place at the table, the player's name and Org Play ID, and its Slow track, Replay, Died, Infamy
     and XP. The person sits down on the character as at a seating (R14.12.1), so a new one is added to them. A
     number typed for the character being left fills that character's empty number first. An iconic's portrait
@@ -953,11 +955,20 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     player's name, or opens a person's … menu (which also seats them on any of their characters for the session's
     game or on a new one; a tap on the row still seats them on their last one, R14.12.1), and chooses Play an Iconic…: the pregen, then the level (the GM's, not the Guide's). The
     person gets a character linked to the pregen, with its sheet and max HP at that level or the nearest the pregen
-    comes at below, so the board has its full sheet; one who played that iconic before gets the same character back,
-    with its number. The seat has the person, counts as a player for the Guide's Table Buddy level, keeps the GM's
+    comes at below, so the board has its full sheet; one who played that iconic before gets the same character back.
+    The seat has the person, counts as a player for the Guide's Table Buddy level, keeps the GM's
     level (R14.20.2), and is reported under the person's Org Play ID like any seat, its numbers typed on the seat or
     at report time (R14.5). A person already seated changes to an iconic from their seat's character menu
-    (R14.12.5). The iconic's level is picked from a menu of 1 to 20.
+    (R14.12.5). The iconic's level is picked from a menu of 1 to 20. Only the iconics of the session's game are
+    offered.
+  - R14.27.4 The character number on an iconic's seat is the character the play is credited to, and it is that
+    seat's alone. A player trying out classes may play one iconic at one session and another at the next, both
+    credited to the same number, and paizo.com may know that character under a placeholder name until the player
+    names it. So the number typed on the seat, or for a new player who plays an iconic, is reported with the
+    session and never saved to the person's iconic; their Org Play ID is saved to the person as for any seat
+    (R14.5). The iconic character itself has no number: a person who plays an iconic again sits down with the
+    number empty, to be typed for that session. The warning of R14.6 leaves iconics out on both sides: a seat
+    on an iconic never warns, and an iconic is never one of the other names a number was seen with.
 - R14.28 The paper Event Reporting Form can be kept with its session (#245), so the GM reads the handwriting when
   reporting, or shows it months later. A kept form is one PDF of one or more pages. No form is ever required
   (R14.7), and a form can be kept at any step: at sit-down, mid-game, after the wrap-up or after the report.
