@@ -50,7 +50,7 @@ public struct PersonDetails: Sendable, Hashable {
     }
 
     /// The text of a typed field; nil for a character that isn't here.
-    subscript(field: PersonField) -> String? {
+    public subscript(field: PersonField) -> String? {
         get {
             switch field {
             case .name: name

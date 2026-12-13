@@ -1,31 +1,119 @@
 import TurnkeeperKit
 import SwiftUI
 
-/// A person in People (R14.3): their name and Org Play #, their characters, and the sessions they sat in.
+/// A person's page in People (R14.13.6): their name, Org Play ID and notes, their own characters by game, the
+/// sessions they played or were the GM of, and Merge with… and Delete Person….
+///
+/// What the GM types goes into a draft and is saved when the field is left, never with every key: a value half
+/// typed or emptied in passing would sync, and could beat another device's (R14.12.4). Only what was edited is
+/// written, onto the person as stored then, so a change from another device to a field left alone stays.
 struct OrgPlayPlayerView: View {
     let player: OrgPlayPlayer
+    @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var draft: PersonDraft
+    @FocusState private var focus: PersonField?
+    @State private var removing: CharacterDraft?
+    @State private var deleting: OrgPlayPlayer?
+    @State private var isMerging = false
+
+    init(player: OrgPlayPlayer) {
+        self.player = player
+        _draft = State(initialValue: PersonDraft(player))
+    }
 
     var body: some View {
         Form {
-            Section {
-                LabeledContent("Name", value: player.displayName)
-                LabeledContent("Org Play #", value: player.societyID.isEmpty ? "Not known yet" : player.societyID)
-            }
-            Section("Characters") {
-                ForEach(player.ownCharacters) { character in
-                    LabeledContent(character.name, value: characterDetail(character))
-                }
-                if player.ownCharacters.isEmpty { Text("No characters yet.").foregroundStyle(.secondary) }
-            }
+            detailsSection
+            PersonCharactersSection(draft: $draft, focus: $focus, removing: $removing, save: saveEdited)
             PersonSessionsSection(player: player)
+            housekeepingSection
         }
         .formStyle(.grouped)
         .navigationTitle(player.distinctName)
+        .onSubmit(saveAll)
+        .onChange(of: focus) { saveEdited() }
+        .onChange(of: player) { shown, now in follow(now, after: shown) }
+        .onChange(of: scenePhase) { if scenePhase != .active { saveAll() } }
+        .onDisappear(perform: saveAll)
+        // On the form, not on a section: a sheet or a dialog there closes itself on the iPad when the section is
+        // made again.
+        .asksBeforeRemovingCharacter($removing) { model.library.removeCharacter($0.id, from: player.id) }
+        .asksBeforeDeletingPerson($deleting) { model.leavePage(ofDeleted: $0) }
+        .sheet(isPresented: $isMerging) { mergeForm }
     }
 
-    private func characterDetail(_ character: OrgPlayCharacter) -> String {
-        let number = character.characterNumber.isEmpty ? nil : "#\(character.characterNumber)"
-        let faction = character.faction.isEmpty ? nil : character.faction
-        return (["level \(character.level)"] + [number, faction].compactMap(\.self)).joined(separator: " · ")
+    private var detailsSection: some View {
+        Section {
+            TextField("Name", text: $draft.details.name, prompt: Text("Name"))
+                .focused($focus, equals: .name)
+                .accessibilityIdentifier("personName")
+                .nameEntry()
+                .fieldLabel("Name")
+            LabeledContent("Org Play ID") {
+                DigitsField(prompt: "Org Play ID", limit: SocietyNumber.organizedPlayIDLength,
+                            value: $draft.details.societyID)
+                    .focused($focus, equals: .societyID)
+                    .accessibilityIdentifier("personSocietyID")
+            }
+            TextField("Notes", text: $draft.details.notes, axis: .vertical)
+                .lineLimit(2...6)
+                .focused($focus, equals: .notes)
+                .accessibilityIdentifier("personNotes")
+                .fieldLabel("Notes", stacked: true)
+        } footer: {
+            if player.isGM { Text("This is you. Reports to Paizo start from your Org Play ID.") }
+        }
+    }
+
+    /// Merge with… for everyone, and Delete Person… for everyone but Me as GM, who can't be deleted (R14.13.3).
+    private var housekeepingSection: some View {
+        Section {
+            HStack {
+                Button("Merge with…", systemImage: "arrow.triangle.merge") {
+                    saveAll()
+                    isMerging = true
+                }
+                .disabled(model.library.activeOrgPlayPlayers.count < 2)
+                .accessibilityIdentifier("mergePerson")
+                Spacer()
+                if !player.isGM {
+                    Button("Delete Person…", systemImage: "trash", role: .destructive) { deleting = player }
+                        .accessibilityIdentifier("deletePerson")
+                }
+            }
+            // Two buttons in one row of a form: without this a tap anywhere on the row presses both.
+            .buttonStyle(.borderless)
+        }
+    }
+
+    private var mergeForm: some View {
+        MergePeopleForm(first: player.id) { merge, removed in
+            isMerging = false
+            model.showKept(merge, insteadOf: removed)
+        }
+        .peopleSheet()
+    }
+
+    /// Saves what was edited, but for the field the keyboard is in, which may be half typed.
+    private func saveEdited() {
+        model.save(&draft, of: player.id, except: focus)
+    }
+
+    /// Saves everything edited, as when the page goes away.
+    private func saveAll() {
+        model.save(&draft, of: player.id)
+    }
+
+    /// The page shows another person, or the same one as stored anew. Another person's page starts from them,
+    /// once what was typed for the one before is saved; the same person's keeps what the GM is typing and takes
+    /// the rest, as after a save or a change from another device.
+    private func follow(_ now: OrgPlayPlayer, after shown: OrgPlayPlayer) {
+        if now.id == shown.id {
+            draft.rebase(on: now, keeping: focus)
+        } else {
+            model.save(&draft, of: shown.id)
+            draft = PersonDraft(now)
+        }
     }
 }

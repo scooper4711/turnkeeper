@@ -114,6 +114,114 @@ extension XCUIElement {
     }
 }
 
+/// What Add Person's form is filled with in a test.
+struct NewTestPerson {
+    var name: String
+    var societyID = ""
+    var character = ""
+    var characterNumber = ""
+    var level = 1
+}
+
+/// People (R14.13): the list of everyone at the GM's Society tables, and a person's page beside it. The tests
+/// launch with `--demo planner --demo-report`, which moves the demo's table into People with made-up Org Play IDs
+/// 200000 to 200003 and no player names: they are listed as "Unnamed player · 200002 · Kyra".
+extension XCUIApplication {
+    var peopleSearch: XCUIElement { textFields["peopleSearch"].firstMatch }
+
+    /// The list of People, not a person's page beside it.
+    var peopleList: XCUIElement {
+        collectionViews.containing(.textField, identifier: "peopleSearch").firstMatch
+    }
+
+    /// The event's list, not a page beside it.
+    var eventList: XCUIElement {
+        collectionViews.containing(NSPredicate(format: "label == 'All People…'")).firstMatch
+    }
+
+    /// The people in the list whose row has the text, such as an Org Play ID.
+    func people(containing text: String) -> XCUIElementQuery {
+        peopleList.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", text))
+    }
+
+    func person(containing text: String) -> XCUIElement {
+        people(containing: text).firstMatch
+    }
+
+    /// Opens People with All People… in the demo event's list.
+    func openPeopleFromTheEvent() {
+        showCampaignList()
+        XCTAssertTrue(eventList.waitForExistence(timeout: 10), "No People section: \(debugDescription)")
+        let allPeople = eventList.buttons["All People…"]
+        scrollOnPhone(to: allPeople)
+        XCTAssertTrue(allPeople.waitForExistence(timeout: 5), "No All People…: \(debugDescription)")
+        allPeople.tap()
+        XCTAssertTrue(peopleSearch.waitForExistence(timeout: 5), "People didn't open: \(debugDescription)")
+    }
+
+    /// Shows a person's page with a tap on their row in People.
+    func showPage(ofPersonContaining text: String) {
+        let row = person(containing: text)
+        scrollOnPhone(to: row)
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "No one with “\(text)” in People: \(debugDescription)")
+        row.tap()
+        XCTAssertTrue(textFields["personName"].firstMatch.waitForExistence(timeout: 5),
+                      "The person's page didn't show: \(debugDescription)")
+    }
+
+    /// From a person's page back to the list of People: on an iPhone they are one behind the other, and leaving
+    /// the page saves what was typed on it.
+    func showPeopleList() {
+        guard TestDevice.isPhone, !peopleSearch.exists else { return }
+        goBack()
+    }
+
+    /// Swipes up to a row below the fold of an iPhone's one column. On an iPad the lists show whole, and a swipe
+    /// on the app's middle would move the page beside them.
+    func scrollOnPhone(to element: XCUIElement) {
+        if TestDevice.isPhone { scroll(to: element) }
+    }
+
+    /// Types into a field at full speed, as a GM at the table does (#267), tapping it again until it has the
+    /// keyboard: after a number field, whose pad is a popover with a hardware keyboard, the first tap only
+    /// closes the popover.
+    func enter(_ text: String, into field: XCUIElement) {
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "No \(field): \(debugDescription)")
+        field.tap()
+        if !holds(within: 2, { field.holdsKeyboard }) { field.tap() }
+        field.typeText(text)
+        XCTAssertTrue(holds(within: 5) { (field.value as? String)?.contains(text) == true },
+                      "The field didn't take “\(text)”: \(String(describing: field.value))")
+    }
+
+    /// Add Person, filled in, then Add: the new person's page shows. The level is picked before the numbers are
+    /// typed, and Add is tapped again while the form is still there, for the number pad's popover.
+    func addPerson(_ person: NewTestPerson) {
+        let open = buttons["Add Person"].firstMatch
+        XCTAssertTrue(open.waitForExistence(timeout: 10), "No Add Person: \(debugDescription)")
+        open.tap()
+        enter(person.name, into: textFields["newPersonName"].firstMatch)
+        if !person.character.isEmpty {
+            enter(person.character, into: textFields["newPersonCharacter"].firstMatch)
+            pickLevel(person.level, from: buttons["newPersonLevel"].firstMatch)
+        }
+        if !person.societyID.isEmpty { enter(person.societyID, into: textFields["newPersonSocietyID"].firstMatch) }
+        if !person.characterNumber.isEmpty {
+            enter(person.characterNumber, into: textFields["newPersonCharacterNumber"].firstMatch)
+        }
+        let add = navigationBars["Add Person"].buttons["Add"]
+        add.tap()
+        if !holds(within: 2, { !add.exists }), add.exists { add.tap() }
+        XCTAssertTrue(navigationBars[person.name].waitForExistence(timeout: 5),
+                      "\(person.name)'s page didn't show: \(debugDescription)")
+    }
+}
+
+private extension XCUIElement {
+    /// Whether the keyboard types into this field. Named apart from the suites' own `hasKeyboardFocus`.
+    var holdsKeyboard: Bool { (value(forKey: "hasKeyboardFocus") as? Bool) ?? false }
+}
+
 extension XCTestCase {
     /// Whether the condition holds within the timeout, checked every 0.2 seconds.
     func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) -> Bool {

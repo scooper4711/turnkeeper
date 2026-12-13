@@ -23,8 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   you leave the page, and a number you correct there corrects the person's too
 - People, at the bottom of the sidebar: everyone who has played at your Society tables in one list, with you
   first, a search by name, character or Org Play #, and the people you haven't seated in a year folded away.
-  An event still lists the people seated at its sessions, and a person's page shows their Org Play #,
-  characters and the sessions they played or ran
+  An event still lists the people seated at its sessions. A person's page is where you edit them: their name,
+  Org Play # and notes, and their characters by game, each with its character #, level and, in Pathfinder
+  Society, faction. It also lists the sessions they played or ran, each a tap away
 - Report to Paizo from a session's page: the sheet starts from its seats, day, GM and wrap-up, keeps what you
   change on the session, and closes the session's fights once it is reported. Mark as Reported does the same for a
   session reported another way, and Reported to Paizo lists a session's report by its day and scenario

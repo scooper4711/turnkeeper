@@ -890,7 +890,7 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
 - R14.13 People is a place of its own (#286): a row at the bottom of the sidebar, under the games, once the
   library has a Society event or anyone in People. It lists everyone in the middle column, where the campaign's
   list is otherwise, with a search, Add Person and Merge Two… at the top; picking a person shows their page
-  beside it. The campaign shown before stays selected under it, so the list wears that campaign's
+  beside it (R14.13.6). The campaign shown before stays selected under it, so the list wears that campaign's
   game's skin, and picking a campaign in the sidebar leaves People. A Society event's own People still lists
   the people seated at its sessions, each opening their page, and its All People… goes to People. Housekeeping
   in People:
@@ -927,6 +927,20 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     on. An iconic they played is never that character (R14.3.2). People without a name are listed after
     everyone who has one, by that character, then by Org Play ID. The name stays empty in the library. Me as GM
     without a name is "Me as GM", and with one is marked, "A. Player (Me as GM)".
+  - R14.13.6 A person's page edits them: their name, Org Play ID (numbers only) and notes, and their own
+    characters under "Pathfinder", "Starfinder" and "No number yet (either game)" (R14.3.2), each with its name,
+    character number, level from a menu of 1 to 20 and, unless it is Starfinder's, faction (R14.3.3). A
+    character moves to its game's group when its number field is left, not while the number is typed. Add
+    Character adds a row to fill in, with the keyboard in its name: it is the person's once it has a name, and
+    a character's name can't be emptied. A character is removed after the GM confirms (R14.13.3); one added and
+    not named yet just goes. What is typed is saved when its field is left, on Return, when the page goes away
+    and when the app leaves the foreground, never with every key, since a value half typed or emptied in
+    passing would sync and could beat another device's (R14.12.4); a level or a faction is saved when it is
+    picked. Only what the GM edited is written, onto the person as stored then, so a change from another device
+    to a field the GM didn't touch stays, and the page shows it. An emptied name makes the person unnamed
+    (R14.13.5). Merge with… starts a merge from this person (R14.13.2) and Delete Person… deletes them
+    (R14.13.3); Me as GM's page has no Delete Person…. The iconics a person played aren't among their
+    characters (R14.13.7).
   - R14.13.7 A person's page lists their sessions, the newest first: the ones they played, with the character
     of their seat, and the ones they were the GM of ("GM", or "GM · Kyra" for a GM who also played). Me as GM
     is the GM of every session that names no other GM. A seat is theirs when it points at them, else when it
