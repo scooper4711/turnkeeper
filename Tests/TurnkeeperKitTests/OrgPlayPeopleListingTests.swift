@@ -6,7 +6,8 @@ import Testing
 struct OrgPlayPeopleListingTests {
     private let now = Date(timeIntervalSinceReferenceDate: 800_000_000)
 
-    /// Me as GM, Anna and an unnamed player seen lately, and Ben and Cleo who weren't.
+    /// Me as GM, Anna and an unnamed player seen lately, and Ben and Cleo who weren't: Ben last sat down over a
+    /// year ago, and Cleo moved in over a year ago and never sat down.
     private func library() -> Library {
         var library = Library()
         var gm = PeopleFixture.me()
@@ -14,8 +15,10 @@ struct OrgPlayPeopleListingTests {
         gm.societyID = "123456"
         var unnamed = PeopleFixture.person("", character: "Lem", seatedAt: now.addingTimeInterval(-86_400))
         unnamed.societyID = "456789"
+        var cleo = PeopleFixture.person("Cleo", character: "Merisiel")
+        cleo.modifiedAt = now.addingTimeInterval(-500 * 86_400)
         library.orgPlayPlayers = [
-            PeopleFixture.person("Cleo", character: "Merisiel"),
+            cleo,
             unnamed,
             PeopleFixture.person("Ben", character: "Valeros", seatedAt: now.addingTimeInterval(-400 * 86_400)),
             gm,

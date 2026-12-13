@@ -19,13 +19,15 @@ struct PeopleListView: View {
         List(selection: $model.selection) {
             Section {
                 PeopleSearchField(search: $search)
-                HStack(spacing: 20) {
+                HStack(spacing: 14) {
                     Button("Add Person", systemImage: "plus") { sheet = .add }
                     Button("Merge Two…", systemImage: "arrow.triangle.merge") { sheet = .merge }
                         .disabled(model.library.activeOrgPlayPlayers.count < 2)
                 }
                 // Two buttons in one row of a list: without this a tap anywhere on the row presses both.
                 .buttonStyle(.borderless)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .plannerAddRow()
             }
             if !isSearching { suggestionsSection }

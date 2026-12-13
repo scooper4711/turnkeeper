@@ -897,7 +897,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   in People:
   - R14.13.1 People lists Me as GM first, then everyone by name (R14.13.5). People not seated within a year fold
     into "Not seen lately", with their number. A person never seated counts from when the GM added them, so one
-    added for next week's game isn't folded away at once; a person moved in and never seated is folded. A search
+    added for next week's game isn't folded away at once; a person moved in and never seated counts from when
+    they were last changed, the move-in at the earliest, so a library that has just moved in doesn't open with
+    everyone folded away. A search
     finds a person by their name, a character's name or their Org Play ID, and "unnamed" finds the people
     without a name; while the GM searches no one is folded away.
   - R14.13.2 Merging is suggested for two people with the same Org Play ID, or the same player name and a
