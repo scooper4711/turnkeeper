@@ -28,6 +28,14 @@ struct PartyEditorView: View {
                                     .nameEntry()
                                     .font(.title3.bold())
                                     .foregroundStyle(member.isAway ? .secondary : .primary)
+                                // Right under the character, where the eye looks for who plays it.
+                                TextField("Player", text: memberBinding(member.id, \.playerName),
+                                          prompt: Text("Player's name"))
+                                    .labelsHidden()
+                                    .textFieldStyle(.plain)
+                                    .nameEntry()
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
                                 if isSociety {
                                     MemberSocietyNumber(
                                         societyID: memberBinding(member.id, \.societyID),
@@ -50,11 +58,9 @@ struct PartyEditorView: View {
                             LabeledContent("Level \(member.level ?? party.level)",
                                            value: "set by the scenario's challenge points")
                         } else {
-                            Stepper("Level \(member.level ?? party.level)", value: levelBinding(member.id),
-                                    in: 1...20)
+                            LevelMenu(level: levelBinding(member.id))
                         }
-                        MemberPlayerRow(playerName: memberBinding(member.id, \.playerName),
-                                        notes: memberBinding(member.id, \.notes))
+                        MemberNotesRow(notes: memberBinding(member.id, \.notes))
                         MemberLinkRow(member: member, partyID: party.id) {
                             demiplaneTarget = DemiplaneTarget(memberID: member.id)
                         }
@@ -140,19 +146,14 @@ struct PartyEditorView: View {
     }
 }
 
-/// Who plays the character, and the GM's notes about them, such as their Discord handle.
-private struct MemberPlayerRow: View {
-    @Binding var playerName: String
+/// The GM's notes about a member, such as the player's Discord handle.
+private struct MemberNotesRow: View {
     @Binding var notes: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            TextField("Player", text: $playerName, prompt: Text("Player's name")).nameEntry()
-                .fieldLabel("Player")
-            TextField("Notes", text: $notes, prompt: Text("Notes, such as their Discord handle"), axis: .vertical)
-                .lineLimit(1...4)
-                .fieldLabel("Notes", stacked: true)
-        }
+        TextField("Notes", text: $notes, prompt: Text("Notes, such as their Discord handle"), axis: .vertical)
+            .lineLimit(1...4)
+            .fieldLabel("Notes", stacked: true)
     }
 }
 

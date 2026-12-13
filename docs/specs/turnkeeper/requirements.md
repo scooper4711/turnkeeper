@@ -116,6 +116,8 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
 - R3.1 A campaign has a game (Pathfinder or Starfinder), which sets the look and the default bestiary.
 - R3.2 Parties are built separately from encounters. A quick PC has only a name and level; a PC can also
   be linked to a Demiplane character for a battle card (R6).
+  - R3.2.1 On a party's page the player's name is shown right under the character's name, from the leading edge.
+    A PC's level is picked from a menu of 1 to 20; a Table Buddy's level isn't picked (R6.8).
 - R3.2a Campaigns can be renamed and switched between Pathfinder and Starfinder; a new one needs a name.
 - R3.2a1 Each PC can have their own level, used for challenge points: the lowest allowed level of the
   scenario's level range gives 2 points, then 3, 4 and 6. The present players' total picks the matching
