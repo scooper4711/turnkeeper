@@ -12,11 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   today, and Who's here? builds the table on one screen: the seats so far, with the challenge points they make,
   beside your regulars, who sit down with one tap on their last character for the event's game and stay listed,
   marked as seated, so no one is seated twice. A new player is seated in a few taps, with their Org Play # and
-  character # if you have them, and Undo takes back the last seating. The session's
-  page shows the seats, highlights the difficulty the challenge points pick (change it any time),
-  starts each encounter for the seated table and keeps its fights, and Wrap Up Session records A to D, reputation,
-  treasure bundles and each player's outcome. Your existing Society tables and reports move into sessions and
-  People by themselves
+  character # if you have them, and Undo takes back the last seating. The session's page shows the seats,
+  highlights the difficulty the challenge points pick (change it any time), starts each encounter for the seated
+  table and keeps its fights, and Wrap Up Session records A to D, reputation, treasure bundles and each player's
+  outcome. Your existing Society tables and reports move into sessions and People by themselves
 - A seat's character is a menu: a regular switches to another of their characters, a new one or an iconic in two
   taps, and only their characters for the event's game are offered (a character number below 2701 is Pathfinder
   Society's, 2701 to 2799 Starfinder Society's). The level is picked from a menu of 1 to 20, and the Org Play #
