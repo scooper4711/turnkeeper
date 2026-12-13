@@ -741,6 +741,13 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     An iconic a person played (R14.27.3) is for that session alone: next time there may be no need for one, or
     another, so it is not among the characters the person is offered or seated on later. Play an Iconic… gives
     the same character back.
+  - R14.3.3 A character's faction is one of the Pathfinder Society's, picked from a menu: No faction, or one of
+    the currently active factions of the Pathfinder Society Guide to Organized Play ("Factions and Reputation"):
+    Envoys' Alliance, Grand Archive, Horizon Hunters, Radiant Oath, Verdant Wheel and Vigilant Seal. It is the
+    faction the character represents now; a character can represent another at a later adventure. The menu is
+    offered for a Pathfinder Society character and for one without a known game (R14.3.2), which may be one.
+    Starfinder Society has no factions: a Starfinder character shows and asks none. A faction a character
+    already has that isn't in the list stays among its choices, so nothing is lost.
 - R14.4 A seat is a copy of a person and one of their characters as they sat down: name, Org Play ID, character
   name and number, and level. Later edits to the person never rewrite a played session. Each seat also has Slow
   track, Replay, Died, Infamy and the XP earned for the wrap-up. A person can sit down on an iconic pregen as their
