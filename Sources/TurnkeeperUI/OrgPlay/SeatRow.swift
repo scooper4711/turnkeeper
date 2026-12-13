@@ -91,11 +91,15 @@ struct SeatRow: View {
     }
 
     private var numbers: some View {
-        HStack(spacing: 12) {
+        // As the number is written on the paper form, "123456 - 2003": each field as wide as what it holds.
+        HStack(spacing: 4) {
             DigitsField(prompt: "Org Play #", limit: SocietyNumber.organizedPlayIDLength, value: number(\.societyID))
+                .fixedSize()
                 .accessibilityIdentifier("seatSocietyID.\(seat.characterName)")
+            Text("-").foregroundStyle(.secondary)
             DigitsField(prompt: "Char #", limit: SocietyNumber.characterNumberLength,
                         value: number(\.characterNumber))
+                .fixedSize()
                 .accessibilityIdentifier("seatCharacterNumber.\(seat.characterName)")
         }
         .font(.subheadline)
