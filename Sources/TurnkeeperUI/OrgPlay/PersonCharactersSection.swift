@@ -56,12 +56,15 @@ struct PersonCharactersSection: View {
         Task { @MainActor in focus.wrappedValue = .characterName(id) }
     }
 
-    /// A character added here and not saved yet just goes; one the person has is confirmed first (R14.13.3).
+    /// A character added here and not saved yet just goes; one the person has is confirmed first (R14.13.3),
+    /// under the name it is stored with, not one half typed.
     private func remove(_ character: CharacterDraft) {
         if draft.isNew(character.id) {
             draft.dropNewCharacter(character.id)
         } else {
-            removing = character
+            var stored = character
+            stored.name = draft.savedName(of: character.id)
+            removing = stored
         }
     }
 }
@@ -141,8 +144,7 @@ private struct PersonCharacterRow: View {
     }
 
     private var removeTitle: String {
-        let name = character.name.trimmingCharacters(in: .whitespaces)
-        return "Remove \(name.isEmpty ? "Character" : name)…"
+        "Remove \(edits.savedName.isEmpty ? "Character" : edits.savedName)…"
     }
 
     /// A menu's value, saved as soon as it is picked: unlike typed text it is never half done.
