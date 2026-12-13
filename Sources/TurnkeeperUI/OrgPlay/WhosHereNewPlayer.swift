@@ -71,10 +71,14 @@ struct WhosHereNewPlayer: View {
         let typed = state.newPlayer
         let player = OrgPlayPlayer(name: name, societyID: typed.societyID)
         state.prompts.iconic = IconicChoice(player: player, level: level) { iconic in
-            state.remember(await model.seating(in: session.id) { await model.seat(iconic, in: session.id) })
+            // No one sat down, as when the iconic's sheet is gone: what was typed stays, to try again.
+            guard let seating = await model.seating(in: session.id, after: {
+                await model.seat(iconic, in: session.id)
+            }) else { return }
+            state.remember(seating)
             model.changeOrgPlaySession(session.id) { session in
                 guard !typed.characterNumber.isEmpty,
-                      let index = session.seats.firstIndex(where: { $0.playerID == player.id }) else { return }
+                      let index = session.seats.firstIndex(where: { $0.id == seating.seat.id }) else { return }
                 session.seats[index].characterNumber = typed.characterNumber
             }
             state.newPlayer = NewPlayer(name: "", characterName: "")
