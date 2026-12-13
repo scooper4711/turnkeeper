@@ -110,7 +110,7 @@ extension AppModel {
     func acceptWrapUpOffer() {
         guard let session = wrapUpOffer.flatMap({ orgPlaySession($0.id) }) else { return }
         wrapUpOffer = nil
-        selection = .orgPlaySession(session.id)
+        show(session)
         wrappingUp = session
     }
 

@@ -12,6 +12,7 @@ extension AppModel {
         // A campaign outside organized play has exactly one party, so it starts with it.
         if !campaign.allowsMultipleParties { makeParty(in: campaign.id) }
         selectedCampaignID = campaign.id
+        isShowingPeople = false
         selection = nil
         return campaign
     }

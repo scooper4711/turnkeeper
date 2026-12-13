@@ -11,14 +11,14 @@ struct CampaignSidebar: View {
 
     var body: some View {
         @Bindable var model = model
-        List(selection: $model.selectedCampaignID) {
+        List(selection: $model.sidebarItem) {
             ForEach(Game.allCases.filter { !campaigns(of: $0).isEmpty }, id: \.self) { game in
                 Section {
                     ForEach(campaigns(of: game)) { campaign in
                         CampaignRow(campaign: campaign)
-                            .plannerRow(selected: model.selectedCampaignID == campaign.id)
+                            .plannerRow(selected: model.sidebarItem == .campaign(campaign.id))
                             .boardSkin(for: game)
-                            .tag(campaign.id)
+                            .tag(SidebarItem.campaign(campaign.id))
                             .contextMenu { menu(for: campaign) }
                     }
                 } header: {
@@ -34,7 +34,6 @@ struct CampaignSidebar: View {
             ToolbarItem { moreMenu }
         }
         .sheet(item: $renaming) { campaign in CampaignSheet(campaign: campaign).unpaintedSheet() }
-        .onChange(of: model.selectedCampaignID) { model.selection = nil }
     }
 
     /// A game's campaigns, under its header.
