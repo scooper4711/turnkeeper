@@ -148,7 +148,7 @@ private struct OrgPlayGMSection: View {
 
     private var meText: String {
         guard let me = model.library.me else { return "Set your Org Play # in the event" }
-        return me.societyID.isEmpty ? me.displayName : me.societyID
+        return me.societyID.isEmpty ? me.name : me.societyID
     }
 
     /// The other GM's Org Play #. Writes only a change from the live session, so showing the page writes nothing.

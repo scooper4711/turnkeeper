@@ -185,7 +185,7 @@ private struct SeatCharacterMenu: View {
 
     /// A new character starts at the scenario's lowest level, as a new player's does (R14.12.2).
     private func askForNewCharacter() {
-        prompts.newCharacter = NewCharacterPrompt(playerName: person.displayName) { name in
+        prompts.newCharacter = NewCharacterPrompt(playerName: person.distinctName) { name in
             let level = model.library.startingLevel(for: session)
             model.changeCharacter(of: seat, to: OrgPlayCharacter(name: name, level: level), in: session.id)
         }

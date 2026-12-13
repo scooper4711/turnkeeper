@@ -48,7 +48,7 @@ struct MergePeopleForm: View {
             personPicker("Person", selection: $firstID)
             personPicker("Same person as", selection: $secondID)
             if let pair {
-                Text("\(pair.kept.keep.displayName) is kept; \(pair.kept.other.displayName) is merged into them.")
+                Text("\(pair.kept.keep.distinctName) is kept; \(pair.kept.other.distinctName) is merged into them.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -82,7 +82,7 @@ struct MergePeopleForm: View {
     }
 
     private func label(_ player: OrgPlayPlayer) -> String {
-        player.societyID.isEmpty ? player.displayName : "\(player.displayName) · \(player.societyID)"
+        player.listingText
     }
 }
 
@@ -116,7 +116,7 @@ private struct MergePeopleDialog: ViewModifier {
     }
 
     private func message(for pair: PeoplePair) -> String {
-        let (keep, other) = (pair.kept.keep.displayName, pair.kept.other.displayName)
+        let (keep, other) = (pair.kept.keep.distinctName, pair.kept.other.distinctName)
         var message = "\(keep) is kept, with \(other)'s characters and notes. Their sessions move to \(keep)."
         if let dropped = pair.droppedSocietyID {
             message += " \(keep) keeps their own Org Play ID; \(other)'s \(dropped) is dropped."
@@ -142,7 +142,7 @@ private struct DeletePersonDialog: ViewModifier {
     func body(content: Content) -> some View {
         content.confirmationDialog("Delete this person?", isPresented: isAsking,
                                    titleVisibility: .visible, presenting: player) { player in
-            Button("Delete \(player.displayName)", role: .destructive) {
+            Button("Delete \(player.distinctName)", role: .destructive) {
                 model.library.deleteOrgPlayPlayer(player.id)
                 deleted(player.id)
             }

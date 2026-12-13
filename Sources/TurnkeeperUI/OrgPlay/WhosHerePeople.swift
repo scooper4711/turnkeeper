@@ -78,14 +78,14 @@ struct WhosHerePeople: View {
     private func offeredRow(_ player: OrgPlayPlayer) -> some View {
         HStack {
             Button { seat(player) } label: {
-                LabeledContent(player.displayName, value: offerText(for: player))
+                LabeledContent(title(of: player), value: offerText(for: player))
             }
-            .accessibilityIdentifier("whosHerePerson.\(player.displayName)")
+            .accessibilityIdentifier("whosHerePerson.\(player.identifierName)")
             Menu { personActions(player) } label: {
                 Image(systemName: "ellipsis.circle").imageScale(.large)
             }
             .accessibilityLabel("More")
-            .accessibilityIdentifier("whosHereMore.\(player.displayName)")
+            .accessibilityIdentifier("whosHereMore.\(player.identifierName)")
         }
         // Two buttons in one row of a form: without this a tap anywhere on the row presses both.
         .buttonStyle(.borderless)
@@ -107,7 +107,7 @@ struct WhosHerePeople: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(player.displayName), \(seat.characterName), level \(seat.level), seated")
-        .accessibilityIdentifier("whosHerePerson.\(player.displayName)")
+        .accessibilityIdentifier("whosHerePerson.\(player.identifierName)")
     }
 
     /// Seat on any of the person's characters for the session's game, on a new one, or Play an Iconic….
@@ -145,6 +145,12 @@ struct WhosHerePeople: View {
         }
     }
 
+    /// The person's name. One without a name is told by the character offered beside it; with none to offer for
+    /// this game, by their own character (R14.13.5).
+    private func title(of player: OrgPlayPlayer) -> String {
+        model.library.lastCharacter(of: player, in: game) == nil ? player.distinctName : player.displayName
+    }
+
     /// The character a tap seats the person on, or what a tap asks for when they have none for this game.
     private func offerText(for player: OrgPlayPlayer) -> String {
         guard let character = model.library.lastCharacter(of: player, in: game) else { return "New character…" }
@@ -166,7 +172,7 @@ struct WhosHerePeople: View {
 
     /// A new character starts at the scenario's lowest level, as a new player's does (R14.12.2).
     private func askForNewCharacter(of player: OrgPlayPlayer) {
-        state.prompts.newCharacter = NewCharacterPrompt(playerName: player.displayName) { name in
+        state.prompts.newCharacter = NewCharacterPrompt(playerName: player.distinctName) { name in
             seat(player, on: OrgPlayCharacter(name: name, level: model.library.startingLevel(for: session)))
         }
     }
@@ -189,4 +195,10 @@ struct WhosHerePeople: View {
             withAnimation { state.flashedSeatID = nil }
         }
     }
+}
+
+private extension OrgPlayPlayer {
+    /// What a person's rows are identified by, for UI tests: the name, else their first character's, since
+    /// "Unnamed player" is no one's own and the Org Play ID beside it may not be typed yet.
+    var identifierName: String { isNamed ? name : characters.first?.name ?? "" }
 }

@@ -31,7 +31,7 @@ struct OrgPlayPlayerView: View {
             }
         }
         .formStyle(.grouped)
-        .navigationTitle(player.displayName)
+        .navigationTitle(player.distinctName)
     }
 
     private var sessions: [OrgPlaySession] { model.orgPlaySessions(of: player) }

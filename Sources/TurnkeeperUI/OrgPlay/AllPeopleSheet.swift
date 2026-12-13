@@ -45,7 +45,7 @@ struct AllPeopleSheet: View {
                 ForEach(suggestions, id: \.self) { suggestion in
                     HStack {
                         VStack(alignment: .leading) {
-                            Text("\(suggestion.first.displayName) and \(suggestion.second.displayName)")
+                            Text("\(suggestion.first.distinctName) and \(suggestion.second.distinctName)")
                             Text(reason(suggestion.reason)).font(.footnote).foregroundStyle(.secondary)
                         }
                         Spacer()
@@ -61,7 +61,7 @@ struct AllPeopleSheet: View {
             model.selection = .orgPlayPlayer(player.id)
             dismiss()
         } label: {
-            LabeledContent(player.displayName, value: player.societyID)
+            Text(player.listingText)
         }
         .contextMenu {
             if !player.isGM { Button("Delete…", systemImage: "trash", role: .destructive) { deleting = player } }

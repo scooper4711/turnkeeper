@@ -21,7 +21,7 @@ struct PeopleSection: View {
     }
 
     private func personRow(_ player: OrgPlayPlayer) -> some View {
-        Label { PlannerName(player.displayName) } icon: { Image(systemName: "person") }
+        Label { PlannerName(player.distinctName) } icon: { Image(systemName: "person") }
             .plannerRow(selected: model.selection == .orgPlayPlayer(player.id))
             .tag(PlannerSelection.orgPlayPlayer(player.id))
     }
