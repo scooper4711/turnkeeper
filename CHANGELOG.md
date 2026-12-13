@@ -21,8 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Society's, 2701 to 2799 Starfinder Society's). The level is picked from a menu of 1 to 20, and the Org Play #
   and character # can be typed on the seat as soon as you have the paper form: they are saved to the person when
   you leave the page, and a number you correct there corrects the person's too
-- People: everyone seated at an event's sessions is listed under it, with their Org Play #, characters and the
-  sessions they played
+- People, at the bottom of the sidebar: everyone who has played at your Society tables in one list, with you
+  first, a search by name, character or Org Play #, and the people you haven't seated in a year folded away.
+  An event still lists the people seated at its sessions, and a person's page shows their Org Play #,
+  characters and the sessions they played or ran
 - Report to Paizo from a session's page: the sheet starts from its seats, day, GM and wrap-up, keeps what you
   change on the session, and closes the session's fights once it is reported. Mark as Reported does the same for a
   session reported another way, and Reported to Paizo lists a session's report by its day and scenario
@@ -44,8 +46,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Play ID. An iconic is for that session: next time the player is offered on their own character again, and
   the character number typed on the iconic's seat (the character the play is credited to) stays with that
   session instead of going to the player
-- All People: add a person, delete one, and merge two that are the same player, with suggestions for likely
-  duplicates; a merge keeps both sets of notes and tells you first which Org Play # is dropped
+- In People you add a person, with their first character if you like, delete one, and merge two that are the
+  same player, with suggestions for likely duplicates; a merge keeps both sets of notes and tells you first
+  which Org Play # is dropped. A player whose name you don't know yet is listed as "Unnamed player", with
+  their character beside it
 - Wrap Up Session is offered when you end the fight of the scenario's last encounter, and a session's page shows
   where it stands (Playing, To report, Handed to HQ, Reported) in a step strip. A session's scenario can be changed
   until it is reported

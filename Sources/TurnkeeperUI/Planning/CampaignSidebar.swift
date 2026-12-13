@@ -4,7 +4,7 @@ import TurnkeeperKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The list of campaigns, with adding, deleting, importing and exporting.
+/// The list of campaigns, with adding, deleting, importing and exporting, and People under them (R14.13).
 struct CampaignSidebar: View {
     @Environment(AppModel.self) private var model
     @State private var renaming: Campaign?
@@ -25,6 +25,7 @@ struct CampaignSidebar: View {
                     Text(game.title).gameHeader().boardSkin(for: game)
                 }
             }
+            if model.offersPeople { peopleSection }
         }
         .neutralSidebar()
         .navigationTitle("Campaigns")
@@ -34,6 +35,17 @@ struct CampaignSidebar: View {
             ToolbarItem { moreMenu }
         }
         .sheet(item: $renaming) { campaign in CampaignSheet(campaign: campaign).unpaintedSheet() }
+    }
+
+    /// People, under the games: everyone who plays at the GM's Society tables, whatever the game. It wears the
+    /// skin of the game last shown, as the list it opens does.
+    private var peopleSection: some View {
+        Section {
+            Label { PlannerName("People") } icon: { Image(systemName: "person.2") }
+                .plannerRow(selected: model.isShowingPeople)
+                .tag(SidebarItem.people)
+                .accessibilityIdentifier("sidebarPeople")
+        }
     }
 
     /// A game's campaigns, under its header.
