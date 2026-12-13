@@ -99,9 +99,7 @@ extension OrgPlayPlayer {
         let numbersShared = societyIDAgrees(with: other)
         var found: [UUID: UUID] = [:]
         for character in other.characters where !characters.contains(where: { $0.id == character.id }) {
-            let same = characters.first {
-                numbersShared ? $0.isSameCharacter(as: character) : $0.hasSameName(as: character)
-            }
+            let same = characters.first { $0.merges(with: character, numbersShared: numbersShared) }
             if let same { found[character.id] = same.id }
         }
         return found

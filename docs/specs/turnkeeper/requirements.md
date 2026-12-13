@@ -895,7 +895,10 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     look like the same person"), each with Merge, and the GM can also pick any two people to merge. A merge keeps
     one person: Me as GM, else the one with an Org Play ID, else the one made first (a person moved in counts as
     the oldest). The one kept gets both's characters (one per character number, else per name; per name only when
-    their Org Play IDs differ, since each ID counts its characters from 2001), events and latest seating, both's
+    their Org Play IDs differ, since each ID counts its characters from 2001; an iconic one of them played
+    (R14.27.3) is one only with the same iconic of the other, and an own character only with an own character,
+    so a number an older build left on an iconic never folds the character it belongs to into the iconic, where
+    it would no longer be offered, R14.3.2), events and latest seating, both's
     notes (the other's on a new line when they differ), and the name and ID it lacked; the other is deleted. The
     GM confirms each merge; when both have an Org Play ID and they differ, the confirmation says, before the
     merge, that the kept person keeps theirs and names the other's, which is dropped. The other's seats point at the one kept and its matching character, so the kept person's

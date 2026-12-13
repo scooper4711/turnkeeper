@@ -123,8 +123,7 @@ extension OrgPlayPlayer {
         let numbersShared = societyIDAgrees(with: other)
         for character in other.characters {
             let same = characters.firstIndex {
-                $0.id == character.id
-                    || (numbersShared ? $0.isSameCharacter(as: character) : $0.hasSameName(as: character))
+                $0.id == character.id || $0.merges(with: character, numbersShared: numbersShared)
             }
             if let index = same {
                 characters[index].absorb(character)
@@ -139,6 +138,18 @@ extension OrgPlayPlayer {
 }
 
 extension OrgPlayCharacter {
+    /// Whether a merge takes this and another person's character for one (R14.13.2). A person's own characters
+    /// are one by number when both people's numbers count under one Org Play ID (`numbersShared`), else by name.
+    /// An iconic a person played is one only with the same iconic, by its pregen: builds before the number
+    /// stayed on the seat (R14.27.4) could leave a character number on an iconic, and an own character folded
+    /// into that iconic would never be offered again (R14.3.2).
+    func merges(with other: OrgPlayCharacter, numbersShared: Bool) -> Bool {
+        guard !isIconic, !other.isIconic else {
+            return isIconic && other.isIconic && link?.characterID == other.link?.characterID
+        }
+        return numbersShared ? isSameCharacter(as: other) : hasSameName(as: other)
+    }
+
     /// The same character: the same number, or, when either has none, the same name.
     func isSameCharacter(as other: OrgPlayCharacter) -> Bool {
         if !characterNumber.isEmpty && !other.characterNumber.isEmpty {
