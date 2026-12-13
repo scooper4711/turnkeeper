@@ -42,6 +42,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Export… no longer lists a Society event's tables, which are its sessions and People now
+- A party member's player name sits right under the character's name, and their level is picked from a menu of
+  1 to 20 instead of stepped one level at a time
 - Add Creature sets its level range from two menus in one row, as Field Guide does, each level with its
   distance from the party's
 - The planner's lists are painted too: campaigns under a Pathfinder and a Starfinder heading, each game in its own
