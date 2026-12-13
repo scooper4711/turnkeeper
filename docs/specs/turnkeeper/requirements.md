@@ -936,7 +936,7 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     with its number. The seat has the person, counts as a player for the Guide's Table Buddy level, keeps the GM's
     level (R14.20.2), and is reported under the person's Org Play ID like any seat, its numbers typed on the seat or
     at report time (R14.5). A person already seated changes to an iconic from their seat's character menu
-    (R14.12.5).
+    (R14.12.5). The iconic's level is picked from a menu of 1 to 20.
 - R14.28 The paper Event Reporting Form can be kept with its session (#245), so the GM reads the handwriting when
   reporting, or shows it months later. A kept form is one PDF of one or more pages. No form is ever required
   (R14.7), and a form can be kept at any step: at sit-down, mid-game, after the wrap-up or after the report.
