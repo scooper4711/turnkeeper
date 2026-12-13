@@ -45,11 +45,10 @@ public extension Library {
         choices(campaignID: campaignID, matching: { PeopleText.matches($0, search: search) }, now: now)
     }
 
-    /// The people to offer for a session (R14.12), as for its event, less the people already seated in it.
+    /// The people to offer for a session (R14.12), as for its event. The people already seated in it stay among
+    /// them, so the GM sees who sat down: `OrgPlaySession.seatedPlayerIDs` and `seat(of:)` tell which they are.
     func whosHereChoices(in session: OrgPlaySession, search: String, now: Date = Date()) -> WhosHereChoices {
-        let seated = Set(session.seats.map(\.playerID))
-        return choices(campaignID: session.campaignID,
-                       matching: { !seated.contains($0.id) && PeopleText.matches($0, search: search) }, now: now)
+        whosHereChoices(campaignID: session.campaignID, search: search, now: now)
     }
 
     /// The people with this player name, compared without case, accents or extra spaces (R14.5). Two or more mean

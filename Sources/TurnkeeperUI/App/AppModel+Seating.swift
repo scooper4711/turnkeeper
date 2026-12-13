@@ -13,6 +13,14 @@ extension AppModel {
         return library.lastSeating(in: sessionID, since: before)
     }
 
+    /// Does a seating that takes a moment, as one that fetches an iconic's portrait, and returns it for Undo; nil
+    /// when no one sat down.
+    func seating(in sessionID: UUID, after seat: () async -> Void) async -> LastSeating? {
+        let before = library
+        await seat()
+        return library.lastSeating(in: sessionID, since: before)
+    }
+
     /// Takes a seating back; any art put on its seat, such as an iconic's portrait, goes with it.
     func undo(_ seating: LastSeating) {
         library.undo(seating)

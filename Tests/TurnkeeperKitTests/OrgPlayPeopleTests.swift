@@ -47,17 +47,20 @@ struct OrgPlayPeopleTests {
         #expect(Library.seatedLastFirst(seated, anna))
     }
 
-    @Test("Who's here? for a session leaves out the people already seated in it")
+    @Test("Who's here? for a session keeps offering the people seated in it, with the event's regulars, never Me")
     func choicesForSession() {
         var (library, session) = PeopleFixture.library()
         let anna = PeopleFixture.person("Anna")
         let ben = PeopleFixture.person("Ben")
         library.save(anna)
         library.save(ben)
+        library.orgPlayPlayers.append(PeopleFixture.me(at: [session.campaignID]))
         library.seat(Seating(player: anna, character: anna.characters[0], level: 3), in: &session)
-        #expect(library.whosHereChoices(in: session, search: "").all.map(\.name) == ["Ben"])
-        let byEvent = library.whosHereChoices(campaignID: session.campaignID, search: "")
-        #expect(byEvent.all.map(\.name) == ["Anna", "Ben"])
+        let choices = library.whosHereChoices(in: session, search: "")
+        #expect(choices.atThisEvent.map(\.name) == ["Anna"] && choices.everyoneElse.map(\.name) == ["Ben"])
+        #expect(session.seatedPlayerIDs == [anna.id])
+        #expect(library.whosHereChoices(in: session, search: "ben").all.map(\.name) == ["Ben"])
+        #expect(choices == library.whosHereChoices(campaignID: session.campaignID, search: ""))
     }
 
     @Test("A typed name finds every person with it, so two of them offer a choice")

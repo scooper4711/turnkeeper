@@ -820,16 +820,26 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     sent (the report's table is that session's, R14.20) and that is then deleted is deleted too, while it is as
     moving in made it and keeps no form (#298). It is dated just after the move-in, so every device decides alike
     and any real change to it wins. A session moved in from a table's report stays when that report is deleted.
-- R14.12 Who's here? seats people in a session. It offers the people seated at this event before, the one seated
-  last first; then those seated elsewhere within a year, the same way; then everyone else, by name. People seated
-  at the same time, or never, go by name. A search matches a player name or any character name, ignoring case,
-  accents and extra spaces. Me as GM and people already seated in the session are never offered.
+- R14.12 Who's here? seats people in a session, on one screen (#320): the table being built, with its seats as on
+  the session's page (R14.4.1) under their number and the challenge points they make, and the people to seat. On
+  an iPad and a Mac the table and the people are side by side; on an iPhone they are one list, the table first,
+  which folds to one line ("At the table: Kyra, Valeros, Amiri") while the GM searches. It offers the people
+  seated at this event before, the one seated last first; then those seated elsewhere within a year, the same
+  way; then everyone else, by name. People seated at the same time, or never, go by name. A search matches a
+  player name or any character name, ignoring case, accents and extra spaces; while the GM searches, the people
+  found come first, above New player. Me as GM is never offered. A person seated in the session stays listed,
+  dimmed, with a checkmark and "seated": a tap on them seats no one again, and points out their seat.
   - R14.12.1 Seating copies the person and character into the session at the level shown, which goes back to the
     character; the event and the time go back to the person. A new character is added to the person. A person
     already seated in the session keeps their one seat. A deleted person is seated as a fresh copy under a new ID,
-    so every seat points at someone in People.
-  - R14.12.2 New player makes a person from a name, a character name and a level, which starts at the scenario's
-    lowest level, else 1.
+    so every seat points at someone in People. A tap seats a person on their last character for the session's
+    game (R14.3.2): the one of their newest seat, else the one added last, among their characters of that game
+    and those without a known game. A person with none, as a Starfinder regular at a Pathfinder session, is asked
+    for a new character's name first. The person's … menu seats them on any of those characters, on a new one
+    (New Character…) or on an iconic (R14.27.3). A person sitting down moves into the table in view.
+  - R14.12.2 New player makes a person from a name, a character name and a level, picked from a menu, which
+    starts at the scenario's lowest level, else 1. Their Org Play ID and character number can be typed with them
+    (#321), and are then the person's and the character's from the start; left empty, they wait (R14.5).
   - R14.12.3 A typed player name matches every person with that name. Two or more offer a choice; the app never
     guesses.
   - R14.12.4 A number typed at report time fills the person's empty Org Play ID or the character's empty number.
@@ -850,6 +860,12 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     number typed for the character being left fills that character's empty number first. An iconic's portrait
     leaves the seat with the iconic. A Table Buddy's seat, which has no person, and a seat whose person is gone
     from People show the character's name alone.
+  - R14.12.6 Undo takes back the last seating made in Who's here?, whether of a person, a new player, a person on
+    an iconic or a Table Buddy. Under the table, "Ben seated" has Undo until the next seating, until that seat is
+    removed, or until Who's here? closes. The seat leaves the session, an iconic's portrait with it. A person the
+    seating made is deleted. A person who was in People before is as they were before sitting down: their
+    characters at the levels they had, without the ones added since, and the events and last seating they had.
+    Their name, notes and Org Play ID, and a character number that reached them since, stay.
 - R14.13 Housekeeping in People:
   - R14.13.1 People not seated within a year, or never, fold into "Not seen lately".
   - R14.13.2 Merging is suggested for two people with the same Org Play ID, or the same player name and a
@@ -927,10 +943,10 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   - R14.27.2 When players sit down or leave and the Guide now gives another level, the session's seats offer
     "Table Buddy Ezren should be level 3" with Change and Keep. Nothing changes until the GM picks one (R14.20.2);
     Keep stops that offer until the Guide's level changes again. The GM can also set its level with its seat's
-    level menu.
+    level menu. Who's here? shows the offer in its table too, as people sit down.
   - R14.27.3 A person who plays an iconic as their character is not a Table Buddy. At Who's here? the GM types a new
-    player's name, or opens a person's … menu (which also seats them on any of their characters; a tap on the row
-    still seats them on their last one), and chooses Play an Iconic…: the pregen, then the level (the GM's, not the Guide's). The
+    player's name, or opens a person's … menu (which also seats them on any of their characters for the session's
+    game or on a new one; a tap on the row still seats them on their last one, R14.12.1), and chooses Play an Iconic…: the pregen, then the level (the GM's, not the Guide's). The
     person gets a character linked to the pregen, with its sheet and max HP at that level or the nearest the pregen
     comes at below, so the board has its full sheet; one who played that iconic before gets the same character back,
     with its number. The seat has the person, counts as a player for the Guide's Table Buddy level, keeps the GM's

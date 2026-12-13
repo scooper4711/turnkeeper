@@ -1,0 +1,192 @@
+import Bestiary
+import TurnkeeperKit
+import SwiftUI
+
+/// The people to seat in Who's here? (R14.12): a search, New player, Add a Table Buddy, then the event's regulars,
+/// the people seen lately and everyone else. A tap seats a person on their last character of the session's game;
+/// their … menu seats them on another, a new one or an iconic. A person already seated stays listed, marked.
+struct WhosHerePeople: View {
+    let session: OrgPlaySession
+    @Binding var state: WhosHereState
+    /// Whether to show a search field of its own, beside the table; one list searches from the navigation bar.
+    let hasSearchField: Bool
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        if hasSearchField { searchField }
+        // While the GM searches, the people found come right under the search.
+        if state.isSearching {
+            groups
+            WhosHereNewPlayer(session: session, state: $state)
+            tableBuddySection
+        } else {
+            WhosHereNewPlayer(session: session, state: $state)
+            tableBuddySection
+            groups
+        }
+    }
+
+    private var game: Game { model.library.game(of: session) }
+
+    private var hasPregens: Bool { !model.tableBuddyChoices(for: session).isEmpty }
+
+    private var searchField: some View {
+        Section {
+            HStack {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                TextField("Search", text: $state.search, prompt: Text("Search player or character"))
+                    .labelsHidden()
+                    .autocorrectionDisabled()
+                    .accessibilityIdentifier("whosHereSearch")
+                if !state.search.isEmpty {
+                    Button("Clear Search", systemImage: "xmark.circle.fill") { state.search = "" }
+                        .labelStyle(.iconOnly)
+                        .buttonStyle(.borderless)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var groups: some View {
+        let choices = model.library.whosHereChoices(in: session, search: state.search)
+        group("At this event", choices.atThisEvent)
+        group("Seen lately", choices.seenRecently)
+        group("Everyone else", choices.everyoneElse)
+        if state.isSearching && choices.all.isEmpty {
+            Section { Text("No one in People matches the search.").foregroundStyle(.secondary) }
+        }
+    }
+
+    @ViewBuilder
+    private func group(_ title: String, _ players: [OrgPlayPlayer]) -> some View {
+        if !players.isEmpty {
+            Section(title) {
+                ForEach(players) { player in
+                    if let seat = session.seat(of: player.id) {
+                        seatedRow(player, in: seat)
+                    } else {
+                        offeredRow(player)
+                    }
+                }
+            }
+        }
+    }
+
+    /// A person to seat: a tap seats them, and the … menu has their other choices.
+    private func offeredRow(_ player: OrgPlayPlayer) -> some View {
+        HStack {
+            Button { seat(player) } label: {
+                LabeledContent(player.displayName, value: offerText(for: player))
+            }
+            .accessibilityIdentifier("whosHerePerson.\(player.displayName)")
+            Menu { personActions(player) } label: {
+                Image(systemName: "ellipsis.circle").imageScale(.large)
+            }
+            .accessibilityLabel("More")
+            .accessibilityIdentifier("whosHereMore.\(player.displayName)")
+        }
+        // Two buttons in one row of a form: without this a tap anywhere on the row presses both.
+        .buttonStyle(.borderless)
+        .contextMenu { personActions(player) }
+    }
+
+    /// A person already at the table: dimmed, with a checkmark. A tap seats no one again; it points out their seat.
+    private func seatedRow(_ player: OrgPlayPlayer, in seat: Seat) -> some View {
+        Button { pointOut(seat) } label: {
+            HStack {
+                Image(systemName: "checkmark")
+                Text(player.displayName)
+                Spacer()
+                Text("\(seat.characterName) · level \(seat.level) · seated")
+            }
+            .foregroundStyle(.secondary)
+            // The whole row answers a tap, not just its texts.
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(player.displayName), \(seat.characterName), level \(seat.level), seated")
+        .accessibilityIdentifier("whosHerePerson.\(player.displayName)")
+    }
+
+    /// Seat on any of the person's characters for the session's game, on a new one, or Play an Iconic….
+    @ViewBuilder
+    private func personActions(_ player: OrgPlayPlayer) -> some View {
+        ForEach(player.characters(in: game)) { character in
+            Button("Seat on \(character.name) · level \(character.level)") { seat(player, on: character) }
+        }
+        Button("New Character…", systemImage: "plus") { askForNewCharacter(of: player) }
+        if hasPregens {
+            Button("Play an Iconic…", systemImage: "person.crop.square") { playIconic(player) }
+        }
+    }
+
+    /// Add a Table Buddy, at the level the Guide gives for who's seated; none for adventures it adds no pregens to.
+    @ViewBuilder
+    private var tableBuddySection: some View {
+        if hasPregens {
+            Section {
+                if let level = model.library.tableBuddyLevel(for: session) {
+                    Button("Add a Table Buddy…", systemImage: "person.2.badge.plus") {
+                        state.isPickingTableBuddy = true
+                    }
+                    .accessibilityIdentifier("addTableBuddy")
+                    Text("An extra iconic someone at the table plays when there aren't enough players: level \(level) "
+                         + "by the Guide, not reported.")
+                        .font(.caption).foregroundStyle(.secondary)
+                } else {
+                    Text("The Guide adds no Table Buddies to adventures for level 7 and up.")
+                        .foregroundStyle(.secondary)
+                }
+            } header: {
+                Text("Table Buddy")
+            }
+        }
+    }
+
+    /// The character a tap seats the person on, or what a tap asks for when they have none for this game.
+    private func offerText(for player: OrgPlayPlayer) -> String {
+        guard let character = model.library.lastCharacter(of: player, in: game) else { return "New character…" }
+        return "\(character.name) · level \(character.level)"
+    }
+
+    /// Seats a person on their last character of the session's game; one without any is asked for a new one.
+    private func seat(_ player: OrgPlayPlayer) {
+        guard let character = model.library.lastCharacter(of: player, in: game) else {
+            return askForNewCharacter(of: player)
+        }
+        seat(player, on: character)
+    }
+
+    private func seat(_ player: OrgPlayPlayer, on character: OrgPlayCharacter) {
+        let seating = Seating(player: player, character: character, level: character.level)
+        state.remember(model.seating(in: session.id) { model.library.seat(seating, in: &$0) })
+    }
+
+    /// A new character starts at the scenario's lowest level, as a new player's does (R14.12.2).
+    private func askForNewCharacter(of player: OrgPlayPlayer) {
+        state.prompts.newCharacter = NewCharacterPrompt(playerName: player.displayName) { name in
+            seat(player, on: OrgPlayCharacter(name: name, level: model.library.startingLevel(for: session)))
+        }
+    }
+
+    /// Picks an iconic for a person in People, starting at the level of their last character of this game.
+    private func playIconic(_ player: OrgPlayPlayer) {
+        let level = model.library.lastCharacter(of: player, in: game)?.level
+            ?? model.library.startingLevel(for: session)
+        state.prompts.iconic = IconicChoice(player: player, level: level) { iconic in
+            state.remember(await model.seating(in: session.id) { await model.seat(iconic, in: session.id) })
+        }
+    }
+
+    /// Scrolls the table to a seat and marks it for a moment.
+    private func pointOut(_ seat: Seat) {
+        withAnimation { state.flashedSeatID = seat.id }
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            guard state.flashedSeatID == seat.id else { return }
+            withAnimation { state.flashedSeatID = nil }
+        }
+    }
+}
