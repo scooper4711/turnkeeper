@@ -19,6 +19,12 @@ struct PaintedPaletteTests {
         }
     }
 
+    /// An ink at less than full strength, as it shows on its ground.
+    static func blend(_ ink: HexColor, over ground: HexColor, opacity: Double) -> HexColor {
+        let mixed = zip(ink.components, ground.components).map { $0 * opacity + $1 * (1 - opacity) }
+        return HexColor(mixed.reduce(UInt32(0)) { $0 << 8 | UInt32(($1 * 255).rounded()) })
+    }
+
     static let skins = [
         Painted(name: "Parchment", palette: .parchment, table: .parchment.adding(.edges).adding(.forms)),
         Painted(name: "Starship", palette: .starship, table: .starship.adding(.edges).adding(.forms))
@@ -55,6 +61,24 @@ struct PaintedPaletteTests {
         let section = try #require(skin.table.faces[.section])
         #expect(Contrast.ratio(section.ink.accent, section.ground) >= Contrast.readable)
         #expect(try #require(skin.table.faces[.field]).leastContrast() >= Contrast.readable)
+    }
+
+    /// What a `PaintedSection` gives its rows: a value's ink, small print's (`quiet()`) and a heading's or a label's
+    /// accent are the face's own, not the ground's, which is pale on parchment.
+    @Test("A row's inks read on its section's face", arguments: skins)
+    func rowInksReadOnASection(_ skin: Painted) throws {
+        let section = try #require(skin.table.faces[.section])
+        #expect(Contrast.ratio(section.ink.primary, section.ground) >= Contrast.readable)
+        #expect(Contrast.ratio(section.ink.secondary, section.ground) >= Contrast.readable)
+        #expect(Contrast.ratio(section.ink.accent, section.ground) >= Contrast.readable)
+    }
+
+    @Test("A prompt reads in its well, as a hint", arguments: skins)
+    func promptReadsInItsWell(_ skin: Painted) throws {
+        let well = try #require(skin.table.faces[.field])
+        let prompt = Self.blend(well.ink.primary, over: well.ground, opacity: PaintedPalette.promptOpacity)
+        #expect(Contrast.ratio(prompt, well.ground) >= PaintedPalette.promptContrast)
+        #expect(Contrast.ratio(prompt, well.ground) < Contrast.ratio(well.ink.primary, well.ground))
     }
 
     @Test("Only Starship draws a line under its bars")
