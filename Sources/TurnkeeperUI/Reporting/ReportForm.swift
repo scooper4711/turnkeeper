@@ -80,9 +80,11 @@ struct ReportForm: View {
                                      credits: library.creditCharacters(of: person, in: session)) { picked in
             draft.reportFor(gm: picked)
         }
+        // Without an Org Play ID on My Card, an empty GM ID reads as Me, so Another GM is held by the rows until
+        // the first digit is typed; the field always writes to the draft (#333).
         return SessionGMEditor(rule: rule, choice: choice, credits: library.gmCreditCharacters(of: session),
-                               otherGMID: choice == .me ? .constant("") : $draft.gmSocietyID,
-                               creditNumber: $draft.gmCharacterNumber, people: people) { draft.choose($0, by: rule) }
+                               otherGMID: $draft.gmSocietyID, creditNumber: $draft.gmCharacterNumber,
+                               canHoldNoOtherGM: rule.meID.isEmpty, people: people) { draft.choose($0, by: rule) }
     }
 
     /// Whose ID the report goes in under, against Me as GM.

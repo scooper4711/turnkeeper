@@ -67,7 +67,8 @@ struct SessionGMEditor {
     let otherGMID: Binding<String>
     let creditNumber: Binding<String>
     /// Whether Another GM can be picked with nothing typed for them yet while the choice still reads Me: on the
-    /// page, whose session stores no empty other GM. The sheet's draft holds an empty one, so it never needs to.
+    /// page, whose session stores no empty other GM, and in the sheet while My Card has no Org Play ID, where an
+    /// empty GM ID reads as Me.
     var canHoldNoOtherGM = false
     /// Another GM picked from People.
     let people: SessionGMPeople

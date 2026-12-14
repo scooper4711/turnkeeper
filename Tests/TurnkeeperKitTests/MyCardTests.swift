@@ -13,6 +13,27 @@ struct MyCardTests {
         #expect(library.peopleListing().gm == nil)
     }
 
+    @Test("With a twin marked as Me, Me and My Card are both the one every device makes alike")
+    func twinMeIsNotMe() throws {
+        var library = Library()
+        var twin = OrgPlayPlayer(name: "A. Player", societyID: "654321")
+        twin.isMe = true
+        library.save(twin)
+        library.save(OrgPlayPlayer.gm(societyID: "123456"))
+        let me = try #require(library.me)
+        #expect(me.id == OrgPlayPlayer.meID && me.societyID == "123456")
+        #expect(library.myCard == me && library.peopleListing().gm == me)
+    }
+
+    @Test("A person marked as Me is Me while there is none with Me's own ID")
+    func markedIsMeWithoutTheSeeded() throws {
+        var library = Library()
+        var marked = OrgPlayPlayer(name: "A. Player", societyID: "654321")
+        marked.isMe = true
+        library.save(marked)
+        #expect(try #require(library.me).id == marked.id)
+    }
+
     @Test("An empty My Card saves nothing")
     func emptySavesNothing() {
         var library = Library()

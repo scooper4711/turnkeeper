@@ -42,10 +42,7 @@ public extension Library {
 
     /// Me as GM as stored: the one every device makes alike, else whoever is marked. A second person marked as Me,
     /// as a twin from before a merge, is listed with the others. Nil before there is a Me.
-    internal var storedMyCard: OrgPlayPlayer? {
-        let everyone = activeOrgPlayPlayers
-        return everyone.first { $0.id == OrgPlayPlayer.meID } ?? everyone.first(where: \.isGM)
-    }
+    internal var storedMyCard: OrgPlayPlayer? { me }
 }
 
 extension PeopleText {

@@ -48,6 +48,11 @@ public extension Library {
         orgPlayPlayers.filter { !$0.isDeleted }.sorted(by: { OrgPlayPlayer.isListed($0, before: $1) })
     }
 
-    /// Me as GM, once there is one.
-    var me: OrgPlayPlayer? { orgPlayPlayers.first { $0.isMe && !$0.isDeleted } }
+    /// Me as GM, once there is one: the one every device makes alike (`OrgPlayPlayer.meID`), else whoever is
+    /// marked. My Card and every reader of Me's Org Play ID go by this one, also while a twin from before a merge
+    /// is marked too.
+    var me: OrgPlayPlayer? {
+        let live = orgPlayPlayers.filter { !$0.isDeleted }
+        return live.first { $0.id == OrgPlayPlayer.meID } ?? live.first(where: \.isGM)
+    }
 }

@@ -95,6 +95,30 @@ final class OrgPlaySessionUITests: XCTestCase {
         XCTAssertFalse(app.textFields["reportGMSocietyID"].exists, "The sheet types the ID of a GM from People")
     }
 
+    /// Without an Org Play ID on My Card, an empty GM ID reads as Me: the report sheet still lets Another GM be
+    /// chosen and their ID typed, and Save keeps it on the session (#333). `--demo planner` alone has no Me.
+    func testAnotherGMIsTypedInTheReportWithoutMyCardsID() {
+        app.terminate()
+        app.launchArguments = ["--demo", "planner"]
+        app.launch()
+        startSession()
+        openReportFromThePage()
+        let sheetChoice = app.segmentedControls["reportGMChoice"]
+        app.scroll(to: sheetChoice)
+        sheetChoice.buttons["Another GM"].tap()
+        XCTAssertTrue(sheetChoice.buttons["Another GM"].isSelected, "Another GM snapped back to Me")
+        let sheetID = app.textFields["reportGMSocietyID"]
+        XCTAssertTrue(sheetID.waitForExistence(timeout: 5), "The sheet has no field for the GM's ID")
+        type("234567", into: sheetID)
+        pressUntilClosed(app.buttons["saveReport"])
+
+        let pageChoice = app.segmentedControls["sessionGMChoice"]
+        scrollSession(to: pageChoice)
+        XCTAssertTrue(pageChoice.buttons["Another GM"].isSelected, "The page doesn't read Another GM")
+        let pageID = app.textFields["sessionGMSocietyID"]
+        XCTAssertEqual(pageID.value as? String, "234567", "The page lost the ID typed in the sheet")
+    }
+
     /// Presses the session page's Report to Paizo and waits for the sheet. With a hardware keyboard, as the CI
     /// Macs' simulators have, the number pad is a popover and the first tap only closes it; with the keyboard on
     /// screen, the first tap opens the sheet.
