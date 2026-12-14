@@ -53,7 +53,7 @@ struct ReportSessionSheet: View {
             Group {
                 if let draft = Binding($draft) {
                     ReportWithForm(pdf: showsForm ? keptFormPDF : nil) {
-                        ReportForm(draft: draft, session: session, signedOut: startRun)
+                        ReportForm(draft: draft, session: session)
                     }
                 } else {
                     ContentUnavailableView("Nothing to report", systemImage: "paperplane",
@@ -93,6 +93,11 @@ struct ReportSessionSheet: View {
         .interactiveDismissDisabled(run?.isWorking == true)
         .onAppear(perform: open)
         .onDisappear(perform: close)
+        // Signing out in Accounts (Settings on the Mac, which can be open beside the sheet) drops the page's own
+        // paizo.com sign-in with it.
+        .onChange(of: model.paizoAccount.state) { _, state in
+            if state == .signedOut, run?.isWorking != true { startRun() }
+        }
         .overlay {
             if case .working(let doing) = run?.phase, run?.needsAttention == false { ReportProgress(doing: doing) }
         }
@@ -165,7 +170,8 @@ struct ReportSessionSheet: View {
 
     // MARK: Sending
 
-    /// A run on a page of its own. Signing out starts a new one, so the old page's paizo.com sign-in goes with it.
+    /// A run on a page of its own. Signing out in Accounts starts a new one, so the old page's paizo.com sign-in goes
+    /// with it.
     private func startRun() {
         run = ReportRun(page: model.makeReportPage(), credentials: model.paizoCredentials)
     }
@@ -192,6 +198,8 @@ struct ReportSessionSheet: View {
 
     private func finishIfReported() {
         guard let run else { return }
+        // The run may have kept a new account, or forgotten a refused one: Accounts shows what is kept.
+        model.paizoAccount.refresh()
         // The report went on, but the GM should know the Keychain didn't keep, or forget, the account.
         if let problem = run.keychainProblem { model.errorMessage = "The Paizo account: \(problem)" }
         guard run.phase == .reported, let record = run.record else { return }
