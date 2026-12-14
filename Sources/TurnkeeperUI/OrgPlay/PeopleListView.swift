@@ -128,11 +128,12 @@ struct PeopleListView: View {
         }
     }
 
+    /// A person, on parchment like a card in a file of them; My Card above stays on stone.
     private func personRow(_ player: OrgPlayPlayer) -> some View {
         Label { PlannerName(player.listingText) } icon: {
             Image(systemName: player.isGM ? "person.crop.circle" : "person")
         }
-        .plannerRow(selected: model.selection == .orgPlayPlayer(player.id))
+        .plannerRow(selected: model.selection == .orgPlayPlayer(player.id), look: .banner)
         .tag(PlannerSelection.orgPlayPlayer(player.id))
         .contextMenu {
             if !player.isGM { Button("Delete…", systemImage: "trash", role: .destructive) { deleting = player } }

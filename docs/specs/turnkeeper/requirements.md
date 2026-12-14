@@ -606,7 +606,7 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   Starfinder heading, in Flat too; painted, the column lies on a neutral dark ground and each game's heading and
   campaigns wear that game's skin, whichever campaign is selected. The columns to its right wear the selected
   campaign's: scenarios, parties and saved fights on plates, a scenario's encounters and handouts on banners indented
-  under it, and the Add rows on the ground in its accent. Starfinder's plates are the battle card's terminal plate:
+  under it, people on banners (a file of cards) with My Card on a plate above them, and the Add rows on the ground in its accent. Starfinder's plates are the battle card's terminal plate:
   glowing cyan type on dark glass, the selected one lit and ending in a cursor. Painted rows are in Roboto Condensed,
   the type of the cards' stat blocks; Pathfinder's campaign names are in gold Cinzel Bold small capitals, after the
   Second Edition trade dress. A Society campaign shows the Pathfinder or Starfinder Society emblem in place of its
