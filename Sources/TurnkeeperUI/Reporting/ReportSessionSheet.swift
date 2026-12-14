@@ -24,10 +24,11 @@ struct ReportTarget: Identifiable, Hashable {
     }
 }
 
-/// Reports a Society session to Paizo (R13): the date, the GM, the checkboxes and each player, then Submit, which
-/// fills in and saves paizo.com's form. What needs the GM along the way (a sign-in, characters paizo.com doesn't
-/// know, anything paizo.com says) comes up in a sheet over this one. What the GM enters is kept on the session
-/// when the sheet closes (R14.24).
+/// Reports a Society session to Paizo (R13): the date, the GM, the checkboxes and each player, then one of the two
+/// buttons the sheet ends in (R14.7). Report to Paizo fills in and saves paizo.com's form; what needs the GM along
+/// the way (a sign-in, characters paizo.com doesn't know, anything paizo.com says) comes up in a sheet over this
+/// one. Save sends nothing: the GM is done playing, and the session is To report. What the GM enters is kept on the
+/// session when the sheet closes, whichever way (R14.24).
 struct ReportSessionSheet: View {
     let target: ReportTarget
     @Environment(AppModel.self) private var model
@@ -64,12 +65,16 @@ struct ReportSessionSheet: View {
                 ToolbarItem(placement: .primaryAction) {
                     ReportFormMenu(sessionID: target.orgPlaySessionID, showsForm: $showsForm)
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Submit", action: submitOrAsk)
-                        .disabled(draft?.canSubmit != true || run?.isWorking == true)
-                        .accessibilityIdentifier("reportSubmit")
-                }
+                #if os(macOS)
+                ToolbarItem(placement: .confirmationAction) { actions.saveButton }
+                ToolbarItem(placement: .confirmationAction) { actions.reportButton }
+                #endif
             }
+            #if os(iOS)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if draft != nil { ReportActionBar(actions: actions) }
+            }
+            #endif
         }
         .formScanHost(formScan)
         .sheetFrame(minWidth: target.hasFormBeside ? 1000 : 480, minHeight: 600)
@@ -91,6 +96,14 @@ struct ReportSessionSheet: View {
             Button("Report Again") { send() }
             Button("Cancel", role: .cancel) {}
         }
+    }
+
+    /// Save and Report to Paizo, each off while a report is under way; Report to Paizo also until the report has
+    /// all paizo.com needs (R13.6).
+    private var actions: ReportActions {
+        let isIdle = run?.isWorking != true
+        return ReportActions(canSave: draft != nil && isIdle, canReport: draft?.canSubmit == true && isIdle,
+                             save: save, report: submitOrAsk)
     }
 
     /// The session reported, while it is there.
@@ -180,8 +193,17 @@ struct ReportSessionSheet: View {
 
     // MARK: Keeping the edits (R14.24)
 
-    /// Keeps the sheet's edits on the session when it closes or reports; nothing when they are already kept. After a
-    /// keep for the background it always keeps, so a number typed, kept and taken out again leaves the session too.
+    /// Save (R14.7): keeps the sheet's edits as closing it does, and the GM is done playing, so the session is To
+    /// report. Nothing is sent.
+    private func save() {
+        keepSessionEdits()
+        model.library.wrapUp(orgPlaySession: target.orgPlaySessionID)
+        dismiss()
+    }
+
+    /// Keeps the sheet's edits on the session when it saves, closes or reports; nothing when they are already kept.
+    /// After a keep for the background it always keeps, so a number typed, kept and taken out again leaves the
+    /// session too.
     private func keepSessionEdits() {
         guard let draft, draft != keptSessionDraft || keptBeforeBackground != nil else { return }
         let conflicts = model.library.keepEdits(of: draft, onOrgPlaySession: target.orgPlaySessionID)
