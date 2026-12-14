@@ -1,4 +1,5 @@
 import CharacterImport
+import PaintedSkins
 import SwiftUI
 
 /// Picks an iconic pregen, each with its portrait, name and class: a Table Buddy for a party or a session's Who's
@@ -18,7 +19,7 @@ struct TableBuddyPicker: View {
         NavigationStack {
             List {
                 if let level {
-                    Section {
+                    PaintedSection {
                         LevelMenuRow(level: level)
                             .accessibilityIdentifier("iconicLevel")
                     } footer: {
@@ -29,8 +30,10 @@ struct TableBuddyPicker: View {
             }
             .navigationTitle(title)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { CancelButton { dismiss() } }
             }
+            // Inside the stack, for its bar; after the toolbar, so that Cancel is on the skin's plate.
+            .paintedSheet()
         }
         .sheetFrame(minWidth: 360, minHeight: 480)
     }
@@ -44,9 +47,9 @@ struct TableBuddyPicker: View {
                 TableBuddyPortrait(url: model.pregenArtURL(pregen.key))
                 VStack(alignment: .leading) {
                     Text(pregen.name).font(.headline)
-                    Text(pregen.className).foregroundStyle(.secondary)
+                    Text(pregen.className).quiet()
                     if let note = sheetNote(pregen) {
-                        Text(note).font(.caption).foregroundStyle(.secondary)
+                        Text(note).font(.caption).quiet()
                     }
                 }
                 Spacer()
@@ -55,6 +58,7 @@ struct TableBuddyPicker: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .pregenRow()
     }
 
     /// "No level 7 sheet: plays at level 5", when the pregen has no sheet at the level picked or wanted.
@@ -73,10 +77,39 @@ private struct TableBuddyPortrait: View {
             if let url, let image = CGImageSource.firstImage(at: url) {
                 Image(decorative: image, scale: 1).resizable().scaledToFit()
             } else {
-                Image(systemName: "person.crop.square").font(.title).foregroundStyle(.secondary)
+                Image(systemName: "person.crop.square").font(.title).quiet()
             }
         }
         .frame(width: 44, height: 56)
+    }
+}
+
+/// The sheet's Cancel, on the skin's plate on a painted sheet. A view of its own, so that it reads the sheet's skin.
+private struct CancelButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button("Cancel", action: action).paintedButton()
+    }
+}
+
+private extension View {
+    /// An iconic's row: on a painted sheet the planner's plate (Parchment) or terminal row (Starship), as the iconics
+    /// are drawn in the mock-up. Flat, as it is.
+    func pregenRow() -> some View {
+        modifier(PregenRow())
+    }
+}
+
+private struct PregenRow: ViewModifier {
+    @PageSkin private var skin
+
+    func body(content: Content) -> some View {
+        if skin == nil {
+            content
+        } else {
+            content.plannerRow(selected: false)
+        }
     }
 }
 
