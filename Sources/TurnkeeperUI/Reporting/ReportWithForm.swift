@@ -1,4 +1,5 @@
 import DocumentCapture
+import PaintedSkins
 import SwiftUI
 import TurnkeeperKit
 
@@ -22,6 +23,7 @@ struct ReportWithForm<Fields: View>: View {
             layout {
                 if let pdf {
                     DocumentPageView(pdf: pdf)
+                        .paintedScanFrame()
                         .frame(width: isWide ? geometry.size.width * 0.55 : nil,
                                height: isWide ? nil : geometry.size.height * 0.42)
                         .accessibilityElement(children: .contain)
@@ -54,6 +56,8 @@ struct ReportFormMenu: View {
         } label: {
             Label("Form", systemImage: "doc.viewfinder")
         }
+        // A plate in the painted bar, as Cancel is; Flat, the toolbar's own menu.
+        .skinMenu(.plain) { $0 }
         .accessibilityIdentifier("reportFormMenu")
     }
 }

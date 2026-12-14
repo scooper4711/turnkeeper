@@ -19,9 +19,11 @@ struct ReportAttentionSheet: View {
                 .formStyle(.grouped)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dismiss() }.disabled(run.isWorking)
+                        Button("Cancel") { dismiss() }.paintedButton().disabled(run.isWorking)
                     }
                 }
+                // A small sheet over the painted report, painted too. The kit's sign-in fields stay as it draws them.
+                .paintedSheet()
         }
         .sheetFrame(minWidth: 440, minHeight: 360)
         // Work started from here keeps the sheet up until it ends: closing and opening it again between two steps
@@ -36,29 +38,32 @@ struct ReportAttentionSheet: View {
             PaizoSignInForm(message: message, signIn: signIn).navigationTitle("Sign In to Paizo Organized Play")
         case .unknownCharacters(let names):
             Form {
-                Section {
-                    ForEach(names, id: \.self) { Label($0, systemImage: "person.crop.circle.badge.questionmark") }
+                PaintedSection {
+                    ForEach(names, id: \.self) {
+                        Label($0, systemImage: "person.crop.circle.badge.questionmark").paintedValue()
+                    }
                 } header: {
                     Text("paizo.com doesn't know these characters")
                 } footer: {
                     Text("That is normal for a new player whose card isn't claimed yet. Submit Anyway reports "
                          + "them with the names they have in Turnkeeper.")
                 }
-                Section {
-                    Button("Submit Anyway", action: sendAnyway)
+                PaintedSection {
+                    Button("Submit Anyway", action: sendAnyway).paintedButton(.primary)
                     openBrowser
                 }
             }
             .navigationTitle("Unknown Characters")
         case .stopped(let messages, let mayBeSaved):
             Form {
-                Section(mayBeSaved ? "The report may have been sent" : "The report wasn't sent") {
-                    ForEach(messages, id: \.self) { Text($0) }
+                PaintedSection(mayBeSaved ? "The report may have been sent" : "The report wasn't sent") {
+                    ForEach(messages, id: \.self) { Text($0).paintedValue() }
                 }
-                Section {
+                PaintedSection {
                     openBrowser
                     if mayBeSaved {
                         Button("Mark as Reported", action: markReported)
+                            .paintedButton()
                             .help("After checking on paizo.com that the session was saved")
                     }
                 }
@@ -75,7 +80,7 @@ struct ReportAttentionSheet: View {
     @ViewBuilder
     private var openBrowser: some View {
         if let page = run.webPage {
-            NavigationLink("Open Browser") {
+            NavigationLink {
                 PaizoWebView(webView: page.webView)
                     .ignoresSafeArea(edges: .bottom)
                     .navigationTitle("paizo.com")
@@ -85,6 +90,10 @@ struct ReportAttentionSheet: View {
                                 .help("After saving the session on this page yourself")
                         }
                     }
+                    // paizo.com's page, under the system's bar and buttons.
+                    .systemLook()
+            } label: {
+                Text("Open Browser").paintedValue()
             }
         }
     }
@@ -102,8 +111,8 @@ private struct PaizoSignInForm: View {
         Form {
             SignInFields(model: fields, message: message.isEmpty ? nil : message, footnote: Self.footnote,
                          onSubmit: send)
-            Section {
-                Button("Sign In and Submit", action: send).disabled(!fields.isComplete)
+            PaintedSection {
+                Button("Sign In and Submit", action: send).paintedButton(.primary).disabled(!fields.isComplete)
             }
         }
     }

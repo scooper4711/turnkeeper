@@ -1,3 +1,4 @@
+import PaintedSkins
 import SwiftUI
 import TurnkeeperKit
 
@@ -10,13 +11,17 @@ struct ReportForm: View {
 
     var body: some View {
         Form {
-            Section {
-                LabeledContent("Scenario", value: draft.scenarioName)
-                DatePicker("Date", selection: $draft.date, displayedComponents: .date)
+            PaintedSection {
+                LabeledContent {
+                    Text(draft.scenarioName).paintedValue()
+                } label: {
+                    Text("Scenario").paintedLabel()
+                }
+                ChipDatePicker(title: "Date", selection: $draft.date, components: .date)
             } footer: {
                 if let lastReport { Text("This table was reported on \(lastReport.day).") }
             }
-            Section {
+            PaintedSection {
                 if let gmEditor { SessionGMRows(editor: gmEditor, identifiers: .sheet) }
             } header: {
                 Text("Game Master")
@@ -24,41 +29,30 @@ struct ReportForm: View {
                 // Whose report it is: a GM left at the event's default by mistake gets the credit (R13.2.1).
                 if let gmNote { Text(gmNote).accessibilityIdentifier("reportGMNote") }
             }
-            Section {
-                LabeledContent("Reporting") {
-                    HStack {
-                        ForEach(ReportFlags.all, id: \.self) { letter in
-                            Toggle(letter, isOn: $draft.flags[letter]).toggleStyle(.button)
-                                .accessibilityLabel("Reporting \(letter)")
-                        }
-                    }
-                }
-                if draft.reportsReputation {
-                    Picker("Reputation", selection: $draft.tableReputation) {
-                        ForEach(ReportDraft.reputationChoices, id: \.self) { Text("\($0)").tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                }
+            PaintedSection {
+                ReportFlagsRow(flags: $draft.flags)
+                if draft.reportsReputation { ReportReputationRow(reputation: $draft.tableReputation) }
             } footer: {
                 Text("See the scenario's reporting notes for A to D.")
             }
-            Section("Players") {
+            PaintedSection("Players") {
                 ForEach($draft.players) { $player in
                     // A session's seats take their numbers here, and keep them (R14.24).
                     ReportPlayerRow(player: $player) { ReportPlayerNumberFields(player: $player) }
                 }
             }
             if !draft.problems.isEmpty {
-                Section("Before you can report") {
+                PaintedSection("Before you can report") {
                     ForEach(draft.problems, id: \.self) {
-                        Label($0, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                        Label($0, systemImage: "exclamationmark.triangle").paintedAlert { $0.foregroundStyle(.orange) }
                     }
                 }
             }
             if hasFightInProgress {
                 // Reporting deletes the session's fights (R14.9), so one still being run shouldn't go unseen.
-                Section {
+                PaintedSection {
                     Label("The fight in progress will be closed.", systemImage: "flag.checkered")
+                        .paintedValue()
                         .accessibilityIdentifier("reportClosesFight")
                 }
             }
@@ -99,6 +93,52 @@ struct ReportForm: View {
     }
 }
 
+/// Reporting A to D, the scenario's checkboxes: toggles shown as buttons, chips on a painted sheet.
+private struct ReportFlagsRow: View {
+    @Binding var flags: ReportFlags
+
+    var body: some View {
+        LabeledContent {
+            HStack {
+                ForEach(ReportFlags.all, id: \.self) { letter in
+                    Toggle(letter, isOn: $flags[letter]).paintedToggleChip().toggleStyle(.button)
+                        .accessibilityLabel("Reporting \(letter)")
+                }
+            }
+        } label: {
+            Text("Reporting").paintedLabel()
+        }
+    }
+}
+
+/// The table's reputation, where the scenario reports one: a segmented picker, chips on a painted sheet, where the
+/// row's label is drawn beside them.
+private struct ReportReputationRow: View {
+    @Binding var reputation: Int
+    @PageSkin private var skin
+
+    var body: some View {
+        if skin == nil {
+            picker
+        } else {
+            LabeledContent {
+                picker.paintedChoice($reputation, options: ReportDraft.reputationChoices.map {
+                    PaintedOption(value: $0, title: "\($0)")
+                })
+            } label: {
+                Text("Reputation").paintedLabel()
+            }
+        }
+    }
+
+    private var picker: some View {
+        Picker("Reputation", selection: $reputation) {
+            ForEach(ReportDraft.reputationChoices, id: \.self) { Text("\($0)").tag($0) }
+        }
+        .pickerStyle(.segmented)
+    }
+}
+
 /// One player: their name and numbers, and what was special about their session.
 private struct ReportPlayerRow<Numbers: View>: View {
     @Binding var player: ReportedPlayer
@@ -107,14 +147,14 @@ private struct ReportPlayerRow<Numbers: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text(player.name)
+                Text(player.name).paintedName()
                 Spacer()
                 numbers()
             }
             HStack {
-                Toggle("Slow track", isOn: $player.isSlowTrack)
-                Toggle("Replay", isOn: $player.usesReplay)
-                Toggle("Died", isOn: $player.died)
+                Toggle("Slow track", isOn: $player.isSlowTrack).paintedToggleChip()
+                Toggle("Replay", isOn: $player.usesReplay).paintedToggleChip()
+                Toggle("Died", isOn: $player.died).paintedToggleChip()
             }
             .toggleStyle(.button)
             .font(.caption)
@@ -134,10 +174,12 @@ private struct ReportPlayerNumberFields: View {
             DigitsField(prompt: "Org Play ID", limit: SocietyNumber.organizedPlayIDLength, value: $player.societyID)
                 .frame(maxWidth: 110)
                 .accessibilityIdentifier("reportSocietyID.\(player.name)")
-            Text("-").foregroundStyle(.secondary)
+                .paintedField()
+            Text("-").quiet()
             DigitsField(prompt: "Char #", limit: SocietyNumber.characterNumberLength, value: $player.characterNumber)
                 .frame(maxWidth: 60)
                 .accessibilityIdentifier("reportCharacterNumber.\(player.name)")
+                .paintedField()
         }
         .font(.callout.monospacedDigit())
         .multilineTextAlignment(.trailing)
@@ -150,8 +192,8 @@ private struct PaizoAccountLine: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        Section {
-            Text(line).font(.footnote).foregroundStyle(.secondary)
+        PaintedSection {
+            Text(line).font(.footnote).quiet()
                 .accessibilityIdentifier("reportAccountLine")
         }
         .onAppear { model.paizoAccount.refresh() }
