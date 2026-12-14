@@ -33,8 +33,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Org Play # and notes, and their characters by game, each with its character #, level and, in Pathfinder
   Society, faction. It also lists the sessions they played or ran, each a tap away
 - Report to Paizo from a session's page: the sheet starts from its seats, day, GM and outcome, keeps what you
-  change on the session (the GM is you, credited to one of your characters from a menu, or another GM by their
-  Org Play ID and character #, chosen the same way on the page and in the sheet), and closes the session's fights once it is reported. Mark as Reported does the same for a
+  change on the session (the GM is you, credited to one of your characters from a menu, or another GM picked from
+  People and credited to one of theirs, or typed in by Org Play ID and character #, chosen the same way on the page
+  and in the sheet), and closes the session's fights once it is reported. Mark as Reported does the same for a
   session reported another way, and Reported to Paizo lists a session's report by its day and scenario
 - Run for: in a Society event, a scenario's page and its encounters pick one of the scenario's sessions in place of
   a party, starting on the one being played, so a fight started there runs for that session's table. No session

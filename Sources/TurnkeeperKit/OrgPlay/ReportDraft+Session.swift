@@ -50,6 +50,7 @@ public extension Library {
         guard var session = orgPlaySessions.first(where: { $0.id == sessionID && !$0.isDeleted }),
               session.step != .reported else { return nil }
         session.keep(draft, timeZone: timeZone)
+        namingGM(of: &session)
         save(session)
         return session
     }

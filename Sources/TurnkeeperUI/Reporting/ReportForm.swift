@@ -72,11 +72,17 @@ struct ReportForm: View {
     /// The GM rows' editor, which chooses as the session's page does (R14.8); nil once the session is gone.
     private var gmEditor: SessionGMEditor? {
         guard let session else { return nil }
-        let rule = model.library.gmRule(of: session)
+        let library = model.library
+        let rule = library.gmRule(of: session)
         let choice = draft.gmChoice(by: rule)
-        return SessionGMEditor(rule: rule, choice: choice, credits: model.library.gmCreditCharacters(of: session),
+        let person = choice == .me ? nil : library.gmPerson(societyID: draft.gmSocietyID)
+        let people = SessionGMPeople(offered: library.gmPeople, shown: person,
+                                     credits: library.creditCharacters(of: person, in: session)) { picked in
+            draft.reportFor(gm: picked)
+        }
+        return SessionGMEditor(rule: rule, choice: choice, credits: library.gmCreditCharacters(of: session),
                                otherGMID: choice == .me ? .constant("") : $draft.gmSocietyID,
-                               creditNumber: $draft.gmCharacterNumber) { draft.choose($0, by: rule) }
+                               creditNumber: $draft.gmCharacterNumber, people: people) { draft.choose($0, by: rule) }
     }
 
     /// Whose ID the report goes in under, against Me as GM.

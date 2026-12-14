@@ -3,8 +3,9 @@ import Foundation
 import Testing
 @testable import TurnkeeperKit
 
-/// A Society event whose Default GM Org Play ID is `eventGMID`, a scenario of it, and a session of that scenario,
-/// with Me (123456) playing Kyra (2003) and Navasi (2701) unless `meID` is nil.
+/// A Society event whose Default GM Org Play ID is `eventGMID` (only an older version stores one, R13.4), a scenario
+/// of it, and a session of that scenario, with Me (123456) playing Kyra (2003) and Navasi (2701) unless `meID` is
+/// nil, and Ben (654321) in People playing Ezren (2004) and Iseph (2702).
 private struct GMFixture {
     var library = Library()
     var session: OrgPlaySession
@@ -22,6 +23,9 @@ private struct GMFixture {
                              Self.character("Unnumbered", "")]
             library.save(me)
         }
+        var ben = OrgPlayPlayer(name: "Ben", societyID: "654321")
+        ben.characters = [Self.character("Ezren", "2004"), Self.character("Iseph", "2702")]
+        library.save(ben)
         session = OrgPlaySession(campaignID: event.id, scenarioID: scenario.id, day: "2026-12-14")
         library.save(session)
     }
@@ -49,7 +53,7 @@ private struct GMFixture {
 
 @Suite("Org Play sessions: the GM is Me or another GM")
 struct SessionGMChoiceTests {
-    @Test("A session is Me's where its event names no GM or Me, and another GM's where it names someone else")
+    @Test("A session starts on Me; only an older version's event ID naming someone else starts on another GM")
     func startsFromTheEvent() throws {
         for eventGMID in ["", "123456"] {
             let fixture = GMFixture(eventGMID: eventGMID)
@@ -176,5 +180,76 @@ struct SessionGMChoiceTests {
         #expect(!SessionGMRule.isTyped(credit: "", among: offered))
         let nobody = GMFixture(meID: nil)
         #expect(nobody.library.gmCreditCharacters(of: nobody.session).isEmpty)
+    }
+}
+
+@Suite("Org Play sessions: another GM picked from People")
+struct SessionGMPeopleTests {
+    @Test("People offers everyone with an Org Play ID as another GM, but Me, the deleted and those without one")
+    func peopleOffered() throws {
+        var fixture = GMFixture()
+        fixture.library.save(OrgPlayPlayer(name: "Anna"))
+        var gone = OrgPlayPlayer(name: "Gone", societyID: "345678")
+        gone.deletedAt = Date()
+        fixture.library.save(gone)
+        #expect(fixture.library.gmPeople.map(\.name) == ["Ben"])
+        #expect(fixture.library.gmPerson(societyID: " 654321 ")?.name == "Ben")
+        #expect(fixture.library.gmPerson(societyID: "123456") == nil)
+        #expect(fixture.library.gmPerson(societyID: "345678") == nil)
+        #expect(fixture.library.gmPerson(societyID: "") == nil)
+    }
+
+    @Test("Another GM's credit choices are that person's numbered characters of the session's game")
+    func personCredits() throws {
+        let fixture = GMFixture()
+        let ben = try #require(fixture.library.gmPerson(societyID: "654321"))
+        #expect(fixture.library.creditCharacters(of: ben, in: fixture.session).map(\.name) == ["Ezren"])
+        #expect(fixture.library.creditCharacters(of: nil, in: fixture.session).isEmpty)
+        let starfinder = GMFixture(game: .starfinder)
+        #expect(starfinder.library.creditCharacters(of: ben, in: starfinder.session).map(\.name) == ["Iseph"])
+    }
+
+    @Test("Picking a person on the page reports under their ID and name, and clears the credit")
+    func pickOnThePage() throws {
+        var fixture = GMFixture()
+        let ben = try #require(fixture.library.gmPerson(societyID: "654321"))
+        fixture.session.creditCharacterNumber = "2003"
+        fixture.session.reportFor(gm: ben, by: fixture.rule)
+        #expect(fixture.session.gmOverride == SessionGM(societyID: "654321", name: "Ben"))
+        #expect(fixture.session.creditCharacterNumber.isEmpty)
+        #expect(fixture.session.gmChoice(by: fixture.rule) == .anotherGM)
+        let draft = try fixture.draft()
+        #expect(draft.gmSocietyID == "654321")
+    }
+
+    @Test("A name already kept for the other GM, such as paizo.com's, stays when the same person is picked")
+    func keepsAName() throws {
+        var fixture = GMFixture()
+        let ben = try #require(fixture.library.gmPerson(societyID: "654321"))
+        fixture.session.gmOverride = SessionGM(societyID: "654321", name: "Benjamin B.")
+        fixture.session.reportFor(gm: ben, by: fixture.rule)
+        #expect(fixture.session.gmOverride?.name == "Benjamin B.")
+        var unnamed = OrgPlayPlayer(name: "", societyID: "765432")
+        unnamed.id = UUID()
+        fixture.session.reportFor(gm: unnamed, by: fixture.rule)
+        #expect(fixture.session.gmOverride == SessionGM(societyID: "765432"))
+    }
+
+    @Test("Picking a person in the sheet keeps their ID and name on the session; a typed stranger has no name")
+    func pickInTheSheet() throws {
+        var fixture = GMFixture()
+        let ben = try #require(fixture.library.gmPerson(societyID: "654321"))
+        var draft = try fixture.draft()
+        draft.gmCharacterNumber = "2003"
+        draft.reportFor(gm: ben)
+        #expect(draft.gmSocietyID == "654321" && draft.gmCharacterNumber.isEmpty)
+        draft.gmCharacterNumber = "2004"
+        fixture.keep(draft)
+        #expect(fixture.session.gmOverride == SessionGM(societyID: "654321", name: "Ben"))
+        #expect(fixture.session.creditCharacterNumber == "2004")
+        var typed = try fixture.draft()
+        typed.gmSocietyID = "765432"
+        fixture.keep(typed)
+        #expect(fixture.session.gmOverride == SessionGM(societyID: "765432"))
     }
 }

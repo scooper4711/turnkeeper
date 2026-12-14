@@ -19,11 +19,19 @@ struct OrgPlayGMSection: View {
     }
 
     private var editor: SessionGMEditor {
-        let rule = model.library.gmRule(of: session)
+        let library = model.library
+        let rule = library.gmRule(of: session)
         let choice = session.gmChoice(by: rule)
-        return SessionGMEditor(rule: rule, choice: choice, credits: model.library.gmCreditCharacters(of: session),
-                               otherGMID: otherGMID(rule: rule, choice: choice), creditNumber: creditNumber,
-                               canHoldNoOtherGM: session.gmOverride == nil) { picked in
+        let person = choice == .me ? nil : library.gmPerson(societyID: session.reportingSocietyID(by: rule))
+        return SessionGMEditor(
+            rule: rule, choice: choice, credits: library.gmCreditCharacters(of: session),
+            otherGMID: otherGMID(rule: rule, choice: choice), creditNumber: creditNumber,
+            canHoldNoOtherGM: session.gmOverride == nil,
+            people: SessionGMPeople(offered: library.gmPeople, shown: person,
+                                    credits: library.creditCharacters(of: person, in: session)) { picked in
+                model.changeOrgPlaySession(session.id) { $0.reportFor(gm: picked, by: rule) }
+            }
+        ) { picked in
             model.changeOrgPlaySession(session.id) { $0.choose(picked, by: rule) }
         }
     }
@@ -61,29 +69,45 @@ struct SessionGMEditor {
     /// Whether Another GM can be picked with nothing typed for them yet while the choice still reads Me: on the
     /// page, whose session stores no empty other GM. The sheet's draft holds an empty one, so it never needs to.
     var canHoldNoOtherGM = false
+    /// Another GM picked from People.
+    let people: SessionGMPeople
     let choose: (SessionGMChoice) -> Void
+}
+
+/// Another GM picked from People (R14.8.2): the people offered, the one the other GM's Org Play ID belongs to, their
+/// characters to credit, and how a person is picked.
+struct SessionGMPeople {
+    let offered: [OrgPlayPlayer]
+    /// The person the other GM's Org Play ID belongs to; nil for someone not in People, or none typed yet.
+    let shown: OrgPlayPlayer?
+    let credits: [OrgPlayCharacter]
+    let pick: (OrgPlayPlayer) -> Void
 }
 
 /// The accessibility identifiers of the GM rows, apart for the page and the sheet, which are on screen together.
 struct SessionGMIdentifiers {
     let choice: String
+    let person: String
     let societyID: String
     let credit: String
 
-    static let page = SessionGMIdentifiers(choice: "sessionGMChoice", societyID: "sessionGMSocietyID",
-                                           credit: "sessionGMCredit")
-    static let sheet = SessionGMIdentifiers(choice: "reportGMChoice", societyID: "reportGMSocietyID",
-                                            credit: "reportGMCredit")
+    static let page = SessionGMIdentifiers(choice: "sessionGMChoice", person: "sessionGMPerson",
+                                           societyID: "sessionGMSocietyID", credit: "sessionGMCredit")
+    static let sheet = SessionGMIdentifiers(choice: "reportGMChoice", person: "reportGMPerson",
+                                            societyID: "reportGMSocietyID", credit: "reportGMCredit")
 }
 
 /// The GM's rows, the same on the session's page and in Report to Paizo: Me or Another GM, then Me's Org Play ID
-/// and the character getting credit, or the other GM's Org Play ID and character number.
+/// and the character getting credit, or the other GM picked from People, with their Org Play ID and a character of
+/// theirs, or typed for someone not in People.
 struct SessionGMRows: View {
     let editor: SessionGMEditor
     let identifiers: SessionGMIdentifiers
     /// Another GM picked while nothing typed says so yet: the session still reads as Me until a digit is typed.
     @State private var picked: SessionGMChoice?
     @State private var typesAnotherNumber = false
+    /// Someone not in People picked, whose Org Play ID is typed even once it matches a person's.
+    @State private var typesSomeoneElse = false
 
     var body: some View {
         Picker("Reported by", selection: choice) {
@@ -100,6 +124,8 @@ struct SessionGMRows: View {
         if shown == .me { meRows } else { anotherGMRows }
     }
 
+    private static let fillInMyCard = "Fill in your Org Play ID on My Card in People."
+
     private var shown: SessionGMChoice {
         picked == .anotherGM && editor.choice == .me && editor.canHoldNoOtherGM ? .anotherGM : editor.choice
     }
@@ -111,33 +137,73 @@ struct SessionGMRows: View {
             guard choice != shown else { return }
             picked = choice
             typesAnotherNumber = false
+            typesSomeoneElse = false
             editor.choose(choice)
         }
     }
 
-    private static let fillInMyCard = "Fill in your Org Play ID on My Card in People."
-
     @ViewBuilder private var meRows: some View {
         LabeledContent("Org Play ID", value: editor.rule.meID.isEmpty ? Self.fillInMyCard : editor.rule.meID)
-        GMCreditRow(editor: editor, identifier: identifiers.credit, typesAnotherNumber: $typesAnotherNumber)
+        GMCreditRow(credits: editor.credits, creditNumber: editor.creditNumber, identifier: identifiers.credit,
+                    typesAnotherNumber: $typesAnotherNumber)
     }
 
     @ViewBuilder private var anotherGMRows: some View {
-        LabeledContent("Org Play ID") {
-            DigitsField(prompt: "Org Play ID", limit: SocietyNumber.organizedPlayIDLength, value: editor.otherGMID)
-                .accessibilityIdentifier(identifiers.societyID)
+        if !editor.people.offered.isEmpty { personPicker }
+        if let person = shownPerson {
+            LabeledContent("Org Play ID", value: person.societyID)
+            GMCreditRow(credits: editor.people.credits, creditNumber: editor.creditNumber,
+                        identifier: identifiers.credit, typesAnotherNumber: $typesAnotherNumber)
+        } else {
+            LabeledContent("Org Play ID") {
+                DigitsField(prompt: "Org Play ID", limit: SocietyNumber.organizedPlayIDLength,
+                            value: editor.otherGMID)
+                    .accessibilityIdentifier(identifiers.societyID)
+            }
+            LabeledContent("Character number") {
+                DigitsField(prompt: "Char #", limit: SocietyNumber.characterNumberLength, value: editor.creditNumber)
+                    .accessibilityIdentifier(identifiers.credit)
+            }
         }
-        LabeledContent("Character number") {
-            DigitsField(prompt: "Char #", limit: SocietyNumber.characterNumberLength, value: editor.creditNumber)
-                .accessibilityIdentifier(identifiers.credit)
+    }
+
+    /// The other GM from People, "Anna · 654321", or Someone Not in People, whose numbers are typed.
+    private var personPicker: some View {
+        Picker("GM", selection: person) {
+            Text("Someone Not in People").tag(UUID?.none)
+            ForEach(editor.people.offered) { Text($0.listingText).tag(UUID?.some($0.id)) }
+        }
+        .accessibilityIdentifier(identifiers.person)
+    }
+
+    private var shownPerson: OrgPlayPlayer? {
+        typesSomeoneElse ? nil : editor.people.shown
+    }
+
+    private var person: Binding<UUID?> {
+        Binding {
+            shownPerson?.id
+        } set: { id in
+            guard id != shownPerson?.id else { return }
+            picked = .anotherGM
+            typesAnotherNumber = false
+            if let chosen = editor.people.offered.first(where: { $0.id == id }) {
+                typesSomeoneElse = false
+                editor.people.pick(chosen)
+            } else {
+                typesSomeoneElse = true
+                editor.otherGMID.wrappedValue = ""
+                editor.creditNumber.wrappedValue = ""
+            }
         }
     }
 }
 
-/// The character of mine getting the GM credit: a menu of my characters of the session's game, "Kyra · 2003", with
+/// The character getting the GM credit: a menu of the GM's characters of the session's game, "Kyra · 2003", with
 /// Another Number… for one not among them, which is typed. With no character to offer, the number is typed.
 private struct GMCreditRow: View {
-    let editor: SessionGMEditor
+    let credits: [OrgPlayCharacter]
+    let creditNumber: Binding<String>
     let identifier: String
     @Binding var typesAnotherNumber: Bool
     private static let anotherNumber = "another"
@@ -146,16 +212,15 @@ private struct GMCreditRow: View {
         if isTyped {
             LabeledContent("Character getting credit") {
                 HStack {
-                    DigitsField(prompt: "Char #", limit: SocietyNumber.characterNumberLength,
-                                value: editor.creditNumber)
+                    DigitsField(prompt: "Char #", limit: SocietyNumber.characterNumberLength, value: creditNumber)
                         .accessibilityIdentifier(identifier)
-                    if !editor.credits.isEmpty { charactersMenu }
+                    if !credits.isEmpty { charactersMenu }
                 }
             }
         } else {
             Picker("Character getting credit", selection: pick) {
                 Text("None").tag("")
-                ForEach(editor.credits) { Text("\($0.name) · \($0.characterNumber)").tag($0.characterNumber) }
+                ForEach(credits) { Text("\($0.name) · \($0.characterNumber)").tag($0.characterNumber) }
                 Text("Another Number…").tag(Self.anotherNumber)
             }
             .accessibilityIdentifier(identifier)
@@ -163,35 +228,35 @@ private struct GMCreditRow: View {
     }
 
     private var isTyped: Bool {
-        editor.credits.isEmpty || typesAnotherNumber
-            || SessionGMRule.isTyped(credit: editor.creditNumber.wrappedValue, among: editor.credits)
+        credits.isEmpty || typesAnotherNumber
+            || SessionGMRule.isTyped(credit: creditNumber.wrappedValue, among: credits)
     }
 
-    /// My characters, to go back from a typed number to one of them.
+    /// The GM's characters, to go back from a typed number to one of them.
     private var charactersMenu: some View {
         Menu {
-            ForEach(editor.credits) { character in
+            ForEach(credits) { character in
                 Button("\(character.name) · \(character.characterNumber)") {
                     typesAnotherNumber = false
-                    editor.creditNumber.wrappedValue = character.characterNumber
+                    creditNumber.wrappedValue = character.characterNumber
                 }
             }
         } label: {
             Image(systemName: "person.crop.circle")
         }
-        .accessibilityLabel("My characters")
+        .accessibilityLabel("The GM's characters")
         .fixedSize()
     }
 
     private var pick: Binding<String> {
         Binding {
-            editor.creditNumber.wrappedValue
+            creditNumber.wrappedValue
         } set: { picked in
             if picked == Self.anotherNumber {
                 typesAnotherNumber = true
-                editor.creditNumber.wrappedValue = ""
+                creditNumber.wrappedValue = ""
             } else {
-                editor.creditNumber.wrappedValue = picked
+                creditNumber.wrappedValue = picked
             }
         }
     }

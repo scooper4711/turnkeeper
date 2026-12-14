@@ -830,18 +830,24 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     paizo.com's report doesn't take and nothing in Turnkeeper read. They are no longer asked or shown. A session
     that holds them keeps them: they are read and written back unchanged, so no build loses them (R14.10).
 - R14.8 A session's GM is a choice of two (#278), on the session's page and in its Report to Paizo sheet alike:
-  Me, which shows Me's Org Play ID and credits one of Me's characters of the session's game, picked from a menu
-  ("Kyra · 2003"), or another number typed with Another Number…; or Another GM, with their Org Play ID and
-  character number. Nothing stores the choice: it is Me when the session reports under Me's Org Play ID, else
-  Another GM. It starts from the event (R13.4): Me, unless the event's Default GM Org Play ID names someone else,
-  then Another GM with that ID. Choosing Me clears the other GM's numbers (where the event names someone else, the
-  session then names Me's own ID); choosing Another GM clears Me's credit and starts from the event's other GM, if
-  any. Without an Org Play ID for Me, Me can't be chosen in an event that names another GM, and the page says to
-  set it in People. A reported session's page shows its GM but doesn't change it (R14.1.1).
+  Me, which shows Me's Org Play ID (from My Card, R14.3.1) and credits one of Me's characters of the session's
+  game, picked from a menu ("Kyra · 2003"), or another number typed with Another Number…; or Another GM (R14.8.2).
+  Nothing stores the choice: it is Me when the session reports under Me's Org Play ID, else Another GM. A session
+  starts on Me. Only an event whose Default GM Org Play ID an older version stored names someone else (R13.4)
+  starts it on Another GM with that ID; choosing Me there stores Me's own ID on the session. Choosing Me clears the
+  other GM's numbers; choosing Another GM clears Me's credit. Without an Org Play ID for Me, Me can't be chosen in
+  such an event, and the page says to fill in the Org Play ID on My Card in People, as Me's row does wherever Me
+  has none. A reported session's page shows its GM but doesn't change it (R14.1.1).
   - R14.8.1 The page takes digits only and keeps them on the session as the GM types (the number pad has no
     Return), so Report to Paizo and Mark as Reported on the page read what was typed, and the page shows what the
     report sheet kept (#301). Keeping the same Org Play ID keeps the name paizo.com gave for that GM. Another GM
     whose ID field is emptied on the page reports under the event's default GM again, or Me where it names none.
+  - R14.8.2 Another GM is picked from People, a menu of everyone with an Org Play ID but Me ("Anna · 654321"),
+    or is Someone Not in People. A person picked fills in their Org Play ID, and the credit is a menu of that
+    person's characters of the session's game, as Me's is. The session keeps only their Org Play ID and, where
+    none is kept yet, their name (the existing GM name, which paizo.com's fills too); the person shown is found
+    again by the Org Play ID, and an ID that matches no one shows the two typed fields, their Org Play ID and
+    character number, with that ID. Someone Not in People empties both and types them.
 - R14.9 Reporting a session (sent, or marked reported by hand) deletes its fights; Handed to HQ doesn't.
   Reporting it again deletes its earlier report, so no report is left without its session.
 - R14.10 Older builds never lose data. New data goes only into the session and person records, and a session's kept

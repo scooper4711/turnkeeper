@@ -107,7 +107,6 @@ public extension Library {
 
     /// The characters Me can credit a session to: Me's own of the session's game that have a character number.
     func gmCreditCharacters(of session: OrgPlaySession) -> [OrgPlayCharacter] {
-        guard let me else { return [] }
-        return me.characters(in: game(of: session)).filter { !$0.characterNumber.isEmpty }
+        creditCharacters(of: me, in: session)
     }
 }
