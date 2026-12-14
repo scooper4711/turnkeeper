@@ -9,9 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Society events run in sessions: Start Session on a scenario (or New Session in the event's list) starts one
-  today, and Who's here? builds the table on one screen: the seats so far, with the challenge points they make,
-  beside your regulars, who sit down with one tap on their last character for the event's game and stay listed,
+  today, and Who's here? builds the table on one screen: the seats so far, with what they come to, beside your
+  regulars, who sit down with one tap on their last character for the event's game and stay listed,
   marked as seated, so no one is seated twice. A new player is seated in a few taps, with their Org Play # and
+  character # if you have them, and Undo takes back the last seating. The session's page shows the seats and what
+  they come to as people come and go (such as "14 CP · 14–15 CP", or "11 points · Base"), highlights the
+  difficulty those points pick (change it any time), starts each encounter for the seated
+  table and keeps its fights, and Wrap Up Session records A to D, reputation, treasure bundles and each player's
+  outcome. Your existing Society tables and reports move into sessions and People by themselves
   character # if you have them, and Undo takes back the last seating. The session's page shows the seats,
   highlights the difficulty the challenge points pick (change it any time), starts each encounter for the seated
   table and keeps its fights, and Done Playing opens Report to Paizo, where you record A to D, reputation and each
@@ -43,8 +48,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Not Handed to HQ takes back a session marked Handed to HQ by mistake
 - A session records its start time, rounded to the nearest quarter hour and changeable, and is named by its day and
   time, so the same scenario run twice at a con keeps two sessions apart
-- Table Buddies: Who's here? adds an extra iconic someone plays when the table is short, at the level the Guide
-  gives for the players and the scenario, and offers to change its level when players come or go. A Table Buddy is
+- Table Buddies: Who's here? adds an extra iconic someone plays when the table is short, at the level the
+  scenario's rules give, says what gives it, and offers to change its level when players come or go. A Table Buddy is
   not reported. A player can also play an iconic as their own character, from New player, the … menu on their
   name or their seat's character menu: their seat has the iconic's full sheet and is reported under their Org
   Play ID. An iconic is for that session: next time the player is offered on their own character again, and
@@ -59,6 +64,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   until it is reported
 
 ### Changed
+- A Society scenario without levels counts as levels 1–4 in Pathfinder and 1–2 in Starfinder, so its challenge
+  points and the difficulty they pick are worked out; the Levels field's prompt shows the levels assumed, and
+  typing levels replaces them
+- A Table Buddy's level follows the scenario's difficulties: the Guide's Adding Pregens chart for a scenario with
+  Challenge Points, in either game; otherwise the pregen level (1, 3, 5 or 7) at or just below the scenario's
+  lowest level, so level 7 adventures get Table Buddies too, and from level 8 none. The app says "by the Guide" only
+  for the chart's level, says why a scenario gets none, and the picker tells you when an iconic has no sheet at the
+  level wanted and plays at a lower one
 - Export… no longer lists a Society event's tables, which are its sessions and People now
 - A party member's player name sits right under the character's name, and their level is picked from a menu of
   1 to 20 instead of stepped one level at a time

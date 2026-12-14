@@ -51,7 +51,7 @@ extension AppModel {
     func runLabel(for table: Party?, in scenario: Scenario) -> String? {
         if let session = orgPlaySession(table: table?.id) { return library.difficulty(of: session) }
         guard let table else { return nil }
-        return scenario.difficulty(for: table)?.label
+        return library.difficulty(of: scenario, for: table)?.label
     }
 
     /// Runs an encounter at a difficulty for a table. A session's fight is recorded on the session; a trial run

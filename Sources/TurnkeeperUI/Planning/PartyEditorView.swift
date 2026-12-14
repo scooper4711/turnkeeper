@@ -56,7 +56,7 @@ struct PartyEditorView: View {
                         }
                         if member.isTableBuddy {
                             LabeledContent("Level \(member.level ?? party.level)",
-                                           value: "set by the scenario's challenge points")
+                                           value: "set by the scenario when a fight starts")
                         } else {
                             LevelMenu(level: levelBinding(member.id))
                         }
@@ -91,7 +91,9 @@ struct PartyEditorView: View {
         .formStyle(.grouped)
         .navigationTitle(party.name)
         .sheet(isPresented: $isPickingTableBuddy) {
-            TableBuddyPicker(choices: model.tableBuddyChoices) { await model.addTableBuddy($0, to: party.id) }
+            TableBuddyPicker(choices: model.tableBuddyChoices, tableBuddyLevel: party.level) {
+                await model.addTableBuddy($0, to: party.id)
+            }
         }
         .sheet(item: $demiplaneTarget) { target in
             DemiplaneImportSheet(partyID: party.id, memberID: target.memberID)

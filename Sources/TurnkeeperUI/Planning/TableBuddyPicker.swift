@@ -8,6 +8,8 @@ struct TableBuddyPicker: View {
     var title = "Add Table Buddy"
     /// The level the person plays at, for an iconic; nil for a Table Buddy, whose level the Guide gives.
     var level: Binding<Int>?
+    /// The level a Table Buddy is wanted at, when it is known: a row tells when its pregen has no sheet there.
+    var tableBuddyLevel: Int?
     let add: (String) async -> Void
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -43,6 +45,9 @@ struct TableBuddyPicker: View {
                 VStack(alignment: .leading) {
                     Text(pregen.name).font(.headline)
                     Text(pregen.className).foregroundStyle(.secondary)
+                    if let note = sheetNote(pregen) {
+                        Text(note).font(.caption).foregroundStyle(.secondary)
+                    }
                 }
                 Spacer()
             }
@@ -50,6 +55,12 @@ struct TableBuddyPicker: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+
+    /// "No level 7 sheet: plays at level 5", when the pregen has no sheet at the level picked or wanted.
+    private func sheetNote(_ pregen: PregenCatalog.Character) -> String? {
+        guard let wanted = level?.wrappedValue ?? tableBuddyLevel else { return nil }
+        return model.pregenSheetNote(pregen.key, wanted: wanted)
     }
 }
 

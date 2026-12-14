@@ -122,22 +122,25 @@ struct WhosHerePeople: View {
         }
     }
 
-    /// Add a Table Buddy, at the level the Guide gives for who's seated; none for adventures it adds no pregens to.
+    /// Add a Table Buddy, at the level the scenario's scheme gives for who's seated, saying what gives it (#324);
+    /// none for adventures the Guide adds no pregens to, saying so.
     @ViewBuilder
     private var tableBuddySection: some View {
         if hasPregens {
+            let ruling = model.library.tableBuddyRuling(for: session)
             Section {
-                if let level = model.library.tableBuddyLevel(for: session) {
+                if ruling.level != nil {
                     Button("Add a Table Buddy…", systemImage: "person.2.badge.plus") {
                         state.isPickingTableBuddy = true
                     }
                     .accessibilityIdentifier("addTableBuddy")
-                    Text("An extra iconic someone at the table plays when there aren't enough players: level \(level) "
-                         + "by the Guide, not reported.")
+                    Text(ruling.whosHereNote)
                         .font(.caption).foregroundStyle(.secondary)
+                        .accessibilityIdentifier("tableBuddyNote")
                 } else {
-                    Text("The Guide adds no Table Buddies to adventures for level 7 and up.")
+                    Text(ruling.whosHereNote)
                         .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("tableBuddyNote")
                 }
             } header: {
                 Text("Table Buddy")

@@ -227,6 +227,17 @@ extension XCTestCase {
     func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) -> Bool {
         holds(within: timeout, condition)
     }
+
+    /// Asserts that what a session's seats come to (R14.4.2), the `seatsDifficulty` line in a container, ends with
+    /// the text, such as "12 CP · 10–12 CP". Who's here?'s table and the session's page under it both have one: ask
+    /// the one meant.
+    func assertSeatsDifficulty(_ text: String, in container: XCUIElement,
+                               file: StaticString = #filePath, line: UInt = #line) {
+        let shown = container.staticTexts["seatsDifficulty"].firstMatch
+        XCTAssertTrue(waitUntil { shown.exists && shown.label.hasSuffix(text) },
+                      "The seats don't come to “\(text)”: \(shown.exists ? shown.label : "no line")",
+                      file: file, line: line)
+    }
 }
 
 /// Whether the condition holds within the timeout, checked every 0.2 seconds.

@@ -74,7 +74,7 @@ public extension Library {
     /// The level a new character starts at: the scenario's lowest, else 1.
     func startingLevel(for session: OrgPlaySession) -> Int {
         let scenario = scenarios.first { $0.id == session.scenarioID }
-        return scenario.flatMap { ChallengePoints.lowestLevel(in: $0.levelRange) } ?? 1
+        return scenario.flatMap { levels(of: $0).lowestLevel } ?? 1
     }
 
     /// The other character names a seat's Org Play ID and character number were seen with (R14.6). None for a seat

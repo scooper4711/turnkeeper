@@ -20,9 +20,9 @@ struct OrgPlayTableSavingTests {
         fixture.session.seats[3].level = 1
         fixture.library.save(fixture.session)
         let table = fixture.library.table(for: fixture.stored)
-        let rules = TableBuddyRules(game: .pathfinder, levelRange: fixture.scenario.levelRange, source: FakePregens())
+        let rules = TableBuddyRules(levels: fixture.library.levels(of: fixture.scenario), source: FakePregens())
         // The Guide would settle this Ezren above level 1 (as a home table's below shows).
-        let unsettled = table.settlingTableBuddies(game: rules.game, levelRange: rules.levelRange, source: rules.source)
+        let unsettled = table.settlingTableBuddies(levels: rules.levels, source: rules.source)
         #expect(try #require(unsettled.members.last).level != 1)
         #expect(!fixture.library.settlesTableBuddies(of: table))
         #expect(fixture.library.settlingTableBuddies(of: table, by: rules) == table)
@@ -36,10 +36,10 @@ struct OrgPlayTableSavingTests {
         var party = fixture.library.table(for: fixture.stored)
         party.id = UUID()
         party.members[3].level = 1
-        let rules = TableBuddyRules(game: .pathfinder, levelRange: fixture.scenario.levelRange, source: FakePregens())
+        let rules = TableBuddyRules(levels: fixture.library.levels(of: fixture.scenario), source: FakePregens())
         #expect(fixture.library.settlesTableBuddies(of: party))
         let settled = fixture.library.settlingTableBuddies(of: party, by: rules)
-        let byTheGuide = party.settlingTableBuddies(game: .pathfinder, levelRange: rules.levelRange,
+        let byTheGuide = party.settlingTableBuddies(levels: rules.levels,
                                                     source: FakePregens())
         #expect(try #require(settled.members.last).level != 1)
         #expect(settled.members.map(\.level) == byTheGuide.members.map(\.level))
@@ -53,7 +53,7 @@ struct OrgPlayTableSavingTests {
         var party = table
         party.id = UUID()
         party.members[3].level = 1
-        let rules = TableBuddyRules(game: .pathfinder, levelRange: fixture.scenario.levelRange, source: FakePregens())
+        let rules = TableBuddyRules(levels: fixture.library.levels(of: fixture.scenario), source: FakePregens())
         #expect(!fixture.library.settlesTableBuddies(of: table, in: index))
         #expect(fixture.library.settlingTableBuddies(of: table, by: rules, in: index) == table)
         #expect(fixture.library.countingTableBuddies(of: table, by: rules, in: index) == table)

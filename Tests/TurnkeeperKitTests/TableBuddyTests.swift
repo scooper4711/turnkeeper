@@ -72,33 +72,45 @@ struct TableBuddyTests {
         #expect(noSuch.addTableBuddy("nobody", from: FakePregens()) == nil)
     }
 
-    @Test("A 1–4 scenario with two PCs at 12 CP gets Ezren at level 3, who adds 4 CP")
+    @Test("A 1–4 Challenge Points scenario with two PCs at 12 CP gets Ezren at level 3, who adds 4 CP")
     func settlingForAScenario() throws {
         let party = table([4, 4], partyLevel: 1)
-        let settled = party.settlingTableBuddies(game: .pathfinder, levelRange: "1–4", source: FakePregens())
+        let settled = party.settlingTableBuddies(levels: .challengePoints("1–4"), source: FakePregens())
         #expect(ezren(settled)?.level == 3 && ezren(settled)?.sheet?.defenses.armorClass == 3)
         #expect(settled.challengePoints(levelRange: "1–4") == 16)
         let small = table([2, 2], partyLevel: 3)
-            .settlingTableBuddies(game: .pathfinder, levelRange: "1–4", source: FakePregens())
+            .settlingTableBuddies(levels: .challengePoints("1–4"), source: FakePregens())
         #expect(ezren(small)?.level == 1)
     }
 
-    @Test("Starfinder pregens match the band's lower level; without levels they match the party")
-    func starfinderAndNoScenario() {
+    @Test("Easier, Base and Harder take the pregen level at or below the minimum; without levels, the party's")
+    func easierBaseHarderAndNoScenario() {
         let party = table([4, 4], partyLevel: 5)
-        #expect(ezren(party.settlingTableBuddies(game: .starfinder, levelRange: "3–4", source: FakePregens()))?.level
+        #expect(ezren(party.settlingTableBuddies(levels: .easierBaseHarder("3–4"), source: FakePregens()))?.level
                 == 3)
-        #expect(ezren(party.settlingTableBuddies(game: .pathfinder, levelRange: "", source: FakePregens()))?.level
-                == 5)
+        #expect(ezren(party.settlingTableBuddies(levels: .easierBaseHarder("4–5"), source: FakePregens()))?.level
+                == 3)
+        #expect(ezren(party.settlingTableBuddies(levels: ScenarioLevels(levelRange: ""), source: FakePregens()))?
+            .level == 5)
     }
 
-    @Test("At level 7 and up the Guide allows no pregens, so they don't count toward challenge points")
+    @Test("A pregen without a sheet at the wanted level plays at the nearest it comes at below")
+    func missingLevel() {
+        let party = table([7, 7], partyLevel: 7)
+        let settled = party.settlingTableBuddies(levels: .easierBaseHarder("7–10"), source: FakePregens())
+        #expect(ezren(settled)?.level == 5 && ezren(settled)?.sheet?.defenses.armorClass == 5)
+    }
+
+    @Test("The Guide allows no pregens from level 7 up with Challenge Points, or from 8 up, so they don't count")
     func highLevel() {
         let party = table([7, 8, 9], partyLevel: 7)
-        #expect(!party.allowsTableBuddies(game: .pathfinder, levelRange: "7–10"))
-        let counted = party.countingTableBuddies(game: .pathfinder, levelRange: "7–10", source: FakePregens())
+        #expect(!party.allowsTableBuddies(levels: .challengePoints("7–10")))
+        let counted = party.countingTableBuddies(levels: .challengePoints("7–10"), source: FakePregens())
         #expect(counted.presentTableBuddies.isEmpty && counted.presentMembers.count == 3)
-        #expect(party.allowsTableBuddies(game: .starfinder, levelRange: "7–8"))
+        #expect(party.allowsTableBuddies(levels: .easierBaseHarder("7–8")))
+        #expect(!party.allowsTableBuddies(levels: .easierBaseHarder("8–11")))
+        let kept = party.countingTableBuddies(levels: .easierBaseHarder("7–8"), source: FakePregens())
+        #expect(kept.presentTableBuddies.count == 1)
     }
 
     @Test("Settling keeps the player's name and notes, and doesn't touch a member already at that level")
@@ -107,9 +119,21 @@ struct TableBuddyTests {
         let index = try #require(party.members.firstIndex { $0.isTableBuddy })
         party.members[index].playerName = "Sam"
         party.members[index].notes = "Discord: sam"
-        let settled = party.settlingTableBuddies(game: .pathfinder, levelRange: "1–4", source: FakePregens())
+        let settled = party.settlingTableBuddies(levels: .challengePoints("1–4"), source: FakePregens())
         #expect(ezren(settled)?.playerName == "Sam" && ezren(settled)?.notes == "Discord: sam")
-        let again = settled.settlingTableBuddies(game: .pathfinder, levelRange: "1–4", source: FakePregens())
+        let again = settled.settlingTableBuddies(levels: .challengePoints("1–4"), source: FakePregens())
         #expect(again == settled)
+    }
+}
+
+extension ScenarioLevels {
+    /// Typed levels of a scenario that uses Challenge Points.
+    static func challengePoints(_ levelRange: String) -> ScenarioLevels {
+        ScenarioLevels(levelRange: levelRange, scheme: .challengePoints)
+    }
+
+    /// Typed levels of a scenario with Easier, Base and Harder.
+    static func easierBaseHarder(_ levelRange: String) -> ScenarioLevels {
+        ScenarioLevels(levelRange: levelRange, scheme: .easierBaseHarder)
     }
 }

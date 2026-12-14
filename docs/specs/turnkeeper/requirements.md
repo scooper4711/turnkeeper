@@ -123,10 +123,16 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   scenario's level range gives 2 points, then 3, 4 and 6. The present players' total picks the matching
   difficulty label (such as 16–18 CP), which becomes the encounter's default difficulty. Without a match, a
   new encounter (nothing planned yet) opens at Base when the scheme has one, and others open at the difficulty
-  last run. For Easier, Base and Harder (Starfinder Society), each present PC at the scenario's lower level
-  (or below) gives 2 points and at its higher level (or above) 3; a total up to 10 picks Easier, 11–14 Base
-  and 15 or more Harder (four lower-level PCs play Easier, four higher-level or six lower-level Base, six
-  higher-level Harder).
+  last run. For Easier, Base and Harder (Starfinder Society, and Pathfinder Society from Year 7), each present PC
+  at the scenario's lower level (or below) gives 2 points and at its higher level (or above) 3; a total up to 10
+  picks Easier, 11–14 Base and 15 or more Harder (four lower-level PCs play Easier, four higher-level or six
+  lower-level Base, six higher-level Harder).
+  - R3.2a2 A Society scenario without typed levels (#327) counts as levels 1–4 in a Pathfinder event and 1–2 in a
+    Starfinder one, everywhere its levels are read: the challenge points and the difficulty they pick (R14.21), a
+    new seat's or new character's level (R14.12.2), a Table Buddy's level (R6.8) and a trial run's stand-ins
+    (R14.25). Levels typed without a number count as none. Nothing is saved: the Levels field stays empty, and its
+    prompt shows the levels assumed for the event's game ("1–4" or "1–2"). A home campaign assumes none; its
+    Levels field's prompt is "1–4", as an example.
 - R3.2b Name fields capitalize each word and skip autocorrect, so fantasy names stay as typed.
 - R3.3 A scenario holds ordered encounters and editable difficulty labels, filled from presets:
   Challenge Points low tier (8–9 … 16–18 CP), high tier (16–18 … 33–42 CP), Easier/Base/Harder, or one
@@ -380,18 +386,36 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   characters. Linked PCs and their sheets travel with the party like any other data.
 - R6.8 Add Table Buddy, in the party editor, adds an iconic pregen for the campaign's game (such as Ezren or
   Dae) with a battle card and its Community Use portrait. A Table Buddy is never linked to Demiplane, but it
-  has a player's name and notes like any member. Its level follows the Society rules:
-  - Pathfinder: the Pathfinder Society Guide's "Adding Pregens" table, under "Calculating Challenge Points".
-    The scenario's Base Level (its lowest allowed level), the number of real PCs (two or three) and their
-    challenge points pick level 1, 3 or 5. Two PCs below 8 CP, or three below 12, get the lower level. The
-    Guide adds no pregens at Base Level 7 and up, so a Table Buddy there doesn't count.
-  - Starfinder: the lower level of the scenario's two-level band.
-  - Until a scenario has levels, the party's level.
+  has a player's name and notes like any member. Its level follows the scenario's scheme (#324), in either game,
+  from the scenario's levels as R3.2a2 reads them:
+  - A scenario that uses Challenge Points: the "Adding Pregens" chart on the Pathfinder Society Guide's "Challenge
+    Points" page. The scenario's lowest allowed level, the number of real PCs (two or three) and their challenge
+    points pick level 1, 3 or 5. Two PCs below 8 CP, or three below 12, get the lower level. The chart adds no
+    pregens from level 7 up, so a Table Buddy there doesn't count. The chart has rows for two and three real PCs;
+    a smaller or larger table uses the nearest row.
+  - Any other scenario (Easier, Base and Harder, or one version): "Table Size Scaling" in both guides' "Preparing an
+    Adventure" adds Iconic Pregens "at the appropriate level", which are available at 1, 3, 5 and 7, to an adventure
+    with a minimum level of 7 or lower, and none from 8 up. The guides don't say which level is appropriate, so the
+    app takes the pregen level at or just below the scenario's minimum level: 1 for minimum levels 1 and 2, 3 for 3
+    and 4, 5 for 5 and 6, 7 for 7.
+  - A home campaign's scenario without levels: the party's level.
+  An iconic without a sheet at that level plays at the nearest level it comes at below it.
   The challenge points count each Table Buddy at its level and name it ("20 CP (Amiri at level 3)").
   Starting a fight puts the Table Buddy at that level, with that level's card. A session's pregen seat is not
   settled (R14.20.2): a session seats its Table Buddy at that level and offers the GM a new one when the players
-  change (R14.27). Pathfinder's table has rows for two and three real PCs; a smaller or larger table uses the
-  nearest row.
+  change (R14.27).
+  - R6.8.1 What the app says of a Table Buddy's level says only what is true: "level 3 by the Guide" only for the
+    chart's level; "level 3, the pregen level for this adventure's levels 3–6" (or "for the assumed levels 1–4")
+    for Table Size Scaling's; "level 4, the table's level, while the scenario has no levels" for a home scenario
+    without levels. Where no pregens are added it says why, and that the Guide allows three players if all agree:
+    "The Guide adds no pregens to adventures that use Challenge Points from level 7 up; a table of three players
+    may play if all agree." or "The Guide adds no pregens to adventures from level 8 up; a table of three players
+    may play if all agree." Under a party's challenge points, when its Table Buddies aren't counted, the same
+    sentence is followed by "Table Buddies aren't counted." A party's Table Buddy row reads "Level 3: set by the
+    scenario when a fight starts".
+  - R6.8.2 The Table Buddy picker (Add Table Buddy, Add a Table Buddy…, Play an Iconic…) tells under an iconic
+    that has no sheet at the level wanted the level it plays at instead: "No level 7 sheet: plays at level 5". The
+    level wanted is the session's Table Buddy level, the party's level, or the level picked for an iconic.
 
 ## R7 About
 - R7.1 An About screen (the app menu's About Turnkeeper on the Mac, the campaign list's More menu on the iPad and
@@ -768,11 +792,18 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     to 20, the player's name under the character ("Unnamed player" for a seat without one), the Org Play ID and
     character number as fields (R14.5), the warning of R14.6, and a Remove button. A Table Buddy's row reads
     "Table Buddy · not reported" in place of a player and has no number fields.
+  - R14.4.2 Under the seats, the session's page shows what the seated characters come to (#327), and follows the
+    seats as people sit down and leave: for a scenario that uses Challenge Points, "Challenge points" with the
+    points and the band they pick ("14 CP · 14–15 CP"); for Easier, Base and Harder, "Party points" with the points
+    and the difficulty ("11 points · Base"). Each Table Buddy is named with its level ("12 CP (Amiri at level 3) ·
+    12–13 CP", R14.27.1). The difficulty is the one the Encounters section marks "(from points)" (R14.21): points
+    outside every band name the nearest band, followed by "(nearest)". Nothing shows while no one is seated or
+    for a scenario with one version. Who's here?'s table shows the same line after its count (R14.12).
 - R14.5 The GM types only what combat needs: player name and character name, and the level. Org Play numbers can
   wait until the report, and can be typed at any time before it: on the seat (R14.4.1), where the GM has the paper
   form at hand, or with a new player (R14.12.2). A number typed on a seat or at report time is saved to the person
   (R14.12.4). For a person playing an iconic the GM picks the pregen and the level. For a Table Buddy the GM only
-  picks the pregen: its level comes from the Guide (R14.27).
+  picks the pregen: its level comes from the scenario's scheme (R6.8, R14.27).
   - R14.5.1 Every Org Play ID and character number field takes digits only, up to the number's length, and keeps
     every digit typed, however fast, or pasted; a paste's spaces and dashes are left out.
 - R14.6 An Org Play ID and character number seen with two different character names warns, and never blocks play.
@@ -851,7 +882,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     moving in made it and keeps no form (#298). It is dated just after the move-in, so every device decides alike
     and any real change to it wins. A session moved in from a table's report stays when that report is deleted.
 - R14.12 Who's here? seats people in a session, on one screen (#320): the table being built, with its seats as on
-  the session's page (R14.4.1) under their number and the challenge points they make, and the people to seat. On
+  the session's page (R14.4.1) under their number and what they come to (R14.4.2: "At the table (3) · 14 CP ·
+  14–15 CP"), and the people to seat. On
   an iPad and a Mac the table and the people are side by side; on an iPhone they are one list, the table first,
   which folds to one line ("At the table: Kyra, Valeros, Amiri") while the GM searches. It offers the people
   seated at this event before, the one seated last first; then those seated elsewhere within a year, the same
@@ -978,9 +1010,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     menu (R14.4.1): starting or opening a fight doesn't settle it at the scenario's Table Buddy level (R6.8), and the
     challenge points count it at that level, as every seat. Other tables' Table Buddies still settle. A Table
     Buddy seat (R14.27) keeps its level too: a change the Guide calls for is only offered, never made silently.
-- R14.21 The session's difficulty starts on the one its challenge points pick: a Pathfinder Society CP band, or
-  Starfinder Society's Easier, Base or Harder. Points below every band pick the lowest and above them the highest; a
-  scenario without points starts on its base difficulty. The GM's choice wins while the scenario still has it.
+- R14.21 The session's difficulty starts on the one its challenge points pick: a CP band, or Easier, Base or Harder.
+  Points below every band pick the lowest and above them the highest; a scenario without typed levels counts from
+  its assumed ones (R3.2a2), and a scenario with one version starts on it. The GM's choice wins while the scenario still has it.
 - R14.22 A fight started for a session is recorded on it once. The session lists its fights in progress and its
   finished ones; an event's fights outside its sessions are Other fights. Done Playing (the report sheet's
   Save, R14.7) and Handed to HQ keep the time they were first done.
@@ -1016,15 +1048,19 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     change to them wins.
 - R14.27 A Table Buddy is a Society seat (#261): an extra iconic pregen that someone at the table plays when there
   aren't enough players, for no one's credit. Who's here? offers Add a Table Buddy: the GM picks an iconic pregen
-  for the event's game, which is seated with its sheet at the level the Guide gives (R6.8) for the scenario's
-  levels and the seated players' number and levels (Table Buddies left out), or the nearest level the pregen comes
-  at below it. Where the Guide adds no pregens (Pathfinder level 7 and up) none can be added.
+  for the event's game, which is seated with its sheet at the level the scenario's scheme gives (R6.8) for its
+  levels (typed or assumed, R3.2a2) and, with Challenge Points, the seated players' number and levels (Table
+  Buddies left out), or the nearest level the pregen comes at below it. Under Add a Table Buddy… a note says what
+  it is and what gives its level (R6.8.1): "An extra iconic someone at the table plays when there aren't enough
+  players: level 3 by the Guide, not reported." Where the Guide adds no pregens (Challenge Points from level 7 up,
+  any scenario from level 8 up) none can be added, and the section says why in R6.8.1's words.
   - R14.27.1 A Table Buddy seat has no person: it isn't in People, Who's here? never offers it, and Report to Paizo
     leaves it out. It counts for challenge points at its level like any seat, and the
     points name it ("20 CP (Amiri at level 3)"); a person playing an iconic is counted but not named so.
-  - R14.27.2 When players sit down or leave and the Guide now gives another level, the session's seats offer
-    "Table Buddy Ezren should be level 3" with Change and Keep. Nothing changes until the GM picks one (R14.20.2);
-    Keep stops that offer until the Guide's level changes again. The GM can also set its level with its seat's
+  - R14.27.2 When players sit down or leave and the scheme now gives another level (with Challenge Points, the
+    chart's level depends on the players), the session's seats offer "Table Buddy Ezren should be level 3" with
+    Change and Keep. Nothing changes until the GM picks one (R14.20.2); Keep stops that offer until that level
+    changes again. The GM can also set its level with its seat's
     level menu. Who's here? shows the offer in its table too, as people sit down.
   - R14.27.3 A person who plays an iconic as their character is not a Table Buddy. At Who's here? the GM types a new
     player's name, or opens a person's … menu (which also seats them on any of their characters for the session's

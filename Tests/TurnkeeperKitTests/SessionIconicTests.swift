@@ -2,7 +2,8 @@ import Foundation
 import Testing
 @testable import TurnkeeperKit
 
-/// A 1–4 scenario's session with A. Player seated on Kyra at level 4, and Ben, a person to give an iconic.
+/// A 1–4 Challenge Points scenario's session with A. Player seated on Kyra at level 4, and Ben, a person to give an
+/// iconic.
 private struct IconicFixture {
     var library: Library
     var session: OrgPlaySession
@@ -12,6 +13,7 @@ private struct IconicFixture {
         (library, session) = PeopleFixture.library()
         if var scenario = library.scenarios.first {
             scenario.levelRange = "1–4"
+            scenario.variantLabels = VariantScheme.challengePointsLowTier.labels
             library.save(scenario)
         }
         library.seat(NewPlayer(name: "A. Player", characterName: "Kyra", level: 4), in: &session)

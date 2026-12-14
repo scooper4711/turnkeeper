@@ -60,8 +60,10 @@ struct ScenarioDetailsSection: View {
         .id(scenario.id)
     }
 
+    /// Empty, a Society scenario is played at its game's assumed levels, which the prompt shows (R3.2a2).
     private var levelsField: some View {
-        TextField("Levels", text: binding(\.levelRange), prompt: Text("1–4")).fieldLabel("Levels")
+        TextField("Levels", text: binding(\.levelRange), prompt: Text(model.library.levelRangePrompt(of: current)))
+            .fieldLabel("Levels")
     }
 
     private var notesField: some View {

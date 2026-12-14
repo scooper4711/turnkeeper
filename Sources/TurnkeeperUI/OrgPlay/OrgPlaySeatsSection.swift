@@ -2,24 +2,44 @@ import TurnkeeperKit
 import SwiftUI
 
 /// The session's seats (R14.4): for each the character, the level, the player, the Org Play ID and character number,
-/// and a warning when the numbers were seen with another character (R14.6), then Who's here? to seat more, which
-/// the page opens.
+/// and a warning when the numbers were seen with another character (R14.6), then what the seated characters come to
+/// (R14.4.2) and Who's here? to seat more, which the page opens.
 struct OrgPlaySeatsSection: View {
     let session: OrgPlaySession
     @Binding var prompts: SeatPrompts
     let pickPeople: () -> Void
+    @Environment(AppModel.self) private var model
 
     var body: some View {
         Section {
             SessionSeatRows(session: session, prompts: $prompts)
             if session.seats.isEmpty { Text("No one is seated yet.").foregroundStyle(.secondary) }
-            // A reported session's table is what was reported: Who's here? shows, greyed out.
+            if let difficulty = model.library.seatsDifficulty(of: session) {
+                HStack {
+                    Text(difficulty.title)
+                    Spacer()
+                    SeatsDifficultyText(difficulty: difficulty).foregroundStyle(.secondary)
+                }
+            }
+            // A reported session's table is what was reported: Who's here? shows, grayed out.
             Button("Who's here?", systemImage: "person.badge.plus", action: pickPeople)
                 .disabled(!session.canChangeSeating)
                 .accessibilityIdentifier("whosHere")
         } header: {
             Text("Seats")
         }
+    }
+}
+
+/// "14 CP (Amiri at level 3) · 12–15 CP": what a session's seated characters come to, on its page and in Who's here?'s
+/// table, from one kit function (`Library.seatsDifficulty(of:)`), so the two always agree.
+struct SeatsDifficultyText: View {
+    let difficulty: SeatsDifficulty
+
+    var body: some View {
+        Text(difficulty.text)
+            .accessibilityLabel("\(difficulty.title): \(difficulty.text)")
+            .accessibilityIdentifier("seatsDifficulty")
     }
 }
 
@@ -59,7 +79,11 @@ private struct SeatNumbersSaver: ViewModifier {
                 save(sessionID)
                 begin()
             }
-            .onChange(of: model.reportEditsKept) { begin() }
+            // Only this session's sheet: another session's keep says nothing about these seats, and beginning
+            // again here would drop a number corrected on this page without saving it.
+            .onChange(of: model.reportEditsKept) { _, kept in
+                if kept.sessionID == sessionID { begin() }
+            }
             .onChange(of: seatedCharacters) {
                 guard let session = model.orgPlaySession(sessionID) else { return }
                 sitting?.follow(session)

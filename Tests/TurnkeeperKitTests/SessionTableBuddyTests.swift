@@ -3,15 +3,27 @@ import Foundation
 import Testing
 @testable import TurnkeeperKit
 
-/// A session of a scenario with these levels, in an event of this game, with new players seated at these levels.
+/// An event's game and its scenario's difficulties.
+private struct BuddySetting {
+    var game = Game.pathfinder
+    var scheme = VariantScheme.challengePointsLowTier
+
+    static let challengePoints = BuddySetting()
+    static let starfinder = BuddySetting(game: .starfinder, scheme: .easierBaseHarder)
+    static let pathfinderEasierBaseHarder = BuddySetting(scheme: .easierBaseHarder)
+    static let oneVersion = BuddySetting(scheme: .single)
+}
+
+/// A session of a scenario with these levels, in an event of this setting (Pathfinder with Challenge Points unless
+/// told), with new players seated at these levels.
 private struct BuddyFixture {
     var library = Library()
     var session: OrgPlaySession
 
-    init(levelRange: String, game: Game = .pathfinder, players levels: [Int]) {
-        let campaign = Campaign(name: "Society", game: game)
+    init(levelRange: String, _ setting: BuddySetting = .challengePoints, players levels: [Int]) {
+        let campaign = Campaign(name: "Society", game: setting.game)
         library.save(campaign)
-        var scenario = Scenario(campaignID: campaign.id, name: "#7-22")
+        var scenario = Scenario(campaignID: campaign.id, name: "#7-22", variantLabels: setting.scheme.labels)
         scenario.levelRange = levelRange
         library.save(scenario)
         session = OrgPlaySession(campaignID: campaign.id, scenarioID: scenario.id, day: "2026-12-10")
@@ -70,26 +82,61 @@ struct SessionTableBuddyTests {
         #expect(BuddyFixture(levelRange: "1–4", players: [4, 4, 4, 4]).level == 3)
     }
 
-    @Test("At Base Level 7 and up the Guide allows none, so none is seated")
+    @Test("With Challenge Points the chart allows none from level 7 up, so none is seated")
     func highLevel() {
         var fixture = BuddyFixture(levelRange: "7–10", players: [7, 8])
         #expect(fixture.level == nil)
+        #expect(fixture.library.tableBuddyRuling(for: fixture.session) == .noneForChallengePoints)
         let added = fixture.seatEzren()
         #expect(added == nil && fixture.session.seats.count == 2)
     }
 
-    @Test("Starfinder takes the band's lower level; without levels, the level most players play at, else 1")
-    func starfinderAndNoLevels() {
-        #expect(BuddyFixture(levelRange: "3–4", game: .starfinder, players: [4, 4]).level == 3)
-        #expect(BuddyFixture(levelRange: "", players: [4, 4, 5]).level == 4)
-        #expect(BuddyFixture(levelRange: "", players: []).level == 1)
+    @Test("Easier, Base and Harder, in either game, take the pregen level at or just below the minimum level",
+          arguments: [(2, 1), (3, 3), (4, 3), (5, 5), (6, 5), (7, 7), (8, nil), (11, nil)] as [(Int, Int?)])
+    func easierBaseHarder(minimum: Int, expected: Int?) {
+        let range = "\(minimum)–\(minimum + 3)"
+        let players = [minimum + 1, minimum + 1]
+        for setting in [BuddySetting.starfinder, .pathfinderEasierBaseHarder] {
+            #expect(BuddyFixture(levelRange: range, setting, players: players).level == expected)
+        }
     }
 
-    @Test("A pregen without the Guide's level plays at the nearest it comes at below; an unknown one isn't seated")
-    func availableLevel() throws {
+    @Test("One version follows Table Size Scaling too: the pregen level at or below the minimum, none from 8 up")
+    func oneVersion() {
+        #expect(BuddyFixture(levelRange: "3–6", .oneVersion, players: [6, 6]).level == 3)
+        #expect(BuddyFixture(levelRange: "8–11", .oneVersion, players: [8]).level == nil)
+        let ruling = BuddyFixture(levelRange: "8–11", .oneVersion, players: [8])
+        #expect(ruling.library.tableBuddyRuling(for: ruling.session) == .noneFromLevel8)
+    }
+
+    @Test("Without typed levels a Society scenario is read at 1–4 in Pathfinder and 1–2 in Starfinder")
+    func assumedLevels() {
+        // Two PCs at 12 CP from level 1: the chart's level 3.
+        #expect(BuddyFixture(levelRange: "", players: [4, 4]).level == 3)
+        #expect(BuddyFixture(levelRange: "", .starfinder, players: [2, 2]).level == 1)
+        let fixture = BuddyFixture(levelRange: "", players: [])
+        #expect(fixture.level == 1 && fixture.library.scenarios[0].levelRange.isEmpty)
+    }
+
+    @Test("Outside Society play a scenario without levels gets the level most players play at, else 1")
+    func noLevelsOutsideSociety() throws {
         var fixture = BuddyFixture(levelRange: "", players: [4, 4, 5])
+        var campaign = try #require(fixture.library.campaigns.first)
+        campaign.isSociety = false
+        fixture.library.save(campaign)
+        #expect(fixture.library.tableBuddyRuling(for: fixture.session) == .tableLevel(4))
+        fixture.session.seats.removeAll()
+        #expect(fixture.level == 1)
+    }
+
+    @Test("A pregen without the wanted level plays at the nearest it comes at below; an unknown one isn't seated")
+    func availableLevel() throws {
+        var fixture = BuddyFixture(levelRange: "7–10", .pathfinderEasierBaseHarder, players: [8, 8])
+        #expect(fixture.level == 7)
         let added = fixture.seatEzren()
-        #expect(added?.level == 3)
+        #expect(added?.level == 5)
+        let valeros = fixture.library.seatTableBuddy("valeros", from: FakePregens(), in: &fixture.session)
+        #expect(valeros?.level == 7)
         let nobody = fixture.library.seatTableBuddy("nobody", from: FakePregens(), in: &fixture.session)
         #expect(nobody == nil)
     }

@@ -198,17 +198,18 @@ struct ChallengePointsLine: View {
     var body: some View {
         if let scenario, let party, let scheme = scenario.pointScheme {
             let counted = model.countingTableBuddies(party, in: scenario)
-            if let pick = scenario.difficulty(for: counted) {
+            if let pick = model.library.difficulty(of: scenario, for: counted) {
                 let sessions = model.orgPlaySessionIndex
                 let note = model.library.tableBuddiesNote(of: counted, in: sessions)
                 LabeledContent(scheme == .challengePoints ? "Challenge points" : "Party points",
                                value: pick.pointsText + note + (pick.label.map { " → \($0)" } ?? ""))
                 if !model.library.presentTableBuddies(of: party, in: sessions).isEmpty
-                    && model.library.presentTableBuddies(of: counted, in: sessions).isEmpty {
-                    Text("The Guide adds no pregens to adventures for level 7 and up, so Table Buddies aren't counted.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                    && model.library.presentTableBuddies(of: counted, in: sessions).isEmpty,
+                   let uncounted = model.tableBuddyRuling(for: party, in: scenario).uncountedNote {
+                    Text(uncounted).font(.footnote).foregroundStyle(.secondary)
                 }
-            } else {
+            } else if model.library.levels(of: scenario).lowestLevel == nil {
+                // Only a home campaign's scenario goes without levels: a Society one assumes them (R3.2a2).
                 Text("Set the scenario's levels (such as 3–6) to work out challenge points.")
                     .font(.footnote).foregroundStyle(.secondary)
             }

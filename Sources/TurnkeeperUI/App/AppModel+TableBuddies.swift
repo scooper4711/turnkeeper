@@ -92,10 +92,19 @@ extension AppModel {
         return self.party(party.id) ?? settled
     }
 
-    private func tableBuddyRules(for scenario: Scenario) -> TableBuddyRules {
-        TableBuddyRules(game: game, levelRange: scenario.levelRange, source: linkedPregens)
+    /// The level a party's Table Buddies play at for a scenario, and what gives it (R6.8).
+    func tableBuddyRuling(for party: Party, in scenario: Scenario) -> TableBuddyRuling {
+        party.tableBuddyRuling(levels: library.levels(of: scenario))
     }
 
+    /// "No level 7 sheet: plays at level 5", for a pregen without a sheet at the wanted level; nil when it has one.
+    func pregenSheetNote(_ key: String, wanted: Int) -> String? {
+        PregenLevel.sheetNote(wanted: wanted, among: pregens.levels(of: key))
+    }
+
+    private func tableBuddyRules(for scenario: Scenario) -> TableBuddyRules {
+        TableBuddyRules(levels: library.levels(of: scenario), source: linkedPregens)
+    }
 }
 
 /// A pregen catalog whose sheets come linked to the glossary.
