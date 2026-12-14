@@ -106,12 +106,16 @@ private struct SlotRow: View {
         .paintedTint()
         // The whole row, gaps included, answers a right-click.
         .contentShape(Rectangle())
+        // Opened from inside a painted face: the system's look, not the face's (the custom creature editor below
+        // paints itself).
         .sheet(isPresented: $isShowingCard) {
             CreaturePreview(key: slot.creatureKey, template: slot.template, conditions: slot.conditions)
+                .systemLook()
         }
         .sheet(isPresented: $isEditingConditions) {
             ConditionEditor(title: model.entry(slot.creatureKey)?.name ?? "",
                             conditions: slot.conditions) { edit in change { edit(&$0.conditions) } }
+                .systemLook()
         }
         .acceptsArtwork(for: slot.creatureKey, model: model)
         .deleteCommand(perform: remove)

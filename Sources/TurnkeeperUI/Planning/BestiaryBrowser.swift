@@ -1,9 +1,11 @@
 import Bestiary
+import PaintedSkins
 import TablesideShared
 import TurnkeeperKit
 import SwiftUI
 
-/// Searches and filters the bestiary and adds creatures to an encounter. Stays open so several can be added.
+/// Searches and filters the bestiary and adds creatures to an encounter. Stays open so several can be added. Painted
+/// in the selected campaign's skin (R11.7): the filters on a face, the results on the skin's row plates.
 struct BestiaryBrowser: View {
     let game: Game
     let partyLevel: Int?
@@ -43,16 +45,19 @@ struct BestiaryBrowser: View {
                                          defaultGame: game, custom: CustomListing(custom))
             List {
                 if let joiningSide {
-                    Section {
+                    PaintedSection {
                         Picker("Joins as", selection: joiningSide) {
                             Text("Enemy").tag(Side.enemy)
                             Text("Ally").tag(Side.ally)
                         }
                         .pickerStyle(.segmented)
+                        .paintedChoice(joiningSide, options: [PaintedOption(value: Side.enemy, title: "Enemy"),
+                                                              PaintedOption(value: Side.ally, title: "Ally")])
                     }
                 }
-                Section { FilterControls(filter: $filter, partyLevel: partyLevel, sources: sources) }
-                Section("\(results.count) found") {
+                PaintedSection { FilterControls(filter: $filter, partyLevel: partyLevel, sources: sources) }
+                // The results on plates, not on a face: a plain `Section`.
+                Section {
                     BestiarySearchField(text: $filter.text)
                     ForEach(results.prefix(400)) { entry in
                         BestiaryRow(entry: entry, partyLevel: partyLevel, addedCount: added[entry.key] ?? 0) {
@@ -61,11 +66,18 @@ struct BestiaryBrowser: View {
                         } preview: {
                             previewKey = entry.key
                         }
+                        .paintedListRow()
                     }
+                } header: {
+                    Text("\(results.count) found").paintedSectionHeader()
                 }
             }
             .navigationTitle("Bestiary")
-            .toolbar { ToolbarItem(placement: .confirmationAction) { LastingDoneButton { dismiss() } } }
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { LastingDoneButton { dismiss() }.paintedButton(.primary) }
+            }
+            // After the toolbar, so Done is on the skin's plate, and before the card's sheet, which is the card's own.
+            .paintedSheet()
             .sheet(item: Binding(get: { previewKey.map(PreviewKey.init) }, set: { previewKey = $0?.id })) { key in
                 CreaturePreview(key: key.id)
             }
@@ -83,11 +95,12 @@ struct BestiaryBrowser: View {
 private struct BestiarySearchField: View {
     @Binding var text: String
     @FocusState private var isFocused: Bool
+    @PageSkin private var skin
 
     var body: some View {
         HStack {
-            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-            TextField("Name or trait", text: $text)
+            Image(systemName: "magnifyingglass").quiet()
+            TextField("Name or trait", text: $text, prompt: skin.map { Text("Name or trait").paintedPrompt(on: $0) })
                 .textFieldStyle(.plain)
                 .autocorrectionDisabled()
                 .focused($isFocused)
@@ -95,9 +108,10 @@ private struct BestiarySearchField: View {
                 Button("Clear", systemImage: "xmark.circle.fill") { text = "" }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.borderless)
-                    .foregroundStyle(.secondary)
+                    .quiet()
             }
         }
+        .paintedField()
         #if os(macOS)
         .onAppear { isFocused = true }  // On the iPad, the keyboard would cover the results.
         #endif
@@ -119,22 +133,39 @@ private struct FilterControls: View {
             ForEach(BestiaryFilter.GameChoice.allCases, id: \.self) { Text($0.rawValue).tag($0) }
         }
         .pickerStyle(.segmented)
+        .paintedChoice($filter.games, options: BestiaryFilter.GameChoice.allCases.map {
+            PaintedOption(value: $0, title: $0.rawValue)
+        })
         Picker("Kind", selection: $filter.kind) {
             ForEach(BestiaryFilter.KindChoice.allCases, id: \.self) { Text($0.rawValue).tag($0) }
         }
         .pickerStyle(.segmented)
+        .paintedChoice($filter.kind, options: BestiaryFilter.KindChoice.allCases.map {
+            PaintedOption(value: $0, title: $0.rawValue)
+        })
         LevelRangeRow(filter: $filter, partyLevel: partyLevel)
         if partyLevel != nil {
             Button("Party Range", systemImage: "arrow.uturn.backward") { filter.useLevels(around: partyLevel) }
+                .paintedButton()
         }
         Picker("Rarity", selection: $filter.rarity) {
-            ForEach(["any", "common", "uncommon", "rare", "unique"], id: \.self) { Text($0.capitalized).tag($0) }
+            ForEach(Self.rarities, id: \.value) { Text($0.title).tag($0.value) }
         }
+        .paintedMenuPicker("Rarity", selection: $filter.rarity, options: Self.rarities)
         Picker("Source", selection: $filter.source) {
-            Text("Any").tag("any")
-            Text("Custom Creatures").tag(BestiaryFilter.customSource)
-            ForEach(sources, id: \.self) { Text($0).tag($0) }
+            ForEach(sourceOptions, id: \.value) { Text($0.title).tag($0.value) }
         }
+        .paintedMenuPicker("Source", selection: $filter.source, options: sourceOptions)
+    }
+
+    private static let rarities = ["any", "common", "uncommon", "rare", "unique"].map {
+        PaintedOption(value: $0, title: $0.capitalized)
+    }
+
+    private var sourceOptions: [PaintedOption<String>] {
+        [PaintedOption(value: "any", title: "Any"),
+         PaintedOption(value: BestiaryFilter.customSource, title: "Custom Creatures")]
+            + sources.map { PaintedOption(value: $0, title: $0) }
     }
 }
 
@@ -145,7 +176,7 @@ private struct LevelRangeRow: View {
 
     var body: some View {
         HStack {
-            Text("Level")
+            Text("Level").paintedLabel()
             Spacer()
             LevelRangeMenus(levels: BestiaryFilter.levels, lowest: $filter.minimumLevel,
                             highest: $filter.maximumLevel) { BestiaryFilter.title(of: $0, partyLevel: partyLevel) }
@@ -164,9 +195,10 @@ private struct BestiaryRow: View {
     var body: some View {
         HStack(spacing: 12) {
             ArtImage(path: (model.entry(entry.key) ?? entry).art.thumbnail, size: 48, shape: .circle, alignment: .top)
+                .paintedPortrait()
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.name).font(.headline)
-                Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(subtitle).font(.caption).quiet().lineLimit(1)
             }
             Spacer()
             if addedCount > 0 { Text("+\(addedCount)").font(.caption.bold()).foregroundStyle(.green) }
@@ -174,6 +206,7 @@ private struct BestiaryRow: View {
             Button("Add", systemImage: "plus.circle.fill", action: add).labelStyle(.iconOnly).font(.title2)
         }
         .buttonStyle(.borderless)
+        .paintedTint()
     }
 
     private var subtitle: String {

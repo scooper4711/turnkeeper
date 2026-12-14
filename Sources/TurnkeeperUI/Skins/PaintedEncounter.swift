@@ -25,6 +25,13 @@ extension View {
         modifier(PaintedListRow())
     }
 
+    /// A form's one-line text field without `fieldLabel`, in the skin's well: on the Mac, where the form labels the
+    /// field itself, beside its title in the face's accent, so that the well goes around the field alone. Flat, as
+    /// it is.
+    func paintedFormField(_ title: String) -> some View {
+        modifier(PaintedFormField(title: title))
+    }
+
     /// A creature's art in the skin's portrait frame: round in Parchment, a hexagon in Starship. Flat, as it is.
     func paintedPortrait() -> some View {
         modifier(PaintedPortrait())
@@ -67,6 +74,27 @@ private struct PaintedMenuPicker<Value: Hashable, Flat: View>: View {
 
     private var picked: String {
         options.first { $0.value == selection }?.title ?? ""
+    }
+}
+
+private struct PaintedFormField: ViewModifier {
+    let title: String
+    @PageSkin private var skin
+
+    func body(content: Content) -> some View {
+        if skin == nil {
+            content
+        } else {
+            #if os(macOS)
+            LabeledContent {
+                content.labelsHidden().paintedField()
+            } label: {
+                Text(title).paintedLabel()
+            }
+            #else
+            content.paintedField()
+            #endif
+        }
     }
 }
 
