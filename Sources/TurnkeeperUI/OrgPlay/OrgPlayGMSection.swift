@@ -94,7 +94,7 @@ struct SessionGMRows: View {
         .disabled(!editor.rule.canChooseMe)
         .accessibilityIdentifier(identifiers.choice)
         if !editor.rule.canChooseMe {
-            Text("To report as Me, set your Org Play ID on your page in People.")
+            Text("To report as Me, fill in your Org Play ID on My Card in People.")
                 .font(.footnote).foregroundStyle(.secondary)
         }
         if shown == .me { meRows } else { anotherGMRows }
@@ -115,9 +115,10 @@ struct SessionGMRows: View {
         }
     }
 
+    private static let fillInMyCard = "Fill in your Org Play ID on My Card in People."
+
     @ViewBuilder private var meRows: some View {
-        LabeledContent("Org Play ID",
-                       value: editor.rule.meID.isEmpty ? "Set your Org Play ID in People" : editor.rule.meID)
+        LabeledContent("Org Play ID", value: editor.rule.meID.isEmpty ? Self.fillInMyCard : editor.rule.meID)
         GMCreditRow(editor: editor, identifier: identifiers.credit, typesAnotherNumber: $typesAnotherNumber)
     }
 

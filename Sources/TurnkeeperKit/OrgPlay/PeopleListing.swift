@@ -21,9 +21,7 @@ public extension Library {
         let isSearching = !PeopleText.normalized(search).isEmpty
         let folded = isSearching ? [] : Set(notSeenLately(now: now).map(\.id))
         let everyone = activeOrgPlayPlayers
-        // One Me as GM comes first: the one every device makes alike, else whoever is marked. A second person
-        // marked as Me, as a twin from before a merge, is listed with the others.
-        let gmID = (everyone.first { $0.id == OrgPlayPlayer.meID } ?? everyone.first(where: \.isGM))?.id
+        let gmID = storedMyCard?.id
         var listing = PeopleListing()
         for player in everyone where PeopleText.lists(player, search: search) {
             if player.id == gmID {
@@ -35,6 +33,18 @@ public extension Library {
             }
         }
         return listing
+    }
+}
+
+public extension Library {
+    /// My Card (R14.13): Me as GM as stored, else a blank Me that is stored once something is filled in on it.
+    var myCard: OrgPlayPlayer { storedMyCard ?? .myCard }
+
+    /// Me as GM as stored: the one every device makes alike, else whoever is marked. A second person marked as Me,
+    /// as a twin from before a merge, is listed with the others. Nil before there is a Me.
+    internal var storedMyCard: OrgPlayPlayer? {
+        let everyone = activeOrgPlayPlayers
+        return everyone.first { $0.id == OrgPlayPlayer.meID } ?? everyone.first(where: \.isGM)
     }
 }
 

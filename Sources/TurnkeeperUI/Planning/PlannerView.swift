@@ -73,7 +73,13 @@ private struct PlannerDetail: View {
         case let .orgPlaySession(id):
             if let session = model.orgPlaySession(id) { OrgPlaySessionView(session: session) } else { empty }
         case let .orgPlayPlayer(id):
-            if let player = model.orgPlayPlayer(id) { OrgPlayPlayerView(player: player) } else { empty }
+            // My Card has a page before there is a Me: it makes Me when something is filled in (R14.13).
+            let myCard = model.library.myCard
+            if let player = model.orgPlayPlayer(id) ?? (id == myCard.id ? myCard : nil) {
+                OrgPlayPlayerView(player: player)
+            } else {
+                empty
+            }
         case nil:
             empty
         }

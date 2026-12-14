@@ -765,8 +765,11 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   GM typed. People are kept once for the whole library, so a store regular who comes to a con is one person, and
   each remembers the events they were seated at and when they were last seated.
   - R14.3.1 One person is the device's owner, Me as GM. Their Org Play ID is the GM's where an event names no
-    other (R13.4), and their characters are the ones that get GM credit, which is picked per session. After
-    moving in (R14.11.3) Me's Org Play ID is edited on Me's page (R14.13.6). The Society events whose Default GM
+    other (R13.4), and their characters are the ones that get GM credit, which is picked per session. Me is My
+    Card in People (R14.13.1), whose page edits Me's Org Play ID (R14.13.6). Me is made the first time something
+    is filled in on My Card (a name, an Org Play ID, notes or a character), never just by showing it, with the
+    same record ID on every device, so two devices that each fill in My Card make one Me, not twins. A duplicate
+    card of the GM is merged with Merge Two… (R14.13.2). The Society events whose Default GM
     Org Play ID was Me's old one take the new one too, so a corrected ID is corrected where it was the same
     number. An event with another GM's ID, or none, keeps it, and an emptied ID changes no event.
   - R14.3.2 A character's game follows from its character number, so nothing is stored for it: Pathfinder Society
@@ -953,7 +956,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   game's skin, and picking a campaign in the sidebar leaves People. A Society event's own People still lists
   the people seated at its sessions, each opening their page, and its All People… goes to People. Housekeeping
   in People:
-  - R14.13.1 People lists Me as GM first, then everyone by name (R14.13.5). People not seated within a year fold
+  - R14.13.1 People lists My Card first, always, even before there is a Me (R14.3.1), as Contacts does: "My
+    Card", with Me's name (or "Me") and Org Play ID under it, opening the same page as anyone's. Me isn't listed
+    again below it, and a search shows My Card only when it matches. Then everyone by name (R14.13.5). People not seated within a year fold
     into "Not seen lately", with their number. A person never seated counts from when the GM added them, so one
     added for next week's game isn't folded away at once; a person moved in and never seated has no such
     time and stays listed, so a library that has just moved in doesn't open with everyone folded away. A search
@@ -999,7 +1004,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     picked. Only what the GM edited is written, onto the person as stored then, so a change from another device
     to a field the GM didn't touch stays, and the page shows it. An emptied name makes the person unnamed
     (R14.13.5). Merge with… starts a merge from this person (R14.13.2) and Delete Person… deletes them
-    (R14.13.3); Me as GM's page has no Delete Person…. The iconics a person played aren't among their
+    (R14.13.3); Me as GM's page, titled "My Card", has no Delete Person…, and before there is a Me no Merge
+    with… either. The iconics a person played aren't among their
     characters (R14.13.7).
   - R14.13.7 A person's page lists their sessions, the newest first: the ones they played, with the character
     of their seat, and the ones they were the GM of ("GM", or "GM · Kyra" for a GM who also played). A session's

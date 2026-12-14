@@ -4,12 +4,16 @@ public extension Library {
     /// Saves what the GM edited on a person's page (R14.13.6) to the draft's own person as they are stored now,
     /// whoever the page shows by then, and reads the
     /// person back into the draft. The field still being typed in is left out: it is saved when it is left. A
-    /// change of Me as GM's Org Play ID also goes to the events that named the old one (R14.3.1). Returns whether
+    /// change of Me as GM's Org Play ID also goes to the events that named the old one (R14.3.1). My Card before
+    /// there is a Me is saved as Me, the first time something is filled in on it (R14.3.1). Returns whether
     /// anything was saved; nothing is for a person who is gone.
     @discardableResult
     mutating func save(_ draft: inout PersonDraft, except typing: PersonField? = nil) -> Bool {
         let playerID = draft.playerID
-        guard let stored = orgPlayPlayers.first(where: { $0.id == playerID && !$0.isDeleted }) else { return false }
+        let active = orgPlayPlayers.first { $0.id == playerID && !$0.isDeleted }
+        guard let stored = active ?? (playerID == OrgPlayPlayer.meID ? OrgPlayPlayer.myCard : nil) else {
+            return false
+        }
         let edited = draft.applied(to: stored, except: typing)
         let isChanged = edited != stored
         if isChanged {

@@ -27,8 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Society's, 2701 to 2799 Starfinder Society's). The level is picked from a menu of 1 to 20, and the Org Play #
   and character # can be typed on the seat as soon as you have the paper form: they are saved to the person when
   you leave the page, and a number you correct there corrects the person's too
-- People, at the bottom of the sidebar: everyone who has played at your Society tables in one list, with you
-  first, a search by name, character or Org Play #, and the people you haven't seated in a year folded away.
+- People, at the bottom of the sidebar: everyone who has played at your Society tables in one list, with My Card
+  always first, where you fill in your own name, Org Play ID and characters, a search by name, character or Org Play #, and the people you haven't seated in a year folded away.
   An event still lists the people seated at its sessions. A person's page is where you edit them: their name,
   Org Play # and notes, and their characters by game, each with its character #, level and, in Pathfinder
   Society, faction. It also lists the sessions they played or ran, each a tap away
