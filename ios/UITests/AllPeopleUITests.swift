@@ -46,8 +46,11 @@ final class AllPeopleUITests: XCTestCase {
         app.openPeopleFromTheEvent()
         tap(myCard)
         app.enter("123456", into: app.textFields["personSocietyID"].firstMatch)
-        // Leaving the field saves it.
-        app.textFields["personName"].firstMatch.tap()
+        // Leaving the field saves it. With a hardware keyboard, as on CI, the number pad is a popover and the first
+        // tap only closes it.
+        let name = app.textFields["personName"].firstMatch
+        name.tap()
+        if !waitUntil(timeout: 2, { name.holdsKeyboard }) { name.tap() }
         app.showPeopleList()
         XCTAssertTrue(app.peopleList.staticTexts["Me · 123456"].waitForExistence(timeout: 5),
                       "My Card doesn't show the Org Play ID: \(app.debugDescription)")
