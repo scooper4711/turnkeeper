@@ -15,18 +15,21 @@ struct CardPictureSection: View {
     private var pictures: [Handout] { model.library.handouts(in: scenarioID).filter(\.hasImage) }
 
     var body: some View {
-        Section {
+        PaintedSection {
             if let path = handoutID.flatMap(model.picturePath) {
+                // The picture keeps its own colors on a painted face.
                 HandoutImage(path: path).frame(height: 160)
                 Button("Remove Picture", systemImage: "xmark.circle", role: .destructive) { handoutID = nil }
+                    .paintedButton(.destructive)
             }
             Menu {
                 ForEach(pictures) { handout in
                     Button(handout.name) { handoutID = handout.id }
                 }
             } label: {
-                Text("Use a Handout…").fillingRow()
+                PaintedMenuTitle("Use a Handout…")
             }
+            .paintedMenu()
             .disabled(pictures.isEmpty)
             HStack(spacing: 12) {
                 PasteButton(supportedContentTypes: ArtworkPasteboard.pasteTypes) { providers in
@@ -36,6 +39,7 @@ struct CardPictureSection: View {
                 Button("Choose Image…", systemImage: "folder") { isChoosingFile = true }
             }
             .buttonStyle(.bordered)
+            .paintedTint()
         } header: {
             Text("Picture")
         } footer: {

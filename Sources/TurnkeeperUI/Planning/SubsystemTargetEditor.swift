@@ -1,7 +1,8 @@
 import TurnkeeperKit
 import SwiftUI
 
-/// Edits an obstacle: what it is, what the players are told, and the checks that get past it.
+/// Edits an obstacle: what it is, what the players are told, and the checks that get past it. Painted in the selected
+/// campaign's skin (R11.7).
 struct SubsystemTargetEditor: View {
     let kind: SubsystemKind
     @State var target: SubsystemTarget
@@ -27,45 +28,62 @@ struct SubsystemTargetEditor: View {
             .onAppear { line = target.checksLine }
             .onChange(of: line) { target.setChecks(from: line) }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button("Save", action: commit) }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
+                ToolbarItem(placement: .confirmationAction) { Button("Save", action: commit).paintedButton(.primary) }
             }
+            // After the toolbar, so that its buttons are on the skin's plates.
+            .paintedSheet()
         }
         .sheetFrame(minWidth: 460, minHeight: 480)
     }
 
     private var identitySection: some View {
-        Section {
-            TextField("Name", text: $target.name, prompt: Text("Crowded Pier")).titleEntry()
-                .fieldLabel("Name")
-            Toggle("Has a level", isOn: presence(\.level, startingAt: 1))
+        PaintedSection {
+            WithPageSkin { skin in
+                TextField("Name", text: $target.name, prompt: Text("Crowded Pier").paintedPrompt(on: skin))
+                    .titleEntry()
+                    .fieldLabel("Name")
+            }
+            PaintedToggle("Has a level", isOn: presence(\.level, startingAt: 1))
             if let level = target.level {
                 AdjacentStepper(label: "Level \(level)", value: number(\.level), range: -1...25)
             }
-            TextField("What the players are told", text: $target.text, axis: .vertical).lineLimit(2...8)
-                .fieldLabel("What the players are told", stacked: true)
-            TextField("GM notes", text: $target.gmNotes, axis: .vertical).lineLimit(1...8)
-                .fieldLabel("GM notes", stacked: true)
+            WithPageSkin { skin in
+                TextField("What the players are told", text: $target.text,
+                          prompt: skin.map { Text("What the players are told").paintedPrompt(on: $0) }, axis: .vertical)
+                    .lineLimit(2...8)
+                    .fieldLabel("What the players are told", stacked: true)
+            }
+            WithPageSkin { skin in
+                TextField("GM notes", text: $target.gmNotes,
+                          prompt: skin.map { Text("GM notes").paintedPrompt(on: $0) }, axis: .vertical)
+                    .lineLimit(1...8)
+                    .fieldLabel("GM notes", stacked: true)
+            }
         }
     }
 
     @ViewBuilder
     private var overcomeSection: some View {
-        Section {
-            TextField("Overcome", text: $line, prompt: Text("DC 15 Athletics to climb over, DC 17 Society"),
-                      axis: .vertical)
-                .lineLimit(1...6)
-                .autocorrectionDisabled()
-                // The section's heading already says it.
-                .labelsHidden()
+        PaintedSection {
+            WithPageSkin { skin in
+                TextField("Overcome", text: $line,
+                          prompt: Text("DC 15 Athletics to climb over, DC 17 Society").paintedPrompt(on: skin),
+                          axis: .vertical)
+                    .lineLimit(1...6)
+                    .autocorrectionDisabled()
+                    // The section's heading already says it.
+                    .labelsHidden()
+                    .paintedField()
+            }
         } header: {
             Text("Overcome")
         } footer: {
             Text("Type or paste the Overcome line as the book prints it. Each DC starts a new check.")
         }
-        Section {
+        PaintedSection {
             if target.checks.isEmpty {
-                Text("No checks yet").foregroundStyle(.secondary)
+                Text("No checks yet").quiet()
             }
             ForEach(Array(target.checks.enumerated()), id: \.offset) { _, check in
                 CheckPreviewRow(check: check)
@@ -78,13 +96,17 @@ struct SubsystemTargetEditor: View {
     }
 
     private var pointsSection: some View {
-        Section {
+        PaintedSection {
             if kind == .chase {
                 Picker("Chase Points", selection: followsTable) {
                     Text("A number").tag(false)
                     Text("Players at the table").tag(true)
                 }
                 .pickerStyle(.segmented)
+                .paintedLabeledChoice("Chase Points", followsTable, options: [
+                    PaintedOption(value: false, title: "A number"),
+                    PaintedOption(value: true, title: "Players at the table")
+                ])
                 if let offset = target.goalFromTable {
                     AdjacentStepper(label: "Chase Points: \(ChasePoints.table(offset: offset).title)",
                                     value: number(\.goalFromTable), range: -4...4)
@@ -96,7 +118,7 @@ struct SubsystemTargetEditor: View {
                     AdjacentStepper(label: opponentRoundsTitle, value: number(\.opponentRounds, or: 1), range: 1...10)
                 }
             } else {
-                Toggle("Needs points", isOn: presence(\.goal, startingAt: 1))
+                PaintedToggle("Needs points", isOn: presence(\.goal, startingAt: 1))
                 if let goal = target.goal {
                     AdjacentStepper(label: "Points needed: \(goal)", value: number(\.goal), range: 1...99)
                 }
@@ -148,9 +170,10 @@ private struct CheckPreviewRow: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 2)
                 .background(.tint.opacity(0.15), in: Capsule())
+                .paintedLabel { $0 }
             VStack(alignment: .leading, spacing: 1) {
                 Text(check.skills).font(.callout.weight(.semibold))
-                if !check.note.isEmpty { Text(check.note).font(.caption).foregroundStyle(.secondary) }
+                if !check.note.isEmpty { Text(check.note).font(.caption).quiet() }
             }
         }
         .accessibilityElement(children: .combine)
