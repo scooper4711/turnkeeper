@@ -771,7 +771,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     same record ID on every device, so two devices that each fill in My Card make one Me, not twins. A duplicate
     card of the GM is merged with Merge Two… (R14.13.2). The Society events whose Default GM
     Org Play ID was Me's old one take the new one too, so a corrected ID is corrected where it was the same
-    number. An event with another GM's ID, or none, keeps it, and an emptied ID changes no event.
+    number. An event with another GM's ID, or none, keeps it. Me's ID can't be emptied while an event names it:
+    the old one is put back, so the new one is typed over it and the event follows.
   - R14.3.2 A character's game follows from its character number, so nothing is stored for it: Pathfinder Society
     below 2701, Starfinder Society from 2701 to 2799. A
     character without a number, or with one that is neither game's, has no known game and is offered in both.

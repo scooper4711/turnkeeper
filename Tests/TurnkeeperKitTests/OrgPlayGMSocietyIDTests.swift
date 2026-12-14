@@ -44,10 +44,6 @@ struct OrgPlayGMSocietyIDTests {
         #expect(library.me?.societyID == "234567" && library.me?.name == "A. Player")
         #expect(Self.defaultGMID(of: mine, in: library) == "234567")
         #expect(Self.defaultGMID(of: other, in: library) == "654321")
-        var emptied = PersonDraft(try #require(library.me))
-        emptied.details.societyID = ""
-        library.save(&emptied)
-        #expect(library.me?.societyID.isEmpty == true && Self.defaultGMID(of: mine, in: library) == "234567")
         var anna = PeopleFixture.person("Anna")
         anna.societyID = "234567"
         library.save(anna)
@@ -55,6 +51,41 @@ struct OrgPlayGMSocietyIDTests {
         annasDraft.details.societyID = "345678"
         library.save(&annasDraft)
         #expect(Self.defaultGMID(of: mine, in: library) == "234567")
+    }
+
+    @Test("Me's emptied ID is put back while an event names it, so a retyped one still corrects the event")
+    func emptiedIDIsPutBack() throws {
+        var library = Library()
+        let (mine, other) = Self.events()
+        library.save(mine)
+        library.save(other)
+        library.save(OrgPlayPlayer.gm(societyID: "123456"))
+        var draft = PersonDraft(try #require(library.me))
+        draft.details.societyID = ""
+        let isSaved = library.save(&draft)
+        #expect(!isSaved && library.me?.societyID == "123456" && draft.details.societyID == "123456")
+        draft.details.societyID = "234567"
+        library.save(&draft, except: nil)
+        #expect(library.me?.societyID == "234567" && Self.defaultGMID(of: mine, in: library) == "234567")
+        #expect(Self.defaultGMID(of: other, in: library) == "654321")
+    }
+
+    @Test("Me's ID can be emptied when no event names it, and anyone else's always")
+    func emptiedIDIsTaken() throws {
+        var library = Library()
+        library.save(Self.events().other)
+        library.save(OrgPlayPlayer.gm(societyID: "123456"))
+        var draft = PersonDraft(try #require(library.me))
+        draft.details.societyID = ""
+        library.save(&draft, except: nil)
+        #expect(library.me?.societyID.isEmpty == true)
+        var dana = PeopleFixture.person("Dana")
+        dana.societyID = "654321"
+        library.save(dana)
+        var danas = PersonDraft(dana)
+        danas.details.societyID = ""
+        library.save(&danas, except: nil)
+        #expect(library.orgPlayPlayers.first { $0.id == dana.id }?.societyID.isEmpty == true)
     }
 
     @Test("Moving in still makes Me as GM from the event changed last")
