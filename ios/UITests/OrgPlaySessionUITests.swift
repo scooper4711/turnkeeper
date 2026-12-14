@@ -63,6 +63,36 @@ final class OrgPlaySessionUITests: XCTestCase {
                       "The sheet doesn't say Me as GM: \(app.debugDescription)")
     }
 
+    /// Another GM picked from People on the session's page (R14.8.2): Kyra's player (200002 in the demo) fills in
+    /// the Org Play ID, and the credit is a menu of their characters, where Kyra (2003) is picked. Report to Paizo
+    /// shows the same person and character.
+    func testAnotherGMPickedFromPeopleReachesTheReport() {
+        startSession()
+        let pageChoice = app.segmentedControls["sessionGMChoice"]
+        scrollSession(to: pageChoice)
+        tap(pageChoice.buttons["Another GM"])
+        let person = app.buttons["sessionGMPerson"]
+        scrollSession(to: person)
+        tap(person)
+        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS '200002'")).firstMatch)
+        assertMenu(person, shows: "200002")
+        XCTAssertTrue(app.staticTexts["200002"].firstMatch.waitForExistence(timeout: 5),
+                      "The page doesn't show the picked GM's Org Play ID: \(app.debugDescription)")
+        let credit = app.buttons["sessionGMCredit"]
+        scrollSession(to: credit)
+        tap(credit)
+        tap(app.buttons["Kyra · 2003"].firstMatch)
+        assertMenu(credit, shows: "Kyra · 2003")
+
+        openReportFromThePage()
+        let sheetChoice = app.segmentedControls["reportGMChoice"]
+        XCTAssertTrue(sheetChoice.waitForExistence(timeout: 5), "No GM choice in the sheet")
+        XCTAssertTrue(sheetChoice.buttons["Another GM"].isSelected, "The sheet isn't Another GM")
+        assertMenu(app.buttons["reportGMPerson"], shows: "200002")
+        assertMenu(app.buttons["reportGMCredit"], shows: "Kyra · 2003")
+        XCTAssertFalse(app.textFields["reportGMSocietyID"].exists, "The sheet types the ID of a GM from People")
+    }
+
     /// Presses the session page's Report to Paizo and waits for the sheet. With a hardware keyboard, as the CI
     /// Macs' simulators have, the number pad is a popover and the first tap only closes it; with the keyboard on
     /// screen, the first tap opens the sheet.
@@ -214,6 +244,15 @@ final class OrgPlaySessionUITests: XCTestCase {
     /// A Form field with a title shows it only as its placeholder.
     private func placeholder(_ text: String) -> XCUIElement {
         app.textFields.matching(NSPredicate(format: "placeholderValue == %@", text)).firstMatch
+    }
+
+    /// Asserts that a form's picker menu shows an entry, in its label or its value.
+    private func assertMenu(_ menu: XCUIElement, shows entry: String, file: StaticString = #filePath,
+                            line: UInt = #line) {
+        let shows = { menu.label.contains(entry) || (menu.value as? String)?.contains(entry) == true }
+        XCTAssertTrue(waitUntil { menu.exists && shows() },
+                      "The menu doesn't show “\(entry)”: \(menu.exists ? menu.debugDescription : "no menu")",
+                      file: file, line: line)
     }
 
     private func tap(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
