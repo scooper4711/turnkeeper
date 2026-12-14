@@ -58,7 +58,7 @@ final class AllPeopleUITests: XCTestCase {
         let event = sidebar.staticTexts["Demo: PFS Season 7"].firstMatch
         reveal(event)
         tap(event)
-        tap(app.staticTexts["#7-99: The Goblin Docks"].firstMatch)
+        tap(pastTheSidebar(app.staticTexts["#7-99: The Goblin Docks"].firstMatch))
         tap(app.buttons["startSession"])
         let me = app.segmentedControls["sessionGMChoice"].buttons["Me"]
         let page = app.collectionViews.containing(.button, identifier: "whosHere").firstMatch
@@ -153,6 +153,18 @@ final class AllPeopleUITests: XCTestCase {
     /// My Card, first in People.
     private var myCard: XCUIElement {
         app.descendants(matching: .any).matching(identifier: "myCard").firstMatch
+    }
+
+    /// A row of the list, once the sidebar doesn't lie over it. On an iPad in portrait, as on CI, the sidebar
+    /// covers the list and stays after a row of it is picked: a GM closes it with a tap on the page beside it.
+    private func pastTheSidebar(_ row: XCUIElement) -> XCUIElement {
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "No \(row): \(app.debugDescription)")
+        let covers = { self.sidebar.exists && self.sidebar.frame.maxX > row.frame.minX }
+        if covers() {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)).tap()
+            XCTAssertTrue(waitUntil { !covers() }, "The sidebar stayed over the list: \(app.debugDescription)")
+        }
+        return row
     }
 
     private var sidebar: XCUIElement {
