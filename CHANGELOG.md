@@ -14,21 +14,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   marked as seated, so no one is seated twice. A new player is seated in a few taps, with their Org Play # and
   character # if you have them, and Undo takes back the last seating. The session's page shows the seats and what
   they come to as people come and go (such as "14 CP · 14–15 CP", or "11 points · Base"), highlights the
-  difficulty those points pick (change it any time), starts each encounter for the seated
-  table and keeps its fights, and Wrap Up Session records A to D, reputation, treasure bundles and each player's
-  outcome. Your existing Society tables and reports move into sessions and People by themselves
-  character # if you have them, and Undo takes back the last seating. The session's page shows the seats,
-  highlights the difficulty the challenge points pick (change it any time), starts each encounter for the seated
-  table and keeps its fights, and Done Playing opens Report to Paizo, where you record A to D, reputation and each
-  player's Slow track, Replay and Died, then Save it for later (Return, on the Mac) or report it at once. Your
-  existing Society tables and reports move into sessions and People by themselves
+  difficulty those points pick (change it any time), starts each encounter for the seated table and keeps its
+  fights, and Done Playing opens Report to Paizo, where you record A to D, reputation and each player's Slow
+  track, Replay and Died, then Save it for later (Return, on the Mac) or report it at once. Your existing Society
+  tables and reports move into sessions and People by themselves
 - A seat's character is a menu: a regular switches to another of their characters, a new one or an iconic in two
   taps, and only their characters for the event's game are offered (a character number below 2701 is Pathfinder
   Society's, 2701 to 2799 Starfinder Society's). The level is picked from a menu of 1 to 20, and the Org Play #
   and character # can be typed on the seat as soon as you have the paper form: they are saved to the person when
   you leave the page, and a number you correct there corrects the person's too
 - People, at the bottom of the sidebar: everyone who has played at your Society tables in one list, with My Card
-  always first, where you fill in your own name, Org Play ID and characters, a search by name, character or Org Play #, and the people you haven't seated in a year folded away.
+  always first, where you fill in your own name, Org Play ID and characters, a search by name, character or
+  Org Play #, and the people you haven't seated in a year folded away.
   An event still lists the people seated at its sessions. A person's page is where you edit them: their name,
   Org Play # and notes, and their characters by game, each with its character #, level and, in Pathfinder
   Society, faction. It also lists the sessions they played or ran, each a tap away
