@@ -618,6 +618,9 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   portrait; so do the Bestiary, custom creature and event sheets it opens, the Bestiary's results on row plates.
   The subsystem editors paint their choices as chips or accent menus, their switches and steppers in the accent and
   their targets as rows, with Rules on a plate; so do the obstacle, topic and NPC sheets, a card's picture unpainted.
+  The board's hit point and initiative pads paint the number in a well and the keys on plates, Damage in red ink, and
+  the conditions sheet shows the current conditions as lit chips and the ones to add as chips (on the Mac it stays as
+  the system draws it).
 
 ## R12 Society scenario lookup (#199)
 - R12.1 In a Society event, typing a scenario's name, in New Scenario and in the scenario's Name field, searches

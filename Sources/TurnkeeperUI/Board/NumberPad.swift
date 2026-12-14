@@ -1,7 +1,8 @@
 import TurnkeeperKit
 import SwiftUI
 
-/// A big-key number pad for the table: digits, delete and clear. Keyboard digits work too on the Mac.
+/// A big-key number pad for the table: digits, delete and clear. Keyboard digits work too on the Mac. On a painted
+/// pad the number is in the skin's well and the keys are its plates (R11.7).
 struct NumberPad: View {
     @Binding var digits: String
 
@@ -11,6 +12,7 @@ struct NumberPad: View {
                 .font(.system(size: 44, weight: .bold, design: .rounded).monospacedDigit())
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.horizontal)
+                .paintedField()
             Grid(horizontalSpacing: 8, verticalSpacing: 8) {
                 ForEach([["7", "8", "9"], ["4", "5", "6"], ["1", "2", "3"], ["C", "0", "⌫"]], id: \.self) { row in
                     GridRow {
@@ -18,7 +20,7 @@ struct NumberPad: View {
                             Button { press(key) } label: {
                                 Text(key).font(.title.bold()).frame(maxWidth: .infinity, minHeight: 52)
                             }
-                            .buttonStyle(.bordered)
+                            .paintedButton(.plain) { $0.buttonStyle(.bordered) }
                         }
                     }
                 }
@@ -66,7 +68,8 @@ private struct PadTitle: View {
     }
 }
 
-/// Damage, healing and temporary HP for a creature.
+/// Damage, healing and temporary HP for a creature. Painted in the campaign's skin (R11.7): Damage on a plate in red
+/// ink, Heal on a plate, Temp HP the primary one.
 struct HitPointsPad: View {
     let controller: BoardController
     let id: UUID
@@ -78,32 +81,44 @@ struct HitPointsPad: View {
             PadTitle(title: controller.state[id]?.name ?? "")
             NumberPad(digits: $digits)
             HStack {
-                action("Damage", "minus.circle.fill", .red) { $0.applyDamage($1, to: id) }
-                action("Heal", "plus.circle.fill", .green) { $0.heal($1, on: id) }
-                action("Temp HP", "shield.fill", .blue) { $0.grantTemporaryHitPoints($1, to: id) }
+                action(PadAction(title: "Damage", image: "minus.circle.fill", color: .red, kind: .destructive)) {
+                    $0.applyDamage($1, to: id)
+                }
+                action(PadAction(title: "Heal", image: "plus.circle.fill", color: .green, kind: .plain)) {
+                    $0.heal($1, on: id)
+                }
+                action(PadAction(title: "Temp HP", image: "shield.fill", color: .blue, kind: .primary)) {
+                    $0.grantTemporaryHitPoints($1, to: id)
+                }
             }
         }
         .padding(24)
+        .paintedSheet()
         .sheetFrame(minWidth: 340)
         .fittedSheet()
     }
 
-    private func action(
-        _ title: String, _ image: String, _ color: Color, apply: @escaping (inout CombatState, Int) -> Void
-    ) -> some View {
+    /// A pad button: its words, its symbol, its color in Flat and its plate when painted.
+    private struct PadAction {
+        let title: String
+        let image: String
+        let color: Color
+        let kind: PaintedButtonKind
+    }
+
+    private func action(_ pad: PadAction, apply: @escaping (inout CombatState, Int) -> Void) -> some View {
         Button {
             let amount = Int(digits) ?? 0
             controller.change { apply(&$0, amount) }
             dismiss()
         } label: {
-            Label(title, systemImage: image)
+            Label(pad.title, systemImage: pad.image)
                 // Three across an iPhone: shrink the title before wrapping it.
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
-        .buttonStyle(.borderedProminent)
-        .tint(color)
+        .paintedButton(pad.kind) { $0.buttonStyle(.borderedProminent).tint(pad.color) }
         .disabled(digits.isEmpty)
     }
 }
@@ -123,19 +138,21 @@ struct InitiativePad: View {
                 InitiativeSkillsView(skills: controller.initiativeSkills(for: combatant))
             }
             NumberPad(digits: $digits)
-            Toggle("Add ½ to go after a tie", isOn: $addHalf)
+            PaintedToggle("Add ½ to go after a tie", isOn: $addHalf)
             HStack {
                 if controller.state[id]?.kind != .playerCharacter {
                     Button("Roll") { set(controller.rollInitiative(for: controller.state[id])) }
+                        .paintedButton()
                         .frame(maxWidth: .infinity)
                 }
                 Button("Set") { set(Double(Int(digits) ?? 0) + (addHalf ? 0.5 : 0)) }
-                    .buttonStyle(.borderedProminent)
+                    .paintedButton(.primary) { $0.buttonStyle(.borderedProminent) }
                     .frame(maxWidth: .infinity)
                     .disabled(digits.isEmpty)
             }
         }
         .padding(24)
+        .paintedSheet()
         .sheetFrame(minWidth: 340)
         .fittedSheet()
     }
