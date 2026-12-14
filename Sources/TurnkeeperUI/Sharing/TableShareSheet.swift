@@ -1,52 +1,69 @@
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
 /// Turns sharing the player screen with the players' devices on and off, and shows the code they join with.
 struct TableShareSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var sharing = TableSharing.shared
 
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    Toggle("Share the Player Screen", isOn: isOn)
-                } footer: {
-                    Text("Players follow the fight on their own iPhone, iPad or Mac: the initiative order, how hurt "
-                         + "each enemy looks, handouts, and the art of anyone they tap. Never a stat block or a "
-                         + "number.")
-                }
-                if sharing.isOn {
-                    codeSection
-                    followersSection
-                }
-                if !sharing.errorMessage.isEmpty { Section { Text(sharing.errorMessage) } }
+                ShareSections()
             }
             .formStyle(.grouped)
             .navigationTitle("Share with Players")
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }.paintedButton(.primary)
+                }
+            }
+            // After the toolbar, so that Done is on the skin's plate (R11.7).
+            .paintedSheet()
         }
         .sheetFrame(minWidth: 460, minHeight: 460)
     }
+}
+
+/// Share with Players' sections, a view of their own inside the painted form, for the faces' inks.
+private struct ShareSections: View {
+    @State private var sharing = TableSharing.shared
+
+    var body: some View {
+        PaintedSection {
+            Toggle(isOn: isOn) { Text("Share the Player Screen").paintedLabel() }
+                .paintedAccentControl()
+        } footer: {
+            Text("Players follow the fight on their own iPhone, iPad or Mac: the initiative order, how hurt "
+                 + "each enemy looks, handouts, and the art of anyone they tap. Never a stat block or a "
+                 + "number.")
+        }
+        if sharing.isOn {
+            codeSection
+            followersSection
+        }
+        if !sharing.errorMessage.isEmpty { PaintedSection { Text(sharing.errorMessage).paintedValue() } }
+    }
 
     private var codeSection: some View {
-        Section {
+        PaintedSection {
             Text(sharing.code).font(.system(size: 56, weight: .bold, design: .rounded).monospacedDigit())
+                .paintedValue()
                 .frame(maxWidth: .infinity)
                 .accessibilityLabel("Code \(sharing.code)")
             Text("On each player's device, open Turnkeeper, choose Follow a Table from the More menu, pick "
                  + "\(DeviceName.current), and enter this code. Everyone must be on the same Wi-Fi network.")
-                .foregroundStyle(.secondary)
+                .quiet()
         }
     }
 
     private var followersSection: some View {
-        Section("Following") {
+        PaintedSection("Following") {
             if sharing.followers.isEmpty {
-                Text("No one yet").foregroundStyle(.secondary)
+                Text("No one yet").quiet()
             }
             ForEach(Array(sharing.followers.enumerated()), id: \.offset) { _, name in
-                Label(name, systemImage: "iphone")
+                Label(name, systemImage: "iphone").paintedValue()
             }
         }
     }
@@ -70,26 +87,32 @@ struct FollowTableSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    if tables.isEmpty { ProgressView("Looking for a GM sharing the player screen…") }
+                PaintedSection {
+                    if tables.isEmpty {
+                        ProgressView("Looking for a GM sharing the player screen…").paintedValue()
+                    }
                     ForEach(tables) { table in
                         Button { selected = table } label: {
                             Label(table.name, systemImage: table == selected ? "checkmark.circle.fill" : "circle")
                         }
+                        .paintedAccentControl()
                     }
                 } header: {
                     Text("Tables nearby")
                 } footer: {
                     Text("The GM chooses Share with Players in Turnkeeper, on the same Wi-Fi network.")
                 }
-                Section {
-                    TextField("Code", text: $code)
-                        #if os(iOS)
-                        .keyboardType(.numberPad)
-                        #endif
-                        .focused($isTypingCode)
-                        .onChange(of: code) { followOnceTyped() }
-                        .onSubmit(follow)
+                PaintedSection {
+                    PageSkinField { skin in
+                        TextField("Code", text: $code, prompt: Text("Code").paintedPrompt(on: skin))
+                            #if os(iOS)
+                            .keyboardType(.numberPad)
+                            #endif
+                            .focused($isTypingCode)
+                            .onChange(of: code) { followOnceTyped() }
+                            .onSubmit(follow)
+                            .paintedField()
+                    }
                 } footer: {
                     Text("The four digits on the GM's device.")
                 }
@@ -97,12 +120,15 @@ struct FollowTableSheet: View {
             .formStyle(.grouped)
             .navigationTitle("Follow a Table")
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Follow", action: follow)
+                        .paintedButton(.primary)
                         .disabled(!canFollow)
                 }
             }
+            // After the toolbar, for its plates (R11.7).
+            .paintedSheet()
             .task { browse() }
             .onDisappear { browser?.stop() }
         }

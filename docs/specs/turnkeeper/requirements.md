@@ -614,7 +614,7 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   selected campaign's skin too (#336; People's pages that of the campaign selected before People), page by page
   starting with a person's page and My Card, with alerts and confirmation dialogs left as the system draws them; a
   page or sheet not painted yet is Flat. Add Person and Merge Two People are painted too, each choice of what to keep
-  in a merge in the accent with its chevron.
+  in a merge in the accent with its chevron, and so are Share with Players and Follow a Table, the code on a face.
 
 ## R12 Society scenario lookup (#199)
 - R12.1 In a Society event, typing a scenario's name, in New Scenario and in the scenario's Name field, searches
