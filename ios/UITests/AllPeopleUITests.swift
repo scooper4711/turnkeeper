@@ -106,7 +106,8 @@ final class AllPeopleUITests: XCTestCase {
         tap(app.buttons["Delete…"].firstMatch)
         tap(app.buttons["Delete B. Player"].firstMatch)
         XCTAssertTrue(waitUntil { !row.exists }, "B. Player wasn't deleted: \(app.debugDescription)")
-        XCTAssertFalse(app.navigationBars["B. Player"].exists, "The deleted person's page stayed")
+        // On an iPad the page beside the list goes a moment after the row.
+        XCTAssertTrue(waitUntil { !self.app.navigationBars["B. Player"].exists }, "The deleted person's page stayed")
     }
 
     /// A person with Ezren's player's Org Play ID is suggested as the same person, and merging leaves one with
