@@ -1,3 +1,4 @@
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -15,22 +16,26 @@ struct MemberLinkRow: View {
     let onLink: () -> Void
     @Environment(AppModel.self) private var model
     @State private var isShowingCard = false
+    @PageSkin private var skin
 
     var body: some View {
         if let link = member.link {
             HStack {
                 VStack(alignment: .leading) {
-                    Text(summary(link))
-                    Text(linkedNames(link)).foregroundStyle(.secondary)
+                    Text(summary(link)).paintedValue()
+                    Text(linkedNames(link)).quiet()
                 }
                 .font(.caption)
                 Spacer()
-                TextField("Max HP", value: maxHitPoints, format: .number, prompt: Text("Max HP"))
+                TextField("Max HP", value: maxHitPoints, format: .number,
+                          prompt: Text("Max HP").paintedPrompt(on: skin))
                     .labelsHidden()
                     .frame(width: 70)
                     .multilineTextAlignment(.trailing)
+                    .paintedField()
                     .help("Shown on the PC's card only; players track their own HP")
                 Button("Battle Card", systemImage: "person.text.rectangle") { isShowingCard = true }
+                    .paintedButton()
                     .help("Show the PC's battle card")
                 if member.isTableBuddy {
                     // A Table Buddy's sheet comes with the app; there's nothing to refresh.
@@ -40,20 +45,26 @@ struct MemberLinkRow: View {
                     Button("Refresh", systemImage: "arrow.clockwise") {
                         Task { await model.refreshFromDemiplane(memberID: member.id, partyID: partyID) }
                     }
+                    .paintedButton()
                     .disabled(model.demiplaneProgress != nil)
                 }
                 if !member.isTableBuddy {
                     Button("Unlink", systemImage: "xmark.circle", role: .destructive) {
                         model.unlinkFromDemiplane(memberID: member.id, partyID: partyID)
                     }
+                    .paintedDanger()
                     .help("Unlink from Demiplane")
                 }
             }
             .buttonStyle(.borderless)
             .labelStyle(.iconOnly)
-            .sheet(isPresented: $isShowingCard) { CreaturePreview(key: PlayerCharacter.key(for: member)) }
+            // Outside the row's face, so the card keeps the system's look.
+            .sheet(isPresented: $isShowingCard) {
+                CreaturePreview(key: PlayerCharacter.key(for: member)).systemLook()
+            }
         } else {
             Button("Link to Demiplane…", systemImage: "link", action: onLink)
+                .paintedButton()
                 .buttonStyle(.borderless)
                 .font(.caption)
         }

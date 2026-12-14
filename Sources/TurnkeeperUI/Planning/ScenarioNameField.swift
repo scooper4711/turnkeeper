@@ -32,7 +32,7 @@ struct ScenarioNameField: View {
 
     var body: some View {
         Group {
-            TextField("Name", text: $text, prompt: prompt.map { Text($0).paintedPrompt(on: skin) }).titleEntry()
+            TextField("Name", text: $text, prompt: promptText).titleEntry()
                 .paintedField()
                 .task(id: text) { await lookUp() }
             ForEach(shown, id: \.self) { adventure in
@@ -49,6 +49,12 @@ struct ScenarioNameField: View {
                 Text(note).font(.footnote).quiet()
             }
         }
+    }
+
+    /// The prompt, in the well's ink when painted; Flat without one, the system's own ("Name").
+    private var promptText: Text? {
+        if let prompt { return Text(prompt).paintedPrompt(on: skin) }
+        return skin.map { Text("Name").paintedPrompt(on: $0) }
     }
 
     private var isPicked: Bool { [pickedTitle, pickedHere].contains { !$0.isEmpty && $0 == text } }

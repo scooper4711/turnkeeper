@@ -1,3 +1,4 @@
+import PaintedSkins
 import SwiftUI
 import TurnkeeperKit
 
@@ -69,12 +70,17 @@ struct ScenarioDetailsSection: View {
     }
 
     private var notesField: some View {
-        TextField("Notes", text: binding(\.notes), axis: .vertical).lineLimit(3...8).fieldLabel("Notes", stacked: true)
+        // Flat has no prompt of its own here: iOS shows the title in its gray, which a well makes too faint.
+        TextField("Notes", text: binding(\.notes), prompt: skin.map { Text("Notes").paintedPrompt(on: $0) },
+                  axis: .vertical)
+            .lineLimit(3...8)
+            .fieldLabel("Notes", stacked: true)
     }
 
     private var variantsRow: some View {
         HStack {
-            TextField("Variants, comma separated", text: labelsBinding)
+            TextField("Variants, comma separated", text: labelsBinding,
+                      prompt: skin.map { Text("Variants, comma separated").paintedPrompt(on: $0) })
                 .fieldLabel("Variants")
             Menu {
                 ForEach(VariantScheme.societyChoices, id: \.self) { scheme in
