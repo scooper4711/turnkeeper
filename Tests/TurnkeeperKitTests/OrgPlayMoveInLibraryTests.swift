@@ -1,3 +1,4 @@
+import Bestiary
 import Foundation
 import Testing
 @testable import TurnkeeperKit
@@ -140,6 +141,20 @@ struct OrgPlayMoveInLibraryTests {
         var again = moved
         let madeMore = again.adoptOrgPlayRecords()
         #expect(!madeMore && again == moved)
+    }
+
+    @Test("A moved-in scenario without typed levels is played from level 1: 1–4 in Pathfinder, 1–2 in Starfinder")
+    func untypedLevelsStartAtOne() throws {
+        let moved = try LibraryBeforeSessions.movedIn()
+        for (game, range) in [(Game.pathfinder, "1–4"), (Game.starfinder, "1–2")] {
+            let scenario = try #require(moved.scenarios.first { scenario in
+                !scenario.isDeleted && scenario.levelRange.isEmpty && moved.isSociety(scenario.campaignID)
+                    && moved.game(ofCampaign: scenario.campaignID) == game
+            })
+            let levels = moved.levels(of: scenario)
+            #expect(levels.isAssumed && levels.levelRange == range && levels.lowestLevel == 1)
+            #expect(moved.scenarios.first { $0.id == scenario.id }?.levelRange.isEmpty == true)
+        }
     }
 
     @Test("A moved-in library saves in format 6, reads back the same, and moves in nothing more")

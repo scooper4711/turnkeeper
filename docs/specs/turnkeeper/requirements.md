@@ -796,7 +796,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     points and the band they pick ("14 CP · 14–15 CP"); for Easier, Base and Harder, "Party points" with the points
     and the difficulty ("11 points · Base"). Each Table Buddy is named with its level ("12 CP (Amiri at level 3) ·
     12–13 CP", R14.27.1). The difficulty is the one the Encounters section marks "(from points)" (R14.21): points
-    outside every band name the nearest band, followed by "(nearest)". Nothing shows while no one is seated or
+    outside every band name the nearest band, followed by "(nearest)". For a scenario without typed levels the line
+    ends in the levels assumed (R3.2a2), "· assumed levels 1–4", as the Table Buddy note says them (R14.27). Nothing
+    shows while no one is seated or
     for a scenario with one version. Who's here?'s table shows the same line after its count (R14.12).
 - R14.5 The GM types only what combat needs: player name and character name, and the level. Org Play numbers can
   wait until the report, and can be typed at any time before it: on the seat (R14.4.1), where the GM has the paper
@@ -812,7 +814,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   (Pathfinder), and each seat's Slow track, Replay and Died. The sheet ends in two buttons. Save keeps what the
   sheet holds on the session, as closing the sheet does (R14.24), and makes the session To report; it needs
   nothing filled in, and saving again keeps the time of the first (R14.22). Report to Paizo sends the report
-  (R13), which makes the session Reported. Cancel closes the sheet and never changes the step. No form scan is
+  (R13), which makes the session Reported. On the Mac Return saves, and Report to Paizo takes a click: sending
+  is a deliberate action. Cancel closes the sheet and never changes the step. No form scan is
   ever required.
   - R14.7.1 When End Combat ends a session's fight of the scenario's last encounter (in the planner's order),
     while the session is still being played and none of its other fights is unfinished, Turnkeeper offers Done

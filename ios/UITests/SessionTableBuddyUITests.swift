@@ -104,7 +104,7 @@ final class SessionTableBuddyUITests: XCTestCase {
         tap(amiri)
         XCTAssertTrue(waitUntil { !amiri.exists }, "The pregen picker stayed open: \(app.debugDescription)")
         // 4 + 4 + 4 CP from the assumed lowest level 1.
-        assertSeatsDifficulty("12 CP (Amiri at level 3) · 10–12 CP", in: whosHereTable)
+        assertSeatsDifficulty("12 CP (Amiri at level 3) · 10–12 CP · assumed levels 1–4", in: whosHereTable)
         app.closeWhosHere()
 
         XCTAssertTrue(sessionPage.staticTexts["Amiri"].firstMatch.waitForExistence(timeout: 5),
@@ -113,7 +113,7 @@ final class SessionTableBuddyUITests: XCTestCase {
                       "Amiri's seat isn't marked a Table Buddy: \(app.debugDescription)")
         XCTAssertEqual(level(of: "Amiri"), "3", "Amiri isn't at the chart's level 3: \(app.debugDescription)")
         XCTAssertFalse(offer.exists, "A level is offered right after seating: \(offer.label)")
-        assertSeatsDifficulty("12 CP (Amiri at level 3) · 10–12 CP", in: sessionPage)
+        assertSeatsDifficulty("12 CP (Amiri at level 3) · 10–12 CP · assumed levels 1–4", in: sessionPage)
     }
 
     /// A new player at level 1 makes three PCs at 10 CP, the chart's level 1: offered, and taken with Change.

@@ -66,12 +66,13 @@ struct ReportSessionSheet: View {
                     ReportFormMenu(sessionID: target.orgPlaySessionID, showsForm: $showsForm)
                 }
                 #if os(macOS)
-                ToolbarItem(placement: .confirmationAction) { actions.saveButton }
-                // Two confirmation buttons leave Return undecided, and one of them sends to paizo.com: Return
-                // reports, as it did when this was the sheet's only button, and Save takes a click.
+                // Return saves: it keeps the sheet's edits and sends nothing. Reporting sends to paizo.com, so it
+                // is a deliberate click, never a key, and stays out of the confirmation placement, which would make
+                // it a default button too.
                 ToolbarItem(placement: .confirmationAction) {
-                    actions.reportButton.keyboardShortcut(.defaultAction)
+                    actions.saveButton.keyboardShortcut(.defaultAction)
                 }
+                ToolbarItem(placement: .primaryAction) { actions.reportButton }
                 #endif
             }
             #if os(iOS)

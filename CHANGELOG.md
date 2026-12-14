@@ -20,8 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   character # if you have them, and Undo takes back the last seating. The session's page shows the seats,
   highlights the difficulty the challenge points pick (change it any time), starts each encounter for the seated
   table and keeps its fights, and Done Playing opens Report to Paizo, where you record A to D, reputation and each
-  player's Slow track, Replay and Died, then Save it for later or report it at once. Your existing Society
-  tables and reports move into sessions and People by themselves
+  player's Slow track, Replay and Died, then Save it for later (Return, on the Mac) or report it at once. Your
+  existing Society tables and reports move into sessions and People by themselves
 - A seat's character is a menu: a regular switches to another of their characters, a new one or an iconic in two
   taps, and only their characters for the event's game are offered (a character number below 2701 is Pathfinder
   Society's, 2701 to 2799 Starfinder Society's). The level is picked from a menu of 1 to 20, and the Org Play #
