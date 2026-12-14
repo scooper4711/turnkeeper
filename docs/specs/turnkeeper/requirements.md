@@ -979,10 +979,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     differ beyond case and spacing; the Org Play ID, when both have one and they differ; the notes, when both
     have notes and they differ (Both, the default, or either's); and the name of each character number both have
     under different names, whatever their IDs (its faction goes with the chosen name). Each starts on the first
-    person's. A value only one of them has is kept, and when nothing conflicts the form says so. A suggestion's
-    Merge opens the form when its two conflict, else only the confirmation. The merged record is the first
-    person's, or Me as GM's, which is always the record kept; a merge made without choices (sync's twins) keeps
-    Me as GM, else the one with an Org Play ID, else the one made first (a person moved in counts as the oldest). The one kept gets both's characters (one per character number, else per name; per name only when
+    person's, except that the name and Org Play ID start on Me as GM's when Me is one of the two. A value only one of them has is kept, and when nothing conflicts the form says so. A suggestion's
+    Merge opens the form when its two conflict, else only the confirmation. The record kept is the first
+    person's, or Me as GM's, which is always kept. The one kept gets both's characters (one per character number, else per name; per name only when
     their Org Play IDs differ, since each ID counts its characters from 2001; an iconic one of them played
     (R14.27.3) is one only with the same iconic of the other, and an own character only with an own character,
     so a number an older build left on an iconic never folds the character it belongs to into the iconic, where

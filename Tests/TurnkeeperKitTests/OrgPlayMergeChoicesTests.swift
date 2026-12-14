@@ -108,6 +108,21 @@ struct OrgPlayMergeChoicesTests {
         #expect(library.activeOrgPlayPlayers.map(\.id) == [me.id])
     }
 
+    @Test("Merged into My Card picked second, Me keeps its own name and Org Play ID unless the GM picks the other's")
+    func myCardKeepsItsNumber() throws {
+        var me = OrgPlayPlayer.gm(societyID: "123456")
+        me.name = "A. Player"
+        let other = Self.person("Ezren", id: "654321")
+        var library = Self.library(me, other)
+        let choices = PeopleMergeChoices(other, me)
+        #expect(choices.name == .second && choices.societyID == .second)
+        #expect(choices.droppedSocietyID == "654321")
+        let merged = try #require(library.merge(choices)?.player)
+        #expect(merged.id == me.id)
+        #expect(merged.societyID == "123456")
+        #expect(merged.name == "A. Player")
+    }
+
     @Test("A person missing from the library, or the same one twice, merges nothing")
     func nothingToMerge() {
         let first = Self.person("Ez")

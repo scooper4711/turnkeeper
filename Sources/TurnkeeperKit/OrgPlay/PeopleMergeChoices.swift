@@ -2,8 +2,9 @@ import Foundation
 
 /// What two people about to be merged disagree on, and whose value the GM keeps for each (R14.13.2). Only a real
 /// conflict is asked about: two names that differ only in case or spacing, an Org Play ID or notes only one of them
-/// has, and a character only one of them has are never conflicts. Each choice starts on the first person's, and
-/// notes on both's, so nothing is lost by just merging.
+/// has, and a character only one of them has are never conflicts. Each choice starts on the first person's, or the
+/// name and Org Play ID on Me as GM's when Me is one of them, and notes on both's, so just merging never costs My
+/// Card its own number.
 public struct PeopleMergeChoices: Sendable, Hashable {
     /// One of the two people.
     public enum Side: Sendable, Hashable { case first, second }
@@ -11,8 +12,8 @@ public struct PeopleMergeChoices: Sendable, Hashable {
     /// Whose notes are kept.
     public enum Notes: Sendable, Hashable { case both, first, second }
 
-    /// A character number both people have under different names: one character, its name typed two ways. Only
-    /// when their Org Play IDs agree, since each ID numbers its own characters from 2001.
+    /// A character number both people have under different names, whatever their Org Play IDs: the merged person
+    /// has one ID, so the number would otherwise name two characters.
     public struct CharacterConflict: Sendable, Hashable, Identifiable {
         public let number: String
         public let firstName: String
@@ -33,6 +34,7 @@ public struct PeopleMergeChoices: Sendable, Hashable {
         self.first = first
         self.second = second
         characterConflicts = Self.conflicts(first, second)
+        if second.isGM && !first.isGM { (name, societyID) = (.second, .second) }
     }
 
     public var namesConflict: Bool {
