@@ -710,7 +710,8 @@ Ported from the pf2e system, with tests.
 - **Credentials.** The kit's `CredentialStore`: `KeychainCredentialStore` in the app, `InMemoryCredentialStore` in
   tests and the demo. Each report sheet has a `WebReportPage` of its own with a non-persistent `WKWebsiteDataStore`,
   so paizo.com's cookies never reach the disk and end with the sheet; signing out in Accounts gives the sheet a new
-  page (it watches the account's state), so a sign-in already made on the old one goes too. A Keychain that won't keep or forget the account is told to the GM
+  page (it watches the account's `signOuts`, which only Sign Out raises, not a report forgetting a refused password),
+  so a sign-in already made on the old one goes too. A Keychain that won't keep or forget the account is told to the GM
   (`PaizoReporter.keychainProblem`), not passed over. The Mac mini has no login Keychain (see the CI rule): no test
   touches the real one.
 - **Accounts (R13.7.1, R13.7.2).** `PaizoOrganizedPlayAccount` (PaizoReporting) is the kit's `AccountProvider`
@@ -719,7 +720,8 @@ Ported from the pf2e system, with tests.
   its own factory (a new `WebReportPage`, whose non-persistent data store is its own) with an in-memory store, and
   calls `checkSignIn`: the Coordinator page must show the sign-in form (a page already signed in fails, so no
   session can pass the check), the same guards and typing as a report's step 1, and a form still there is a
-  `PaizoSignInError` with paizo.com's words. Then `Task.checkCancellation()`, then the save. One try, no retries: a
+  `PaizoSignInError` with paizo.com's words. Then `Task.checkCancellation()`, then the save. A report sheet runs each
+  step inside `sendingReport`, and a check while one runs is refused at once (one paizo.com call at a time). One try, no retries: a
   refused password is never tried again. `state` is read from the store by `refresh()`, after a sign-in or out, when
   Accounts or the report sheet appears, and after each report step (a report keeps or forgets the account too). The
   Mac shows `AccountsSettingsTab` in a `Settings` scene; the iPad shows `AccountsSheet` as `LibrarySheet.accounts`.

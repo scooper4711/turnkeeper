@@ -148,4 +148,30 @@ struct PaizoAccountTests {
         subject.account.refresh()
         #expect(subject.account.state == .signedIn(email: kept.email))
     }
+
+    @Test("Only Sign Out counts as a sign-out; a report forgetting a refused password doesn't")
+    func countsSignOuts() async throws {
+        let subject = provider(keeping: kept, pages: [])
+        try subject.store.delete()
+        subject.account.refresh()
+        #expect(subject.account.state == .signedOut && subject.account.signOuts == 0)
+        try subject.store.save(kept)
+        subject.account.refresh()
+        try await subject.account.signOut()
+        #expect(subject.account.signOuts == 1)
+    }
+
+    @Test("A sign-in while a report is being sent checks nothing, and works again once it is done")
+    func waitsForTheReport() async throws {
+        let page = signInPage(accepts: true)
+        let subject = provider(keeping: nil, pages: [page])
+        await subject.account.sendingReport {
+            await #expect(throws: PaizoSignInError(reason: PaizoOrganizedPlayAccount.reportInProgress)) {
+                try await subject.account.signIn(account)
+            }
+        }
+        #expect(subject.pages.made == 0 && subject.store.load() == nil)
+        try await subject.account.signIn(account)
+        #expect(subject.store.load() == account)
+    }
 }

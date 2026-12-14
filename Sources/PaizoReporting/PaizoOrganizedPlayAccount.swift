@@ -11,6 +11,11 @@ import TablesideAccounts
 public final class PaizoOrganizedPlayAccount: AccountProvider {
     public let serviceName = "Paizo Organized Play"
     public private(set) var state: AccountState = .signedOut
+    /// How many times Sign Out forgot the account, so a report sheet drops its page's sign-in then, and not when a
+    /// report forgot a refused password itself (it is asking for a new one).
+    public private(set) var signOuts = 0
+    /// The reports sending now: paizo.com gets one call at a time, so a sign-in check waits for none.
+    @ObservationIgnored private var reportsSending = 0
     @ObservationIgnored public let store: any CredentialStore
     /// A page signed in to nothing for each check: a web view of its own in the app, never a report's.
     @ObservationIgnored private let makePage: @MainActor () -> any ReportPage
@@ -42,6 +47,7 @@ public final class PaizoOrganizedPlayAccount: AccountProvider {
     /// Checks the account on a page of its own, signed in to nothing, and keeps it only when paizo.com accepted it
     /// and the form wasn't canceled meanwhile. A kept account stays as it is when the new one isn't accepted.
     public func signIn(_ credentials: Credentials) async throws {
+        guard reportsSending == 0 else { throw PaizoSignInError(reason: Self.reportInProgress) }
         let checker = PaizoReporter(page: makePage(), credentials: InMemoryCredentialStore(), patience: patience)
         try await checker.checkSignIn(credentials)
         try Task.checkCancellation()
@@ -54,6 +60,17 @@ public final class PaizoOrganizedPlayAccount: AccountProvider {
     public func signOut() async throws {
         defer { refresh() }
         try store.delete()
+        signOuts += 1
+    }
+
+    /// What a sign-in says while a report is being sent.
+    public static let reportInProgress = "A report is being sent. Try again when it's done."
+
+    /// Runs a report's step on paizo.com, during which a sign-in check is refused.
+    public func sendingReport(_ step: @MainActor () async -> Void) async {
+        reportsSending += 1
+        defer { reportsSending -= 1 }
+        await step()
     }
 
     /// Reads the kept account again: Report to Paizo keeps or forgets it too, and another device may have.
