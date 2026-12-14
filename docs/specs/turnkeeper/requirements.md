@@ -620,7 +620,7 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   their targets as rows, with Rules on a plate; so do the obstacle, topic and NPC sheets, a card's picture unpainted.
   The board's hit point and initiative pads paint the number in a well and the keys on plates, Damage in red ink, and
   the conditions sheet shows the current conditions as lit chips and the ones to add as chips (on the Mac it stays as
-  the system draws it).
+  the system draws it). A subsystem's rules sheet lays its page on a section's face, from the planner and the board.
 
 ## R12 Society scenario lookup (#199)
 - R12.1 In a Society event, typing a scenario's name, in New Scenario and in the scenario's Name field, searches
