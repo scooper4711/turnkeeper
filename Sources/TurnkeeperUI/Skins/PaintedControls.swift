@@ -61,7 +61,7 @@ extension Text {
     /// `@PageSkin`. Flat, as it is.
     func paintedPrompt(on skin: Skin?) -> Text {
         guard let ink = skin?.face(.field)?.ink else { return self }
-        return foregroundStyle(ink.primary.color.opacity(0.6))
+        return foregroundStyle(ink.primary.color.opacity(PaintedPalette.promptOpacity))
     }
 }
 
@@ -169,7 +169,9 @@ private struct PaintedButton: ViewModifier {
 }
 
 /// The kit's plate in a darker shade, with the label in red ink: a plate's own ink is white. The button underneath
-/// stays the kit's painted one, so its size, its pressed and disabled looks and its outline are the same.
+/// stays the kit's painted one, so its size, its pressed and disabled looks and its outline are the same. It is a
+/// second `Button` made inside the style: if a UI test stops finding such a button by its identifier, look here
+/// first.
 private struct DestructivePlateStyle: PrimitiveButtonStyle {
     let palette: PaintedPalette
 
@@ -194,7 +196,8 @@ private struct PaintedDanger: ViewModifier {
 }
 
 /// A borderless button whose label is in the given ink: a destructive button's own red comes from its style, which
-/// a foreground style set outside the button doesn't reach.
+/// a foreground style set outside the button doesn't reach. A second `Button` inside a style, as
+/// `DestructivePlateStyle` is.
 private struct DangerInkStyle: PrimitiveButtonStyle {
     let ink: Color
 

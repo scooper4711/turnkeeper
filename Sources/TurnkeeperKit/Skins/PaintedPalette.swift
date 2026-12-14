@@ -13,6 +13,12 @@ public struct PaintedPalette: Sendable, Equatable {
     /// The line under a bar and under a section's header; nil where the skin draws none.
     public let line: UInt32?
 
+    /// How much of a well's ink a text field's prompt has, in both skins. A prompt is a hint that goes when something
+    /// is typed, and must look unlike what is typed: it reads at 3 to 1, as large text must, not at 4.5 to 1.
+    public static let promptOpacity = 0.65
+    /// What a prompt must read at in its well.
+    public static let promptContrast = 3.0
+
     /// Pathfinder's, on parchment: the mock-ups' oxblood, a shade darker where it is ink.
     public static let parchment = PaintedPalette(danger: 0x8F1A0B, destructivePlate: 0x6A5C4A,
                                                  destructiveInk: 0xFFD9CF, selectedChip: 0x922B13, line: nil)
