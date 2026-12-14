@@ -41,6 +41,18 @@ struct OrgPlayDonePlayingTests {
         #expect(fixture.stored.step == .toReport)
     }
 
+    @Test("Who's here? can change the seating until the session is reported")
+    func seatingUntilReported() {
+        var session = OrgPlayFixture.session()
+        #expect(session.canChangeSeating)
+        session.wrappedUpAt = Date()
+        #expect(session.canChangeSeating)
+        session.handedInAt = Date()
+        #expect(session.canChangeSeating)
+        session.reportID = UUID()
+        #expect(!session.canChangeSeating)
+    }
+
     @Test("What an earlier Wrap Up recorded reads and writes back unchanged, and the sheet's edits leave it alone")
     func earlierWrapUpKept() throws {
         var fixture = SessionFlowFixture()

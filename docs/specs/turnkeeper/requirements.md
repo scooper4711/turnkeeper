@@ -858,7 +858,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   way; then everyone else, by name. People seated at the same time, or never, go by name. A search matches a
   player name or any character name, ignoring case, accents and extra spaces; while the GM searches, the people
   found come first, above New player. Me as GM is never offered. A person seated in the session stays listed,
-  dimmed, with a checkmark and "seated": a tap on them seats no one again, and points out their seat.
+  dimmed, with a checkmark and "seated": a tap on them seats no one again, and points out their seat. A reported
+  session's page shows Who's here? greyed out: its table is the one reported. Nothing else of a reported session
+  is locked by this (#316).
   - R14.12.1 Seating copies the person and character into the session at the level shown, which goes back to the
     character; the event and the time go back to the person. A new character is added to the person. A person
     already seated in the session keeps their one seat. A deleted person is seated as a fresh copy under a new ID,

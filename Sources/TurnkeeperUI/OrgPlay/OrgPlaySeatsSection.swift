@@ -13,7 +13,9 @@ struct OrgPlaySeatsSection: View {
         Section {
             SessionSeatRows(session: session, prompts: $prompts)
             if session.seats.isEmpty { Text("No one is seated yet.").foregroundStyle(.secondary) }
+            // A reported session's table is what was reported: Who's here? shows, greyed out.
             Button("Who's here?", systemImage: "person.badge.plus", action: pickPeople)
+                .disabled(!session.canChangeSeating)
                 .accessibilityIdentifier("whosHere")
         } header: {
             Text("Seats")

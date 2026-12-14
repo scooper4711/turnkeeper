@@ -62,6 +62,10 @@ public struct OrgPlaySession: LibraryRecord, Hashable {
 }
 
 public extension OrgPlaySession {
+    /// Whether Who's here? can seat people or take them away: until the session is reported, which fixes who
+    /// played (R14.12).
+    var canChangeSeating: Bool { step != .reported }
+
     /// Reports for the GM with this Org Play ID (R14.8); an empty one is Me as GM. The ID it already reports for
     /// keeps the name paizo.com gave for it.
     mutating func reportFor(gmSocietyID societyID: String) {

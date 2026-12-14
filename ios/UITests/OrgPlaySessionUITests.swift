@@ -146,7 +146,8 @@ final class OrgPlaySessionUITests: XCTestCase {
         XCTAssertFalse(app.buttons["donePlaying"].exists, "A session To report still offers Done Playing")
     }
 
-    /// Report to Paizo opens the same sheet with what Save kept, and sends it (R14.24, R14.9).
+    /// Report to Paizo opens the same sheet with what Save kept, and sends it (R14.24, R14.9). A reported session's
+    /// Who's here? is off.
     private func reportToPaizo() {
         let report = app.buttons["sessionReportToPaizo"]
         scrollSession(to: report)
@@ -160,6 +161,9 @@ final class OrgPlaySessionUITests: XCTestCase {
         pressUntilClosed(submit)
         XCTAssertTrue(waitUntil { self.app.staticTexts["sessionRowStep"].firstMatch.label == "Reported" },
                       "The session's row doesn't read Reported: \(app.debugDescription)")
+        let whosHere = app.buttons["whosHere"]
+        XCTAssertTrue(whosHere.waitForExistence(timeout: 5), "The reported session's page is gone")
+        XCTAssertFalse(whosHere.isEnabled, "A reported session's Who's here? is on")
     }
 
     // MARK: Helpers
