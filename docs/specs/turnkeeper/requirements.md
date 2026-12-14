@@ -818,8 +818,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   (Pathfinder), and each seat's Slow track, Replay and Died. The sheet ends in two buttons. Save keeps what the
   sheet holds on the session, as closing the sheet does (R14.24), and makes the session To report; it needs
   nothing filled in, and saving again keeps the time of the first (R14.22). Report to Paizo sends the report
-  (R13), which makes the session Reported. On the Mac Return saves, and Report to Paizo takes a click: sending
-  is a deliberate action. Cancel closes the sheet and never changes the step. No form scan is
+  (R13), which makes the session Reported. On the Mac and on an iPad with a keyboard Return saves, also from a field,
+  and Report to Paizo takes a click: sending is a deliberate action. The screen's keyboard's Return only leaves
+  the field. Cancel closes the sheet and never changes the step. No form scan is
   ever required.
   - R14.7.1 When End Combat ends a session's fight of the scenario's last encounter (in the planner's order),
     while the session is still being played and none of its other fights is unfinished, Turnkeeper offers Done

@@ -180,6 +180,24 @@ final class ReportSessionUITests: XCTestCase {
         field.typeText(keys)
     }
 
+    /// Return in a field saves the sheet with a keyboard, as the CI simulators have (R14.7): the sheet closes, the
+    /// session is To report, and nothing went to paizo.com. With the screen's keyboard Return only leaves the field,
+    /// so the test needs the hardware keyboard and is skipped without it.
+    func testReturnSavesWithAKeyboard() throws {
+        openReportSheet()
+        let field = app.textFields["reportSocietyID.Kyra"]
+        app.scroll(to: field)
+        field.tap()
+        if app.keyboards.firstMatch.waitForExistence(timeout: 2) {
+            throw XCTSkip("Return saves only with a hardware keyboard; this simulator shows the screen's keyboard")
+        }
+        field.typeText("\n")
+        XCTAssertTrue(waitUntil(timeout: 10) { !self.app.buttons["saveReport"].exists },
+                      "Return didn't save and close the sheet: \(app.debugDescription)")
+        XCTAssertTrue(waitUntil { self.app.staticTexts["sessionRowStep"].firstMatch.label == "To report" },
+                      "The session isn't To report: \(app.debugDescription)")
+    }
+
     /// The longest Org Play ID (SocietyNumber.organizedPlayIDLength).
     private let societyIDLength = 8
 

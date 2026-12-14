@@ -1,3 +1,6 @@
+#if os(iOS)
+import GameController
+#endif
 import OrganizedPlay
 import PaizoReporting
 import SwiftUI
@@ -58,6 +61,9 @@ struct ReportSessionSheet: View {
                 }
             }
             .navigationTitle("Report to Paizo")
+            #if os(iOS)
+            .onSubmit(saveOnHardwareReturn)
+            #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }.disabled(run?.isWorking == true)
@@ -105,6 +111,15 @@ struct ReportSessionSheet: View {
 
     /// Save and Report to Paizo, each off while a report is under way; Report to Paizo also until the report has
     /// all paizo.com needs (R13.6).
+    #if os(iOS)
+    /// Return in a field saves on an iPad with a keyboard, as on the Mac (R14.7). On the screen's keyboard Return
+    /// only leaves the field: a tap meant for the keyboard never closes the sheet.
+    private func saveOnHardwareReturn() {
+        guard GCKeyboard.coalesced != nil, actions.canSave else { return }
+        actions.save()
+    }
+    #endif
+
     private var actions: ReportActions {
         let isIdle = run?.isWorking != true
         return ReportActions(canSave: draft != nil && isIdle, canReport: draft?.canSubmit == true && isIdle,
