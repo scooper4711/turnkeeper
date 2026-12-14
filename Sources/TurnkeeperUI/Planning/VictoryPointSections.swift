@@ -9,30 +9,37 @@ struct VictoryPointSections: View {
     var body: some View {
         pointsSection
         oppositionSection
-        Section {
+        PaintedSection {
             ResultsGroup(editing: editing)
         }
         RoundsSection(editing: editing)
     }
 
     private var pointsSection: some View {
-        Section("Points") {
+        PaintedSection("Points") {
             TrackNameField(editing: editing, role: .party)
-            Picker("Counting", selection: editing.binding { $0.victoryPointStyle }
-                   set: { $0.setVictoryPointStyle($1) }) {
+            Picker("Counting", selection: counting) {
                 ForEach(VictoryPointStyle.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
+            .paintedLabeledChoice("Counting", counting, options: VictoryPointStyle.allCases.map {
+                PaintedOption(value: $0, title: $0.title)
+            })
             goalStepper
             Menu {
                 ForEach(VictoryPointPreset.all) { preset in
                     Button("\(preset.title): \(preset.points)") { editing.change { $0.apply(preset) } }
                 }
             } label: {
-                Text("Presets").fillingRow()
+                PaintedMenuTitle("Presets")
             }
+            .paintedMenu()
             ThresholdRows(editing: editing, role: .party)
         }
+    }
+
+    private var counting: Binding<VictoryPointStyle> {
+        editing.binding { $0.victoryPointStyle } set: { $0.setVictoryPointStyle($1) }
     }
 
     private var goalStepper: some View {
@@ -45,8 +52,8 @@ struct VictoryPointSections: View {
     }
 
     private var oppositionSection: some View {
-        Section {
-            Toggle("Opposition", isOn: editing.binding { $0.track(.opposition) != nil } set: { plan, isOn in
+        PaintedSection {
+            PaintedToggle("Opposition", isOn: editing.binding { $0.track(.opposition) != nil } set: { plan, isOn in
                 if isOn { plan.addOpposition() } else { plan.removeOpposition() }
             })
             if let opposition = editing.plan.track(.opposition) {
@@ -64,7 +71,7 @@ private struct ResultsGroup: View {
     let editing: PlanEditing
 
     var body: some View {
-        DisclosureGroup("What each result does") {
+        DisclosureGroup {
             ForEach(DegreeOfSuccess.allCases, id: \.self) { degree in
                 stepper(degree.title, for: degree, \.party)
             }
@@ -73,7 +80,10 @@ private struct ResultsGroup: View {
                     stepper("\(opposition.name), \(degree.title)", for: degree, \.opposition)
                 }
             }
+        } label: {
+            Text("What each result does").paintedLabel()
         }
+        .paintedTint()
     }
 
     private func stepper(_ title: String, for degree: DegreeOfSuccess,
@@ -93,8 +103,8 @@ struct RoundsSection: View {
     let editing: PlanEditing
 
     var body: some View {
-        Section("Rounds") {
-            Toggle("Limit the rounds", isOn: editing.binding { $0.roundLimit != nil } set: { plan, isOn in
+        PaintedSection("Rounds") {
+            PaintedToggle("Limit the rounds", isOn: editing.binding { $0.roundLimit != nil } set: { plan, isOn in
                 plan.roundLimit = isOn ? 3 : nil
             })
             if let limit = editing.plan.roundLimit {

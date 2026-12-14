@@ -616,6 +616,8 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   page or sheet not painted yet is Flat. The encounter editor paints its difficulties as chips, its budget as the
   skin's gauge with the threats as ticks, Run and the Add buttons on plates and its creatures' art in the skin's
   portrait; so do the Bestiary, custom creature and event sheets it opens, the Bestiary's results on row plates.
+  The subsystem editors paint their choices as chips or accent menus, their switches and steppers in the accent and
+  their targets as rows, with Rules on a plate.
 
 ## R12 Society scenario lookup (#199)
 - R12.1 In a Society event, typing a scenario's name, in New Scenario and in the scenario's Name field, searches

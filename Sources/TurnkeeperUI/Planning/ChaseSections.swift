@@ -15,34 +15,43 @@ struct ChaseSections: View {
     }
 
     private var chaseSection: some View {
-        Section {
-            Picker("Style", selection: editing.binding { $0.chaseSettings.style } set: { $0.setChaseStyle($1) }) {
+        PaintedSection("Chase") {
+            Picker("Style", selection: style) {
                 ForEach(ChaseSettings.Style.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
+            .paintedMenuPicker("Style", selection: style, options: ChaseSettings.Style.allCases.map {
+                PaintedOption(value: $0, title: $0.title)
+            })
             // Right under the choice it explains.
-            Text(settings.style.explanation).font(.callout).foregroundStyle(.secondary)
+            Text(settings.style.explanation).font(.callout).quiet()
                 .accessibilityIdentifier("chaseStyleExplanation")
             if settings.style != .beatTheClock {
                 LabeledTextField(title: "The other side", prompt: settings.style.opponentTitle,
                                  asksFirst: editing.isBeingRun, text: setting(\.opponentName))
                 AdjacentStepper(label: settings.startTitle, value: setting(\.opponentStart), range: -10...20)
                     .accessibilityIdentifier("chaseStart")
-                Toggle("A lead ends it", isOn: editing.binding { $0.chaseSettings.escapeLead > 0 } set: { plan, isOn in
-                    plan.chase = plan.chaseSettings
-                    plan.chase?.escapeLead = isOn ? 3 : 0
-                })
+                PaintedToggle("A lead ends it", isOn: leadEndsIt)
                 if settings.escapeLead > 0 {
                     AdjacentStepper(label: "Ends at a lead of \(settings.escapeLead)", value: setting(\.escapeLead),
                                     range: 1...10)
                 }
             }
             if let warning = editing.plan.chaseStartWarning {
-                Label(warning, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                Label(warning, systemImage: "exclamationmark.triangle").paintedWarning()
             }
-        } header: {
-            Text("Chase")
         }
+    }
+
+    private var leadEndsIt: Binding<Bool> {
+        editing.binding { $0.chaseSettings.escapeLead > 0 } set: { plan, isOn in
+            plan.chase = plan.chaseSettings
+            plan.chase?.escapeLead = isOn ? 3 : 0
+        }
+    }
+
+    private var style: Binding<ChaseSettings.Style> {
+        editing.binding { $0.chaseSettings.style } set: { $0.setChaseStyle($1) }
     }
 
     /// A chase setting's control, which gives the plan its settings when it had none.
@@ -66,20 +75,22 @@ private struct ChasePointsSection: View {
     }
 
     var body: some View {
-        Section {
+        PaintedSection {
             Menu {
                 Section("Players at the table") { choices(ChasePoints.tableChoices) }
                 Section("A number") { choices(ChasePoints.fixedChoices) }
             } label: {
-                Text("Set Every Obstacle To…").fillingRow()
+                PaintedMenuTitle("Set Every Obstacle To…")
             }
+            .paintedMenu()
             .disabled(editing.plan.targets.isEmpty)
             if let lastSet, editing.plan.hasObstacle(with: lastSet.points) {
                 HStack {
-                    Text("Every obstacle: \(lastSet.points.title)").foregroundStyle(.secondary)
+                    Text("Every obstacle: \(lastSet.points.title)").quiet()
                     Spacer()
                     Button("Undo", systemImage: "arrow.uturn.backward") { undo(lastSet) }
                         .accessibilityIdentifier("chasePoints.undo")
+                        .paintedButton()
                 }
             }
         } header: {

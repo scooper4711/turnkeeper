@@ -1,3 +1,4 @@
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -7,6 +8,7 @@ struct InfiltrationSections: View {
     let editing: PlanEditing
     /// The players GM Core's Awareness hint is worked out for.
     private let players = 4
+    @PageSkin private var skin
 
     var body: some View {
         objectivesSection
@@ -15,14 +17,21 @@ struct InfiltrationSections: View {
         RoundsSection(editing: editing)
     }
 
+    /// A plain `Section`, its rows on the face numbered by hand: swiping and dragging keep the form's own.
     private var objectivesSection: some View {
-        Section {
-            ForEach(editing.plan.objectives) { objective in
+        let objectives = editing.plan.objectives
+        let warnings = editing.plan.objectiveWarnings
+        let count = objectives.count + 1 + warnings.count
+        return Section {
+            ForEach(Array(objectives.enumerated()), id: \.element.id) { index, objective in
                 VStack(alignment: .leading) {
-                    TextField("Objective", text: objectiveBinding(objective.id, \.name), prompt: Text("Into the vault"))
+                    TextField("Objective", text: objectiveBinding(objective.id, \.name),
+                              prompt: Text("Into the vault").paintedPrompt(on: skin))
+                        .paintedField()
                     AdjacentStepper(label: "Needs \(objective.obstaclesNeeded) of its obstacles",
                                     value: objectiveBinding(objective.id, \.obstaclesNeeded), range: 1...20)
                 }
+                .paintedRow(index, of: count, in: "objectives")
             }
             .onDelete { offsets in
                 let ids = Set(offsets.map { editing.plan.objectives[$0].id })
@@ -32,21 +41,25 @@ struct InfiltrationSections: View {
                 editing.change { $0.objectives.move(fromOffsets: source, toOffset: destination) }
             }
             Button("Add Objective", systemImage: "plus") { editing.change { $0.addObjective() } }
-            ForEach(editing.plan.objectiveWarnings, id: \.self) { warning in
-                Label(warning, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                .paintedButton()
+                .paintedRow(objectives.count, of: count, in: "objectives")
+            ForEach(Array(warnings.enumerated()), id: \.element) { index, warning in
+                Label(warning, systemImage: "exclamationmark.triangle").paintedWarning()
+                    .paintedRow(objectives.count + 1 + index, of: count, in: "objectives")
             }
         } header: {
-            Text("Objectives")
+            Text("Objectives").paintedSectionHeader()
         } footer: {
             Text("In order. Each player moves to the next objective once they have overcome the number of its "
                 + "obstacles it needs; offer more obstacles than that, so they can choose.")
+                .paintedSectionFooter()
         }
     }
 
     @ViewBuilder
     private var awarenessSection: some View {
         if let awareness = editing.plan.track(.awareness) {
-            Section {
+            PaintedSection {
                 EndPointStepper(editing: editing, track: awareness)
                 ThresholdRows(editing: editing, role: .awareness)
             } header: {
@@ -59,7 +72,7 @@ struct InfiltrationSections: View {
     }
 
     private var edgeSection: some View {
-        Section {
+        PaintedSection {
             AdjacentStepper(label: "\(editing.plan.edgePointsFromPreparation) Edge Points from preparation",
                             value: editing.binding { $0.edgePointsFromPreparation }
                                 set: { plan, value in plan.edgePointsFromPreparation = value },
