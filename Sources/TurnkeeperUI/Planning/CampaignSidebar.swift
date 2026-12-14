@@ -133,9 +133,7 @@ struct CampaignSheet: View {
                 if !switchOffEffects.isEmpty { switchOffWarning }
                 if draft.isSociety {
                     TextField("Event ID", text: $draft.eventID).fieldLabel("Event ID")
-                    TextField("Default GM Org Play ID", text: $draft.defaultGMID)
-                        .fieldLabel("Default GM Org Play ID")
-                    Text(reportingNote)
+                    Text("Reporting a session to Paizo checks the Event ID. Your Org Play ID is on My Card in People.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }
@@ -176,23 +174,11 @@ struct CampaignSheet: View {
 
     private var trimmedName: String { draft.name.trimmingCharacters(in: .whitespaces) }
 
-    /// What the two IDs are for. An event without a GM of its own reports from Me as GM's Org Play ID (R13.4).
-    private var reportingNote: String {
-        let note = "Reporting a session to Paizo checks the Event ID, and starts from this GM."
-        guard draft.defaultGMID.trimmingCharacters(in: .whitespaces).isEmpty, let mine = model.gmSocietyID else {
-            return note
-        }
-        return note + " Left empty, it starts from your Org Play ID, \(mine)."
-    }
-
-    /// The Event ID is kept when Society play is switched off, so switching it back on brings it back. The Default
-    /// GM Org Play ID is the event's own (R13.4): it never changes Me as GM's, and only makes Me as GM when there
-    /// is none yet.
+    /// The Event ID is kept when Society play is switched off, so switching it back on brings it back. The sheet
+    /// no longer offers a Default GM Org Play ID (R13.4): one an older version stored is kept as it is.
     private func save() {
         draft.name = trimmedName
         draft.eventID = draft.eventID.trimmingCharacters(in: .whitespaces)
-        draft.defaultGMID = SocietyNumber.digits(draft.defaultGMID, limit: SocietyNumber.organizedPlayIDLength)
-        if draft.isSociety { model.library.makeGMIfNone(societyID: draft.defaultGMID) }
         if campaign == nil {
             lastWasSociety = draft.isSociety
             model.addCampaign(draft)

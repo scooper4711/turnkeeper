@@ -665,13 +665,13 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 - R13.3 Pathfinder Society has one Reputation for the table: 4, 2, 1 or 0, starting at 4. The GM's credit gets it.
   Slow track halves a player's, rounding up (4 gives 2, 2 gives 1, 1 gives 1). Died sends none. Starfinder Society
   reports no reputation, and the sheet doesn't show it.
-- R13.4 The event has a Default GM Org Play ID, beside its Event ID. The GM's ID and the credit character are typed in
-  the sheet and kept in the report (and, until it is sent, in what the sheet remembers, R13.14), so a host can report
-  for another GM. The ID is the event's own, a separate value for each event: its sessions report from it unless a
-  session names another GM (R14.8, R14.24), and an event without one reports from Me as GM's Org Play ID, which
-  the event's sheet then says. An ID typed for an event never changes Me as GM's (R14.3.1); it only makes Me as
-  GM when there is none yet, as moving in would (R14.11.3). On a session's page an event's ID that isn't Me's
-  starts the session as Another GM with that ID (R14.8).
+- R13.4 The event's sheet offers an Event ID and no Default GM Org Play ID (#278, since 2.5: hosting an event for
+  another GM is rare, and the GM's own ID is on My Card, R14.3.1). The GM's ID and the credit character are picked
+  per session (R14.8) and kept in the report (and, until it is sent, in what the sheet remembers, R13.14), so a
+  host can still report for another GM. A Default GM Org Play ID an older version stored on an event is kept and
+  still read, and nothing new writes it: its sessions report from it unless a session names another GM (R14.8,
+  R14.24), and an event without one reports from Me as GM's Org Play ID. On a session's page a stored ID that
+  isn't Me's starts the session as Another GM with that ID (R14.8). It is not copied onto sessions.
 - R13.5 The scenario is found on paizo.com by its code, read from its name when the report is sent (R12.2), or by its
   whole name when it has none. The game picks the session type: Pathfinder Society (second edition) or Starfinder
   Society (second edition).

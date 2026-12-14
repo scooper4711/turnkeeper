@@ -20,9 +20,12 @@ enum DemoLibrary {
     static func model(mode: String, bestiary: BestiaryStore) -> AppModel {
         let model = demo(mode: mode, bestiary: bestiary)
         if ProcessInfo.processInfo.arguments.contains("--demo-campaigns") { addOtherCampaigns(to: model) }
-        // As a library from before sessions does when it opens (R14.11): the table's players go into People, and
-        // the event's Default GM ID becomes Me as GM's, so Who's here? has people to offer.
-        if isReportWanted { model.adoptOrgPlayRecords() }
+        // My Card filled in, and as a library from before sessions does when it opens (R14.11): the table's players
+        // go into People, so Who's here? has people to offer.
+        if isReportWanted {
+            model.library.save(OrgPlayPlayer.gm(societyID: "123456"))
+            model.adoptOrgPlayRecords()
+        }
         return model
     }
 
@@ -115,7 +118,6 @@ enum DemoLibrary {
         guard isReportWanted else { return campaign }
         var event = campaign
         event.eventID = "7654321"
-        event.defaultGMID = "123456"
         return event
     }
 

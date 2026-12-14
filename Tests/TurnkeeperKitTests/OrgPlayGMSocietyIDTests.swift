@@ -17,27 +17,13 @@ struct OrgPlayGMSocietyIDTests {
         library.campaigns.first { $0.id == campaign.id }?.defaultGMID
     }
 
-    @Test("An event's ID makes Me as GM only when there is none, with the ID every device gives Me")
-    func makesGM() {
-        var library = Library()
-        library.makeGMIfNone(societyID: "  ")
-        #expect(library.me == nil && library.orgPlayPlayers.isEmpty)
-        library.makeGMIfNone(societyID: "12-34 56")
-        #expect(library.me?.id == OrgPlayPlayer.meID && library.me?.societyID == "123456")
-        #expect(library.me?.isMe == true && library.me?.name.isEmpty == true)
-        #expect(OrgPlayPlayer.gm(societyID: "123456").isGM)
-        let before = library
-        library.makeGMIfNone(societyID: "654321")
-        #expect(library == before)
-    }
-
     @Test("An event reports from its own Default GM ID, else from Me as GM's")
     func eventsOwnID() {
         var library = Library()
         let (mine, other) = Self.events()
         let none = Campaign(name: "PFS online", game: .pathfinder, isSociety: true)
         #expect(library.defaultGMSocietyID(of: none).isEmpty)
-        library.makeGMIfNone(societyID: "123456")
+        library.save(OrgPlayPlayer.gm(societyID: "123456"))
         #expect(library.defaultGMSocietyID(of: mine) == "123456")
         #expect(library.defaultGMSocietyID(of: other) == "654321")
         #expect(library.defaultGMSocietyID(of: none) == "123456")
@@ -49,7 +35,7 @@ struct OrgPlayGMSocietyIDTests {
         let (mine, other) = Self.events()
         library.save(mine)
         library.save(other)
-        library.makeGMIfNone(societyID: "123456")
+        library.save(OrgPlayPlayer.gm(societyID: "123456"))
         let gm = try #require(library.me)
         var draft = PersonDraft(gm)
         draft.details.societyID = "234567"

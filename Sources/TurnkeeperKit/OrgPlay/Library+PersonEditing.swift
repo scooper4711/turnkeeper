@@ -30,14 +30,6 @@ public extension Library {
         event.defaultGMID.isEmpty ? me?.societyID ?? "" : event.defaultGMID
     }
 
-    /// Makes Me as GM from an Org Play ID typed for an event while there is no Me yet, as moving in does at the
-    /// next start (R14.11.3). With a Me it does nothing: an event's ID is the event's alone (R13.4).
-    mutating func makeGMIfNone(societyID typed: String) {
-        let societyID = SocietyNumber.digits(typed, limit: SocietyNumber.organizedPlayIDLength)
-        guard me == nil, !societyID.isEmpty else { return }
-        save(OrgPlayPlayer.gm(societyID: societyID))
-    }
-
     /// Gives the events that named Me's old Org Play ID as their Default GM the new one, so a corrected ID is
     /// corrected where it was the same number. An event with another GM's ID, or none, keeps it, and an emptied
     /// ID changes no event.

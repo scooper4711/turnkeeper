@@ -32,8 +32,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   An event still lists the people seated at its sessions. A person's page is where you edit them: their name,
   Org Play # and notes, and their characters by game, each with its character #, level and, in Pathfinder
   Society, faction. It also lists the sessions they played or ran, each a tap away
-- An event's Default GM Org Play ID is the event's own: its sessions report from it, and an event without one
-  reports from your Org Play ID
 - Report to Paizo from a session's page: the sheet starts from its seats, day, GM and outcome, keeps what you
   change on the session (the GM is you, credited to one of your characters from a menu, or another GM by their
   Org Play ID and character #, chosen the same way on the page and in the sheet), and closes the session's fights once it is reported. Mark as Reported does the same for a
@@ -65,6 +63,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   until it is reported
 
 ### Changed
+- The event's Default GM Org Play ID moved to My Card in People: each session reports as you, or as another GM you
+  pick from People or type in. An ID an event already has is still used for its sessions
 - A Society scenario without levels counts as levels 1–4 in Pathfinder and 1–2 in Starfinder, so its challenge
   points and the difficulty they pick are worked out; the Levels field's prompt shows the levels assumed, and
   typing levels replaces them
