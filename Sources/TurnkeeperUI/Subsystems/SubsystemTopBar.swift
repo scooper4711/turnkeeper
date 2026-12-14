@@ -107,13 +107,14 @@ private struct AdvanceButton: View {
 /// Player names, sharing, and resetting or ending the whole run.
 private struct SubsystemMenu: View {
     let controller: SubsystemController
+    @Environment(AppModel.self) private var model
     @State private var isConfirmingReset = false
     @State private var isChangingLimit = false
 
     var body: some View {
         Menu("More", systemImage: "ellipsis.circle") {
             PlayerNamesToggle()
-            BoardStylePicker()
+            SkinStylePicker(AppSkins.style, isOffered: model.offersStyle)
             ShareWithPlayersButton()
             Divider()
             if controller.run.plan.followsTable {

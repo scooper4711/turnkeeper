@@ -5,20 +5,18 @@ import PaintedSkins
 import SwiftUI
 import TurnkeeperKit
 
-/// The style preference, kept per device.
-enum BoardStyle {
-    static let key = "boardStyle"
-    static let standard = SkinStyle.painted
+/// The app's one Style setting, Painted or Flat, kept per device (tabletop-kit#191). Kept under "boardStyle", the
+/// key Turnkeeper always used, so nobody's choice changes. Read it with `@AppStorage(AppSkins.style)`.
+enum AppSkins {
+    static let style = SkinStyleSetting(key: "boardStyle")
+}
 
+/// What the style decides beyond the skins.
+enum BoardStyle {
     /// The battle cards' UI art in a style. Chosen Flat, the cards use no Rexard art either; without the skins' art
     /// they keep theirs.
     static func cardArt(_ style: SkinStyle, bestiary: BestiaryStore) -> CardArtPieces {
         CardArtPieces(folder: style == .flat ? nil : bestiary.cardArtFolder)
-    }
-
-    /// The style this device keeps.
-    static var current: SkinStyle {
-        UserDefaults.standard.string(forKey: key).flatMap(SkinStyle.init(rawValue:)) ?? standard
     }
 }
 
@@ -152,7 +150,7 @@ extension View {
 private struct BoardSkinModifier: ViewModifier {
     let game: Game
     @Environment(AppModel.self) private var model
-    @AppStorage(BoardStyle.key) private var style = BoardStyle.standard
+    @AppStorage(AppSkins.style) private var style
 
     func body(content: Content) -> some View {
         let skin = BoardSkins.catalog.skin(style, for: game == .starfinder ? .starfinder : .pathfinder,
@@ -176,19 +174,9 @@ extension BoardTheme {
     }
 }
 
-/// Painted or Flat, for a menu.
-struct BoardStylePicker: View {
-    @Environment(AppModel.self) private var model
-    @AppStorage(BoardStyle.key) private var style = BoardStyle.standard
-
-    var body: some View {
-        if !BoardSkins.catalog.completeSkins(in: model.skinArt).isEmpty {
-            Picker("Style", selection: $style) {
-                ForEach(SkinStyle.allCases) { Text($0.title).tag($0) }
-            }
-            .pickerStyle(.menu)
-        }
-    }
+extension AppModel {
+    /// Whether Style is offered: when a painted skin's art is all there.
+    var offersStyle: Bool { BoardSkins.catalog.offersStyle(in: skinArt) }
 }
 
 extension SkinTable {

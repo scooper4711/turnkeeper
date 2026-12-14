@@ -122,13 +122,14 @@ struct DurationArrows: View {
 struct FightMenu<Additions: View>: View {
     let controller: BoardController
     @ViewBuilder let additions: () -> Additions
+    @Environment(AppModel.self) private var model
     @State private var isConfirmingReset = false
 
     var body: some View {
         Menu("Fight", systemImage: "ellipsis.circle") {
             additions()
             PlayerNamesToggle()
-            BoardStylePicker()
+            SkinStylePicker(AppSkins.style, isOffered: model.offersStyle)
             ShareWithPlayersButton()
             PlayerScreenPictureItems(controller: controller)
             Divider()

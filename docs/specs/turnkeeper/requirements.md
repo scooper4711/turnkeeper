@@ -591,8 +591,10 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 - R11.1 The fight board and the subsystem board can be painted from the user's Rexard packs: carved stone and
   parchment for Pathfinder, a starship console for Starfinder (tabletop-kit's painted skins). The planner is painted
   as R11.7 says.
-- R11.2 Style, Painted or Flat, is in the board's menu and kept on each device; Painted is the default. Without the
-  art a game's boards are Flat and the choice isn't offered.
+- R11.2 Style, Painted or Flat, is one setting for the whole app, kept on each device; Painted is the default. It is
+  in the board's menu and the Campaigns ⋯ menu, and in the View menu on the Mac (tabletop-kit#191), and takes effect
+  at once. A choice made before it moved there is kept. Without the art a game's boards are Flat and the choice
+  isn't offered.
 - R11.3 A combatant's strip is colored by side: enemies red, PCs blue, allies green, hazards gray. Whoever is up has a
   brighter strip with a gold frame in Pathfinder, and a filled hexagon in Starfinder, where names are in the battle
   card's type.

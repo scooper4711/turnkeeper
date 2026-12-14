@@ -1,4 +1,5 @@
 import BattleCards
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -7,6 +8,7 @@ struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openURL) private var openURL
     @State private var following = TableFollowing.shared
+    @AppStorage(AppSkins.style) private var style
     @State private var isAskingForUpdate = false
 
     var body: some View {
@@ -54,7 +56,7 @@ struct RootView: View {
         .overlay {
             if following.isViewerOpen {
                 TableViewer()
-                    .environment(\.cardArt, BoardStyle.cardArt(BoardStyle.current, bestiary: model.bestiary))
+                    .environment(\.cardArt, BoardStyle.cardArt(style, bestiary: model.bestiary))
                     .transition(.opacity)
             }
         }

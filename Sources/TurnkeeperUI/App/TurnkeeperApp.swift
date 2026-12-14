@@ -1,6 +1,7 @@
 import AppNotices
 import BattleCards
 import Bestiary
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -43,6 +44,8 @@ public struct TurnkeeperApp: App {
             AboutCommands(info: .turnkeeper)
             #if os(macOS)
             PrivacyCommands()
+            // Style in the View menu; the iPad has it in the Campaigns ⋯ menu and the board's.
+            SkinStyleCommands(AppSkins.style, isOffered: model.offersStyle)
             #endif
             LibraryCommands(model: model)
         }

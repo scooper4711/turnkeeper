@@ -549,7 +549,11 @@ Ported from the pf2e system, with tests.
 ## Painted boards (R11)
 - `Skins/BoardSkin.swift` holds Turnkeeper's catalog: the kit's Parchment and Starship tables with its own `strip` and
   `stripCurrent` faces, the result buttons' icons as extra pieces, and `boardSkin(for:)`, which sets `\.skin`, the
-  board theme's ink and the card art from the style in user defaults (`boardStyle`).
+  board theme's ink and the card art from the style in user defaults. The style is the kit's
+  `SkinStyleSetting(key: "boardStyle")` (`AppSkins.style`, the old key, so no choice changes), read everywhere with
+  `@AppStorage(AppSkins.style)`. The kit's `SkinStylePicker` is in the board's and subsystem's menus and the
+  Campaigns ⋯ menu, and `SkinStyleCommands` puts it in the Mac's View menu, each offered when
+  `AppModel.offersStyle` (`SkinCatalog.offersStyle(in:)`).
 - A strip's tint comes from its magnet through `Skin.stripTint`, and its ink from the face for that tint, so text and
   symbols agree with the paint. `StripShape` repeats the kit's plate geometry for the template border and the lifted
   preview; `plateInset` pads content clear of a hexagon's points.
