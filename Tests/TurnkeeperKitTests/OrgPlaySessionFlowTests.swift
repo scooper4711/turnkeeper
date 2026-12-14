@@ -14,7 +14,7 @@ struct SessionFlowFixture {
     init(game: Game = .pathfinder) {
         campaign.game = game
         campaign.eventID = "7654321"
-        campaign.defaultGMID = "999999"
+        campaign.defaultGMID = "123456"
         let scheme: VariantScheme = game == .pathfinder ? .challengePointsLowTier : .easierBaseHarder
         scenario = Scenario(campaignID: campaign.id, name: "#6-04: An Enkindled Carnival", variantLabels: scheme.labels)
         scenario.levelRange = "1–4"

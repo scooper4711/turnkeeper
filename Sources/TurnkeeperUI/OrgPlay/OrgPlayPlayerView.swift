@@ -33,7 +33,7 @@ struct OrgPlayPlayerView: View {
         .navigationTitle(player.distinctName)
         .onSubmit(saveAll)
         .onChange(of: focus) { saveEdited() }
-        .onChange(of: player) { shown, now in follow(now, after: shown) }
+        .onChange(of: player) { _, now in follow(now) }
         .onChange(of: scenePhase) { if scenePhase != .active { saveAll() } }
         .onDisappear(perform: saveAll)
         // On the form, not on a section: a sheet or a dialog there closes itself on the iPad when the section is
@@ -97,22 +97,23 @@ struct OrgPlayPlayerView: View {
 
     /// Saves what was edited, but for the field the keyboard is in, which may be half typed.
     private func saveEdited() {
-        model.save(&draft, of: player.id, except: focus)
+        model.save(&draft, except: focus)
     }
 
     /// Saves everything edited, as when the page goes away.
     private func saveAll() {
-        model.save(&draft, of: player.id)
+        model.save(&draft)
     }
 
     /// The page shows another person, or the same one as stored anew. Another person's page starts from them,
     /// once what was typed for the one before is saved; the same person's keeps what the GM is typing and takes
-    /// the rest, as after a save or a change from another device.
-    private func follow(_ now: OrgPlayPlayer, after shown: OrgPlayPlayer) {
-        if now.id == shown.id {
+    /// the rest, as after a save or a change from another device. The draft knows whose it is, so a save that
+    /// runs before this, with the new person already showing, still goes to the one it was typed for.
+    private func follow(_ now: OrgPlayPlayer) {
+        if now.id == draft.playerID {
             draft.rebase(on: now, keeping: focus)
         } else {
-            model.save(&draft, of: shown.id)
+            model.save(&draft)
             draft = PersonDraft(now)
         }
     }

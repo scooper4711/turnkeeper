@@ -64,9 +64,9 @@ extension AppModel {
 
     /// Saves what the GM edited on a person's page (R14.13.6), leaving out the field still being typed in. The
     /// library is written only when something changed, so leaving a field untouched saves and syncs nothing.
-    func save(_ draft: inout PersonDraft, of playerID: UUID, except typing: PersonField? = nil) {
+    func save(_ draft: inout PersonDraft, except typing: PersonField? = nil) {
         var edited = library
-        if edited.save(&draft, of: playerID, except: typing) { library = edited }
+        if edited.save(&draft, except: typing) { library = edited }
     }
 
     /// Me as GM's Org Play ID as an event's sheet shows it: Me's, once there is one (R14.3.1).

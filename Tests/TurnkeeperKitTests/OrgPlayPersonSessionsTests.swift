@@ -88,6 +88,32 @@ struct OrgPlayPersonSessionsTests {
         }
         #expect(library.sessions(of: dana).map(\.roleText) == ["GM", "GM · Kyra"])
         #expect(library.sessions(of: PeopleFixture.person("Ed")).isEmpty)
-        #expect(!blank.isGMed(by: dana) && blank.isGMed(by: PeopleFixture.me()))
+        #expect(!blank.isGMed(by: dana, eventGMID: "") && blank.isGMed(by: PeopleFixture.me(), eventGMID: ""))
+    }
+
+    @Test("Without an override the GM is the one the event names, else Me; Me without an ID is the event's GM")
+    func gmedByTheEventsGM() {
+        var dana = PeopleFixture.person("Dana")
+        dana.societyID = "654321"
+        var gm = PeopleFixture.me()
+        gm.societyID = "123456"
+        let plain = session(day: "2026-12-12")
+        #expect(plain.isGMed(by: dana, eventGMID: "654321") && !plain.isGMed(by: gm, eventGMID: "654321"))
+        #expect(plain.isGMed(by: gm, eventGMID: "123456") && !plain.isGMed(by: dana, eventGMID: "123456"))
+        var forMe = plain
+        forMe.gmOverride = SessionGM(societyID: "123456")
+        #expect(forMe.isGMed(by: gm, eventGMID: "654321") && !forMe.isGMed(by: dana, eventGMID: "654321"))
+        gm.societyID = ""
+        #expect(plain.isGMed(by: gm, eventGMID: "654321"))
+        #expect(!plain.isGMed(by: PeopleFixture.person("Ed"), eventGMID: "654321"))
+
+        var library = Library()
+        var event = Campaign(name: "PFS at the con", game: .pathfinder, isSociety: true)
+        event.defaultGMID = "654321"
+        library.save(event)
+        var atTheCon = OrgPlaySession(campaignID: event.id, scenarioID: UUID(), day: "2026-12-11")
+        atTheCon.seats = []
+        library.orgPlaySessions.append(atTheCon)
+        #expect(library.sessions(of: dana).map(\.roleText) == ["GM"])
     }
 }

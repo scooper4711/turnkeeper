@@ -17,54 +17,57 @@ struct OrgPlayGMSocietyIDTests {
         library.campaigns.first { $0.id == campaign.id }?.defaultGMID
     }
 
-    @Test("Setting the ID makes Me as GM when there is none, with the ID every device gives Me")
+    @Test("An event's ID makes Me as GM only when there is none, with the ID every device gives Me")
     func makesGM() {
         var library = Library()
-        library.setGMSocietyID("  ")
+        library.makeGMIfNone(societyID: "  ")
         #expect(library.me == nil && library.orgPlayPlayers.isEmpty)
-        library.setGMSocietyID("12-34 56")
+        library.makeGMIfNone(societyID: "12-34 56")
         #expect(library.me?.id == OrgPlayPlayer.meID && library.me?.societyID == "123456")
         #expect(library.me?.isMe == true && library.me?.name.isEmpty == true)
         #expect(OrgPlayPlayer.gm(societyID: "123456").isGM)
+        let before = library
+        library.makeGMIfNone(societyID: "654321")
+        #expect(library == before)
     }
 
-    @Test("A changed ID goes to Me and to the events that named the old one; other events keep theirs")
-    func changesGMAndEvents() {
+    @Test("An event reports from its own Default GM ID, else from Me as GM's")
+    func eventsOwnID() {
+        var library = Library()
+        let (mine, other) = Self.events()
+        let none = Campaign(name: "PFS online", game: .pathfinder, isSociety: true)
+        #expect(library.defaultGMSocietyID(of: none).isEmpty)
+        library.makeGMIfNone(societyID: "123456")
+        #expect(library.defaultGMSocietyID(of: mine) == "123456")
+        #expect(library.defaultGMSocietyID(of: other) == "654321")
+        #expect(library.defaultGMSocietyID(of: none) == "123456")
+    }
+
+    @Test("Me's page gives a corrected ID to the events that named the old one; no other page or event changes")
+    func pageCorrectsEvents() throws {
         var library = Library()
         let (mine, other) = Self.events()
         library.save(mine)
         library.save(other)
-        library.setGMSocietyID("123456")
-        let before = library
-        library.setGMSocietyID("123456")
-        #expect(library == before)
-        library.setGMSocietyID("234567")
-        #expect(library.me?.societyID == "234567" && library.orgPlayPlayers.count == 1)
-        #expect(Self.defaultGMID(of: mine, in: library) == "234567")
-        #expect(Self.defaultGMID(of: other, in: library) == "654321")
-        library.setGMSocietyID("")
-        #expect(library.me?.societyID.isEmpty == true && Self.defaultGMID(of: mine, in: library) == "234567")
-    }
-
-    @Test("Me's page writes the ID the same way, and anyone else's page changes no event")
-    func pageWritesTheSameWay() throws {
-        var library = Library()
-        let (mine, _) = Self.events()
-        library.save(mine)
-        library.setGMSocietyID("123456")
+        library.makeGMIfNone(societyID: "123456")
         let gm = try #require(library.me)
         var draft = PersonDraft(gm)
         draft.details.societyID = "234567"
         draft.details.name = "A. Player"
-        #expect(library.save(&draft, of: gm.id))
+        #expect(library.save(&draft) == true)
         #expect(library.me?.societyID == "234567" && library.me?.name == "A. Player")
         #expect(Self.defaultGMID(of: mine, in: library) == "234567")
+        #expect(Self.defaultGMID(of: other, in: library) == "654321")
+        var emptied = PersonDraft(try #require(library.me))
+        emptied.details.societyID = ""
+        library.save(&emptied)
+        #expect(library.me?.societyID.isEmpty == true && Self.defaultGMID(of: mine, in: library) == "234567")
         var anna = PeopleFixture.person("Anna")
         anna.societyID = "234567"
         library.save(anna)
         var annasDraft = PersonDraft(anna)
         annasDraft.details.societyID = "345678"
-        library.save(&annasDraft, of: anna.id)
+        library.save(&annasDraft)
         #expect(Self.defaultGMID(of: mine, in: library) == "234567")
     }
 
