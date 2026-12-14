@@ -188,7 +188,10 @@ final class ReportSessionUITests: XCTestCase {
         let field = app.textFields["reportSocietyID.Kyra"]
         app.scroll(to: field)
         field.tap()
-        if app.keyboards.firstMatch.waitForExistence(timeout: 2) {
+        // With a hardware keyboard, as on CI, the number pad still shows, as a popover narrower than the screen;
+        // the screen's keyboard spans it.
+        let keyboard = app.keyboards.firstMatch
+        if keyboard.waitForExistence(timeout: 2), keyboard.frame.width > app.windows.firstMatch.frame.width * 0.8 {
             throw XCTSkip("Return saves only with a hardware keyboard; this simulator shows the screen's keyboard")
         }
         field.typeText("\n")
