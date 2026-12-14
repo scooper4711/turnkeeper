@@ -47,12 +47,12 @@ final class ReportSessionUITests: XCTestCase {
     func testSubmittingAsksForThePaizoAccount() {
         let submit = openReportSheet(["signin"])
         submit.tap()
-        let email = app.textFields.matching(NSPredicate(format: "placeholderValue == 'Paizo email'")).firstMatch
+        let email = app.textFields.matching(NSPredicate(format: "placeholderValue == 'Email Address'")).firstMatch
         XCTAssertTrue(email.waitForExistence(timeout: 10), "No sign-in sheet: \(app.debugDescription)")
         XCTAssertTrue(app.secureTextFields.firstMatch.exists, "No password field")
         let signIn = app.buttons["Sign In and Submit"]
         XCTAssertTrue(signIn.exists && !signIn.isEnabled, "Sign In is offered without an account")
-        app.navigationBars["Sign In to Paizo"].buttons["Cancel"].tap()
+        app.navigationBars["Sign In to Paizo Organized Play"].buttons["Cancel"].tap()
         XCTAssertTrue(waitUntil { !email.exists && submit.isEnabled }, "Cancel didn't go back to the form")
         XCTAssertFalse(reportedLine.exists, "A report was recorded without signing in")
     }

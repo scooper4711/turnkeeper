@@ -2,9 +2,9 @@ import DocumentCapture
 import SwiftUI
 import TurnkeeperKit
 
-/// The session's paper reporting form on its page (R14.28): Scan Form at any step, and once a form is kept how
-/// many pages since when, with Open, Scan Form Again and Remove. The page presents the form and the question
-/// before removing, since a sheet on a form's row closes when the row is made again.
+/// The session's paper reporting form on its page (R14.28): Scan Form at any step, and once a form is kept one row
+/// with how many pages since when, Open, and a menu of Scan Form Again and Remove. The page presents the form and
+/// the question before removing, since a sheet on a form's row closes when the row is made again.
 struct OrgPlayFormSection: View {
     let session: OrgPlaySession
     @Binding var isShowingForm: Bool
@@ -14,17 +14,7 @@ struct OrgPlayFormSection: View {
     var body: some View {
         Section {
             if let form = model.orgPlayForm(of: session.id) {
-                LabeledContent {
-                    Text(summary(of: form)).accessibilityIdentifier("sessionFormPages")
-                } label: {
-                    Label("Form kept", systemImage: "doc.text")
-                }
-                Button("Open Form", systemImage: "arrow.up.left.and.arrow.down.right") { isShowingForm = true }
-                    .disabled(model.pdf(of: form) == nil)
-                    .accessibilityIdentifier("openForm")
-                ScanFormMenu(sessionID: session.id)
-                Button("Remove Form…", systemImage: "trash", role: .destructive) { isRemovingForm = true }
-                    .accessibilityIdentifier("removeForm")
+                keptRow(form)
             } else {
                 ScanFormMenu(sessionID: session.id)
             }
@@ -33,6 +23,41 @@ struct OrgPlayFormSection: View {
         } footer: {
             Text(footer)
         }
+    }
+
+    /// The kept form in one row: what is kept, Open, and the rest in a menu.
+    private func keptRow(_ form: OrgPlayForm) -> some View {
+        HStack(spacing: 12) {
+            Label {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Form kept")
+                    Text(summary(of: form)).font(.caption).foregroundStyle(.secondary)
+                        .accessibilityIdentifier("sessionFormPages")
+                }
+            } icon: {
+                Image(systemName: "doc.text")
+            }
+            Spacer(minLength: 0)
+            Button("Open") { isShowingForm = true }
+                .buttonStyle(.bordered)
+                .disabled(model.pdf(of: form) == nil)
+                .accessibilityIdentifier("openForm")
+            Menu {
+                // A section, not a submenu: one tap fewer, as Report to Paizo's Form menu.
+                Section("Scan Form Again") { ScanFormItems(sessionID: session.id) }
+                Button("Remove Form…", systemImage: "trash", role: .destructive) { isRemovingForm = true }
+                    .accessibilityIdentifier("removeForm")
+            } label: {
+                Label("More", systemImage: "ellipsis.circle").labelStyle(.iconOnly)
+            }
+            .menuStyle(.button)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .accessibilityLabel("Form actions")
+            .accessibilityIdentifier("formActions")
+        }
+        // Two controls in one row of a list: without this a tap anywhere on the row presses both.
+        .buttonStyle(.borderless)
     }
 
     private func summary(of form: OrgPlayForm) -> String {

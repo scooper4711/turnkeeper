@@ -591,8 +591,10 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 - R11.1 The fight board and the subsystem board can be painted from the user's Rexard packs: carved stone and
   parchment for Pathfinder, a starship console for Starfinder (tabletop-kit's painted skins). The planner is painted
   as R11.7 says.
-- R11.2 Style, Painted or Flat, is in the board's menu and kept on each device; Painted is the default. Without the
-  art a game's boards are Flat and the choice isn't offered.
+- R11.2 Style, Painted or Flat, is one setting for the whole app, kept on each device; Painted is the default. It is
+  in the board's menu and the Campaigns ⋯ menu, and in the View menu on the Mac (tabletop-kit#191), and takes effect
+  at once. A choice made before it moved there is kept. Without the art a game's boards are Flat and the choice
+  isn't offered.
 - R11.3 A combatant's strip is colored by side: enemies red, PCs blue, allies green, hazards gray. Whoever is up has a
   brighter strip with a gold frame in Pathfinder, and a filled hexagon in Starfinder, where names are in the battle
   card's type.
@@ -683,9 +685,24 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 - R13.7 Turnkeeper signs in to paizo.com for each report, since a sign-in there lasts about ten minutes. The first
   time it asks for the Paizo email and password in its own sheet, which Passwords AutoFill can fill, and keeps them in
   the Keychain only when paizo.com accepts them. A password paizo.com says it no longer accepts is forgotten and asked
-  for again; one it merely didn't take, without saying why, is kept. Sign Out, in the report sheet, forgets it.
+  for again; one it merely didn't take, without saying why, is kept. Sign Out, in Accounts (R13.7.1), forgets it.
   paizo.com's cookies are kept in memory only and end with the sheet. The password is typed into paizo.com's own
   sign-in page and nowhere else.
+  - R13.7.1 Accounts holds the Paizo Organized Play account (tabletop-kit#190): Settings (⌘,) on the Mac, and
+    Accounts… in the Campaigns sidebar's ⋯ menu on the iPad and iPhone. It shows whether an account is kept and its
+    email, with Sign In…, Change Password… and Sign Out…, which asks first and says what it removes (the email and
+    password in the Keychain, on every device that shares it). It is the account Report to Paizo uses, so an
+    account kept before Accounts existed shows there signed in. Turnkeeper never asks for a sign-in at launch.
+  - R13.7.2 Sign In and Change Password check the email and password on paizo.com's own sign-in page, in a web view
+    of their own that is signed in to nothing (never a report's), and keep them only when paizo.com accepts them and
+    the form wasn't canceled meanwhile. A refusal shows paizo.com's reason in the form, and a kept account stays as
+    it was. While a report is being sent, they say so and check nothing: paizo.com gets one call at a time.
+  - R13.7.3 The report sheet's foot says which account reports go in with, or that the report will ask, and where
+    Accounts is; it has no Sign Out of its own. A report's sign-in stays a step of the report (R13.7), in the sheet
+    over the report sheet, with Cancel and closing off while it runs: a report is never left half filled in on
+    paizo.com because a sign-in form was closed. Signing out in Accounts while a report sheet is open (on the Mac)
+    gives the sheet a new page, so the old page's sign-in goes too; a kept password the report itself forgot, because
+    paizo.com refused it, doesn't, so the report asks for a new one with paizo.com's reason.
 - R13.8 Before filling anything in, it checks that the account may report the event: the Event ID must be among the
   events on My Organized Play's Coordinator page. If it isn't, it says so, and that an event marked completely
   reported can't be reported anymore.
@@ -1124,12 +1141,13 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     was. A form added to stays kept from its first page; a replaced one is kept from the new scan. Adding needs the
     kept pages on the device: without them nothing is changed, and the GM is told.
   - R14.28.3 A session with a kept form shows a form mark on its row, and its page says how many pages are kept
-    and since when. While the pages haven't arrived on a device, its page says so, and Open Form is off.
+    and since when. While the pages haven't arrived on a device, its page says so, and Open is off.
   - R14.28.4 Report to Paizo shows the kept form with its fields, scrollable and zoomable by pinching: to the left
     of them where there is room for both (an iPad on its side, the Mac), else above them. Hide Form in the Form
     menu puts it away, and Show Form brings it back. Opened for a session with a kept form, the report takes the
     whole screen on an iPhone or iPad, and a wider sheet on the Mac.
-  - R14.28.5 The kept form opens full screen from the session's page, can be shared as a PDF named after the
+  - R14.28.5 The session's page shows the kept form in one row, with its pages and when it was kept, Open, and a
+    menu with Scan Form Again's sources (Attach Form… on the Mac) under that heading, and Remove Form…. The kept form opens full screen, can be shared as a PDF named after the
     scenario and the session's day, and can be removed, which asks first. Removing it leaves the session as it was.
   - R14.28.6 A form goes with its session: deleting the session deletes its form, and so does deleting the
     session's event or scenario, however late either arrives from another device (R14.1.2). A form on a moved-in

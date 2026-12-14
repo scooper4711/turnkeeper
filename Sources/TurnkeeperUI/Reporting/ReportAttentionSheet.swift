@@ -1,6 +1,7 @@
 import OrganizedPlay
 import PaizoReporting
 import SwiftUI
+import TablesideAccounts
 import WebKit
 
 /// What a report needs from the GM before it can go on, or why it stopped: the Paizo sign-in, the characters
@@ -32,7 +33,7 @@ struct ReportAttentionSheet: View {
     private var content: some View {
         switch run.phase {
         case .needsSignIn(let message):
-            PaizoSignInForm(message: message, signIn: signIn).navigationTitle("Sign In to Paizo")
+            PaizoSignInForm(message: message, signIn: signIn).navigationTitle("Sign In to Paizo Organized Play")
         case .unknownCharacters(let names):
             Form {
                 Section {
@@ -89,44 +90,29 @@ struct ReportAttentionSheet: View {
     }
 }
 
-/// Asks for the Paizo account. The fields take Passwords AutoFill, so a saved paizo.com entry fills them in.
+/// Asks for the Paizo account, a step of the report: the kit's fields for the shared look (R13.7.3), with this
+/// sheet's own button. The fields take Passwords AutoFill, so a saved paizo.com entry fills them in. Once the run
+/// works the sheet shows its progress in their place, so they can't be changed meanwhile.
 private struct PaizoSignInForm: View {
     let message: String
     let signIn: (Credentials) -> Void
-    @State private var email = ""
-    @State private var password = ""
+    @State private var fields = SignInFormModel()
 
     var body: some View {
         Form {
+            SignInFields(model: fields, message: message.isEmpty ? nil : message, footnote: Self.footnote,
+                         onSubmit: send)
             Section {
-                TextField("Paizo email", text: $email)
-                    .textContentType(.username)
-                    .autocorrectionDisabled()
-                    #if os(iOS)
-                    .keyboardType(.emailAddress)
-                    .textInputAutocapitalization(.never)
-                    #endif
-                SecureField("Password", text: $password)
-                    .textContentType(.password)
-                    .onSubmit(send)
-            } header: {
-                if !message.isEmpty { Label(message, systemImage: "exclamationmark.triangle") }
-            } footer: {
-                Text("Turnkeeper types them into paizo.com's own sign-in page, and keeps them in your Keychain "
-                     + "once paizo.com accepts them. Sign Out forgets them.")
-            }
-            Section {
-                Button("Sign In and Submit", action: send).disabled(!account.isComplete)
+                Button("Sign In and Submit", action: send).disabled(!fields.isComplete)
             }
         }
     }
 
-    private var account: Credentials {
-        Credentials(email: email.trimmingCharacters(in: .whitespaces), password: password)
-    }
+    private static let footnote = "Turnkeeper types them into paizo.com's own sign-in page, and keeps them in your "
+        + "Keychain once paizo.com accepts them. Sign Out in Accounts forgets them."
 
     private func send() {
-        if account.isComplete { signIn(account) }
+        if fields.isComplete { signIn(fields.credentials) }
     }
 }
 
