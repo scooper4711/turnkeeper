@@ -58,6 +58,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   until it is reported
 
 ### Changed
+- A Society scenario without levels counts as levels 1–4 in Pathfinder and 1–2 in Starfinder, so its challenge
+  points and the difficulty they pick are worked out; the Levels field's prompt shows the levels assumed, and
+  typing levels replaces them
 - Export… no longer lists a Society event's tables, which are its sessions and People now
 - A party member's player name sits right under the character's name, and their level is picked from a menu of
   1 to 20 instead of stepped one level at a time

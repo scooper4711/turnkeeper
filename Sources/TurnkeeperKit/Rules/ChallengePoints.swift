@@ -103,11 +103,6 @@ public extension Scenario {
                                   label: StarfinderDifficulty.label(for: points))
         }
     }
-
-    /// The party's points and the difficulty they pick, from the typed levels alone.
-    func difficulty(for party: Party) -> DifficultyPick? {
-        difficulty(for: party, levelRange: levelRange)
-    }
 }
 
 public extension Party {

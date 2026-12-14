@@ -101,7 +101,7 @@ public extension Library {
 
     /// The session's points from the seated levels and the difficulty they pick, as the scenario page shows them.
     /// Nil when its scenario is gone or has no point scheme, or no one is seated. A scenario without typed levels
-    /// counts from its assumed ones (R3.2a1).
+    /// counts from its assumed ones (R3.2a2).
     func challengePoints(of session: OrgPlaySession) -> DifficultyPick? {
         guard let scenario = liveScenario(of: session) else { return nil }
         return difficulty(of: scenario, for: table(for: session))

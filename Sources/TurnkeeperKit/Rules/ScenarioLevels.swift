@@ -1,7 +1,7 @@
 import Bestiary
 import Foundation
 
-/// A scenario's levels as the rules read them (R3.2a1), and the scheme its difficulties follow. A Society scenario
+/// A scenario's levels as the rules read them (R3.2a2), and the scheme its difficulties follow. A Society scenario
 /// without typed levels is played at the levels most Society scenarios have: 1–4 in Pathfinder, 1–2 in Starfinder.
 /// Those are only assumed: nothing is written into the scenario, whose Levels field stays empty.
 public struct ScenarioLevels: Equatable, Sendable {
@@ -38,7 +38,7 @@ public struct ScenarioLevels: Equatable, Sendable {
 }
 
 public extension Library {
-    /// A scenario's levels as the rules read them, in its event's game (R3.2a1).
+    /// A scenario's levels as the rules read them, in its event's game (R3.2a2).
     func levels(of scenario: Scenario) -> ScenarioLevels {
         ScenarioLevels(scenario, game: game(ofCampaign: scenario.campaignID), isSociety: isSociety(scenario.campaignID))
     }

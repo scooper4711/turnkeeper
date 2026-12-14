@@ -123,10 +123,16 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   scenario's level range gives 2 points, then 3, 4 and 6. The present players' total picks the matching
   difficulty label (such as 16–18 CP), which becomes the encounter's default difficulty. Without a match, a
   new encounter (nothing planned yet) opens at Base when the scheme has one, and others open at the difficulty
-  last run. For Easier, Base and Harder (Starfinder Society), each present PC at the scenario's lower level
-  (or below) gives 2 points and at its higher level (or above) 3; a total up to 10 picks Easier, 11–14 Base
-  and 15 or more Harder (four lower-level PCs play Easier, four higher-level or six lower-level Base, six
-  higher-level Harder).
+  last run. For Easier, Base and Harder (Starfinder Society, and Pathfinder Society from Year 7), each present PC
+  at the scenario's lower level (or below) gives 2 points and at its higher level (or above) 3; a total up to 10
+  picks Easier, 11–14 Base and 15 or more Harder (four lower-level PCs play Easier, four higher-level or six
+  lower-level Base, six higher-level Harder).
+  - R3.2a2 A Society scenario without typed levels (#327) counts as levels 1–4 in a Pathfinder event and 1–2 in a
+    Starfinder one, everywhere its levels are read: the challenge points and the difficulty they pick (R14.21), a
+    new seat's or new character's level (R14.12.2), a Table Buddy's level (R6.8) and a trial run's stand-ins
+    (R14.25). Levels typed without a number count as none. Nothing is saved: the Levels field stays empty, and its
+    prompt shows the levels assumed for the event's game ("1–4" or "1–2"). A home campaign assumes none; its
+    Levels field's prompt is "1–4", as an example.
 - R3.2b Name fields capitalize each word and skip autocorrect, so fantasy names stay as typed.
 - R3.3 A scenario holds ordered encounters and editable difficulty labels, filled from presets:
   Challenge Points low tier (8–9 … 16–18 CP), high tier (16–18 … 33–42 CP), Easier/Base/Harder, or one
@@ -962,9 +968,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     menu (R14.4.1): starting or opening a fight doesn't settle it at the scenario's Table Buddy level (R6.8), and the
     challenge points count it at that level, as every seat. Other tables' Table Buddies still settle. A Table
     Buddy seat (R14.27) keeps its level too: a change the Guide calls for is only offered, never made silently.
-- R14.21 The session's difficulty starts on the one its challenge points pick: a Pathfinder Society CP band, or
-  Starfinder Society's Easier, Base or Harder. Points below every band pick the lowest and above them the highest; a
-  scenario without points starts on its base difficulty. The GM's choice wins while the scenario still has it.
+- R14.21 The session's difficulty starts on the one its challenge points pick: a CP band, or Easier, Base or Harder.
+  Points below every band pick the lowest and above them the highest; a scenario without typed levels counts from
+  its assumed ones (R3.2a2), and a scenario with one version starts on it. The GM's choice wins while the scenario still has it.
 - R14.22 A fight started for a session is recorded on it once. The session lists its fights in progress and its
   finished ones; an event's fights outside its sessions are Other fights. Wrap Up and Handed to HQ keep the time
   they were first done.
