@@ -29,22 +29,50 @@ final class OrgPlaySessionUITests: XCTestCase {
     /// pad doesn't have (#301): the page once kept it only on Return or when the page went away.
     func testACreditNumberTypedOnThePageReachesTheReport() {
         startSession()
-        let credit = placeholder("Char #")
+        // Me as GM, whose demo self has no characters to pick: the number is typed.
+        let credit = app.textFields["sessionGMCredit"]
         scrollSession(to: credit)
+        XCTAssertEqual(credit.placeholderValue, "Char #")
         type("2077", into: credit)
+        openReportFromThePage()
+        let sheetCredit = app.textFields["reportGMCredit"]
+        XCTAssertTrue(waitUntil { sheetCredit.value as? String == "2077" },
+                      "The sheet doesn't have the typed credit #: \(String(describing: sheetCredit.value))")
+    }
+
+    /// Another GM chosen on the session's page, with their Org Play ID and character number, is the sheet's GM
+    /// (R14.8); choosing Me in the sheet takes the other GM's ID away.
+    func testAnotherGMChosenOnThePageReachesTheReport() {
+        startSession()
+        let pageChoice = app.segmentedControls["sessionGMChoice"]
+        scrollSession(to: pageChoice)
+        tap(pageChoice.buttons["Another GM"])
+        type("234567", into: app.textFields["sessionGMSocietyID"])
+        type("2003", into: app.textFields["sessionGMCredit"])
+        openReportFromThePage()
+        let sheetChoice = app.segmentedControls["reportGMChoice"]
+        XCTAssertTrue(sheetChoice.waitForExistence(timeout: 5), "No GM choice in the sheet")
+        XCTAssertTrue(sheetChoice.buttons["Another GM"].isSelected, "The sheet isn't Another GM")
+        let sheetID = app.textFields["reportGMSocietyID"]
+        XCTAssertEqual(sheetID.value as? String, "234567", "The sheet lacks the other GM's Org Play ID")
+        XCTAssertEqual(app.textFields["reportGMCredit"].value as? String, "2003",
+                       "The sheet lacks the other GM's character number")
+        sheetChoice.buttons["Me"].tap()
+        XCTAssertTrue(waitUntil { !sheetID.exists }, "Me still shows the other GM's ID: \(app.debugDescription)")
+        XCTAssertTrue(waitUntil { self.app.staticTexts["reportGMNote"].label == "Me as GM." },
+                      "The sheet doesn't say Me as GM: \(app.debugDescription)")
+    }
+
+    /// Presses the session page's Report to Paizo and waits for the sheet. With a hardware keyboard, as the CI
+    /// Macs' simulators have, the number pad is a popover and the first tap only closes it; with the keyboard on
+    /// screen, the first tap opens the sheet.
+    private func openReportFromThePage() {
         let report = app.buttons["sessionReportToPaizo"]
         scrollSession(to: report)
-        // With a hardware keyboard, as the CI Macs' simulators have, the number pad is a popover and the first tap
-        // only closes it; with the keyboard on screen, the first tap opens the sheet.
         report.tap()
         let submit = app.buttons["reportSubmit"]
         if !submit.waitForExistence(timeout: 2) && report.exists { report.tap() }
         XCTAssertTrue(submit.waitForExistence(timeout: 5), "The report sheet didn't open: \(app.debugDescription)")
-        // The sheet's form, not the page under it, whose GM section has a Char # field too.
-        let sheet = app.collectionViews.containing(.staticText, identifier: "Game Master").firstMatch
-        let sheetCredit = sheet.textFields.matching(NSPredicate(format: "placeholderValue == 'Char #'")).firstMatch
-        XCTAssertTrue(waitUntil { sheetCredit.value as? String == "2077" },
-                      "The sheet doesn't have the typed credit #: \(String(describing: sheetCredit.value))")
     }
 
     /// A Society event's list has Sessions and People in place of its tables (R14).

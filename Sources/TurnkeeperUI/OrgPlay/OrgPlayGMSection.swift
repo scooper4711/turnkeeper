@@ -1,0 +1,197 @@
+import SwiftUI
+import TurnkeeperKit
+
+/// Who reports a session (R14.8): Me, credited to one of my characters, or another GM by their Org Play ID and
+/// character number. Each field reads from the session and writes to it as the GM types, so the number pad, which
+/// has no Return, can't leave Report to Paizo or Mark as Reported with old values (#301), and an edit kept from the
+/// report sheet shows here at once. The model saves the library a moment after the last change.
+struct OrgPlayGMSection: View {
+    let session: OrgPlaySession
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Section("GM") {
+            SessionGMRows(editor: editor, identifiers: .page)
+                .disabled(session.reportID != nil)
+        }
+        // Starts again from the session when the report sheet opens or closes: its Save may have changed the GM.
+        .id(model.reportTarget?.id)
+    }
+
+    private var editor: SessionGMEditor {
+        let rule = model.library.gmRule(of: session)
+        let choice = session.gmChoice(by: rule)
+        return SessionGMEditor(rule: rule, choice: choice, credits: model.library.gmCreditCharacters(of: session),
+                               otherGMID: otherGMID(rule: rule, choice: choice), creditNumber: creditNumber,
+                               canHoldNoOtherGM: session.gmOverride == nil) { picked in
+            model.changeOrgPlaySession(session.id) { $0.choose(picked, by: rule) }
+        }
+    }
+
+    /// The other GM's Org Play ID; empty while the session is Me's. Writes only a change from the live session.
+    private func otherGMID(rule: SessionGMRule, choice: SessionGMChoice) -> Binding<String> {
+        Binding {
+            choice == .me ? "" : session.reportingSocietyID(by: rule)
+        } set: { typed in
+            guard let live = model.orgPlaySession(session.id),
+                  rule.storedOverride(reportingUnder: typed) != live.gmOverride?.societyID ?? "" else { return }
+            model.changeOrgPlaySession(session.id) { $0.reportFor(gmSocietyID: typed, by: rule) }
+        }
+    }
+
+    /// The character number that gets the GM credit; writes only a change from the live session.
+    private var creditNumber: Binding<String> {
+        Binding {
+            session.creditCharacterNumber
+        } set: { typed in
+            guard let live = model.orgPlaySession(session.id), typed != live.creditCharacterNumber else { return }
+            model.changeOrgPlaySession(session.id) { $0.creditCharacterNumber = typed }
+        }
+    }
+}
+
+/// What the GM rows edit, the session's page or its report sheet: the rule and the choice read from it, Me's
+/// characters to credit, the other GM's ID and the credit number, and how a choice is made.
+struct SessionGMEditor {
+    let rule: SessionGMRule
+    let choice: SessionGMChoice
+    let credits: [OrgPlayCharacter]
+    let otherGMID: Binding<String>
+    let creditNumber: Binding<String>
+    /// Whether Another GM can be picked with nothing typed for them yet while the choice still reads Me: on the
+    /// page, whose session stores no empty other GM. The sheet's draft holds an empty one, so it never needs to.
+    var canHoldNoOtherGM = false
+    let choose: (SessionGMChoice) -> Void
+}
+
+/// The accessibility identifiers of the GM rows, apart for the page and the sheet, which are on screen together.
+struct SessionGMIdentifiers {
+    let choice: String
+    let societyID: String
+    let credit: String
+
+    static let page = SessionGMIdentifiers(choice: "sessionGMChoice", societyID: "sessionGMSocietyID",
+                                           credit: "sessionGMCredit")
+    static let sheet = SessionGMIdentifiers(choice: "reportGMChoice", societyID: "reportGMSocietyID",
+                                            credit: "reportGMCredit")
+}
+
+/// The GM's rows, the same on the session's page and in Report to Paizo: Me or Another GM, then Me's Org Play ID
+/// and the character getting credit, or the other GM's Org Play ID and character number.
+struct SessionGMRows: View {
+    let editor: SessionGMEditor
+    let identifiers: SessionGMIdentifiers
+    /// Another GM picked while nothing typed says so yet: the session still reads as Me until a digit is typed.
+    @State private var picked: SessionGMChoice?
+    @State private var typesAnotherNumber = false
+
+    var body: some View {
+        Picker("Reported by", selection: choice) {
+            Text("Me").tag(SessionGMChoice.me)
+            Text("Another GM").tag(SessionGMChoice.anotherGM)
+        }
+        .pickerStyle(.segmented)
+        .disabled(!editor.rule.canChooseMe)
+        .accessibilityIdentifier(identifiers.choice)
+        if !editor.rule.canChooseMe {
+            Text("To report as Me, set your Org Play ID on your page in People.")
+                .font(.footnote).foregroundStyle(.secondary)
+        }
+        if shown == .me { meRows } else { anotherGMRows }
+    }
+
+    private var shown: SessionGMChoice {
+        picked == .anotherGM && editor.choice == .me && editor.canHoldNoOtherGM ? .anotherGM : editor.choice
+    }
+
+    private var choice: Binding<SessionGMChoice> {
+        Binding {
+            shown
+        } set: { choice in
+            guard choice != shown else { return }
+            picked = choice
+            typesAnotherNumber = false
+            editor.choose(choice)
+        }
+    }
+
+    @ViewBuilder private var meRows: some View {
+        LabeledContent("Org Play ID",
+                       value: editor.rule.meID.isEmpty ? "Set your Org Play ID in People" : editor.rule.meID)
+        GMCreditRow(editor: editor, identifier: identifiers.credit, typesAnotherNumber: $typesAnotherNumber)
+    }
+
+    @ViewBuilder private var anotherGMRows: some View {
+        LabeledContent("Org Play ID") {
+            DigitsField(prompt: "Org Play ID", limit: SocietyNumber.organizedPlayIDLength, value: editor.otherGMID)
+                .accessibilityIdentifier(identifiers.societyID)
+        }
+        LabeledContent("Character number") {
+            DigitsField(prompt: "Char #", limit: SocietyNumber.characterNumberLength, value: editor.creditNumber)
+                .accessibilityIdentifier(identifiers.credit)
+        }
+    }
+}
+
+/// The character of mine getting the GM credit: a menu of my characters of the session's game, "Kyra · 2003", with
+/// Another Number… for one not among them, which is typed. With no character to offer, the number is typed.
+private struct GMCreditRow: View {
+    let editor: SessionGMEditor
+    let identifier: String
+    @Binding var typesAnotherNumber: Bool
+    private static let anotherNumber = "another"
+
+    var body: some View {
+        if isTyped {
+            LabeledContent("Character getting credit") {
+                HStack {
+                    DigitsField(prompt: "Char #", limit: SocietyNumber.characterNumberLength,
+                                value: editor.creditNumber)
+                        .accessibilityIdentifier(identifier)
+                    if !editor.credits.isEmpty { charactersMenu }
+                }
+            }
+        } else {
+            Picker("Character getting credit", selection: pick) {
+                Text("None").tag("")
+                ForEach(editor.credits) { Text("\($0.name) · \($0.characterNumber)").tag($0.characterNumber) }
+                Text("Another Number…").tag(Self.anotherNumber)
+            }
+            .accessibilityIdentifier(identifier)
+        }
+    }
+
+    private var isTyped: Bool {
+        editor.credits.isEmpty || typesAnotherNumber
+            || SessionGMRule.isTyped(credit: editor.creditNumber.wrappedValue, among: editor.credits)
+    }
+
+    /// My characters, to go back from a typed number to one of them.
+    private var charactersMenu: some View {
+        Menu {
+            ForEach(editor.credits) { character in
+                Button("\(character.name) · \(character.characterNumber)") {
+                    typesAnotherNumber = false
+                    editor.creditNumber.wrappedValue = character.characterNumber
+                }
+            }
+        } label: {
+            Image(systemName: "person.crop.circle")
+        }
+        .accessibilityLabel("My characters")
+        .fixedSize()
+    }
+
+    private var pick: Binding<String> {
+        Binding {
+            editor.creditNumber.wrappedValue
+        } set: { picked in
+            if picked == Self.anotherNumber {
+                typesAnotherNumber = true
+                editor.creditNumber.wrappedValue = ""
+            } else {
+                editor.creditNumber.wrappedValue = picked
+            }
+        }
+    }
+}

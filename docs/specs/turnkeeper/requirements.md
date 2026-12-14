@@ -670,8 +670,8 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   for another GM. The ID is the event's own, a separate value for each event: its sessions report from it unless a
   session names another GM (R14.8, R14.24), and an event without one reports from Me as GM's Org Play ID, which
   the event's sheet then says. An ID typed for an event never changes Me as GM's (R14.3.1); it only makes Me as
-  GM when there is none yet, as moving in would (R14.11.3). On a session's page the GM reads "Event's default
-  GM" with the event's ID when it isn't Me's.
+  GM when there is none yet, as moving in would (R14.11.3). On a session's page an event's ID that isn't Me's
+  starts the session as Another GM with that ID (R14.8).
 - R13.5 The scenario is found on paizo.com by its code, read from its name when the report is sent (R12.2), or by its
   whole name when it has none. The game picks the session type: Pathfinder Society (second edition) or Starfinder
   Society (second edition).
@@ -826,10 +826,19 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     the bonus faction goal and the treasure bundles (Pathfinder) and for each seat's Infamy and XP, which
     paizo.com's report doesn't take and nothing in Turnkeeper read. They are no longer asked or shown. A session
     that holds them keeps them: they are read and written back unchanged, so no build loses them (R14.10).
-- R14.8 A session can report for another GM by their Org Play ID and character; it starts as its event's GM (R13.4).
-  The session page takes digits only for both and keeps them on the session as the GM types (the number pad has no
-  Return), so Report to Paizo and Mark as Reported on the page read what was typed, and the page shows what the
-  report sheet kept (#301). Keeping the same Org Play ID keeps the name paizo.com gave for that GM.
+- R14.8 A session's GM is a choice of two (#278), on the session's page and in its Report to Paizo sheet alike:
+  Me, which shows Me's Org Play ID and credits one of Me's characters of the session's game, picked from a menu
+  ("Kyra · 2003"), or another number typed with Another Number…; or Another GM, with their Org Play ID and
+  character number. Nothing stores the choice: it is Me when the session reports under Me's Org Play ID, else
+  Another GM. It starts from the event (R13.4): Me, unless the event's Default GM Org Play ID names someone else,
+  then Another GM with that ID. Choosing Me clears the other GM's numbers (where the event names someone else, the
+  session then names Me's own ID); choosing Another GM clears Me's credit and starts from the event's other GM, if
+  any. Without an Org Play ID for Me, Me can't be chosen in an event that names another GM, and the page says to
+  set it in People. A reported session's page shows its GM but doesn't change it (R14.1.1).
+  - R14.8.1 The page takes digits only and keeps them on the session as the GM types (the number pad has no
+    Return), so Report to Paizo and Mark as Reported on the page read what was typed, and the page shows what the
+    report sheet kept (#301). Keeping the same Org Play ID keeps the name paizo.com gave for that GM. Another GM
+    whose ID field is emptied on the page reports under the event's default GM again, or Me where it names none.
 - R14.9 Reporting a session (sent, or marked reported by hand) deletes its fights; Handed to HQ doesn't.
   Reporting it again deletes its earlier report, so no report is left without its session.
 - R14.10 Older builds never lose data. New data goes only into the session and person records, and a session's kept

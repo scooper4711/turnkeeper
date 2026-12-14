@@ -19,14 +19,7 @@ struct ReportForm: View {
                 if let lastReport { Text("This table was reported on \(lastReport.day).") }
             }
             Section {
-                LabeledContent("Org Play ID") {
-                    DigitsField(prompt: "Org Play ID", limit: SocietyNumber.organizedPlayIDLength,
-                                value: $draft.gmSocietyID)
-                }
-                LabeledContent("Character getting credit") {
-                    DigitsField(prompt: "Char #", limit: SocietyNumber.characterNumberLength,
-                                value: $draft.gmCharacterNumber)
-                }
+                if let gmEditor { SessionGMRows(editor: gmEditor, identifiers: .sheet) }
             } header: {
                 Text("Game Master")
             } footer: {
@@ -74,6 +67,16 @@ struct ReportForm: View {
             PaizoAccountSection(signedOut: signedOut)
         }
         .formStyle(.grouped)
+    }
+
+    /// The GM rows' editor, which chooses as the session's page does (R14.8); nil once the session is gone.
+    private var gmEditor: SessionGMEditor? {
+        guard let session else { return nil }
+        let rule = model.library.gmRule(of: session)
+        let choice = draft.gmChoice(by: rule)
+        return SessionGMEditor(rule: rule, choice: choice, credits: model.library.gmCreditCharacters(of: session),
+                               otherGMID: choice == .me ? .constant("") : $draft.gmSocietyID,
+                               creditNumber: $draft.gmCharacterNumber) { draft.choose($0, by: rule) }
     }
 
     /// Whose ID the report goes in under, against Me as GM.
