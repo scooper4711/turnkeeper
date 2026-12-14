@@ -38,9 +38,10 @@ public enum ChallengePoints {
     }
 }
 
-/// Starfinder Society's Easier, Base and Harder: each PC at the scenario's lower level (or below) gives 2 points
-/// and at its higher level (or above) 3, and the total picks the difficulty. Four lower-level PCs play Easier,
-/// four higher-level or six lower-level Base, and six higher-level Harder.
+/// Easier, Base and Harder, as Starfinder Society scenarios and Pathfinder Society ones from Year 7 on use them: each
+/// PC at the scenario's lower level (or below) gives 2 points and at its higher level (or above) 3, and the total
+/// picks the difficulty. Four lower-level PCs play Easier, four higher-level or six lower-level Base, and six
+/// higher-level Harder.
 public enum StarfinderDifficulty {
     public static func points(forLevel level: Int, lowestAllowed: Int) -> Int {
         level <= lowestAllowed ? 2 : 3
@@ -63,7 +64,7 @@ public enum StarfinderDifficulty {
 /// A party's points for a scenario, and the difficulty they pick.
 public struct DifficultyPick: Equatable, Sendable {
     public var points: Int
-    /// How the points are written: "16 CP", or "12 points" for Starfinder's.
+    /// How the points are written: "16 CP", or "12 points" for Easier, Base and Harder.
     public var pointsText: String
     /// The scenario's difficulty the points pick; nil when none of its labels covers them.
     public var label: String?
@@ -74,20 +75,21 @@ public extension Scenario {
     enum PointScheme: Sendable {
         /// Labels with point ranges, such as "16–18 CP".
         case challengePoints
-        /// Easier, Base and Harder.
-        case starfinder
+        /// Easier, Base and Harder, in either game.
+        case easierBaseHarder
     }
 
     /// The scheme its labels use; nil when they use neither, such as one version only.
     var pointScheme: PointScheme? {
         if variantLabels.contains(where: { ChallengePoints.range(of: $0) != nil }) { return .challengePoints }
-        if Set(VariantScheme.easierBaseHarder.labels).isSubset(of: variantLabels) { return .starfinder }
+        if Set(VariantScheme.easierBaseHarder.labels).isSubset(of: variantLabels) { return .easierBaseHarder }
         return nil
     }
 
-    /// The party's points and the difficulty they pick. Nil when the scenario has no point scheme, its level range
-    /// has no lowest level, or no one is present.
-    func difficulty(for party: Party) -> DifficultyPick? {
+    /// The party's points and the difficulty they pick, measured from the lowest of `levelRange`: the scenario's
+    /// levels as the rules read them (`Library.levels(of:)`). Nil when the scenario has no point scheme, the level
+    /// range has no lowest level, or no one is present.
+    func difficulty(for party: Party, levelRange: String) -> DifficultyPick? {
         guard let scheme = pointScheme, let lowest = ChallengePoints.lowestLevel(in: levelRange),
               !party.presentLevels.isEmpty else { return nil }
         switch scheme {
@@ -95,11 +97,16 @@ public extension Scenario {
             let points = ChallengePoints.total(levels: party.presentLevels, lowestAllowed: lowest)
             return DifficultyPick(points: points, pointsText: "\(points) CP",
                                   label: ChallengePoints.label(for: points, among: variantLabels))
-        case .starfinder:
+        case .easierBaseHarder:
             let points = StarfinderDifficulty.total(levels: party.presentLevels, lowestAllowed: lowest)
             return DifficultyPick(points: points, pointsText: "\(points) points",
                                   label: StarfinderDifficulty.label(for: points))
         }
+    }
+
+    /// The party's points and the difficulty they pick, from the typed levels alone.
+    func difficulty(for party: Party) -> DifficultyPick? {
+        difficulty(for: party, levelRange: levelRange)
     }
 }
 

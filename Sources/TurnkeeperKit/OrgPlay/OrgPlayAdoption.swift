@@ -91,7 +91,7 @@ extension Library {
         session.createdAt = report.reportedAt
         session.wrappedUpAt = report.reportedAt
         session.reportID = report.id
-        let fallbackLevel = party?.level ?? ChallengePoints.lowestLevel(in: scenario.levelRange) ?? 1
+        let fallbackLevel = party?.level ?? levels(of: scenario).lowestLevel ?? 1
         session.seats = report.players.map { reported in
             let member = party?.members.first { $0.id == reported.id }
             let source = ReportedSeat(report: report, player: reported, member: member,

@@ -67,19 +67,18 @@ struct ChallengePointsTests {
     func scenarioPicks() {
         let party = Party(campaignID: UUID(), name: "Table", level: 2,
                           members: (1...4).map { PartyMember(name: "PC \($0)") })
-        var starfinder = Scenario(campaignID: UUID(), name: "#1-01",
+        let starfinder = Scenario(campaignID: UUID(), name: "#1-01",
                                   variantLabels: VariantScheme.easierBaseHarder.labels)
-        starfinder.levelRange = "1-2"
-        #expect(starfinder.pointScheme == .starfinder)
-        #expect(starfinder.difficulty(for: party) == DifficultyPick(points: 12, pointsText: "12 points", label: "Base"))
-        var pathfinder = Scenario(campaignID: UUID(), name: "#6-01",
+        #expect(starfinder.pointScheme == .easierBaseHarder)
+        #expect(starfinder.difficulty(for: party, levelRange: "1-2")
+                == DifficultyPick(points: 12, pointsText: "12 points", label: "Base"))
+        let pathfinder = Scenario(campaignID: UUID(), name: "#6-01",
                                   variantLabels: VariantScheme.challengePointsLowTier.labels)
-        pathfinder.levelRange = "1-4"
-        #expect(pathfinder.difficulty(for: party) == DifficultyPick(points: 12, pointsText: "12 CP", label: "12–13 CP"))
+        #expect(pathfinder.difficulty(for: party, levelRange: "1-4")
+                == DifficultyPick(points: 12, pointsText: "12 CP", label: "12–13 CP"))
         let single = Scenario(campaignID: UUID(), name: "Quest", variantLabels: VariantScheme.single.labels)
-        #expect(single.pointScheme == nil && single.difficulty(for: party) == nil)
-        starfinder.levelRange = ""
-        #expect(starfinder.difficulty(for: party) == nil)
+        #expect(single.pointScheme == nil && single.difficulty(for: party, levelRange: "1-4") == nil)
+        #expect(starfinder.difficulty(for: party, levelRange: "") == nil)
     }
 
     @Test("A new encounter opens at Base; one with a plan opens at the difficulty last run")

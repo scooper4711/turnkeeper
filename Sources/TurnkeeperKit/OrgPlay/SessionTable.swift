@@ -45,13 +45,12 @@ public extension Library {
     /// sheet, link and max HP of the person's character when People still has it.
     ///
     /// The table's level is the level most of the seats play at, the lower one on a tie: it sizes the encounter
-    /// budget and a Table Buddy's level, which should fit the typical character without overstating a mixed table.
-    /// The challenge points use each seat's own level. With no seats it is the scenario's lowest level, else 1.
+    /// budget, which should fit the typical character without overstating a mixed table. The challenge points use
+    /// each seat's own level. With no seats it is the scenario's lowest level, typed or assumed, else 1.
     func table(for session: OrgPlaySession) -> Party {
         let sessionGame = game(of: session)
         let members = session.seats.map { tableMember(for: $0, game: sessionGame) }
-        let fallback = scenarios.first { $0.id == session.scenarioID }
-            .flatMap { ChallengePoints.lowestLevel(in: $0.levelRange) } ?? 1
+        let fallback = scenarios.first { $0.id == session.scenarioID }.flatMap { levels(of: $0).lowestLevel } ?? 1
         var table = Party(campaignID: session.campaignID, name: tableName(for: session),
                           level: Self.commonLevel(of: session.seats.map(\.level)) ?? fallback, members: members)
         table.id = session.tableID
@@ -101,10 +100,11 @@ public extension Library {
     }
 
     /// The session's points from the seated levels and the difficulty they pick, as the scenario page shows them.
-    /// Nil when its scenario is gone, has no point scheme or no lowest level, or no one is seated.
+    /// Nil when its scenario is gone or has no point scheme, or no one is seated. A scenario without typed levels
+    /// counts from its assumed ones (R3.2a1).
     func challengePoints(of session: OrgPlaySession) -> DifficultyPick? {
         guard let scenario = liveScenario(of: session) else { return nil }
-        return scenario.difficulty(for: table(for: session))
+        return difficulty(of: scenario, for: table(for: session))
     }
 
     /// The difficulty the points point to, which the session starts on (R14.21). Points below every band pick the
@@ -112,7 +112,7 @@ public extension Library {
     /// Nil when the scenario is gone.
     func preselectedDifficulty(of session: OrgPlaySession) -> String? {
         guard let scenario = liveScenario(of: session) else { return nil }
-        guard let pick = scenario.difficulty(for: table(for: session)) else { return scenario.baseVariantLabel }
+        guard let pick = challengePoints(of: session) else { return scenario.baseVariantLabel }
         return pick.label ?? Self.nearestBand(to: pick.points, among: scenario.variantLabels)
             ?? scenario.baseVariantLabel
     }
