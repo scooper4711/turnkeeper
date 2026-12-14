@@ -51,11 +51,28 @@ struct OrgPlaySessionReportTests {
         #expect(fixture.library.reportDraft(for: fixture.session)?.gmSocietyID == "123456")
     }
 
-    @Test("Without Me as GM the event's Default GM ID reports")
-    func withoutMe() throws {
+    @Test("The event's own Default GM ID reports, with or without Me as GM; an event without one reports from Me")
+    func eventGM() throws {
         var fixture = SessionFlowFixture()
+        fixture.campaign.defaultGMID = "654321"
+        fixture.library.save(fixture.campaign)
+        let draft = try #require(fixture.library.reportDraft(for: fixture.session))
+        #expect(draft.gmSocietyID == "654321" && draft.defaultGMID == "654321")
+        fixture.session.gmOverride = SessionGM(societyID: "123456")
+        #expect(fixture.library.reportDraft(for: fixture.session)?.gmSocietyID == "123456")
+        fixture.session.gmOverride = nil
         fixture.library.orgPlayPlayers.removeAll(where: \.isMe)
-        #expect(fixture.library.reportDraft(for: fixture.session)?.gmSocietyID == "999999")
+        #expect(fixture.library.reportDraft(for: fixture.session)?.gmSocietyID == "654321")
+    }
+
+    @Test("An event without a Default GM ID reports from Me as GM, and from no one without Me")
+    func eventWithoutGM() throws {
+        var fixture = SessionFlowFixture()
+        fixture.campaign.defaultGMID = ""
+        fixture.library.save(fixture.campaign)
+        #expect(fixture.library.reportDraft(for: fixture.session)?.gmSocietyID == "123456")
+        fixture.library.orgPlayPlayers.removeAll(where: \.isMe)
+        #expect(fixture.library.reportDraft(for: fixture.session)?.gmSocietyID.isEmpty == true)
     }
 
     @Test("No draft once the event or the scenario is gone")

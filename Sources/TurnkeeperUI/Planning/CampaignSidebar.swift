@@ -115,11 +115,6 @@ struct CampaignSheet: View {
     @Environment(\.dismiss) private var dismiss
     /// What the sheet edits: a copy of the campaign, or the new one.
     @State private var draft = Campaign(name: "", game: .pathfinder, isSociety: false)
-    /// The Default GM Org Play ID as the sheet shows it: Me as GM's once there is one, which reports start from
-    /// (R14.24), else the event's own. Kept apart from the draft, so a home campaign never takes it.
-    @State private var gmID = ""
-    /// What the field showed when the sheet opened, to tell a typed ID from an untouched one.
-    @State private var shownGMID = ""
     /// The last choice made when adding a campaign, so a Society GM gets the box checked and a home GM doesn't.
     @AppStorage("lastCampaignWasSociety") private var lastWasSociety = false
 
@@ -138,9 +133,9 @@ struct CampaignSheet: View {
                 if !switchOffEffects.isEmpty { switchOffWarning }
                 if draft.isSociety {
                     TextField("Event ID", text: $draft.eventID).fieldLabel("Event ID")
-                    TextField("Default GM Org Play ID", text: $gmID)
+                    TextField("Default GM Org Play ID", text: $draft.defaultGMID)
                         .fieldLabel("Default GM Org Play ID")
-                    Text("Reporting a session to Paizo checks the Event ID, and starts from this GM.")
+                    Text(reportingNote)
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }
@@ -148,8 +143,6 @@ struct CampaignSheet: View {
             .navigationTitle("\(campaign == nil ? "New" : "Edit") \(draft.kindTitle)")
             .onAppear {
                 if let campaign { draft = campaign } else { draft.isSociety = lastWasSociety }
-                gmID = model.gmSocietyID ?? draft.defaultGMID
-                shownGMID = gmID
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -183,18 +176,23 @@ struct CampaignSheet: View {
 
     private var trimmedName: String { draft.name.trimmingCharacters(in: .whitespaces) }
 
-    /// The Event ID is kept when Society play is switched off, so switching it back on brings it back. A Society
-    /// event's Default GM Org Play ID is also Me as GM's (R14.3.1): a typed one goes to Me, and an emptied one
-    /// only leaves the event without. An untouched field never replaces an ID the event already has, such as
-    /// another GM's from before sessions: renaming the event must not rewrite it.
+    /// What the two IDs are for. An event without a GM of its own reports from Me as GM's Org Play ID (R13.4).
+    private var reportingNote: String {
+        let note = "Reporting a session to Paizo checks the Event ID, and starts from this GM."
+        guard draft.defaultGMID.trimmingCharacters(in: .whitespaces).isEmpty, let mine = model.gmSocietyID else {
+            return note
+        }
+        return note + " Left empty, it starts from your Org Play ID, \(mine)."
+    }
+
+    /// The Event ID is kept when Society play is switched off, so switching it back on brings it back. The Default
+    /// GM Org Play ID is the event's own (R13.4): it never changes Me as GM's, and only makes Me as GM when there
+    /// is none yet.
     private func save() {
         draft.name = trimmedName
         draft.eventID = draft.eventID.trimmingCharacters(in: .whitespaces)
-        let typedGMID = SocietyNumber.digits(gmID, limit: SocietyNumber.organizedPlayIDLength)
-        if draft.isSociety, typedGMID != shownGMID || draft.defaultGMID.isEmpty {
-            draft.defaultGMID = typedGMID
-            if !typedGMID.isEmpty { model.library.setGMSocietyID(typedGMID) }
-        }
+        draft.defaultGMID = SocietyNumber.digits(draft.defaultGMID, limit: SocietyNumber.organizedPlayIDLength)
+        if draft.isSociety { model.library.makeGMIfNone(societyID: draft.defaultGMID) }
         if campaign == nil {
             lastWasSociety = draft.isSociety
             model.addCampaign(draft)

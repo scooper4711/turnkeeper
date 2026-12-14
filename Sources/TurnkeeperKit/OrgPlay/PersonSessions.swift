@@ -24,10 +24,15 @@ public extension Library {
             .sorted(by: { OrgPlaySession.isLater($0, than: $1) })
             .compactMap { session in
                 let seat = session.seat(matching: player)
-                let isGM = session.isGMed(by: player)
+                let isGM = session.isGMed(by: player, eventGMID: eventGMID(of: session))
                 guard seat != nil || isGM else { return nil }
                 return PersonSession(session: session, characterName: seat?.characterName, isGM: isGM)
             }
+    }
+
+    /// The Default GM Org Play ID of a session's event, its own (R13.4); empty when it has none or is gone.
+    private func eventGMID(of session: OrgPlaySession) -> String {
+        campaigns.first { $0.id == session.campaignID && !$0.isDeleted }?.defaultGMID ?? ""
     }
 }
 
@@ -42,13 +47,14 @@ public extension OrgPlaySession {
         }
     }
 
-    /// Whether a person was the session's GM. Me as GM is the GM of every session that reports for no one else,
-    /// or for Me's own Org Play ID (R14.24); anyone else of the sessions that report for their Org Play ID (R14.8).
-    func isGMed(by player: OrgPlayPlayer) -> Bool {
+    /// Whether a person was the session's GM: the one whose Org Play ID it reports for (R14.8), else the one its
+    /// event names as Default GM (R13.4, `eventGMID`), else Me as GM. Me is also the GM where the event names
+    /// someone and Me has no Org Play ID yet, since the event's is then taken to be Me's.
+    func isGMed(by player: OrgPlayPlayer, eventGMID: String) -> Bool {
         let societyID = player.societyID.trimmingCharacters(in: .whitespaces)
-        guard let other = gmOverride?.societyID.trimmingCharacters(in: .whitespaces), !other.isEmpty else {
-            return player.isGM
-        }
-        return !societyID.isEmpty && other == societyID
+        let other = gmOverride?.societyID.trimmingCharacters(in: .whitespaces) ?? ""
+        let gmID = other.isEmpty ? eventGMID.trimmingCharacters(in: .whitespaces) : other
+        if gmID.isEmpty || (other.isEmpty && societyID.isEmpty) { return player.isGM }
+        return gmID == societyID
     }
 }

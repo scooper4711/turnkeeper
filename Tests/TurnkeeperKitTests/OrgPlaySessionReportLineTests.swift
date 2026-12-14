@@ -15,6 +15,19 @@ struct OrgPlaySessionReportLineTests {
         #expect(draft.sessionGMNote(meID: "123456") == nil)
     }
 
+    @Test("Where the event names another GM, the note is against the event's default GM, and Me is named as Me")
+    func gmNoteForAnEventsGM() throws {
+        var fixture = SessionFlowFixture()
+        fixture.campaign.defaultGMID = "654321"
+        fixture.library.save(fixture.campaign)
+        var draft = try #require(fixture.library.reportDraft(for: fixture.session))
+        #expect(draft.sessionGMNote(meID: "123456") == "The event's default GM.")
+        draft.gmSocietyID = "345678"
+        #expect(draft.sessionGMNote(meID: "123456") == "Changed from the event's default GM, 654321.")
+        draft.gmSocietyID = "123456"
+        #expect(draft.sessionGMNote(meID: "123456") == "Me as GM.")
+    }
+
     @Test("Without an ID for Me the note is against the event's default GM")
     func gmNoteWithoutMe() throws {
         var fixture = SessionFlowFixture()

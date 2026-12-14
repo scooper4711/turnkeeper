@@ -136,7 +136,11 @@ private struct OrgPlayGMSection: View {
 
     var body: some View {
         Section("GM") {
-            LabeledContent("Me as GM", value: meText)
+            if let eventGMID {
+                LabeledContent("Event's default GM", value: eventGMID)
+            } else {
+                LabeledContent("Me as GM", value: meText)
+            }
             LabeledContent("Report for another GM (Org Play #)") {
                 DigitsField(prompt: "Org Play #", limit: SocietyNumber.organizedPlayIDLength, value: overrideID)
             }
@@ -144,6 +148,14 @@ private struct OrgPlayGMSection: View {
                 DigitsField(prompt: "Char #", limit: SocietyNumber.characterNumberLength, value: creditNumber)
             }
         }
+    }
+
+    /// The event's own Default GM Org Play ID when it names someone other than Me as GM: the session reports
+    /// from it (R13.4). Nil when the event has none or it is Me's.
+    private var eventGMID: String? {
+        guard let own = model.campaign(session.campaignID)?.defaultGMID, !own.isEmpty,
+              own != model.library.me?.societyID else { return nil }
+        return own
     }
 
     private var meText: String {

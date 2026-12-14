@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   An event still lists the people seated at its sessions. A person's page is where you edit them: their name,
   Org Play # and notes, and their characters by game, each with its character #, level and, in Pathfinder
   Society, faction. It also lists the sessions they played or ran, each a tap away
+- An event's Default GM Org Play ID is the event's own: its sessions report from it, and an event without one
+  reports from your Org Play ID
 - Report to Paizo from a session's page: the sheet starts from its seats, day, GM and wrap-up, keeps what you
   change on the session, and closes the session's fights once it is reported. Mark as Reported does the same for a
   session reported another way, and Reported to Paizo lists a session's report by its day and scenario

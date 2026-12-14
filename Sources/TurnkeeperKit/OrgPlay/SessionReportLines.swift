@@ -1,13 +1,14 @@
 import Foundation
 
 public extension ReportDraft {
-    /// Whose ID a session's report goes in under (R14.24), against Me as GM: "Me as GM.", or the ID it was changed
-    /// from for another GM. Without an Org Play ID for Me it is `gmNote`, against the event's default GM. Nil when no
-    /// ID is entered.
+    /// Whose ID a session's report goes in under (R14.24): "Me as GM.", or the ID it was changed from for another
+    /// GM. Where the event names another GM than Me as its default (R13.4), or Me has no Org Play ID, it is
+    /// `gmNote`, against the event's default GM. Nil when no ID is entered.
     func sessionGMNote(meID: String?) -> String? {
         guard let meID, !meID.isEmpty else { return gmNote }
         guard !gmSocietyID.isEmpty else { return nil }
-        return gmSocietyID == meID ? "Me as GM." : "Changed from Me as GM, \(meID)."
+        if gmSocietyID == meID { return "Me as GM." }
+        return defaultGMID == meID || defaultGMID.isEmpty ? "Changed from Me as GM, \(meID)." : gmNote
     }
 }
 
