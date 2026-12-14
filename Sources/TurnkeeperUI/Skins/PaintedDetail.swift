@@ -13,18 +13,23 @@ import TurnkeeperKit
 // 1. Put `.paintedPage()` (a sheet: `.paintedSheet()`) on the grouped `Form` itself, or on a sheet's root view when
 //    it has no form, inside any `NavigationStack`, and before the form's `.sheet`, `.alert` and
 //    `.confirmationDialog`: what is attached after it stays outside the skin, so the system draws it in the device's
-//    own appearance. A sheet opened from inside a row needs `.systemLook()` or its own `.paintedSheet()`.
+//    own appearance. A sheet or popover opened from inside a row needs `.systemLook()` or its own
+//    `.paintedSheet()`: without one it takes the page's skin along, and every helper in it draws wells and accent
+//    labels on a ground the system draws.
 // 2. Write each `Section` as a `PaintedSection`: same content, header and footer. It numbers its rows for the iPad's
 //    faces by itself, whatever `ForEach` and `if` they come from. Only a `ForEach` with `onDelete` or `onMove` keeps
 //    its `Section` and numbers its rows by hand (`paintedRow(_:of:in:)`, `paintedSectionHeader()`), until swiping
 //    and dragging are seen to work through a `PaintedSection` on an iPad.
 // 3. Ink (`PaintedControls.swift`): a row's label `.paintedLabel()`, its value `.paintedValue()`, small print
-//    `.quiet()`. Never `.foregroundStyle(.secondary)` on a face: half an ink isn't readable there.
+//    `.quiet()`, a heading among the rows `.skinInk(.accent) { … }`. Never `.foregroundStyle(.secondary)` on a face:
+//    half an ink isn't readable there. A header and a footer lie on the ground and have its ink already.
 // 4. Controls: a text field `.paintedField()` (through `fieldLabel` it has it already), a `Menu` with a text label
 //    `.paintedMenu()`, `LevelMenu` as it is, a button `.paintedButton(.plain / .primary / .destructive)`, a remove
 //    icon `.paintedDanger()`, a segmented `Picker` `.paintedChoice(_:options:)`, a `DatePicker` as `ChipDatePicker`,
 //    any chip `.paintedChip(selected:)` (`PaintedChips.swift`).
-// 5. A view that asks which skin it is on (`@PageSkin`, for a prompt; its file imports PaintedSkins) must be a view
+// 5. Give every text field a prompt in the well's ink, a multi-line one too: the system's gray is too faint there.
+//    `prompt: Text("Name").paintedPrompt(on: skin)`, or `skin.map { Text("Notes").paintedPrompt(on: $0) }` where
+//    Flat has none. `skin` is the view's `@PageSkin` (its file imports PaintedSkins), and the view must be one
 //    inside the painted form: the view that calls `paintedPage()` is outside it and reads none.
 // 6. Don't change identifiers, labels or what a row holds; check `ios/UITests` before replacing a control.
 //
@@ -113,75 +118,6 @@ enum PaintedType {
     static let label = Font.custom(FontName.condensedBold, size: TerminalRow.bodySize, relativeTo: .body)
     static let header = Font.custom(FontName.condensedBold, size: TerminalRow.bodySize + 2, relativeTo: .headline)
     static let chip = Font.custom(FontName.condensedBold, size: TerminalRow.bodySize - 2, relativeTo: .subheadline)
-}
-
-/// A `Section` of a painted form: the same content, header and footer, with the header and footer in the ground's
-/// ink and, on an iPad, each row on its part of the section's face. Flat, the `Section` itself.
-struct PaintedSection<Content: View, Header: View, Footer: View>: View {
-    private let content: Content
-    private let header: Header
-    private let footer: Footer
-    @PageSkin private var skin
-    /// The section's name in its form's layout: its own, so no two sections share one.
-    @State private var name = UUID().uuidString
-
-    init(@ViewBuilder content: () -> Content, @ViewBuilder header: () -> Header,
-         @ViewBuilder footer: () -> Footer) {
-        self.content = content()
-        self.header = header()
-        self.footer = footer()
-    }
-
-    var body: some View {
-        if skin?.face(.section) == nil {
-            Section { content } header: { header } footer: { footer }
-        } else {
-            Section { rows } header: { paintedHeader } footer: { footer.paintedSectionFooter() }
-        }
-    }
-
-    /// No header stays none: the painted one fills the width, which would make a row of nothing.
-    @ViewBuilder private var paintedHeader: some View {
-        if Header.self != EmptyView.self { header.paintedSectionHeader() }
-    }
-
-    /// On iOS a section has no view of its own: every row paints its part of the face, and needs its place among
-    /// the rows for it. The rows are counted as the form lays them out, so one added or removed moves the rest.
-    @ViewBuilder private var rows: some View {
-        #if os(iOS)
-        Group(subviews: content) { rows in
-            ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                row.paintedRow(index, of: rows.count, in: name)
-            }
-        }
-        #else
-        content
-        #endif
-    }
-}
-
-extension PaintedSection where Header == EmptyView, Footer == EmptyView {
-    init(@ViewBuilder content: () -> Content) {
-        self.init(content: content, header: { EmptyView() }, footer: { EmptyView() })
-    }
-}
-
-extension PaintedSection where Header == EmptyView {
-    init(@ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
-        self.init(content: content, header: { EmptyView() }, footer: footer)
-    }
-}
-
-extension PaintedSection where Header == Text, Footer == EmptyView {
-    init(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
-        self.init(content: content, header: { Text(title) }, footer: { EmptyView() })
-    }
-}
-
-extension PaintedSection where Header == Text {
-    init(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
-        self.init(content: content, header: { Text(title) }, footer: footer)
-    }
 }
 
 /// Sets the skin of a page or a sheet, which the column and the sheets around it don't have, and paints its form.

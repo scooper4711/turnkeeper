@@ -133,7 +133,9 @@ private struct PersonDetailsSection: View {
             } label: {
                 Text("Org Play ID").paintedLabel()
             }
-            TextField("Notes", text: $draft.details.notes, axis: .vertical)
+            // Flat has no prompt of its own here: iOS shows the title in its gray, which a well makes too faint.
+            TextField("Notes", text: $draft.details.notes,
+                      prompt: skin.map { Text("Notes").paintedPrompt(on: $0) }, axis: .vertical)
                 .lineLimit(2...6)
                 .focused(focus, equals: .notes)
                 .accessibilityIdentifier("personNotes")
