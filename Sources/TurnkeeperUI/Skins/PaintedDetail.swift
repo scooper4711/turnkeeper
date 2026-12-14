@@ -27,7 +27,8 @@ import TurnkeeperKit
 //    `.paintedMenu()`, `LevelMenu` as it is, a button `.paintedButton(.plain / .primary / .destructive)`, a remove
 //    icon `.paintedDanger()`, a segmented `Picker` `.paintedChoice(_:options:)`, a `DatePicker` as `ChipDatePicker`,
 //    any chip `.paintedChip(selected:)` (`PaintedChips.swift`).
-// 5. Give every text field a prompt in the well's ink, a multi-line one too: the system's gray is too faint there.
+// 5. Give every text field a painted prompt, a multi-line one too: the system's gray is too faint in a well, and
+//    a field with a hidden label has no other name. It is the well's ink in italics, readable as any text (R11.5).
 //    `prompt: Text("Name").paintedPrompt(on: skin)`, or `skin.map { Text("Notes").paintedPrompt(on: $0) }` where
 //    Flat has none. `skin` is the view's `@PageSkin` (its file imports PaintedSkins), and the view must be one
 //    inside the painted form: the view that calls `paintedPage()` is outside it and reads none.

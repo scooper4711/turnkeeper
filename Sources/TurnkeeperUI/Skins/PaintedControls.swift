@@ -57,11 +57,13 @@ extension View {
 }
 
 extension Text {
-    /// A text field's prompt in a painted well, where the system's gray is too faint: `skin` is the field's own
+    /// A text field's prompt in a painted well, where the system's gray is too faint: the well's quiet ink at full
+    /// strength, which reads at 4.5 to 1 as all text on paint must (R11.5), and italic, which tells it from what
+    /// is typed. A field with a hidden label has only its prompt for a name. `skin` is the field's own
     /// `@PageSkin`. Flat, as it is.
     func paintedPrompt(on skin: Skin?) -> Text {
         guard let ink = skin?.face(.field)?.ink else { return self }
-        return foregroundStyle(ink.primary.color.opacity(PaintedPalette.promptOpacity))
+        return foregroundStyle(ink.secondary.color).italic()
     }
 }
 
