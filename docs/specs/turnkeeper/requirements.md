@@ -606,7 +606,7 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   Starfinder heading, in Flat too; painted, the column lies on a neutral dark ground and each game's heading and
   campaigns wear that game's skin, whichever campaign is selected. The columns to its right wear the selected
   campaign's: scenarios, parties and saved fights on plates, a scenario's encounters and handouts on banners indented
-  under it, and the Add rows on the ground in its accent. Starfinder's plates are the battle card's terminal plate:
+  under it, people on banners (a file of cards) with My Card on a plate above them, and the Add rows on the ground in its accent. Starfinder's plates are the battle card's terminal plate:
   glowing cyan type on dark glass, the selected one lit and ending in a cursor. Painted rows are in Roboto Condensed,
   the type of the cards' stat blocks; Pathfinder's campaign names are in gold Cinzel Bold small capitals, after the
   Second Edition trade dress. A Society campaign shows the Pathfinder or Starfinder Society emblem in place of its
@@ -974,16 +974,20 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     without a name; while the GM searches no one is folded away.
   - R14.13.2 Merging is suggested for two people with the same Org Play ID, or the same player name and a
     character name, never for two with different Org Play IDs. People shows the suggestions above its list ("These
-    look like the same person"), each with Merge, and the GM can also pick any two people to merge. A merge keeps
-    one person: Me as GM, else the one with an Org Play ID, else the one made first (a person moved in counts as
-    the oldest). The one kept gets both's characters (one per character number, else per name; per name only when
+    look like the same person"), each with Merge, and the GM can also pick any two people to merge with Merge
+    Two…. The GM chooses only what the two disagree on ("They differ: keep whose?"): the name, when the names
+    differ beyond case and spacing; the Org Play ID, when both have one and they differ; the notes, when both
+    have notes and they differ (Both, the default, or either's); and the name of each character number both have
+    under different names, whatever their IDs (its faction goes with the chosen name). Each starts on the first
+    person's, except that the name and Org Play ID start on Me as GM's when Me is one of the two. A value only one of them has is kept, and when nothing conflicts the form says so. A suggestion's
+    Merge opens the form when its two conflict, else only the confirmation. The record kept is the first
+    person's, or Me as GM's, which is always kept. The one kept gets both's characters (one per character number, else per name; per name only when
     their Org Play IDs differ, since each ID counts its characters from 2001; an iconic one of them played
     (R14.27.3) is one only with the same iconic of the other, and an own character only with an own character,
     so a number an older build left on an iconic never folds the character it belongs to into the iconic, where
     it would no longer be offered, R14.3.2), events and latest seating, both's
     notes (the other's on a new line when they differ), and the name and ID it lacked; the other is deleted. The
-    GM confirms each merge; when both have an Org Play ID and they differ, the confirmation says, before the
-    merge, that the kept person keeps theirs and names the other's, which is dropped. The other's seats point at the one kept and its matching character, so the kept person's
+    GM confirms each merge: the confirmation names both, what they become, and the Org Play ID dropped, if any. The other's seats point at the one kept and its matching character, so the kept person's
     sessions list them; what a seat copied stays (R14.4). In a session that seats both, the other's seat is left
     as it was, since a person has one seat in a session.
   - R14.13.3 A person, or one of their characters, can be deleted, after the GM confirms; sessions keep their
@@ -1001,11 +1005,12 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     everyone who has one, by that character, then by Org Play ID. The name stays empty in the library. Me as GM
     without a name is "Me as GM", and with one is marked, "A. Player (Me as GM)".
   - R14.13.6 A person's page edits them: their name, Org Play ID (numbers only) and notes, and their own
-    characters under "Pathfinder", "Starfinder" and "No number yet (either game)" (R14.3.2), each with its name,
-    character number, level from a menu of 1 to 20 and, unless it is Starfinder's, faction (R14.3.3). A
-    character moves to its game's group when its number field is left, not while the number is typed. Add
-    Character adds a row to fill in, with the keyboard in its name: it is the person's once it has a name, and
-    a character's name can't be emptied. A character is removed after the GM confirms (R14.13.3); one added and
+    characters in one Characters section, under the headings "Pathfinder", "Starfinder" and "No number yet
+    (either game)" (R14.3.2), each with its character number first, then its name, level from a menu of 1 to 20
+    and, unless it is Starfinder's, faction (R14.3.3). A character moves to its game's heading when its number
+    field is left, not while the number is typed. Add Character, last in the section, adds a character of
+    either game, as its footer says: a row to fill in, with the keyboard in its number. It is the person's
+    once it has a name, and a character's name can't be emptied. A character is removed after the GM confirms (R14.13.3); one added and
     not named yet just goes. What is typed is saved when its field is left, on Return, when the page goes away
     and when the app leaves the foreground, never with every key, since a value half typed or emptied in
     passing would sync and could beat another device's (R14.12.4); a level or a faction is saved when it is

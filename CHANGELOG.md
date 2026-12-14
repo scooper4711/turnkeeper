@@ -53,8 +53,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the character number typed on the iconic's seat (the character the play is credited to) stays with that
   session instead of going to the player
 - In People you add a person, with their first character if you like, delete one, and merge two that are the
-  same player, with suggestions for likely duplicates; a merge keeps both sets of notes and tells you first
-  which Org Play # is dropped. A player whose name you don't know yet is listed as "Unnamed player", with
+  same player, with suggestions for likely duplicates. A merge asks whose details to keep only where the two
+  differ: the name, the Org Play #, the notes (both, by default) and the name of a character # they both have,
+  and tells you first which Org Play # is dropped. A player whose name you don't know yet is listed as "Unnamed player", with
   their character beside it
 - Done Playing is offered when you end the fight of the scenario's last encounter, and a session's page shows
   where it stands (Playing, To report, Handed to HQ, Reported) in a step strip. A session's scenario can be changed

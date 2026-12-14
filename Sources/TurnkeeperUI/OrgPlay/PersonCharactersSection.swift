@@ -2,9 +2,10 @@ import Bestiary
 import TurnkeeperKit
 import SwiftUI
 
-/// A person's own characters on their page (R14.13.6), under "Pathfinder", "Starfinder" and "No number yet (either
-/// game)", which a character's number tells (R14.3.2), and Add Character. The iconics a person played aren't here:
-/// each was for one session, and shows with it under Sessions.
+/// A person's own characters on their page (R14.13.6): one Characters section, in it a heading for each of
+/// "Pathfinder", "Starfinder" and "No number yet (either game)", which a character's number tells (R14.3.2), and
+/// Add Character last, for either game. The iconics a person played aren't here: each was for one session, and
+/// shows with it under Sessions.
 struct PersonCharactersSection: View {
     @Binding var draft: PersonDraft
     var focus: FocusState<PersonField?>.Binding
@@ -14,20 +15,26 @@ struct PersonCharactersSection: View {
     let save: () -> Void
 
     var body: some View {
-        ForEach(draft.characterGroups) { group in
-            Section(group.kind.title) {
+        Section {
+            ForEach(draft.characterGroups) { group in
+                GameHeading(title: group.kind.title)
                 ForEach(group.characters) { character in
                     PersonCharacterRow(character: binding(to: character), kind: group.kind, focus: focus,
                                        edits: edits(of: character))
                 }
             }
-        }
-        Section {
             Button("Add Character", systemImage: "plus", action: add)
                 .accessibilityIdentifier("addCharacter")
+        } header: {
+            Text("Characters")
         } footer: {
-            if draft.details.characters.isEmpty { Text("No characters yet.") }
+            Text(footer)
         }
+    }
+
+    private var footer: String {
+        let games = "Pathfinder or Starfinder: the character number tells which."
+        return draft.details.characters.isEmpty ? "No characters yet. \(games)" : games
     }
 
     /// What a character's row can do besides typing: the name its identifiers use, saving and removing.
@@ -47,13 +54,15 @@ struct PersonCharactersSection: View {
         }
     }
 
-    /// Adds a character to fill in, with the keyboard in its name. One added before and still without a name is
-    /// used again, so tapping twice doesn't leave an empty row.
+    /// Adds a character to fill in, with the keyboard in its number, which tells its game. One added before and
+    /// still empty is used again, so tapping twice doesn't leave an empty row.
     private func add() {
-        let unnamed = draft.details.characters.first { draft.isNew($0.id) && $0.name.isEmpty }
-        let id = unnamed?.id ?? draft.addCharacter()
+        let empty = draft.details.characters.first {
+            draft.isNew($0.id) && $0.name.isEmpty && $0.characterNumber.isEmpty
+        }
+        let id = empty?.id ?? draft.addCharacter()
         // After this update, when the row is there to take the keyboard.
-        Task { @MainActor in focus.wrappedValue = .characterName(id) }
+        Task { @MainActor in focus.wrappedValue = .characterNumber(id) }
     }
 
     /// A character added here and not saved yet just goes; one the person has is confirmed first (R14.13.3),
@@ -69,8 +78,21 @@ struct PersonCharactersSection: View {
     }
 }
 
-/// One character: its name, number, level and, unless it is Starfinder's, faction (R14.3.3). In one line where
-/// the page is wide enough for it, else with the name above the rest, as on an iPhone.
+/// A game's heading among the characters, smaller than the section's.
+private struct GameHeading: View {
+    let title: String
+
+    var body: some View {
+        Text(title)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// One character: its number first, which tells its game, then its name, level and, unless it is Starfinder's,
+/// faction (R14.3.3). In one line where the page is wide enough for it, else with the number and name above the
+/// rest, as on an iPhone.
 private struct PersonCharacterRow: View {
     /// What the row asks of the page.
     struct Edits {
@@ -98,10 +120,10 @@ private struct PersonCharacterRow: View {
 
     private var layout: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) { nameField; numberField; levelMenu; factionMenu; removeButton }
+            HStack(spacing: 12) { numberField; nameField; levelMenu; factionMenu; removeButton }
             VStack(alignment: .leading, spacing: 6) {
-                HStack { nameField; removeButton }
-                HStack(spacing: 12) { numberField; levelMenu; factionMenu; Spacer() }
+                HStack(spacing: 12) { numberField; nameField; removeButton }
+                HStack(spacing: 12) { levelMenu; factionMenu; Spacer() }
             }
         }
     }

@@ -9,7 +9,7 @@ struct PeopleListView: View {
     @Environment(AppModel.self) private var model
     @State private var search = ""
     @State private var sheet: PeopleSheet?
-    @State private var merging: PeoplePair?
+    @State private var merging: PeopleMergeChoices?
     @State private var deleting: OrgPlayPlayer?
     @State private var isShowingNotSeen = false
 
@@ -21,7 +21,7 @@ struct PeopleListView: View {
                 PeopleSearchField(search: $search)
                 HStack(spacing: 14) {
                     Button("Add Person", systemImage: "plus") { sheet = .add }
-                    Button("Merge Two…", systemImage: "arrow.triangle.merge") { sheet = .merge }
+                    Button("Merge Two…", systemImage: "arrow.triangle.merge") { sheet = .merge(nil, nil) }
                         .disabled(model.library.activeOrgPlayPlayers.count < 2)
                 }
                 // Two buttons in one row of a list: without this a tap anywhere on the row presses both.
@@ -59,7 +59,7 @@ struct PeopleListView: View {
                             Text(suggestion.reason.text).font(.caption).quiet()
                         }
                         Spacer()
-                        Button("Merge") { merging = PeoplePair(suggestion.first, suggestion.second) }
+                        Button("Merge") { merge(suggestion) }
                             .buttonStyle(.borderless)
                             .accessibilityIdentifier("mergeSuggestion")
                     }
@@ -128,11 +128,12 @@ struct PeopleListView: View {
         }
     }
 
+    /// A person, on parchment like a card in a file of them; My Card above stays on stone.
     private func personRow(_ player: OrgPlayPlayer) -> some View {
         Label { PlannerName(player.listingText) } icon: {
             Image(systemName: player.isGM ? "person.crop.circle" : "person")
         }
-        .plannerRow(selected: model.selection == .orgPlayPlayer(player.id))
+        .plannerRow(selected: model.selection == .orgPlayPlayer(player.id), look: .banner)
         .tag(PlannerSelection.orgPlayPlayer(player.id))
         .contextMenu {
             if !player.isGM { Button("Delete…", systemImage: "trash", role: .destructive) { deleting = player } }
@@ -154,12 +155,22 @@ struct PeopleListView: View {
                 model.selection = .orgPlayPlayer(added.id)
             }
             .peopleSheet()
-        case .merge:
-            MergePeopleForm { merge, removed in
+        case let .merge(first, second):
+            MergePeopleForm(first: first, second: second) { merge, removed in
                 self.sheet = nil
                 model.showKept(merge, insteadOf: removed)
             }
             .peopleSheet()
+        }
+    }
+
+    /// A suggestion's Merge: the form, to choose, when the two disagree on something; else only the confirmation.
+    private func merge(_ suggestion: MergeSuggestion) {
+        let choices = PeopleMergeChoices(suggestion.first, suggestion.second)
+        if choices.hasConflicts {
+            sheet = .merge(suggestion.first.id, suggestion.second.id)
+        } else {
+            merging = choices
         }
     }
 
@@ -172,10 +183,12 @@ struct PeopleListView: View {
 }
 
 /// The forms People opens as sheets.
-private enum PeopleSheet: String, Identifiable {
-    case add, merge
+private enum PeopleSheet: Hashable, Identifiable {
+    case add
+    /// Merge Two…, starting on these two people when a suggestion opens it.
+    case merge(UUID?, UUID?)
 
-    var id: String { rawValue }
+    var id: Self { self }
 }
 
 /// The search over People: a row of the list, so it is in the same place on a Mac, an iPad and an iPhone, where
