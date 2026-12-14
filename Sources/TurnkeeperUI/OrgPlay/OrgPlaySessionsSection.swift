@@ -17,6 +17,9 @@ struct OrgPlaySessionsSection: View {
                     .plannerRow(selected: model.selection == .orgPlaySession(session.id))
                     .tag(PlannerSelection.orgPlaySession(session.id))
                     .contextMenu {
+                        if session.step == .playing {
+                            Button("Done Playing", systemImage: "checkmark.seal") { model.report(session) }
+                        }
                         if session.reportID == nil {
                             Button("Report to Paizo…", systemImage: "paperplane") { model.report(session) }
                         }
@@ -81,7 +84,7 @@ private struct DeleteSessionDialog: ViewModifier {
     private func message(for session: OrgPlaySession) -> String {
         let fights = model.library.fights(of: session)
         let count = fights.inProgress.count + fights.finished.count
-        let seats = "Its seats and wrap-up are deleted"
+        let seats = "Its seats and outcome are deleted"
         switch count {
         case 0: return seats + "."
         case 1: return seats + ", and so is its fight."

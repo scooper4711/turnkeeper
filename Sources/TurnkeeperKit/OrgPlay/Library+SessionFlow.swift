@@ -64,7 +64,7 @@ public extension Library {
 
     // MARK: Steps (R14.2, R14.9)
 
-    /// The session to offer Wrap Up for once a fight has ended (R14.7.1): the live session the fight belongs to,
+    /// The session to offer Done Playing for once a fight has ended (R14.7.1): the live session the fight belongs to,
     /// when the fight was of its scenario's last encounter in the planner's order, the session is still being
     /// played, and none of its other fights is unfinished. Nil for any other fight: the GM may skip encounters, so
     /// how many fights were run says nothing.
@@ -76,18 +76,20 @@ public extension Library {
         return fights(of: session).inProgress.isEmpty ? session : nil
     }
 
-    /// Wraps the session up (R14.7). Wrapping it up again keeps the first time, so editing the outcome later
-    /// doesn't move it.
+    /// The GM is done playing the session, which is To report (R14.7): Save in its report sheet. Saving again keeps
+    /// the first time, so editing the outcome later doesn't move it (R14.22).
     mutating func wrapUp(orgPlaySession sessionID: UUID, at time: Date = Date()) {
         changeOrgPlaySession(sessionID) { session in
             if session.wrappedUpAt == nil { session.wrappedUpAt = time }
         }
     }
 
-    /// Marks the paper form handed to the event's organizer. The fights stay.
+    /// Marks the paper form handed to the event's organizer. The fights stay. A session handed in while it was
+    /// being played is done playing too, so Not Handed to HQ takes it back to To report (R14.2).
     mutating func handIn(orgPlaySession sessionID: UUID, at time: Date = Date()) {
         changeOrgPlaySession(sessionID) { session in
             if session.handedInAt == nil { session.handedInAt = time }
+            if session.wrappedUpAt == nil { session.wrappedUpAt = time }
         }
     }
 

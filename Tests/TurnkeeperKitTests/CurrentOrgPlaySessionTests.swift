@@ -14,7 +14,7 @@ struct CurrentOrgPlaySessionTests {
         #expect(fixture.library.currentOrgPlaySession(of: fixture.scenario)?.id == wrapped.id)
     }
 
-    @Test("After Wrap Up the session to report or handed in is still the page's, never a reported one")
+    @Test("After Done Playing the session to report or handed in is still the page's, never a reported one")
     func afterWrapUp() {
         var fixture = SessionFlowFixture()
         fixture.session.wrappedUpAt = Date()

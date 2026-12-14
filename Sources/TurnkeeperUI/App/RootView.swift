@@ -71,17 +71,14 @@ struct RootView: View {
         // With a kept form beside its fields the report takes the screen: an iPad's sheet is too narrow for both.
         .fullScreenCover(item: reportTarget(fullScreen: true)) { ReportSessionSheet(target: $0) }
         #endif
-        .sheet(item: $model.wrappingUp) { session in
-            OrgPlayWrapUpSheet(session: session, isPathfinder: model.campaign(session.campaignID)?.game == .pathfinder)
-                .unpaintedSheet()
-        }
-        // Offered, not forced: the GM may have another fight to run, or wrap up later from the session's page.
-        .alert("That was the scenario's last encounter", isPresented: wrapUpOfferBinding,
-               presenting: model.wrapUpOffer) { _ in
-            Button("Wrap Up Session") { model.acceptWrapUpOffer() }
+        // Offered, not forced: the GM may have another fight to run, or be done later from the session's page.
+        .alert("That was the scenario's last encounter", isPresented: donePlayingOfferBinding,
+               presenting: model.donePlayingOffer) { _ in
+            Button("Done Playing") { model.acceptDonePlayingOffer() }
+                .accessibilityIdentifier("donePlayingOffer")
             Button("Not Now", role: .cancel) {}
         } message: { session in
-            Text("Wrap up \(session.label()) now? You can also do it later from the session.")
+            Text("Done playing \(session.label())? You can also do it later from the session's page.")
         }
     }
 
@@ -101,8 +98,8 @@ struct RootView: View {
         }
     }
 
-    private var wrapUpOfferBinding: Binding<Bool> {
-        Binding(get: { model.wrapUpOffer != nil }, set: { if !$0 { model.wrapUpOffer = nil } })
+    private var donePlayingOfferBinding: Binding<Bool> {
+        Binding(get: { model.donePlayingOffer != nil }, set: { if !$0 { model.donePlayingOffer = nil } })
     }
 
     private var errorBinding: Binding<Bool> {

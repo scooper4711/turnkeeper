@@ -45,7 +45,7 @@ extension AppModel {
     }
 
     /// Shows a session's page in its event's list, from wherever the GM is: a person's page in People, another
-    /// event, or the board's Wrap Up offer.
+    /// event, or the board's offer of Done Playing.
     func show(_ session: OrgPlaySession) {
         isShowingPeople = false
         selectedCampaignID = session.campaignID
