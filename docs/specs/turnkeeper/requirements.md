@@ -1124,12 +1124,13 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     was. A form added to stays kept from its first page; a replaced one is kept from the new scan. Adding needs the
     kept pages on the device: without them nothing is changed, and the GM is told.
   - R14.28.3 A session with a kept form shows a form mark on its row, and its page says how many pages are kept
-    and since when. While the pages haven't arrived on a device, its page says so, and Open Form is off.
+    and since when. While the pages haven't arrived on a device, its page says so, and Open is off.
   - R14.28.4 Report to Paizo shows the kept form with its fields, scrollable and zoomable by pinching: to the left
     of them where there is room for both (an iPad on its side, the Mac), else above them. Hide Form in the Form
     menu puts it away, and Show Form brings it back. Opened for a session with a kept form, the report takes the
     whole screen on an iPhone or iPad, and a wider sheet on the Mac.
-  - R14.28.5 The kept form opens full screen from the session's page, can be shared as a PDF named after the
+  - R14.28.5 The session's page shows the kept form in one row, with its pages and when it was kept, Open, and a
+    menu with Scan Form Again's sources (Attach Form… on the Mac) under that heading, and Remove Form…. The kept form opens full screen, can be shared as a PDF named after the
     scenario and the session's day, and can be removed, which asks first. Removing it leaves the session as it was.
   - R14.28.6 A form goes with its session: deleting the session deletes its form, and so does deleting the
     session's event or scenario, however late either arrives from another device (R14.1.2). A form on a moved-in
