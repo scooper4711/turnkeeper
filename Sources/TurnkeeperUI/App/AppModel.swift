@@ -123,9 +123,9 @@ final class AppModel {
     var donePlayingOffer: OrgPlaySession?
     /// The session whose report sheet is open.
     var reportTarget: ReportTarget?
-    /// How many times a report sheet kept its edits, with its numbers saved to People, so a session's page begins
-    /// its sitting again after each (#323).
-    var reportEditsKept = 0
+    /// The last time a report sheet kept its edits, with its numbers saved to People, and for which session, so
+    /// that session's page begins its sitting again after each (#323).
+    var reportEditsKept = ReportEditsKept()
     /// The Paizo account for reporting sessions (R13): the Keychain in the app, memory in the demo.
     @ObservationIgnored var paizoCredentials: any CredentialStore = InMemoryCredentialStore()
     /// The page a report runs on: paizo.com in a web view in the app; in the demo a stand-in that reaches nothing.

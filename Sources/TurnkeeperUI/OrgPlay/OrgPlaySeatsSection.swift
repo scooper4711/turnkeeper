@@ -79,7 +79,11 @@ private struct SeatNumbersSaver: ViewModifier {
                 save(sessionID)
                 begin()
             }
-            .onChange(of: model.reportEditsKept) { begin() }
+            // Only this session's sheet: another session's keep says nothing about these seats, and beginning
+            // again here would drop a number corrected on this page without saving it.
+            .onChange(of: model.reportEditsKept) { _, kept in
+                if kept.sessionID == sessionID { begin() }
+            }
             .onChange(of: seatedCharacters) {
                 guard let session = model.orgPlaySession(sessionID) else { return }
                 sitting?.follow(session)

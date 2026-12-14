@@ -67,7 +67,11 @@ struct ReportSessionSheet: View {
                 }
                 #if os(macOS)
                 ToolbarItem(placement: .confirmationAction) { actions.saveButton }
-                ToolbarItem(placement: .confirmationAction) { actions.reportButton }
+                // Two confirmation buttons leave Return undecided, and one of them sends to paizo.com: Return
+                // reports, as it did when this was the sheet's only button, and Save takes a click.
+                ToolbarItem(placement: .confirmationAction) {
+                    actions.reportButton.keyboardShortcut(.defaultAction)
+                }
                 #endif
             }
             #if os(iOS)
@@ -207,7 +211,7 @@ struct ReportSessionSheet: View {
     private func keepSessionEdits() {
         guard let draft, draft != keptSessionDraft || keptBeforeBackground != nil else { return }
         let conflicts = model.library.keepEdits(of: draft, onOrgPlaySession: target.orgPlaySessionID)
-        model.reportEditsKept += 1
+        model.reportEditsKept.note(target.orgPlaySessionID)
         keptSessionDraft = draft
         keptBeforeBackground = nil
         tellOfKeptNumbers(conflicts, in: draft)

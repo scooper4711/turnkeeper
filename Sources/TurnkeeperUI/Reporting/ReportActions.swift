@@ -45,3 +45,15 @@ struct ReportActionBar: View {
     }
 }
 #endif
+
+/// A report sheet's keeps of its edits, counted, with the session of the last one: a session's page watches it to
+/// begin its sitting again, and only for its own session.
+struct ReportEditsKept: Equatable {
+    private(set) var sessionID: UUID?
+    private(set) var count = 0
+
+    mutating func note(_ sessionID: UUID) {
+        self.sessionID = sessionID
+        count += 1
+    }
+}
