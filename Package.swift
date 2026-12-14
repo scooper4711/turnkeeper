@@ -11,7 +11,7 @@ let package = Package(
         .executable(name: "BestiaryImport", targets: ["BestiaryImport"])
     ],
     dependencies: [
-        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.39.0")
+        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.41.0")
     ],
     targets: [
         .target(name: "TurnkeeperKit", dependencies: [
@@ -33,13 +33,15 @@ let package = Package(
             .product(name: "DocumentCapture", package: "tabletop-kit"),
             .product(name: "OrganizedPlay", package: "tabletop-kit"),
             .product(name: "SharedLibraries", package: "tabletop-kit"),
+            .product(name: "TablesideAccounts", package: "tabletop-kit"),
             .product(name: "TablesideShared", package: "tabletop-kit"),
             .product(name: "TablesideSync", package: "tabletop-kit")
             // The apps bundle Resources/Rules themselves: scripts/build-app.sh and the Xcode project.
         ], exclude: ["Resources"]),
         .target(name: "CharacterImport", dependencies: ["TurnkeeperKit"]),
         .target(name: "PaizoReporting", dependencies: [
-            "TurnkeeperKit", .product(name: "OrganizedPlay", package: "tabletop-kit")
+            "TurnkeeperKit", .product(name: "OrganizedPlay", package: "tabletop-kit"),
+            .product(name: "TablesideAccounts", package: "tabletop-kit")
         ]),
         .executableTarget(name: "Turnkeeper", dependencies: ["TurnkeeperUI"]),
         .executableTarget(name: "BestiaryImport", dependencies: [
