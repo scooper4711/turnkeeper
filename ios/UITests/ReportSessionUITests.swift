@@ -114,8 +114,8 @@ final class ReportSessionUITests: XCTestCase {
     // MARK: Helpers
 
     /// Starts a session of the demo scenario with the demo table's players, then opens its report sheet from the
-    /// scenario's page, and returns its Submit button, ready to press. Before the session the page runs a trial,
-    /// which offers no report.
+    /// scenario's page, and returns its Report to Paizo button, ready to press. Before the session the page runs a
+    /// trial, which offers no report.
     private func openReportSheet(_ arguments: [String] = []) -> XCUIElement {
         app.launchArguments = ["--demo", "planner", "--demo-report"] + arguments
         app.launch()
@@ -149,8 +149,9 @@ final class ReportSessionUITests: XCTestCase {
         app.closeWhosHere()
     }
 
-    /// Picks the session in the scenario page's Run for. Once reported it is wrapped up, so it reads "· To report"
-    /// after its line is removed; a session's option is the one with a step after " · ", unlike the trial run's.
+    /// Picks the session in the scenario page's Run for. Once reported it is done playing, so it reads
+    /// "· To report" after its line is removed; a session's option is the one with a step after " · ", unlike the
+    /// trial run's.
     private func runForTheSession() {
         let runFor = app.buttons["runFor"]
         XCTAssertTrue(runFor.waitForExistence(timeout: 5), "No Run for: \(app.debugDescription)")
@@ -190,7 +191,7 @@ final class ReportSessionUITests: XCTestCase {
         app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Demo GM (123456)'")).firstMatch
     }
 
-    /// Presses Report to Paizo on the scenario's page and returns the sheet's Submit button, ready to press.
+    /// Presses Report to Paizo on the scenario's page and returns the sheet's Report to Paizo button, ready to press.
     @discardableResult
     private func pressReport() -> XCUIElement {
         let report = app.buttons["reportToPaizo"]

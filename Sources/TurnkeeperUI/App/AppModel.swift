@@ -119,12 +119,13 @@ final class AppModel {
     /// Where Copy Player Screen puts its picture: the system clipboard in the app, memory in the demo.
     @ObservationIgnored var pasteboard: any ImagePasteboard = InMemoryImagePasteboard()
 
-    /// The session whose last fight just ended, to offer its Wrap Up (R14.7.1).
-    var wrapUpOffer: OrgPlaySession?
-    /// The session whose Wrap Up sheet is open from that offer.
-    var wrappingUp: OrgPlaySession?
+    /// The session whose last fight just ended, to offer Done Playing (R14.7.1).
+    var donePlayingOffer: OrgPlaySession?
     /// The session whose report sheet is open.
     var reportTarget: ReportTarget?
+    /// How many times a report sheet kept its edits, with its numbers saved to People, so a session's page begins
+    /// its sitting again after each (#323).
+    var reportEditsKept = 0
     /// The Paizo account for reporting sessions (R13): the Keychain in the app, memory in the demo.
     @ObservationIgnored var paizoCredentials: any CredentialStore = InMemoryCredentialStore()
     /// The page a report runs on: paizo.com in a web view in the app; in the demo a stand-in that reaches nothing.

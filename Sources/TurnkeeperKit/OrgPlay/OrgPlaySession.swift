@@ -25,7 +25,8 @@ public struct OrgPlaySession: LibraryRecord, Hashable {
     /// The fights run for this session, in the order they started.
     public var fightIDs: [UUID] = []
     public var outcome = SessionOutcome()
-    /// When Wrap Up Session was done; nil while it is being played.
+    /// When the GM was done playing it (Save in its report sheet, R14.7, or Wrap Up Session in builds before it);
+    /// nil while it is being played.
     public var wrappedUpAt: Date?
     /// When the paper form was handed to the event's organizer to report.
     public var handedInAt: Date?
@@ -61,16 +62,9 @@ public struct OrgPlaySession: LibraryRecord, Hashable {
 }
 
 public extension OrgPlaySession {
-    /// The session with what Wrap Up shows where nothing was entered (R14.7): each seat's usual XP and no treasure
-    /// bundles. Done records this, so the record holds what was on screen.
-    func fillingShownOutcome() -> OrgPlaySession {
-        var session = self
-        session.outcome.treasureBundles = outcome.shownTreasureBundles
-        for index in session.seats.indices {
-            session.seats[index].experience = session.seats[index].shownExperience
-        }
-        return session
-    }
+    /// Whether Who's here? can seat people or take them away: until the session is reported, which fixes who
+    /// played (R14.12).
+    var canChangeSeating: Bool { step != .reported }
 
     /// Reports for the GM with this Org Play ID (R14.8); an empty one is Me as GM. The ID it already reports for
     /// keeps the name paizo.com gave for it.
@@ -116,8 +110,11 @@ public struct Seat: Codable, Sendable, Hashable, Identifiable {
     public var isSlowTrack = false
     public var usesReplay = false
     public var died = false
+    /// Infamy, as an earlier build's Wrap Up Session recorded it. Nothing asks for it now, but it is read and
+    /// written back unchanged, so no build loses it (R14.7.2).
     public var gainedInfamy = false
-    /// The XP on the character's chronicle, usually 4, or 2 on slow track; nil until the GM enters it.
+    /// The XP on the character's chronicle, as an earlier build's Wrap Up Session recorded it; nil when it wasn't.
+    /// Kept as `gainedInfamy` is (R14.7.2).
     public var experience: Int?
     /// An iconic pregen the GM seated to fill out the table (R14.27): it plays for no one, so it has no person in
     /// People (its `playerID` and `characterID` are its own ID, which no person has) and isn't reported.
@@ -127,9 +124,6 @@ public struct Seat: Codable, Sendable, Hashable, Identifiable {
     /// The Guide's level for a Table Buddy when the GM last took or kept it, so a level isn't offered again until
     /// the seated players change what the Guide gives (R14.27); nil for every other seat.
     public var guideLevel: Int?
-
-    /// The XP shown until the GM enters it: 4, or 2 on slow track.
-    public var shownExperience: Int { experience ?? (isSlowTrack ? 2 : 4) }
 
     public init(player: OrgPlayPlayer, character: OrgPlayCharacter) {
         playerID = player.id
@@ -165,18 +159,16 @@ extension Seat {
     }
 }
 
-/// What the wrap-up records (R14.7).
+/// The session's outcome (R14.7): A to D and the reputation, which its report sheet records, and what an earlier
+/// build's Wrap Up Session recorded besides, kept unchanged (R14.7.2).
 public struct SessionOutcome: Codable, Sendable, Hashable {
     public var flags = ReportFlags()
     /// The table's reputation in Pathfinder Society; Starfinder Society has none.
     public var tableReputation = ReportDraft.reputationChoices[0]
-    /// The bonus faction goal was met, in Pathfinder Society.
+    /// The bonus faction goal was met, in Pathfinder Society, as an earlier build recorded it (R14.7.2).
     public var metBonusFactionGoal = false
-    /// How many of the scenario's treasure bundles the table earned, for the chronicles; nil until the GM enters it.
+    /// The treasure bundles the table earned, as an earlier build recorded them; nil when it didn't (R14.7.2).
     public var treasureBundles: Int?
-
-    /// The treasure bundles shown until the GM enters them: none.
-    public var shownTreasureBundles: Int { treasureBundles ?? 0 }
 
     public init() {}
 }

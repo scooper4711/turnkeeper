@@ -675,8 +675,9 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 - R13.5 The scenario is found on paizo.com by its code, read from its name when the report is sent (R12.2), or by its
   whole name when it has none. The game picks the session type: Pathfinder Society (second edition) or Starfinder
   Society (second edition).
-- R13.6 Submit is offered when every player has an ID and a character number, and the GM's ID is filled in. The sheet
-  says what is missing.
+- R13.6 Report to Paizo, the sheet's button that sends the report (Submit, before #325), is offered when every
+  player has an ID and a character number, and the GM's ID is filled in. The sheet says what is missing. Save
+  (R14.7) needs none of it.
 - R13.7 Turnkeeper signs in to paizo.com for each report, since a sign-in there lasts about ten minutes. The first
   time it asks for the Paizo email and password in its own sheet, which Passwords AutoFill can fill, and keeps them in
   the Keychain only when paizo.com accepts them. A password paizo.com says it no longer accepts is forgotten and asked
@@ -711,8 +712,8 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
     the Mac, a swipe or the row's menu on iPad and iPhone. It asks first, and says that Turnkeeper forgets it
     reported the table and that the session on paizo.com isn't deleted. Every report of that table for the scenario
     is then marked deleted, on every device, and the table can be reported again without being asked.
-- R13.13 Nothing is sent to paizo.com until Submit, and nothing but the report and the sign-in. The privacy policy
-  says so.
+- R13.13 Nothing is sent to paizo.com until the GM presses Report to Paizo in the sheet, and nothing but the report
+  and the sign-in. Save sends nothing. The privacy policy says so.
 - R13.14 (Superseded by R14.24 since Society events report from sessions, #258: a session keeps the sheet's edits
   on itself. The device-only store below is no longer used, and the file an earlier build kept it in, which
   can hold players' Org Play IDs, is deleted when the library opens.) The sheet remembers what was entered. When it
@@ -752,11 +753,13 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     its day. The start is kept in the device's time zone and shown in the one the device is in: after a con in
     another zone the labels shift, which is accepted: sessions are usually deleted after the con. The report uses
     the stored day.
-- R14.2 A session's step is Playing, To report (wrapped up), Handed to HQ, or Reported.
+- R14.2 A session's step is Playing, To report (done playing, R14.7), Handed to HQ, or Reported.
   The session's page shows the steps in a row with the current one marked, the ones it went through checked and
   Handed to HQ struck through when it was skipped; where the row doesn't fit, only the current step.
-  A session To report has Handed to HQ on its page, for a form the event's organizer reports; a session handed in
-  has Not Handed to HQ, which takes it back to To report.
+  A session being played has Done Playing on its page and in its row's menu (R14.7). A session being played or To
+  report has Handed to HQ on its page, for a form the event's organizer reports; handed in while being played, it
+  is done playing too. A session handed in has Not Handed to HQ, which takes it back to To report. Report to Paizo
+  and Mark as Reported are there at every step before Reported.
 - R14.3 People: a person (in the code a player) has a name, an Org Play ID (optional), notes, and characters. A
   character has a name, a character number, a level, a faction, a Demiplane link with its sheet, and a max HP the
   GM typed. People are kept once for the whole library, so a store regular who comes to a con is one person, and
@@ -781,7 +784,7 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     already has that isn't in the list stays among its choices, so nothing is lost.
 - R14.4 A seat is a copy of a person and one of their characters as they sat down: name, Org Play ID, character
   name and number, and level. Later edits to the person never rewrite a played session. Each seat also has Slow
-  track, Replay, Died, Infamy and the XP earned for the wrap-up. A person can sit down on an iconic pregen as their
+  track, Replay and Died, for the report (R14.24). A person can sit down on an iconic pregen as their
   character, a seat like any other (R14.27.3). A seat can instead be a Table Buddy: an extra pregen someone at the
   table plays, with no person behind it (R14.27).
   - R14.4.1 A seat's row, on the session's page and in Who's here?, shows the character, the level as a menu of 1
@@ -804,14 +807,22 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     every digit typed, however fast, or pasted; a paste's spaces and dashes are left out.
 - R14.6 An Org Play ID and character number seen with two different character names warns, and never blocks play.
   An iconic a person played is not such a name (R14.27.4).
-- R14.7 Wrap Up Session is reachable at any time. The wrap-up is the record of the outcome: A to D, the reputation
-  and the bonus faction goal (Pathfinder), the treasure bundles earned (for the chronicles), and each seat's flags and XP. No form scan is ever required.
-  Until the GM enters them, a seat's XP shows as 4 (2 on slow track) and the treasure bundles as 0, and Done
-  records what the sheet shows.
+- R14.7 Done Playing (#325) is on the page of a session being played and in its row's menu. It opens the
+  session's Report to Paizo sheet (R14.24), which is the record of the outcome: A to D, the reputation
+  (Pathfinder), and each seat's Slow track, Replay and Died. The sheet ends in two buttons. Save keeps what the
+  sheet holds on the session, as closing the sheet does (R14.24), and makes the session To report; it needs
+  nothing filled in, and saving again keeps the time of the first (R14.22). Report to Paizo sends the report
+  (R13), which makes the session Reported. Cancel closes the sheet and never changes the step. No form scan is
+  ever required.
   - R14.7.1 When End Combat ends a session's fight of the scenario's last encounter (in the planner's order),
-    while the session is still being played and none of its other fights is unfinished, Turnkeeper offers Wrap Up
-    Session, which shows the session and opens its Wrap Up. Not Now leaves the session as it is; the offer is
-    never forced, and Wrap Up stays on the session's page. Encounters the GM skips never bring the offer.
+    while the session is still being played and none of its other fights is unfinished, Turnkeeper offers Done
+    Playing, which shows the session and opens its Report to Paizo sheet. Not Now leaves the session as it is;
+    the offer is never forced, and Done Playing stays on the session's page. Encounters the GM skips never bring
+    the offer.
+  - R14.7.2 Before Done Playing, a sheet of its own, Wrap Up Session, made a session To report. It also asked for
+    the bonus faction goal and the treasure bundles (Pathfinder) and for each seat's Infamy and XP, which
+    paizo.com's report doesn't take and nothing in Turnkeeper read. They are no longer asked or shown. A session
+    that holds them keeps them: they are read and written back unchanged, so no build loses them (R14.10).
 - R14.8 A session can report for another GM by their Org Play ID and character; it starts as its event's GM (R13.4).
   The session page takes digits only for both and keeps them on the session as the GM types (the number pad has no
   Return), so Report to Paizo and Mark as Reported on the page read what was typed, and the page shows what the
@@ -878,7 +889,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   way; then everyone else, by name. People seated at the same time, or never, go by name. A search matches a
   player name or any character name, ignoring case, accents and extra spaces; while the GM searches, the people
   found come first, above New player. Me as GM is never offered. A person seated in the session stays listed,
-  dimmed, with a checkmark and "seated": a tap on them seats no one again, and points out their seat.
+  dimmed, with a checkmark and "seated": a tap on them seats no one again, and points out their seat. A reported
+  session's page shows Who's here? greyed out: its table is the one reported. Nothing else of a reported session
+  is locked by this (#316).
   - R14.12.1 Seating copies the person and character into the session at the level shown, which goes back to the
     character; the event and the time go back to the person. A new character is added to the person. A person
     already seated in the session keeps their one seat. A deleted person is seated as a fresh copy under a new ID,
@@ -899,8 +912,10 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     goes to the person the same way when Who's here? closes or the session's page is left, not as it is typed:
     a number may be half typed, and it would fill a person's empty one for good. A number the GM corrects on a
     seat corrects the person's too: when the person's number is the one the seat held when the page was opened
-    or Who's here? last closed, or when the seat sat down or took its character since, the person takes the
-    typed one. A field emptied on a seat leaves the person's number as it was. The GM is told of a kept number
+    or Who's here? or the report sheet last closed, or when the seat sat down or took its character since, the
+    person takes the typed one. The report sheet saves its own numbers (R14.24), so a number it kept, or kept
+    from the person, is never the page's correction: the page saves its own when the sheet opens and begins again
+    after each keep of the sheet's (#323). A field emptied on a seat leaves the person's number as it was. The GM is told of a kept number
     only for a seat typed on since then: an old session's seat keeps the numbers it was played with, and looking
     at it tells nothing.
   - R14.12.5 A seat's character can be changed. The character in a seat's row is a menu, also for a person with
@@ -908,8 +923,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     Character…, which asks its name and starts it at the scenario's lowest level (R14.12.2), and Play an Iconic…
     (R14.27.3), which starts on the seat's level. The seat takes the character's name, number and level (from
     an iconic, which has no number, the name and level: the seat keeps the number it had, R14.27.4), and
-    keeps its place at the table, the player's name and Org Play ID, and its Slow track, Replay, Died, Infamy
-    and XP. The person sits down on the character as at a seating (R14.12.1), so a new one is added to them. A
+    keeps its place at the table, the player's name and Org Play ID, its Slow track, Replay and Died, and what
+    an earlier build recorded on it (R14.7.2). The person sits down on the character as at a seating (R14.12.1), so a new one is added to them. A
     number typed for the character being left fills that character's empty number first. An iconic's portrait
     leaves the seat with the iconic. A Table Buddy's seat, which has no person, and a seat whose person is gone
     from People show the character's name alone.
@@ -998,15 +1013,16 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   Points below every band pick the lowest and above them the highest; a scenario without typed levels counts from
   its assumed ones (R3.2a2), and a scenario with one version starts on it. The GM's choice wins while the scenario still has it.
 - R14.22 A fight started for a session is recorded on it once. The session lists its fights in progress and its
-  finished ones; an event's fights outside its sessions are Other fights. Wrap Up and Handed to HQ keep the time
-  they were first done.
+  finished ones; an event's fights outside its sessions are Other fights. Done Playing (the report sheet's
+  Save, R14.7) and Handed to HQ keep the time they were first done.
 - R14.23 Removing a table's line under Reported to Paizo (R13.12.1) also takes the report off the session that
   pointed to it, which is then To report (or Handed to HQ) again.
 - R14.24 Report to Paizo from a session starts from the session: a row for each seat but a Table Buddy's
   (R14.27.1; decided by the seat, so a person playing an iconic is reported, Org Play ID or not), the session's day, its GM (the session's other GM, else the event's Default GM, else Me as GM, R13.4),
   the credit character, A to D, the reputation, and each seat's Slow track, Replay and Died. What the GM changes in
   the sheet (the day, the GM, the credit character, A to D, the reputation, each seat's numbers and flags) is kept
-  on the session when the sheet closes, so it syncs, and the numbers go to the people (R14.12.4). When the app leaves
+  on the session when the sheet closes, by Save, Report to Paizo or Cancel (R14.7), so it syncs, and the numbers
+  go to the people (R14.12.4). When the app leaves
   the foreground with the sheet open, where iOS may end it, the changes are kept on the session alone first; the
   people's numbers wait for the sheet to close, as a number may be half typed (#301). A reported
   session's sheet changes nothing (R14.1.1). Report to Paizo always starts from a session: a Society event has no
@@ -1014,12 +1030,12 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
 - R14.25 In a Society event the scenario's page and its encounters' pages pick Run for in place of a party: one of the
   scenario's sessions not yet reported, shown by its day, start (R14.1.4) and step, or No session (trial run). It starts on the
   newest session being played, else the newest one To report or Handed to HQ, so the page still reports a session
-  after Wrap Up; the trial run only when there is none. A trial run reports nothing (R13.1.3). A fight started for a session uses its table and is recorded on
+  after Done Playing; the trial run only when there is none. A trial run reports nothing (R13.1.3). A fight started for a session uses its table and is recorded on
   it (R14.22), and Run goes back to that session's own unfinished fight. A trial run seats four stand-ins at the
   scenario's lowest level, else 1, kept in memory and never saved; its fights are Other fights, and Run goes back to
   the newest unfinished one of them, its own or one left open on a table from before sessions, so closing the board
   never strands a fight. Home campaigns keep their party.
-  - R14.25.1 An encounter's page starts on the session still being played (not wrapped up) whose unfinished fight of
+  - R14.25.1 An encounter's page starts on the session still being played (not done playing) whose unfinished fight of
     the encounter is the newest, else as the scenario's page does, so Resume shows for that fight. Its difficulty
     starts on that of the unfinished fight Run for would go back to, else on the table's own. A session never takes up another
     session's fight or an Other fight.
@@ -1038,7 +1054,7 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   players: level 3 by the Guide, not reported." Where the Guide adds no pregens (Challenge Points from level 7 up,
   any scenario from level 8 up) none can be added, and the section says why in R6.8.1's words.
   - R14.27.1 A Table Buddy seat has no person: it isn't in People, Who's here? never offers it, and Report to Paizo
-    and the wrap-up leave it out. It counts for challenge points at its level like any seat, and the
+    leaves it out. It counts for challenge points at its level like any seat, and the
     points name it ("20 CP (Amiri at level 3)"); a person playing an iconic is counted but not named so.
   - R14.27.2 When players sit down or leave and the scheme now gives another level (with Challenge Points, the
     chart's level depends on the players), the session's seats offer "Table Buddy Ezren should be level 3" with
@@ -1065,7 +1081,7 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     on an iconic never warns, and an iconic is never one of the other names a number was seen with.
 - R14.28 The paper Event Reporting Form can be kept with its session (#245), so the GM reads the handwriting when
   reporting, or shows it months later. A kept form is one PDF of one or more pages. No form is ever required
-  (R14.7), and a form can be kept at any step: at sit-down, mid-game, after the wrap-up or after the report.
+  (R14.7), and a form can be kept at any step: at sit-down, mid-game, after Done Playing or after the report.
   - R14.28.1 Scan Form is on the session's page, in its row's menu and in Report to Paizo's Form menu. On an iPhone
     or iPad it offers the camera's document scanner, the photo library and files; on the Mac it is Attach Form…,
     which picks PDFs and pictures. PDFs and pictures can also be dropped on the session's page, on the Mac and on

@@ -21,7 +21,9 @@ struct OrgPlaySeatsSection: View {
                     SeatsDifficultyText(difficulty: difficulty).foregroundStyle(.secondary)
                 }
             }
+            // A reported session's table is what was reported: Who's here? shows, grayed out.
             Button("Who's here?", systemImage: "person.badge.plus", action: pickPeople)
+                .disabled(!session.canChangeSeating)
                 .accessibilityIdentifier("whosHere")
         } header: {
             Text("Seats")
@@ -44,7 +46,9 @@ struct SeatsDifficultyText: View {
 extension View {
     /// Saves the numbers typed on a session's seats to their people (R14.12.4) when this view, the session's page,
     /// goes away or shows another session, and when Who's here?, shown over it, closes. Until then they are only on
-    /// the seats: a number may be half typed, and it would fill a person's empty one for good (#301).
+    /// the seats: a number may be half typed, and it would fill a person's empty one for good (#301). The report
+    /// sheet saves its own numbers to People, so the page saves its own when the sheet opens and begins again
+    /// each time the sheet keeps its edits: a number the sheet kept is not the page's correction (#323).
     func savesSeatNumbers(of sessionID: UUID, whenClosed isPickingPeople: Bool) -> some View {
         modifier(SeatNumbersSaver(sessionID: sessionID, isPickingPeople: isPickingPeople))
     }
@@ -70,6 +74,12 @@ private struct SeatNumbersSaver: ViewModifier {
                 save(sessionID)
                 begin()
             }
+            .onChange(of: isReportingHere) { _, isOpen in
+                guard isOpen else { return }
+                save(sessionID)
+                begin()
+            }
+            .onChange(of: model.reportEditsKept) { begin() }
             .onChange(of: seatedCharacters) {
                 guard let session = model.orgPlaySession(sessionID) else { return }
                 sitting?.follow(session)
@@ -81,6 +91,9 @@ private struct SeatNumbersSaver: ViewModifier {
     private var seatedCharacters: [[UUID]] {
         model.orgPlaySession(sessionID)?.seats.map { [$0.id, $0.characterID] } ?? []
     }
+
+    /// Whether the report sheet is open on this session.
+    private var isReportingHere: Bool { model.reportTarget?.orgPlaySessionID == sessionID }
 
     private func begin() {
         sitting = model.orgPlaySession(sessionID).map(NumbersSitting.init)

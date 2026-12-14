@@ -1,7 +1,7 @@
 import SwiftUI
 import TurnkeeperKit
 
-/// The report sheet's form: what the GM checks and fills in before Submit.
+/// The report sheet's form: what the GM checks and fills in before Save or Report to Paizo.
 struct ReportForm: View {
     @Binding var draft: ReportDraft
     /// The Org Play session reported, whose seats are the table (R14.24); nil once it is gone.
@@ -58,7 +58,7 @@ struct ReportForm: View {
                 }
             }
             if !draft.problems.isEmpty {
-                Section("Before you can submit") {
+                Section("Before you can report") {
                     ForEach(draft.problems, id: \.self) {
                         Label($0, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
                     }
@@ -145,7 +145,7 @@ private struct PaizoAccountSection: View {
     var body: some View {
         Section {
             if email.isEmpty {
-                Text("Not signed in. Turnkeeper asks for your Paizo email and password when you submit.")
+                Text("Not signed in. Turnkeeper asks for your Paizo email and password when you report.")
                     .foregroundStyle(.secondary)
             } else {
                 LabeledContent("Signed in as", value: email)

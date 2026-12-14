@@ -2,12 +2,11 @@ import TurnkeeperKit
 import SwiftUI
 
 /// One run of a Society scenario (R14): its start, which the GM can change, its step, the GM, the seats, the
-/// scenario's encounters at the session's difficulty with its fights, its kept reporting form, and Wrap Up
-/// Session.
+/// scenario's encounters at the session's difficulty with its fights, its kept reporting form, and Done Playing,
+/// which opens Report to Paizo (R14.7).
 struct OrgPlaySessionView: View {
     let session: OrgPlaySession
     @Environment(AppModel.self) private var model
-    @State private var isWrappingUp = false
     @State private var isPickingPeople = false
     @State private var isMarkingReported = false
     @State private var isShowingForm = false
@@ -34,10 +33,6 @@ struct OrgPlaySessionView: View {
         .takesDroppedForms(for: session.id)
         .showsKeptForm(of: session, isPresented: $isShowingForm)
         .asksBeforeRemovingForm(of: session.id, isPresented: $isRemovingForm)
-        .sheet(isPresented: $isWrappingUp) {
-            OrgPlayWrapUpSheet(session: session, isPathfinder: model.campaign(session.campaignID)?.game == .pathfinder)
-                .unpaintedSheet()
-        }
         // On the form, not on its Seats section: a sheet on a form's row closes when the row is made again.
         .sheet(isPresented: $isPickingPeople) { WhosHereSheet(sessionID: session.id).unpaintedSheet() }
         // Here for the same reason: what a seat's row asks for is shown by the page.
@@ -65,9 +60,11 @@ struct OrgPlaySessionView: View {
 
     private var actions: some View {
         Section {
-            Button("Wrap Up Session", systemImage: "checkmark.seal") { isWrappingUp = true }
-                .accessibilityIdentifier("wrapUpSession")
-            if session.step == .toReport {
+            if session.step == .playing {
+                Button("Done Playing", systemImage: "checkmark.seal") { model.report(session) }
+                    .accessibilityIdentifier("donePlaying")
+            }
+            if session.step == .playing || session.step == .toReport {
                 Button("Handed to HQ", systemImage: "tray.and.arrow.up") {
                     model.library.handIn(orgPlaySession: session.id)
                 }

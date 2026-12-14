@@ -101,17 +101,17 @@ extension AppModel {
             .joined(separator: " · ")
     }
 
-    /// After End Combat: offers the session's Wrap Up when that was its last unfinished fight (R14.7.1).
-    func offerWrapUp(afterFinishing fightID: UUID) {
-        wrapUpOffer = library.sessionToWrapUp(afterFinishing: fightID)
+    /// After End Combat: offers Done Playing for the session when that was its last unfinished fight (R14.7.1).
+    func offerDonePlaying(afterFinishing fightID: UUID) {
+        donePlayingOffer = library.sessionToWrapUp(afterFinishing: fightID)
     }
 
-    /// Takes up the offer: shows the session and opens its Wrap Up sheet.
-    func acceptWrapUpOffer() {
-        guard let session = wrapUpOffer.flatMap({ orgPlaySession($0.id) }) else { return }
-        wrapUpOffer = nil
+    /// Takes up the offer: shows the session and opens its Report to Paizo sheet, which Done Playing opens (R14.7).
+    func acceptDonePlayingOffer() {
+        guard let session = donePlayingOffer.flatMap({ orgPlaySession($0.id) }) else { return }
+        donePlayingOffer = nil
         show(session)
-        wrappingUp = session
+        report(session)
     }
 
     /// Opens Report to Paizo for a session (R14.24), with room for its kept form beside the fields (R14.28.4).
