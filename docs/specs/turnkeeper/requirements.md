@@ -881,8 +881,10 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     goes to the person the same way when Who's here? closes or the session's page is left, not as it is typed:
     a number may be half typed, and it would fill a person's empty one for good. A number the GM corrects on a
     seat corrects the person's too: when the person's number is the one the seat held when the page was opened
-    or Who's here? last closed, or when the seat sat down or took its character since, the person takes the
-    typed one. A field emptied on a seat leaves the person's number as it was. The GM is told of a kept number
+    or Who's here? or the report sheet last closed, or when the seat sat down or took its character since, the
+    person takes the typed one. The report sheet saves its own numbers (R14.24), so a number it kept, or kept
+    from the person, is never the page's correction: the page saves its own when the sheet opens and begins again
+    after each keep of the sheet's (#323). A field emptied on a seat leaves the person's number as it was. The GM is told of a kept number
     only for a seat typed on since then: an old session's seat keeps the numbers it was played with, and looking
     at it tells nothing.
   - R14.12.5 A seat's character can be changed. The character in a seat's row is a menu, also for a person with

@@ -207,6 +207,7 @@ struct ReportSessionSheet: View {
     private func keepSessionEdits() {
         guard let draft, draft != keptSessionDraft || keptBeforeBackground != nil else { return }
         let conflicts = model.library.keepEdits(of: draft, onOrgPlaySession: target.orgPlaySessionID)
+        model.reportEditsKept += 1
         keptSessionDraft = draft
         keptBeforeBackground = nil
         tellOfKeptNumbers(conflicts, in: draft)

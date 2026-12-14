@@ -76,6 +76,23 @@ struct OrgPlayDonePlayingTests {
         #expect(kept.seats[0].gainedInfamy && kept.seats[0].experience == 3 && kept.seats[0].isSlowTrack)
     }
 
+    @Test("A sitting begun after the report sheet keeps a number leaves People's own number alone")
+    func sittingAfterReportSheet() throws {
+        var fixture = SessionFlowFixture()
+        let personID = fixture.session.seats[0].playerID
+        let before = NumbersSitting(fixture.stored)
+        var draft = try #require(fixture.library.reportDraft(for: fixture.stored))
+        draft.players[0].societyID = "200011"
+        let conflicts = fixture.library.keepEdits(of: draft, onOrgPlaySession: fixture.session.id)
+        #expect(conflicts[fixture.session.seats[0].id]?.societyID == "200001")
+        let after = NumbersSitting(fixture.stored)
+        #expect(fixture.library.saveSeatNumbers(of: fixture.session.id, since: after).isEmpty)
+        #expect(societyID(of: personID, in: fixture.library) == "200001")
+        // The sitting from before the sheet would take the sheet's number as the GM's correction (#323).
+        fixture.library.saveSeatNumbers(of: fixture.session.id, since: before)
+        #expect(societyID(of: personID, in: fixture.library) == "200011")
+    }
+
     /// The report sheet's Save: its edits kept on the session, then done playing.
     private func save(_ draft: ReportDraft, in fixture: inout SessionFlowFixture, at time: Date) {
         fixture.library.keepEdits(of: draft, onOrgPlaySession: fixture.session.id)
