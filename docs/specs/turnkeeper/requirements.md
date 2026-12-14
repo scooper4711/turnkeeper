@@ -974,16 +974,21 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     without a name; while the GM searches no one is folded away.
   - R14.13.2 Merging is suggested for two people with the same Org Play ID, or the same player name and a
     character name, never for two with different Org Play IDs. People shows the suggestions above its list ("These
-    look like the same person"), each with Merge, and the GM can also pick any two people to merge. A merge keeps
-    one person: Me as GM, else the one with an Org Play ID, else the one made first (a person moved in counts as
-    the oldest). The one kept gets both's characters (one per character number, else per name; per name only when
+    look like the same person"), each with Merge, and the GM can also pick any two people to merge with Merge
+    Two…. The GM chooses only what the two disagree on ("They differ: keep whose?"): the name, when the names
+    differ beyond case and spacing; the Org Play ID, when both have one and they differ; the notes, when both
+    have notes and they differ (Both, the default, or either's); and the name of each character number both have
+    under different names, whatever their IDs (its faction goes with the chosen name). Each starts on the first
+    person's. A value only one of them has is kept, and when nothing conflicts the form says so. A suggestion's
+    Merge opens the form when its two conflict, else only the confirmation. The merged record is the first
+    person's, or Me as GM's, which is always the record kept; a merge made without choices (sync's twins) keeps
+    Me as GM, else the one with an Org Play ID, else the one made first (a person moved in counts as the oldest). The one kept gets both's characters (one per character number, else per name; per name only when
     their Org Play IDs differ, since each ID counts its characters from 2001; an iconic one of them played
     (R14.27.3) is one only with the same iconic of the other, and an own character only with an own character,
     so a number an older build left on an iconic never folds the character it belongs to into the iconic, where
     it would no longer be offered, R14.3.2), events and latest seating, both's
     notes (the other's on a new line when they differ), and the name and ID it lacked; the other is deleted. The
-    GM confirms each merge; when both have an Org Play ID and they differ, the confirmation says, before the
-    merge, that the kept person keeps theirs and names the other's, which is dropped. The other's seats point at the one kept and its matching character, so the kept person's
+    GM confirms each merge: the confirmation names both, what they become, and the Org Play ID dropped, if any. The other's seats point at the one kept and its matching character, so the kept person's
     sessions list them; what a seat copied stays (R14.4). In a session that seats both, the other's seat is left
     as it was, since a person has one seat in a session.
   - R14.13.3 A person, or one of their characters, can be deleted, after the GM confirms; sessions keep their

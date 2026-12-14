@@ -52,9 +52,19 @@ public extension Library {
     /// they are the same.
     @discardableResult
     mutating func merge(keep keepID: UUID, other otherID: UUID) -> PeopleMerge? {
-        guard keepID != otherID,
-              var kept = orgPlayPlayers.first(where: { $0.id == keepID && !$0.isDeleted }),
-              var other = orgPlayPlayers.first(where: { $0.id == otherID && !$0.isDeleted }) else { return nil }
+        guard keepID != otherID, let kept = livePlayer(keepID), let other = livePlayer(otherID) else { return nil }
+        return combine(keep: kept, other: other)
+    }
+
+    /// The person with this ID, unless deleted.
+    internal func livePlayer(_ id: UUID) -> OrgPlayPlayer? {
+        orgPlayPlayers.first { $0.id == id && !$0.isDeleted }
+    }
+
+    /// Makes `other` part of `keep`, as given (a merge's choices may have changed them), and deletes `other`. Me
+    /// as GM is always the one kept.
+    internal mutating func combine(keep: OrgPlayPlayer, other: OrgPlayPlayer) -> PeopleMerge? {
+        var (kept, other) = (keep, other)
         if other.isGM && !kept.isGM { swap(&kept, &other) }
         let dropped = kept.societyIDAgrees(with: other) ? nil : other.societyID
         kept.appendNotes(of: other)

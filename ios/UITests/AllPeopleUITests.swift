@@ -129,23 +129,27 @@ final class AllPeopleUITests: XCTestCase {
                       "The one kept didn't take the name: \(app.debugDescription)")
     }
 
-    /// Kyra's and Merisiel's players have different Org Play IDs: the confirmation says, before the merge, which
-    /// one is dropped.
+    /// Kyra's and Merisiel's players have different Org Play IDs, and nothing else conflicts: the form asks only
+    /// whose ID to keep, starting on the first's, the confirmation names the other's as dropped, and one is left.
     private func mergeTwoWithDifferentIDs() {
         app.showPeopleList()
         tap(app.buttons["Merge Two…"].firstMatch)
         pick("Unnamed player · 200002 · Kyra", in: "Person")
         pick("Unnamed player · 200003 · Merisiel", in: "Same person as")
+        let asks = app.staticTexts.matching(NSPredicate(format: "label ==[c] 'They differ: keep whose?'")).firstMatch
+        XCTAssertTrue(asks.waitForExistence(timeout: 5),
+                      "The form doesn't ask about the IDs: \(app.debugDescription)")
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Name'")).firstMatch.exists,
+                       "The form asks about names that don't conflict: \(app.debugDescription)")
         tap(app.buttons["Merge…"].firstMatch)
         let dropped = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'is dropped'")).firstMatch
         XCTAssertTrue(dropped.waitForExistence(timeout: 5), "The dropped ID isn't named: \(app.debugDescription)")
-        XCTAssertTrue(dropped.label.contains("200002") || dropped.label.contains("200003"),
-                      "The dropped number isn't named: \(dropped.label)")
+        XCTAssertTrue(dropped.label.contains("200003"), "The second's number isn't the one dropped: \(dropped.label)")
         tap(app.buttons["Merge People"].firstMatch)
         XCTAssertTrue(waitUntil { !app.navigationBars["Merge Two People"].exists },
                       "Merging didn't close the form: \(app.debugDescription)")
         let kept = ["200002", "200003"].filter { app.person(containing: $0).exists }
-        XCTAssertEqual(kept.count, 1, "Not one of the two is left: \(app.debugDescription)")
+        XCTAssertEqual(kept, ["200002"], "The first's ID wasn't the one kept: \(app.debugDescription)")
     }
 
     // MARK: Helpers

@@ -60,7 +60,8 @@ struct AddPersonForm: View {
     }
 }
 
-/// Picks any two people to merge (R14.13.2), showing which one is kept, and asks before merging them.
+/// Picks any two people to merge (R14.13.2) and asks only what they disagree on: whose name, Org Play ID and
+/// notes, and the name of a character number both have under two names. Then asks before merging them.
 struct MergePeopleForm: View {
     /// Called with the merge and the ID of the person removed.
     let merged: (PeopleMerge, UUID) -> Void
@@ -68,42 +69,55 @@ struct MergePeopleForm: View {
     @Environment(\.dismiss) private var dismiss
     @State private var firstID: UUID?
     @State private var secondID: UUID?
-    @State private var confirming: PeoplePair?
+    @State private var choices: PeopleMergeChoices?
+    @State private var confirming: PeopleMergeChoices?
 
-    /// `first` is the person the form starts on, as the one whose page it was opened from.
-    init(first: UUID? = nil, merged: @escaping (PeopleMerge, UUID) -> Void) {
+    /// `first` and `second` are the people the form starts on: the one whose page it was opened from, or a
+    /// suggestion's two.
+    init(first: UUID? = nil, second: UUID? = nil, merged: @escaping (PeopleMerge, UUID) -> Void) {
         self.merged = merged
         _firstID = State(initialValue: first)
+        _secondID = State(initialValue: second)
     }
 
     var body: some View {
         Form {
-            personPicker("Person", selection: $firstID)
-            personPicker("Same person as", selection: $secondID)
-            if let pair {
-                Text("\(pair.kept.keep.distinctName) is kept; \(pair.kept.other.distinctName) is merged into them.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+            Section {
+                personPicker("Person", selection: $firstID)
+                personPicker("Same person as", selection: $secondID)
+            } footer: {
+                if let choices, !choices.hasConflicts {
+                    Text("Nothing conflicts: their characters, sessions and events are combined.")
+                }
+            }
+            if let binding = Binding($choices), binding.wrappedValue.hasConflicts {
+                MergeConflictsSection(choices: binding)
             }
         }
         .formStyle(.grouped)
         .navigationTitle("Merge Two People")
+        .onAppear(perform: pickChoices)
+        .onChange(of: [firstID, secondID]) { pickChoices() }
         .asksBeforeMerging($confirming, then: merged)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             ToolbarItem(placement: .confirmationAction) {
-                Button("Merge…") { confirming = pair }.disabled(pair == nil)
+                Button("Merge…") { confirming = choices }.disabled(choices == nil)
             }
         }
     }
 
     private var people: [OrgPlayPlayer] { model.library.activeOrgPlayPlayers }
 
-    private var pair: PeoplePair? {
+    /// Starts the choices anew for the two people picked, or none while they aren't two.
+    private func pickChoices() {
         guard firstID != secondID,
               let first = people.first(where: { $0.id == firstID }),
-              let second = people.first(where: { $0.id == secondID }) else { return nil }
-        return PeoplePair(first, second)
+              let second = people.first(where: { $0.id == secondID }) else {
+            choices = nil
+            return
+        }
+        choices = PeopleMergeChoices(first, second)
     }
 
     private func personPicker(_ title: String, selection: Binding<UUID?>) -> some View {
@@ -116,26 +130,52 @@ struct MergePeopleForm: View {
     }
 }
 
-/// Two people about to be merged.
-struct PeoplePair: Hashable {
-    var first: OrgPlayPlayer
-    var second: OrgPlayPlayer
+/// "Keep whose?": a menu for each thing the two people disagree on, each offering both values.
+private struct MergeConflictsSection: View {
+    @Binding var choices: PeopleMergeChoices
 
-    init(_ first: OrgPlayPlayer, _ second: OrgPlayPlayer) {
-        self.first = first
-        self.second = second
+    var body: some View {
+        Section {
+            if choices.namesConflict {
+                sidePicker("Name", $choices.name, choices.first.name, choices.second.name)
+            }
+            if choices.societyIDsConflict {
+                sidePicker("Org Play ID", $choices.societyID, choices.first.societyID, choices.second.societyID)
+            }
+            if choices.notesConflict { notesPicker }
+            ForEach(choices.characterConflicts) { conflict in
+                sidePicker("Character \(conflict.number)", characterName(conflict.number),
+                           conflict.firstName, conflict.secondName)
+            }
+        } header: {
+            Text("They differ: keep whose?")
+        } footer: {
+            Text("Everything else is combined: both's characters, sessions and events.")
+        }
     }
 
-    /// The other's Org Play ID when both have one and they differ: the one kept keeps theirs, and this is dropped.
-    var droppedSocietyID: String? {
-        let (keep, other) = kept
-        let differ = !keep.societyID.isEmpty && !other.societyID.isEmpty && keep.societyID != other.societyID
-        return differ ? other.societyID : nil
+    private func sidePicker(_ title: String, _ side: Binding<PeopleMergeChoices.Side>,
+                            _ first: String, _ second: String) -> some View {
+        Picker(title, selection: side) {
+            Text(first).tag(PeopleMergeChoices.Side.first)
+            Text(second).tag(PeopleMergeChoices.Side.second)
+        }
     }
 
-    /// The one a merge keeps and the one it deletes.
-    var kept: (keep: OrgPlayPlayer, other: OrgPlayPlayer) {
-        OrgPlayPlayer.keeps(first, over: second) ? (first, second) : (second, first)
+    private var notesPicker: some View {
+        Picker("Notes", selection: $choices.notes) {
+            Text("Both").tag(PeopleMergeChoices.Notes.both)
+            Text(choices.first.notes).lineLimit(1).tag(PeopleMergeChoices.Notes.first)
+            Text(choices.second.notes).lineLimit(1).tag(PeopleMergeChoices.Notes.second)
+        }
+    }
+
+    private func characterName(_ number: String) -> Binding<PeopleMergeChoices.Side> {
+        Binding {
+            choices.characterNames[number] ?? .first
+        } set: { side in
+            choices.characterNames[number] = side
+        }
     }
 }
 
@@ -147,8 +187,9 @@ extension View {
             .unpaintedSheet()
     }
 
-    /// Asks before merging two people, naming the one kept; `then` gets the merge and the ID of the one removed.
-    func asksBeforeMerging(_ pair: Binding<PeoplePair?>,
+    /// Asks before merging two people, saying what they become; `then` gets the merge and the ID of the one
+    /// removed.
+    func asksBeforeMerging(_ pair: Binding<PeopleMergeChoices?>,
                            then merged: @escaping (PeopleMerge, UUID) -> Void) -> some View {
         modifier(MergePeopleDialog(pair: pair, merged: merged))
     }
@@ -161,7 +202,7 @@ extension View {
 }
 
 private struct MergePeopleDialog: ViewModifier {
-    @Binding var pair: PeoplePair?
+    @Binding var pair: PeopleMergeChoices?
     let merged: (PeopleMerge, UUID) -> Void
     @Environment(AppModel.self) private var model
 
@@ -175,12 +216,12 @@ private struct MergePeopleDialog: ViewModifier {
         }
     }
 
-    private func message(for pair: PeoplePair) -> String {
-        let (keep, other) = (pair.kept.keep.distinctName, pair.kept.other.distinctName)
-        var message = "\(keep) is kept, with \(other)'s characters and notes. Their sessions move to \(keep)."
-        if let dropped = pair.droppedSocietyID {
-            message += " \(keep) keeps their own Org Play ID; \(other)'s \(dropped) is dropped."
-        }
+    private func message(for choices: PeopleMergeChoices) -> String {
+        let merged = [choices.mergedName, choices.mergedSocietyID].filter { !$0.isEmpty }.joined(separator: " · ")
+        var message = "\(choices.first.listingText) and \(choices.second.listingText) become one person"
+        message += merged.isEmpty ? "" : ", \(merged)"
+        message += ", with both's characters, sessions and events."
+        if let dropped = choices.droppedSocietyID { message += " The Org Play ID \(dropped) is dropped." }
         return message
     }
 
@@ -188,9 +229,10 @@ private struct MergePeopleDialog: ViewModifier {
         Binding(get: { pair != nil }, set: { isShown in if !isShown { pair = nil } })
     }
 
-    private func merge(_ pair: PeoplePair) {
-        let removed = pair.kept.other.id
-        if let merge = model.library.merge(pair.first.id, pair.second.id) { merged(merge, removed) }
+    private func merge(_ choices: PeopleMergeChoices) {
+        guard let merge = model.library.merge(choices) else { return }
+        let removed = merge.player.id == choices.first.id ? choices.second.id : choices.first.id
+        merged(merge, removed)
     }
 }
 
