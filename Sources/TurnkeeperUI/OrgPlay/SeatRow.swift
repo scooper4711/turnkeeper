@@ -1,3 +1,5 @@
+import ArtPieces
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -9,11 +11,12 @@ struct SessionSeatRows: View {
     /// A seat to point out for a moment, as when its person is tapped again in Who's here?.
     var flashedSeatID: UUID?
     @Environment(AppModel.self) private var model
+    @PageSkin private var skin
 
     var body: some View {
         ForEach(session.seats) { seat in
             SeatRow(seat: seat, session: session, prompts: $prompts)
-                .listRowBackground(seat.id == flashedSeatID ? Color.accentColor.opacity(0.2) : nil)
+                .flashed(seat.id == flashedSeatID, isPainted: skin != nil)
             if let offer = model.tableBuddyLevelOffer(for: seat, in: session) {
                 tableBuddyOffer(offer, for: seat)
             }
@@ -25,17 +28,19 @@ struct SessionSeatRows: View {
     private func tableBuddyOffer(_ level: Int, for seat: Seat) -> some View {
         HStack {
             Label("Table Buddy \(seat.characterName) should be level \(level)", systemImage: "arrow.up.arrow.down")
-                .foregroundStyle(.secondary)
+                .quiet()
                 .accessibilityIdentifier("tableBuddyLevelOffer")
             Spacer()
             Button("Keep") {
                 model.changeOrgPlaySession(session.id) { $0.keepTableBuddyLevel(against: level, seatID: seat.id) }
             }
             .accessibilityIdentifier("keepTableBuddyLevel")
+            .paintedButton()
             Button("Change") {
                 model.changeOrgPlaySession(session.id) { $0.takeTableBuddyLevel(level, seatID: seat.id) }
             }
             .accessibilityIdentifier("changeTableBuddyLevel")
+            .paintedButton()
         }
         // Two buttons in one row of a list: without this a tap anywhere on the row presses both.
         .buttonStyle(.borderless)
@@ -61,11 +66,12 @@ struct SeatRow: View {
                 Button("Remove \(seat.characterName) from Session", systemImage: "minus.circle",
                        role: .destructive, action: remove)
                     .labelStyle(.iconOnly)
+                    .paintedDanger()
             }
-            Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
+            Text(subtitle).font(.subheadline).quiet()
             if !seat.isTableBuddy { numbers }
             if let warning {
-                Label(warning, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange)
+                Label(warning, systemImage: "exclamationmark.triangle").font(.caption).seatWarning()
             }
         }
         // Several buttons in one row of a form: without this a tap anywhere on the row presses them all.
@@ -81,7 +87,7 @@ struct SeatRow: View {
         if let person = model.orgPlayPlayer(seat.playerID), !seat.isTableBuddy {
             SeatCharacterMenu(seat: seat, person: person, session: session, prompts: $prompts)
         } else {
-            Text(seat.characterName).bold()
+            Text(seat.characterName).bold().paintedValue()
         }
     }
 
@@ -96,11 +102,13 @@ struct SeatRow: View {
             DigitsField(prompt: "Org Play #", limit: SocietyNumber.organizedPlayIDLength, value: number(\.societyID))
                 .fixedSize()
                 .accessibilityIdentifier("seatSocietyID.\(seat.characterName)")
-            Text("-").foregroundStyle(.secondary)
+                .paintedField()
+            Text("-").quiet()
             DigitsField(prompt: "Char #", limit: SocietyNumber.characterNumberLength,
                         value: number(\.characterNumber))
                 .fixedSize()
                 .accessibilityIdentifier("seatCharacterNumber.\(seat.characterName)")
+                .paintedField()
         }
         .font(.subheadline)
         .monospacedDigit()
@@ -167,6 +175,7 @@ private struct SeatCharacterMenu: View {
                 Text(seat.characterName).bold()
                 MenuChevron()
             }
+            .paintedValue()
         }
         .fixedSize()
         .accessibilityLabel("Character")
@@ -195,6 +204,35 @@ private struct SeatCharacterMenu: View {
     private func askForIconic() {
         prompts.iconic = IconicChoice(player: person, level: seat.level) { iconic in
             await model.changeCharacter(to: iconic, in: session.id)
+        }
+    }
+}
+
+private extension View {
+    /// A seat pointed out for a moment: the row's background in Flat; painted, a tint over the row's part of the face,
+    /// whose background is the face's.
+    @ViewBuilder func flashed(_ isFlashed: Bool, isPainted: Bool) -> some View {
+        if isPainted {
+            background { if isFlashed { Color.accentColor.opacity(0.2).padding(-6) } }
+        } else {
+            listRowBackground(isFlashed ? Color.accentColor.opacity(0.2) : nil)
+        }
+    }
+
+    /// "Seen as Seelah": orange in Flat; painted, the skin's red that reads on its face.
+    func seatWarning() -> some View {
+        modifier(SeatWarning())
+    }
+}
+
+private struct SeatWarning: ViewModifier {
+    @PageSkin private var skin
+
+    func body(content: Content) -> some View {
+        if let palette = skin?.palette {
+            content.foregroundStyle(HexColor(palette.danger).color)
+        } else {
+            content.foregroundStyle(.orange)
         }
     }
 }

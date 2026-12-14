@@ -1,3 +1,4 @@
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -15,8 +16,8 @@ struct OrgPlaySessionView: View {
 
     var body: some View {
         Form {
-            Section {
-                DatePicker("Starts", selection: startsAt)
+            PaintedSection {
+                ChipDatePicker(title: "Starts", selection: startsAt)
                     .disabled(session.reportID != nil)
                     .accessibilityIdentifier("sessionStartsAt")
                 ScenarioPicker(session: session)
@@ -29,12 +30,21 @@ struct OrgPlaySessionView: View {
             actions
         }
         .formStyle(.grouped)
+        // Before the dialogs, alerts and sheets below, which stay the system's or paint themselves.
+        .paintedPage()
         .navigationTitle(title)
+        .confirmationDialog("Mark this session as reported?", isPresented: $isMarkingReported,
+                            titleVisibility: .visible) {
+            Button("Mark as Reported", action: markReported)
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("For a session reported on paizo.com without Turnkeeper. Its fights are deleted.")
+        }
         .takesDroppedForms(for: session.id)
         .showsKeptForm(of: session, isPresented: $isShowingForm)
         .asksBeforeRemovingForm(of: session.id, isPresented: $isRemovingForm)
         // On the form, not on its Seats section: a sheet on a form's row closes when the row is made again.
-        .sheet(isPresented: $isPickingPeople) { WhosHereSheet(sessionID: session.id).unpaintedSheet() }
+        .sheet(isPresented: $isPickingPeople) { WhosHereSheet(sessionID: session.id) }
         // Here for the same reason: what a seat's row asks for is shown by the page.
         .showsSeatPrompts($seatPrompts, pregens: model.tableBuddyChoices(for: session))
         .savesSeatNumbers(of: session.id, whenClosed: isPickingPeople)
@@ -59,35 +69,33 @@ struct OrgPlaySessionView: View {
     }
 
     private var actions: some View {
-        Section {
+        PaintedSection {
             if session.step == .playing {
                 Button("Done Playing", systemImage: "checkmark.seal") { model.report(session) }
                     .accessibilityIdentifier("donePlaying")
+                    .paintedButton(.primary)
             }
             if session.step == .playing || session.step == .toReport {
                 Button("Handed to HQ", systemImage: "tray.and.arrow.up") {
                     model.library.handIn(orgPlaySession: session.id)
                 }
                 .accessibilityIdentifier("handedToHQ")
+                .paintedButton()
             }
             if session.step == .handedIn {
                 Button("Not Handed to HQ", systemImage: "arrow.uturn.backward") {
                     model.library.undoHandIn(orgPlaySession: session.id)
                 }
                 .accessibilityIdentifier("notHandedToHQ")
+                .paintedButton()
             }
             if session.reportID == nil {
                 Button("Report to Paizo…", systemImage: "paperplane") { model.report(session) }
                     .accessibilityIdentifier("sessionReportToPaizo")
+                    .paintedButton()
                 Button("Mark as Reported…", systemImage: "checkmark.circle") { isMarkingReported = true }
+                    .paintedButton()
             }
-        }
-        .confirmationDialog("Mark this session as reported?", isPresented: $isMarkingReported,
-                            titleVisibility: .visible) {
-            Button("Mark as Reported", action: markReported)
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("For a session reported on paizo.com without Turnkeeper. Its fights are deleted.")
         }
     }
 
@@ -104,12 +112,15 @@ private struct ScenarioPicker: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        Picker("Scenario", selection: scenarioID) {
+        Picker(selection: scenarioID) {
             ForEach(model.library.scenarios(in: session.campaignID)) { Text($0.name).tag($0.id) }
             if model.scenario(session.scenarioID) == nil {
                 Text("Deleted scenario").tag(session.scenarioID)
             }
+        } label: {
+            Text("Scenario").paintedLabel()
         }
+        .paintedAccent()
         .disabled(session.reportID != nil)
         .accessibilityIdentifier("sessionScenario")
     }

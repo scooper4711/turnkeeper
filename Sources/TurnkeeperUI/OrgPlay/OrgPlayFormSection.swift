@@ -1,4 +1,5 @@
 import DocumentCapture
+import PaintedSkins
 import SwiftUI
 import TurnkeeperKit
 
@@ -12,11 +13,11 @@ struct OrgPlayFormSection: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        Section {
+        PaintedSection {
             if let form = model.orgPlayForm(of: session.id) {
                 keptRow(form)
             } else {
-                ScanFormMenu(sessionID: session.id)
+                ScanFormMenu(sessionID: session.id).paintedMenu()
             }
         } header: {
             Text("Reporting form")
@@ -28,17 +29,11 @@ struct OrgPlayFormSection: View {
     /// The kept form in one row: what is kept, Open, and the rest in a menu.
     private func keptRow(_ form: OrgPlayForm) -> some View {
         HStack(spacing: 12) {
-            Label {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Form kept")
-                    Text(summary(of: form)).font(.caption).foregroundStyle(.secondary)
-                        .accessibilityIdentifier("sessionFormPages")
-                }
-            } icon: {
-                Image(systemName: "doc.text")
-            }
+            keptLabel(form)
             Spacer(minLength: 0)
+            // Painted first, so that the plate is the button's own style and the bordered one is Flat's.
             Button("Open") { isShowingForm = true }
+                .paintedButton()
                 .buttonStyle(.bordered)
                 .disabled(model.pdf(of: form) == nil)
                 .accessibilityIdentifier("openForm")
@@ -52,12 +47,25 @@ struct OrgPlayFormSection: View {
             }
             .menuStyle(.button)
             .menuIndicator(.hidden)
+            .paintedAccent()
             .fixedSize()
             .accessibilityLabel("Form actions")
             .accessibilityIdentifier("formActions")
         }
         // Two controls in one row of a list: without this a tap anywhere on the row presses both.
         .buttonStyle(.borderless)
+    }
+
+    private func keptLabel(_ form: OrgPlayForm) -> some View {
+        Label {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Form kept").paintedValue()
+                Text(summary(of: form)).font(.caption).quiet()
+                    .accessibilityIdentifier("sessionFormPages")
+            }
+        } icon: {
+            Image(systemName: "doc.text").paintedValue()
+        }
     }
 
     private func summary(of form: OrgPlayForm) -> String {
