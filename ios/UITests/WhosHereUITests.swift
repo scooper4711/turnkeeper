@@ -70,14 +70,14 @@ final class WhosHereUITests: XCTestCase {
     func testTheSeatsShowWhatTheyComeTo() {
         app.seatInWhosHere("Kyra")
         app.seatInWhosHere("Valeros")
-        assertSeatsDifficulty("8 CP · 10–12 CP (nearest)", in: table)
+        assertSeatsDifficulty("8 CP · 10–12 CP (nearest) · assumed levels 1–4", in: table)
         app.seatInWhosHere("Merisiel")
         assertTheTableHolds(["Kyra", "Valeros", "Merisiel"])
-        assertSeatsDifficulty("12 CP · 10–12 CP", in: table)
+        assertSeatsDifficulty("12 CP · 10–12 CP · assumed levels 1–4", in: table)
         app.closeWhosHere()
 
         let page = app.collectionViews.containing(.button, identifier: "whosHere").firstMatch
-        assertSeatsDifficulty("12 CP · 10–12 CP", in: page)
+        assertSeatsDifficulty("12 CP · 10–12 CP · assumed levels 1–4", in: page)
         let fromPoints = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@",
                                                           "(from points)", "(from points)")).firstMatch
         for _ in 0..<8 where !(fromPoints.exists && fromPoints.isHittable) { page.swipeUp() }

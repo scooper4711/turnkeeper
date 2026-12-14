@@ -65,8 +65,12 @@ final class SessionTableBuddyUITests: XCTestCase {
         let report = app.buttons["sessionReportToPaizo"]
         scrollSession(to: report)
         tap(report)
+        XCTAssertTrue(app.buttons["reportSubmit"].waitForExistence(timeout: 5),
+                      "The report sheet didn't open: \(app.debugDescription)")
+        // The GM's rows come first, and the sheet's form makes a row only once it scrolls into view.
         let amiriRow = app.textFields["reportSocietyID.Amiri"]
-        XCTAssertTrue(amiriRow.waitForExistence(timeout: 5), "The report sheet didn't open: \(app.debugDescription)")
+        app.scroll(to: amiriRow)
+        XCTAssertTrue(amiriRow.exists, "Ben's iconic isn't on the report: \(app.debugDescription)")
         XCTAssertTrue(app.textFields["reportCharacterNumber.Amiri"].exists, "Ben's iconic has no number to type")
         let ezrenRow = app.textFields["reportSocietyID.Ezren"]
         app.scroll(to: ezrenRow)
