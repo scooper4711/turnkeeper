@@ -56,7 +56,7 @@ struct OrgPlayGMSocietyIDTests {
         var draft = PersonDraft(gm)
         draft.details.societyID = "234567"
         draft.details.name = "A. Player"
-        #expect(library.save(&draft, of: gm.id))
+        #expect(library.save(&draft) == true)
         #expect(library.me?.societyID == "234567" && library.me?.name == "A. Player")
         #expect(Self.defaultGMID(of: mine, in: library) == "234567")
         var anna = PeopleFixture.person("Anna")
@@ -64,7 +64,7 @@ struct OrgPlayGMSocietyIDTests {
         library.save(anna)
         var annasDraft = PersonDraft(anna)
         annasDraft.details.societyID = "345678"
-        library.save(&annasDraft, of: anna.id)
+        library.save(&annasDraft)
         #expect(Self.defaultGMID(of: mine, in: library) == "234567")
     }
 

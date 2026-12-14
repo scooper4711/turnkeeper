@@ -82,12 +82,15 @@ public struct PersonDetails: Sendable, Hashable {
 /// page last read them. Only what differs between the two was edited, and only that is saved, onto the person as
 /// they are stored then: a change another device made to a field the GM didn't touch is never written over.
 public struct PersonDraft: Sendable, Hashable {
+    /// Whose draft it is. It is only ever saved to that person, whoever the page shows by then.
+    public let playerID: UUID
     /// What the page shows and the GM types into.
     public var details: PersonDetails
     /// What the person held when the page last read them.
     public private(set) var saved: PersonDetails
 
     public init(_ player: OrgPlayPlayer) {
+        playerID = player.id
         details = PersonDetails(player)
         saved = details
     }
@@ -113,8 +116,9 @@ public struct PersonDraft: Sendable, Hashable {
 
     /// Reads the person again, as after a save or a change from another device. Every field takes what the person
     /// holds, except the one being typed in when the GM has changed it; characters added here and not yet saved
-    /// stay, after the person's.
+    /// stay, after the person's. Another person is never read into it.
     public mutating func rebase(on player: OrgPlayPlayer, keeping typing: PersonField? = nil) {
+        guard player.id == playerID else { return }
         let typed = self
         details = PersonDetails(player)
         saved = details

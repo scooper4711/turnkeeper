@@ -1,12 +1,14 @@
 import Foundation
 
 public extension Library {
-    /// Saves what the GM edited on a person's page (R14.13.6) to the person as they are stored now, and reads the
+    /// Saves what the GM edited on a person's page (R14.13.6) to the draft's own person as they are stored now,
+    /// whoever the page shows by then, and reads the
     /// person back into the draft. The field still being typed in is left out: it is saved when it is left. Me as
     /// GM's Org Play ID goes the way `setGMSocietyID` writes it. Returns whether anything was saved; nothing is
     /// for a person who is gone.
     @discardableResult
-    mutating func save(_ draft: inout PersonDraft, of playerID: UUID, except typing: PersonField? = nil) -> Bool {
+    mutating func save(_ draft: inout PersonDraft, except typing: PersonField? = nil) -> Bool {
+        let playerID = draft.playerID
         guard let stored = orgPlayPlayers.first(where: { $0.id == playerID && !$0.isDeleted }) else { return false }
         let edited = draft.applied(to: stored, except: typing)
         let isChanged = edited != stored
