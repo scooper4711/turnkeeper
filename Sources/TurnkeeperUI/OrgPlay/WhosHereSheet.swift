@@ -45,7 +45,8 @@ struct WhosHereSheet: View {
         .whosHereFrame()
         .showsSeatPrompts($state.prompts, pregens: pregenChoices)
         .sheet(isPresented: $state.isPickingTableBuddy) {
-            TableBuddyPicker(choices: pregenChoices) { key in
+            TableBuddyPicker(choices: pregenChoices,
+                             tableBuddyLevel: session.flatMap(model.library.tableBuddyLevel(for:))) { key in
                 state.remember(await model.seating(in: sessionID) { await model.seatTableBuddy(key, in: sessionID) })
             }
         }

@@ -404,6 +404,18 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   Starting a fight puts the Table Buddy at that level, with that level's card. A session's pregen seat is not
   settled (R14.20.2): a session seats its Table Buddy at that level and offers the GM a new one when the players
   change (R14.27).
+  - R6.8.1 What the app says of a Table Buddy's level says only what is true: "level 3 by the Guide" only for the
+    chart's level; "level 3, the pregen level for this adventure's levels 3–6" (or "for the assumed levels 1–4")
+    for Table Size Scaling's; "level 4, the table's level, while the scenario has no levels" for a home scenario
+    without levels. Where no pregens are added it says why, and that the Guide allows three players if all agree:
+    "The Guide adds no pregens to adventures that use Challenge Points from level 7 up; a table of three players
+    may play if all agree." or "The Guide adds no pregens to adventures from level 8 up; a table of three players
+    may play if all agree." Under a party's challenge points, when its Table Buddies aren't counted, the same
+    sentence is followed by "Table Buddies aren't counted." A party's Table Buddy row reads "Level 3: set by the
+    scenario when a fight starts".
+  - R6.8.2 The Table Buddy picker (Add Table Buddy, Add a Table Buddy…, Play an Iconic…) tells under an iconic
+    that has no sheet at the level wanted the level it plays at instead: "No level 7 sheet: plays at level 5". The
+    level wanted is the session's Table Buddy level, the party's level, or the level picked for an iconic.
 
 ## R7 About
 - R7.1 An About screen (the app menu's About Turnkeeper on the Mac, the campaign list's More menu on the iPad and
@@ -1013,8 +1025,10 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   aren't enough players, for no one's credit. Who's here? offers Add a Table Buddy: the GM picks an iconic pregen
   for the event's game, which is seated with its sheet at the level the scenario's scheme gives (R6.8) for its
   levels (typed or assumed, R3.2a2) and, with Challenge Points, the seated players' number and levels (Table
-  Buddies left out), or the nearest level the pregen comes at below it. Where the Guide adds no pregens (Challenge
-  Points from level 7 up, any scenario from level 8 up) none can be added.
+  Buddies left out), or the nearest level the pregen comes at below it. Under Add a Table Buddy… a note says what
+  it is and what gives its level (R6.8.1): "An extra iconic someone at the table plays when there aren't enough
+  players: level 3 by the Guide, not reported." Where the Guide adds no pregens (Challenge Points from level 7 up,
+  any scenario from level 8 up) none can be added, and the section says why in R6.8.1's words.
   - R14.27.1 A Table Buddy seat has no person: it isn't in People, Who's here? never offers it, and Report to Paizo
     and the wrap-up leave it out. It counts for challenge points at its level like any seat, and the
     points name it ("20 CP (Amiri at level 3)"); a person playing an iconic is counted but not named so.

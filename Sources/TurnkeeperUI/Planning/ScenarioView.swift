@@ -204,9 +204,9 @@ struct ChallengePointsLine: View {
                 LabeledContent(scheme == .challengePoints ? "Challenge points" : "Party points",
                                value: pick.pointsText + note + (pick.label.map { " → \($0)" } ?? ""))
                 if !model.library.presentTableBuddies(of: party, in: sessions).isEmpty
-                    && model.library.presentTableBuddies(of: counted, in: sessions).isEmpty {
-                    Text("The Guide adds no pregens to adventures for level 7 and up, so Table Buddies aren't counted.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                    && model.library.presentTableBuddies(of: counted, in: sessions).isEmpty,
+                   let uncounted = model.tableBuddyRuling(for: party, in: scenario).uncountedNote {
+                    Text(uncounted).font(.footnote).foregroundStyle(.secondary)
                 }
             } else if model.library.levels(of: scenario).lowestLevel == nil {
                 // Only a home campaign's scenario goes without levels: a Society one assumes them (R3.2a2).
