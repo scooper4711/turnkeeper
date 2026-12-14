@@ -1,8 +1,10 @@
+import PaintedSkins
 import SwiftUI
 import TurnkeeperKit
 
 /// Asks what to put in a `.turnkeeper` file (R1.2a): a campaign's scenarios with their encounters and handouts,
-/// and a home campaign's party, each with a check mark. Export… then asks where to save the file.
+/// and a home campaign's party, each with a check mark. Export… then asks where to save the file. Painted in the
+/// campaign's skin on iOS (R11.7); the Mac's list has no sections to paint, so it stays as it was there.
 struct ExportSheet: View {
     /// What's checked, starting from what Export… was chosen on.
     @State var selection: ExportSelection
@@ -16,18 +18,22 @@ struct ExportSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
+                PaintedSection {
                     selectAllRow
                     whatGoesAlong
                 }
-                Section("\(campaign?.scenarioTitle ?? "Scenario")s") {
+                PaintedSection {
                     ForEach(model.library.scenarios(in: selection.campaignID)) { scenario in
                         ScenarioChecks(scenario: scenario, selection: $selection)
                     }
+                } header: {
+                    Text("\(campaign?.scenarioTitle ?? "Scenario")s")
+                } footer: {
+                    EmptyView()
                 }
                 let parties = model.library.exportedParties(in: selection.campaignID)
                 if !parties.isEmpty {
-                    Section("Party") {
+                    PaintedSection("Party") {
                         ForEach(parties) { party in
                             CheckRow(title: "\(party.name) · level \(party.level)", systemImage: "person.3",
                                      isOn: $selection.isChecked(.party(party), in: model.library))
@@ -38,15 +44,18 @@ struct ExportSheet: View {
             .navigationTitle("Export \(campaign?.name ?? "")")
             .inlineTitle()
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
                 ToolbarItem(placement: .confirmationAction) {
                     if isPreparing {
                         ProgressView().controlSize(.small)
                     } else {
-                        Button("Export…", action: export).disabled(selection.isEmpty)
+                        Button("Export…", action: export).paintedButton(.primary).disabled(selection.isEmpty)
                     }
                 }
             }
+            #if os(iOS)
+            .paintedSheet(for: campaign?.game)
+            #endif
         }
         .sheetFrame(minWidth: 420, minHeight: 520)
         // Over the sheet, which stays open when the save is canceled so the choices aren't lost.
@@ -59,8 +68,10 @@ struct ExportSheet: View {
     private var selectAllRow: some View {
         HStack {
             Button("Select All") { selection.includeAll(from: model.library) }
+                .paintedButton()
             Spacer()
             Button("Select None") { selection.excludeAll() }
+                .paintedButton()
         }
         // Two plain buttons in one row would both fire on a tap anywhere in it. The Mac draws borderless
         // buttons gray, like text, without the tint.
@@ -75,7 +86,7 @@ struct ExportSheet: View {
             Saved fights stay on this device.
             """)
             .font(.footnote)
-            .foregroundStyle(.secondary)
+            .quiet()
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -148,7 +159,9 @@ private struct CheckRow: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                    .skinInk(isOn ? .accent : .secondary) {
+                        $0.foregroundStyle(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                    }
                     .imageScale(.large)
                 Label(title, systemImage: systemImage)
                 Spacer()

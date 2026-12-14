@@ -26,6 +26,12 @@ extension View {
         modifier(PaintedPicker())
     }
 
+    /// A warning on a section's face, such as why an import failed, in the skin's red that reads there. Put it before
+    /// Flat's own color: the one nearer the view wins. Flat, as it is.
+    func paintedWarning() -> some View {
+        modifier(PaintedWarning())
+    }
+
     /// One drawing on a painted page or sheet, another in Flat, where the two differ by more than a modifier:
     /// `.painted { $0.paintedChip() } flat: { $0.padding(4).background(.tint, in: Capsule()) }`.
     func painted<Painted: View, Flat: View>(@ViewBuilder _ painted: (Self) -> Painted,
@@ -78,6 +84,18 @@ private struct PaintedPicker: ViewModifier {
     func body(content: Content) -> some View {
         if skin != nil, let ink {
             content.tint(ink.accent.color)
+        } else {
+            content
+        }
+    }
+}
+
+private struct PaintedWarning: ViewModifier {
+    @PageSkin private var skin
+
+    func body(content: Content) -> some View {
+        if let palette = skin?.palette {
+            content.foregroundStyle(HexColor(palette.danger).color)
         } else {
             content
         }
