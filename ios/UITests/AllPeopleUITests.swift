@@ -62,7 +62,9 @@ final class AllPeopleUITests: XCTestCase {
         XCTAssertTrue(page.waitForExistence(timeout: 5), "No session page: \(app.debugDescription)")
         for _ in 0..<8 where !(me.exists && me.isHittable) { page.swipeUp() }
         XCTAssertTrue(me.exists && me.isSelected, "The session isn't Me's: \(app.debugDescription)")
-        XCTAssertTrue(page.staticTexts["123456"].exists, "The GM rows lack My Card's ID: \(app.debugDescription)")
+        // The read-only ID is one element with its label: "Org Play ID, 123456".
+        let shownID = page.staticTexts.matching(NSPredicate(format: "label == 'Org Play ID, 123456'")).firstMatch
+        XCTAssertTrue(shownID.exists, "The GM rows lack My Card's ID: \(app.debugDescription)")
     }
 
     func testAddDeleteAndMergePeople() {

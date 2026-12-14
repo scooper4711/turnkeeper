@@ -137,7 +137,10 @@ struct SessionGMRows: View {
             guard choice != shown else { return }
             picked = choice
             typesAnotherNumber = false
-            typesSomeoneElse = false
+            // Another GM with no one named yet starts on the typed fields, and stays there while the GM types,
+            // even once the ID typed is someone's in People: the field never goes away under the cursor. A
+            // person is picked from the menu; the next time the rows open, a typed ID that is someone's shows them.
+            typesSomeoneElse = choice == .anotherGM && !editor.rule.eventNamesAnotherGM
             editor.choose(choice)
         }
     }

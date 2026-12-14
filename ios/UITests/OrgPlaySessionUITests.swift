@@ -76,7 +76,9 @@ final class OrgPlaySessionUITests: XCTestCase {
         tap(person)
         tap(app.buttons.matching(NSPredicate(format: "label CONTAINS '200002'")).firstMatch)
         assertMenu(person, shows: "200002")
-        XCTAssertTrue(app.staticTexts["200002"].firstMatch.waitForExistence(timeout: 5),
+        // The read-only ID is one element with its label: "Org Play ID, 200002".
+        let shownID = app.staticTexts.matching(NSPredicate(format: "label == 'Org Play ID, 200002'")).firstMatch
+        XCTAssertTrue(shownID.waitForExistence(timeout: 5),
                       "The page doesn't show the picked GM's Org Play ID: \(app.debugDescription)")
         let credit = app.buttons["sessionGMCredit"]
         scrollSession(to: credit)
