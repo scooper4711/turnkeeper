@@ -1,16 +1,14 @@
 import Bestiary
 import Foundation
 
-/// What puts a table's Table Buddies at a scenario's level (R6.8): the campaign's game, the scenario's levels and
-/// where the pregens come from.
+/// What puts a table's Table Buddies at a scenario's level (R6.8): the scenario's levels and scheme, as the rules
+/// read them (`Library.levels(of:)`), and where the pregens come from.
 public struct TableBuddyRules: Sendable {
-    public var game: Game
-    public var levelRange: String
+    public var levels: ScenarioLevels
     public var source: any PregenSource
 
-    public init(game: Game, levelRange: String, source: any PregenSource) {
-        self.game = game
-        self.levelRange = levelRange
+    public init(levels: ScenarioLevels, source: any PregenSource) {
+        self.levels = levels
         self.source = source
     }
 }
@@ -37,7 +35,7 @@ public extension Library {
     func settlingTableBuddies(of table: Party, by rules: TableBuddyRules, in sessions: OrgPlaySessionIndex)
         -> Party {
         guard settlesTableBuddies(of: table, in: sessions) else { return table }
-        return table.settlingTableBuddies(game: rules.game, levelRange: rules.levelRange, source: rules.source)
+        return table.settlingTableBuddies(levels: rules.levels, source: rules.source)
     }
 
     /// The present Table Buddies a table's challenge points name. On a session's table only its Table Buddy seats,
@@ -78,6 +76,6 @@ public extension Library {
     func countingTableBuddies(of table: Party, by rules: TableBuddyRules, in sessions: OrgPlaySessionIndex)
         -> Party {
         guard settlesTableBuddies(of: table, in: sessions) else { return table }
-        return table.countingTableBuddies(game: rules.game, levelRange: rules.levelRange, source: rules.source)
+        return table.countingTableBuddies(levels: rules.levels, source: rules.source)
     }
 }

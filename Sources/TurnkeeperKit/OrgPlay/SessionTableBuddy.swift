@@ -42,14 +42,21 @@ public extension OrgPlaySession {
 }
 
 public extension Library {
-    /// The level the Guide wants a Table Buddy at in a session (R6.8): from the event's game, the scenario's levels,
-    /// and the number and levels of the seated players, Table Buddies left out. Nil when the Guide allows none
-    /// (Pathfinder Base Level 7 and up). Until the scenario has levels, the level most players play at, else 1.
-    func tableBuddyLevel(for session: OrgPlaySession) -> Int? {
+    /// The level a Table Buddy plays at in a session (R6.8), and what gives it: the scenario's levels and scheme as
+    /// the rules read them, and for the chart the number and levels of the seated players, Table Buddies left out.
+    /// A session's scenario always has levels, typed or assumed; only when it is gone (or the event is no longer
+    /// Society play) is it the level most players play at, else 1.
+    func tableBuddyRuling(for session: OrgPlaySession) -> TableBuddyRuling {
         let realLevels = session.seats.filter { !$0.isTableBuddy }.map(\.level)
-        let levelRange = scenarios.first { $0.id == session.scenarioID }?.levelRange ?? ""
-        return PregenLevel.tableBuddy(game: game(of: session), levelRange: levelRange, realLevels: realLevels,
-                                      fallback: Self.commonLevel(of: realLevels) ?? 1)
+        let scenario = scenarios.first { $0.id == session.scenarioID }
+        let scenarioLevels = scenario.map { levels(of: $0) } ?? ScenarioLevels(levelRange: "")
+        return PregenLevel.tableBuddy(for: scenarioLevels, realLevels: realLevels,
+                                      tableLevel: Self.commonLevel(of: realLevels) ?? 1)
+    }
+
+    /// The level a Table Buddy plays at in a session; nil where the Guide adds no pregens.
+    func tableBuddyLevel(for session: OrgPlaySession) -> Int? {
+        tableBuddyRuling(for: session).level
     }
 
     /// The level a pregen plays at in a session: the Guide's, else the nearest level the pregen comes at below it.
@@ -84,7 +91,7 @@ public extension Library {
 
     /// The game of the event a session or seat belongs to; Pathfinder when it is gone.
     func game(of session: OrgPlaySession) -> Game {
-        campaigns.first { $0.id == session.campaignID }?.game ?? .pathfinder
+        game(ofCampaign: session.campaignID)
     }
 
     internal func game(ofSeat seatID: UUID) -> Game {

@@ -93,7 +93,7 @@ extension AppModel {
     }
 
     private func tableBuddyRules(for scenario: Scenario) -> TableBuddyRules {
-        TableBuddyRules(game: game, levelRange: scenario.levelRange, source: linkedPregens)
+        TableBuddyRules(levels: library.levels(of: scenario), source: linkedPregens)
     }
 
 }

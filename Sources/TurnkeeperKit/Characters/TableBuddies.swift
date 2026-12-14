@@ -58,11 +58,11 @@ public extension Party {
         return member.id
     }
 
-    /// The party with each Table Buddy at the level a scenario calls for, or at the party's level when the
-    /// scenario has no levels yet. A Table Buddy the Guide doesn't allow there keeps its level; see
+    /// The party with each Table Buddy at the level a scenario calls for (R6.8), or at the party's level when the
+    /// scenario has no levels (a home campaign's). A Table Buddy the Guide doesn't allow there keeps its level; see
     /// `allowsTableBuddies`.
-    func settlingTableBuddies(game: Game, levelRange: String, source: any PregenSource) -> Party {
-        guard let wanted = tableBuddyLevel(game: game, levelRange: levelRange) else { return self }
+    func settlingTableBuddies(levels: ScenarioLevels, source: any PregenSource) -> Party {
+        guard let wanted = tableBuddyRuling(levels: levels).level else { return self }
         var party = self
         for index in party.members.indices where party.members[index].isTableBuddy {
             guard let key = party.members[index].link?.characterID,
@@ -73,25 +73,27 @@ public extension Party {
         return party
     }
 
-    /// The Guide adds no pregens to Pathfinder adventures for level 7 and up.
-    func allowsTableBuddies(game: Game, levelRange: String) -> Bool {
-        tableBuddyLevel(game: game, levelRange: levelRange) != nil
+    /// Whether the Guide adds pregens to the scenario: not to one that uses Challenge Points from level 7 up, nor to
+    /// any from level 8 up.
+    func allowsTableBuddies(levels: ScenarioLevels) -> Bool {
+        tableBuddyRuling(levels: levels).level != nil
     }
 
     /// The party whose challenge points pick a scenario's difficulty: Table Buddies settled, and left out
     /// where the Guide allows none.
-    func countingTableBuddies(game: Game, levelRange: String, source: any PregenSource) -> Party {
-        var party = settlingTableBuddies(game: game, levelRange: levelRange, source: source)
-        if !allowsTableBuddies(game: game, levelRange: levelRange) { party.members.removeAll(where: \.isTableBuddy) }
+    func countingTableBuddies(levels: ScenarioLevels, source: any PregenSource) -> Party {
+        var party = settlingTableBuddies(levels: levels, source: source)
+        if !allowsTableBuddies(levels: levels) { party.members.removeAll(where: \.isTableBuddy) }
         return party
     }
 
     /// The present Table Buddies, for saying what levels they play at.
     var presentTableBuddies: [PartyMember] { presentMembers.filter(\.isTableBuddy) }
 
-    /// The level Table Buddies should play at; nil when the Guide allows none.
-    private func tableBuddyLevel(game: Game, levelRange: String) -> Int? {
+    /// The level Table Buddies should play at for a scenario's levels, and what gives it, from the present real
+    /// members' levels.
+    func tableBuddyRuling(levels: ScenarioLevels) -> TableBuddyRuling {
         let realLevels = presentMembers.filter { !$0.isTableBuddy }.map { $0.level ?? level }
-        return PregenLevel.tableBuddy(game: game, levelRange: levelRange, realLevels: realLevels, fallback: level)
+        return PregenLevel.tableBuddy(for: levels, realLevels: realLevels, tableLevel: level)
     }
 }
