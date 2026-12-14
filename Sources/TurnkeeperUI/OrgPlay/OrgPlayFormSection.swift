@@ -43,8 +43,8 @@ struct OrgPlayFormSection: View {
                 .disabled(model.pdf(of: form) == nil)
                 .accessibilityIdentifier("openForm")
             Menu {
-                ScanFormMenu(sessionID: session.id)
-                Divider()
+                // A section, not a submenu: one tap fewer, as Report to Paizo's Form menu.
+                Section("Scan Form Again") { ScanFormItems(sessionID: session.id) }
                 Button("Remove Form…", systemImage: "trash", role: .destructive) { isRemovingForm = true }
                     .accessibilityIdentifier("removeForm")
             } label: {
