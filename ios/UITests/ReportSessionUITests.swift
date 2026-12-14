@@ -149,8 +149,9 @@ final class ReportSessionUITests: XCTestCase {
         app.closeWhosHere()
     }
 
-    /// Picks the session in the scenario page's Run for. Once reported it is wrapped up, so it reads "· To report"
-    /// after its line is removed; a session's option is the one with a step after " · ", unlike the trial run's.
+    /// Picks the session in the scenario page's Run for. Once reported it is done playing, so it reads
+    /// "· To report" after its line is removed; a session's option is the one with a step after " · ", unlike the
+    /// trial run's.
     private func runForTheSession() {
         let runFor = app.buttons["runFor"]
         XCTAssertTrue(runFor.waitForExistence(timeout: 5), "No Run for: \(app.debugDescription)")
