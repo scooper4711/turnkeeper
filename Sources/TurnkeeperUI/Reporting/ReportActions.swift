@@ -35,7 +35,8 @@ struct ReportActionBar: View {
     var body: some View {
         HStack(spacing: 12) {
             Spacer(minLength: 0)
-            actions.saveButton.buttonStyle(.bordered)
+            // Return saves with a keyboard, as on the Mac; Report to Paizo is always a tap (R14.7).
+            actions.saveButton.buttonStyle(.bordered).keyboardShortcut(.defaultAction)
             actions.reportButton.buttonStyle(.borderedProminent)
         }
         .controlSize(.large)

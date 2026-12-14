@@ -68,9 +68,4 @@ extension AppModel {
         var edited = library
         if edited.save(&draft, except: typing) { library = edited }
     }
-
-    /// Me as GM's Org Play ID as an event's sheet shows it: Me's, once there is one (R14.3.1).
-    var gmSocietyID: String? {
-        library.me.map(\.societyID).flatMap { $0.isEmpty ? nil : $0 }
-    }
 }

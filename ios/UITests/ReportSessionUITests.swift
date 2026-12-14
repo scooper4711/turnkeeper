@@ -57,21 +57,23 @@ final class ReportSessionUITests: XCTestCase {
         XCTAssertFalse(reportedLine.exists, "A report was recorded without signing in")
     }
 
-    /// What the GM changes in a session's sheet is kept on the session when the sheet closes (R14.24): a changed GM
-    /// is there when it opens again, and the sheet says it isn't Me as GM. A session has no Start Over: that is
-    /// for a table's kept entries (R13.14).
+    /// What the GM changes in a session's sheet is kept on the session when the sheet closes (R14.24): another GM
+    /// is there when it opens again, and the sheet says it isn't Me as GM (R14.8). A session has no Start Over:
+    /// that is for a table's kept entries (R13.14).
     func testAChangedGMIsKeptWhenTheSheetCloses() {
         let submit = openReportSheet()
         XCTAssertEqual(app.staticTexts["reportGMNote"].label, "Me as GM.")
+        chooseAnotherGM()
         gmField.tap()
-        gmField.typeText("7")
+        gmField.typeText("234567")
         let changed = gmField.value as? String
-        XCTAssertNotEqual(changed, "123456", "The GM's ID didn't take the digit")
+        XCTAssertEqual(changed, "234567", "The other GM's ID didn't take the digits")
         XCTAssertTrue(waitUntil { self.app.staticTexts["reportGMNote"].label.hasPrefix("Changed from Me as GM") },
                       "The sheet doesn't say the GM was changed: \(app.debugDescription)")
         cancelSheet(submit)
 
         pressReport()
+        XCTAssertTrue(gmChoice.buttons["Another GM"].isSelected, "The sheet isn't Another GM again")
         XCTAssertEqual(gmField.value as? String, changed, "The changed GM wasn't kept: \(app.debugDescription)")
         XCTAssertFalse(app.buttons["reportStartOver"].exists, "A session's sheet offers Start Over")
     }
@@ -80,7 +82,8 @@ final class ReportSessionUITests: XCTestCase {
     /// back over the keys typed since, and "200001" became "2000".
     func testAnOrgPlayIDTypedQuicklyKeepsEveryDigit() {
         openReportSheet()
-        // The deletes take out the default GM's whole ID; whatever they leave shows below.
+        chooseAnotherGM()
+        // The deletes take out whatever the field starts with; whatever they leave shows below.
         typeAtTheEnd(String(repeating: XCUIKeyboardKey.delete.rawValue, count: societyIDLength), into: gmField)
         gmField.typeText("200001")
         XCTAssertTrue(waitUntil { self.gmField.value as? String == "200001" },
@@ -177,12 +180,42 @@ final class ReportSessionUITests: XCTestCase {
         field.typeText(keys)
     }
 
+    /// Return in a field saves the sheet with a keyboard, as the CI simulators have (R14.7): the sheet closes, the
+    /// session is To report, and nothing went to paizo.com. With the screen's keyboard Return only leaves the field,
+    /// so the test needs the hardware keyboard and is skipped without it.
+    func testReturnSavesWithAKeyboard() throws {
+        openReportSheet()
+        let field = app.textFields["reportSocietyID.Kyra"]
+        app.scroll(to: field)
+        field.tap()
+        // With a hardware keyboard, as on CI, the number pad still shows, as a popover narrower than the screen;
+        // the screen's keyboard spans it.
+        let keyboard = app.keyboards.firstMatch
+        if keyboard.waitForExistence(timeout: 2), keyboard.frame.width > app.windows.firstMatch.frame.width * 0.8 {
+            throw XCTSkip("Return saves only with a hardware keyboard; this simulator shows the screen's keyboard")
+        }
+        field.typeText("\n")
+        XCTAssertTrue(waitUntil(timeout: 10) { !self.app.buttons["saveReport"].exists },
+                      "Return didn't save and close the sheet: \(app.debugDescription)")
+        XCTAssertTrue(waitUntil { self.app.staticTexts["sessionRowStep"].firstMatch.label == "To report" },
+                      "The session isn't To report: \(app.debugDescription)")
+    }
+
     /// The longest Org Play ID (SocietyNumber.organizedPlayIDLength).
     private let societyIDLength = 8
 
-    /// The GM's Org Play ID in the sheet. A field with a prompt has only its placeholder to be found by.
-    private var gmField: XCUIElement {
-        app.textFields.matching(NSPredicate(format: "placeholderValue == 'Org Play ID'")).firstMatch
+    /// The other GM's Org Play ID in the sheet, there once Another GM is chosen.
+    private var gmField: XCUIElement { app.textFields["reportGMSocietyID"] }
+
+    /// The sheet's choice of GM, Me or Another GM (R14.8).
+    private var gmChoice: XCUIElement { app.segmentedControls["reportGMChoice"] }
+
+    /// Chooses Another GM in the sheet and waits for its Org Play ID field.
+    private func chooseAnotherGM() {
+        let another = gmChoice.buttons["Another GM"]
+        XCTAssertTrue(another.waitForExistence(timeout: 5), "No GM choice in the sheet: \(app.debugDescription)")
+        another.tap()
+        XCTAssertTrue(gmField.waitForExistence(timeout: 5), "Another GM has no Org Play ID field")
     }
 
     /// The reported session's line under Reported to Paizo, found by its GM: its first line, the session's day and

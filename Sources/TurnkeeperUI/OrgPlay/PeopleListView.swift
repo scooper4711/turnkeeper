@@ -3,7 +3,7 @@ import TurnkeeperKit
 import SwiftUI
 
 /// Everyone in People (R14.13), in the planner's middle column: a search, Add Person and Merge Two…, the merges
-/// the app suggests, Me as GM, everyone by name, and the people not seen lately folded away. Picking a person
+/// the app suggests, My Card, everyone by name, and the people not seen lately folded away. Picking a person
 /// shows their page beside it.
 struct PeopleListView: View {
     @Environment(AppModel.self) private var model
@@ -31,6 +31,7 @@ struct PeopleListView: View {
                 .plannerAddRow()
             }
             if !isSearching { suggestionsSection }
+            myCardSection(listing)
             peopleSection(listing)
             notSeenSection(listing.notSeenLately)
         }
@@ -70,11 +71,34 @@ struct PeopleListView: View {
         }
     }
 
+    /// My Card, always first, even before there is a Me (R14.13): it opens the same page as anyone's, and makes
+    /// Me once something is filled in. While searching it shows only when it matches.
+    @ViewBuilder
+    private func myCardSection(_ listing: PeopleListing) -> some View {
+        if !isSearching || listing.gm != nil {
+            let card = listing.gm ?? model.library.myCard
+            Section {
+                Label {
+                    VStack(alignment: .leading, spacing: 1) {
+                        PlannerName("My Card")
+                        Text([card.isNamed ? card.name : "Me", card.societyID].filter { !$0.isEmpty }
+                                 .joined(separator: " · "))
+                            .font(.caption).quiet()
+                    }
+                } icon: {
+                    Image(systemName: "person.crop.circle")
+                }
+                .plannerRow(selected: model.selection == .orgPlayPlayer(card.id))
+                .tag(PlannerSelection.orgPlayPlayer(card.id))
+                .accessibilityIdentifier("myCard")
+            }
+        }
+    }
+
     private func peopleSection(_ listing: PeopleListing) -> some View {
         Section {
-            if let gm = listing.gm { personRow(gm) }
             ForEach(listing.people) { personRow($0) }
-            if listing.isEmpty {
+            if listing.people.isEmpty && listing.notSeenLately.isEmpty && (!isSearching || listing.gm == nil) {
                 Text(isSearching ? "No one in People matches the search."
                                  : "No one yet. People are added when they sit down at a session, or here.")
                     .plannerAddRow()

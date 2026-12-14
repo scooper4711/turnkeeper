@@ -19,14 +19,7 @@ struct ReportForm: View {
                 if let lastReport { Text("This table was reported on \(lastReport.day).") }
             }
             Section {
-                LabeledContent("Org Play ID") {
-                    DigitsField(prompt: "Org Play ID", limit: SocietyNumber.organizedPlayIDLength,
-                                value: $draft.gmSocietyID)
-                }
-                LabeledContent("Character getting credit") {
-                    DigitsField(prompt: "Char #", limit: SocietyNumber.characterNumberLength,
-                                value: $draft.gmCharacterNumber)
-                }
+                if let gmEditor { SessionGMRows(editor: gmEditor, identifiers: .sheet) }
             } header: {
                 Text("Game Master")
             } footer: {
@@ -74,6 +67,24 @@ struct ReportForm: View {
             PaizoAccountSection(signedOut: signedOut)
         }
         .formStyle(.grouped)
+    }
+
+    /// The GM rows' editor, which chooses as the session's page does (R14.8); nil once the session is gone.
+    private var gmEditor: SessionGMEditor? {
+        guard let session else { return nil }
+        let library = model.library
+        let rule = library.gmRule(of: session)
+        let choice = draft.gmChoice(by: rule)
+        let person = choice == .me ? nil : library.gmPerson(societyID: draft.gmSocietyID)
+        let people = SessionGMPeople(offered: library.gmPeople, shown: person,
+                                     credits: library.creditCharacters(of: person, in: session)) { picked in
+            draft.reportFor(gm: picked)
+        }
+        // Without an Org Play ID on My Card, an empty GM ID reads as Me, so Another GM is held by the rows until
+        // the first digit is typed; the field always writes to the draft (#333).
+        return SessionGMEditor(rule: rule, choice: choice, credits: library.gmCreditCharacters(of: session),
+                               otherGMID: $draft.gmSocietyID, creditNumber: $draft.gmCharacterNumber,
+                               canHoldNoOtherGM: rule.meID.isEmpty, people: people) { draft.choose($0, by: rule) }
     }
 
     /// Whose ID the report goes in under, against Me as GM.

@@ -5,12 +5,16 @@ public extension Library {
     /// whoever the page shows by then, and reads the
     /// person back into the draft. The field still being typed in is left out: it is saved when it is left. A
     /// change of Me as GM's Org Play ID also goes to the events that named the old one (R14.3.1), and an emptied
-    /// one is put back while an event names it. Returns whether anything was saved; nothing is for a person who
+    /// one is put back while an event names it. My Card before there is a Me is saved as Me, the first time
+    /// something is filled in on it (R14.3.1). Returns whether anything was saved; nothing is for a person who
     /// is gone.
     @discardableResult
     mutating func save(_ draft: inout PersonDraft, except typing: PersonField? = nil) -> Bool {
         let playerID = draft.playerID
-        guard let stored = orgPlayPlayers.first(where: { $0.id == playerID && !$0.isDeleted }) else { return false }
+        let active = orgPlayPlayers.first { $0.id == playerID && !$0.isDeleted }
+        guard let stored = active ?? (playerID == OrgPlayPlayer.meID ? OrgPlayPlayer.myCard : nil) else {
+            return false
+        }
         var edited = draft.applied(to: stored, except: typing)
         if emptiesNamedGMID(edited, of: stored) { edited.societyID = stored.societyID }
         let isChanged = edited != stored
@@ -26,14 +30,6 @@ public extension Library {
     /// event's own Default GM Org Play ID, else Me as GM's. Empty when neither has one.
     func defaultGMSocietyID(of event: Campaign) -> String {
         event.defaultGMID.isEmpty ? me?.societyID ?? "" : event.defaultGMID
-    }
-
-    /// Makes Me as GM from an Org Play ID typed for an event while there is no Me yet, as moving in does at the
-    /// next start (R14.11.3). With a Me it does nothing: an event's ID is the event's alone (R13.4).
-    mutating func makeGMIfNone(societyID typed: String) {
-        let societyID = SocietyNumber.digits(typed, limit: SocietyNumber.organizedPlayIDLength)
-        guard me == nil, !societyID.isEmpty else { return }
-        save(OrgPlayPlayer.gm(societyID: societyID))
     }
 
     /// Whether an edit empties Me as GM's Org Play ID while an event still names it as its Default GM. Such an

@@ -30,7 +30,7 @@ struct OrgPlayPlayerView: View {
             housekeepingSection
         }
         .formStyle(.grouped)
-        .navigationTitle(player.distinctName)
+        .navigationTitle(player.isGM ? "My Card" : player.distinctName)
         .onSubmit(saveAll)
         .onChange(of: focus) { saveEdited() }
         .onChange(of: player) { _, now in follow(now) }
@@ -62,7 +62,7 @@ struct OrgPlayPlayerView: View {
                 .accessibilityIdentifier("personNotes")
                 .fieldLabel("Notes", stacked: true)
         } footer: {
-            if player.isGM { Text("This is you. Reports to Paizo start from your Org Play ID.") }
+            if player.isGM { Text("This is you. Your sessions report under your Org Play ID.") }
         }
     }
 
@@ -74,7 +74,8 @@ struct OrgPlayPlayerView: View {
                     saveAll()
                     isMerging = true
                 }
-                .disabled(model.library.activeOrgPlayPlayers.count < 2)
+                // My Card before anything is filled in is no one yet, so nothing can merge into it.
+                .disabled(model.library.activeOrgPlayPlayers.count < 2 || !isStored)
                 .accessibilityIdentifier("mergePerson")
                 Spacer()
                 if !player.isGM {
@@ -85,6 +86,10 @@ struct OrgPlayPlayerView: View {
             // Two buttons in one row of a form: without this a tap anywhere on the row presses both.
             .buttonStyle(.borderless)
         }
+    }
+
+    private var isStored: Bool {
+        model.library.orgPlayPlayers.contains { $0.id == player.id && !$0.isDeleted }
     }
 
     private var mergeForm: some View {

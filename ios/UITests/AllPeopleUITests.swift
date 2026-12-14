@@ -28,8 +28,46 @@ final class AllPeopleUITests: XCTestCase {
         reveal(people)
         tap(people)
         XCTAssertTrue(app.peopleSearch.waitForExistence(timeout: 5), "The sidebar didn't open People")
-        XCTAssertTrue(app.person(containing: "200002 · Kyra").waitForExistence(timeout: 5),
+        let kyra = app.person(containing: "200002 · Kyra")
+        XCTAssertTrue(kyra.waitForExistence(timeout: 5),
                       "People doesn't list the unnamed player with Kyra: \(app.debugDescription)")
+        // My Card, the demo's Me (123456), comes first and isn't listed again (R14.13.1).
+        XCTAssertTrue(myCard.waitForExistence(timeout: 5), "People has no My Card: \(app.debugDescription)")
+        XCTAssertLessThan(myCard.frame.minY, kyra.frame.minY, "My Card isn't above everyone")
+        XCTAssertFalse(app.person(containing: "Me as GM").exists, "Me is listed again under My Card")
+    }
+
+    /// My Card is in People before there is a Me (R14.13.1). An Org Play ID filled in on it makes Me (R14.3.1), and
+    /// a session's GM rows show it under Me (R14.8). The demo without `--demo-report` has no Me and no one in People.
+    func testMyCardMakesMeAndASessionReportsAsMe() {
+        app.terminate()
+        app.launchArguments = ["--demo", "planner"]
+        app.launch()
+        app.openPeopleFromTheEvent()
+        tap(myCard)
+        app.enter("123456", into: app.textFields["personSocietyID"].firstMatch)
+        // Leaving the field saves it. With a hardware keyboard, as on CI, the number pad is a popover and the first
+        // tap only closes it.
+        let name = app.textFields["personName"].firstMatch
+        name.tap()
+        if !waitUntil(timeout: 2, { name.holdsKeyboard }) { name.tap() }
+        app.showPeopleList()
+        XCTAssertTrue(app.peopleList.staticTexts["Me · 123456"].waitForExistence(timeout: 5),
+                      "My Card doesn't show the Org Play ID: \(app.debugDescription)")
+
+        let event = sidebar.staticTexts["Demo: PFS Season 7"].firstMatch
+        reveal(event)
+        tap(event)
+        tap(pastTheSidebar(app.staticTexts["#7-99: The Goblin Docks"].firstMatch))
+        tap(app.buttons["startSession"])
+        let me = app.segmentedControls["sessionGMChoice"].buttons["Me"]
+        let page = app.collectionViews.containing(.button, identifier: "whosHere").firstMatch
+        XCTAssertTrue(page.waitForExistence(timeout: 5), "No session page: \(app.debugDescription)")
+        for _ in 0..<8 where !(me.exists && me.isHittable) { page.swipeUp() }
+        XCTAssertTrue(me.exists && me.isSelected, "The session isn't Me's: \(app.debugDescription)")
+        // The read-only ID is one element with its label: "Org Play ID, 123456".
+        let shownID = page.staticTexts.matching(NSPredicate(format: "label == 'Org Play ID, 123456'")).firstMatch
+        XCTAssertTrue(shownID.exists, "The GM rows lack My Card's ID: \(app.debugDescription)")
     }
 
     func testAddDeleteAndMergePeople() {
@@ -71,7 +109,8 @@ final class AllPeopleUITests: XCTestCase {
         tap(app.buttons["Delete…"].firstMatch)
         tap(app.buttons["Delete B. Player"].firstMatch)
         XCTAssertTrue(waitUntil { !row.exists }, "B. Player wasn't deleted: \(app.debugDescription)")
-        XCTAssertFalse(app.navigationBars["B. Player"].exists, "The deleted person's page stayed")
+        // On an iPad the page beside the list goes a moment after the row.
+        XCTAssertTrue(waitUntil { !self.app.navigationBars["B. Player"].exists }, "The deleted person's page stayed")
     }
 
     /// A person with Ezren's player's Org Play ID is suggested as the same person, and merging leaves one with
@@ -110,6 +149,23 @@ final class AllPeopleUITests: XCTestCase {
     }
 
     // MARK: Helpers
+
+    /// My Card, first in People.
+    private var myCard: XCUIElement {
+        app.descendants(matching: .any).matching(identifier: "myCard").firstMatch
+    }
+
+    /// A row of the list, once the sidebar doesn't lie over it. On an iPad in portrait, as on CI, the sidebar
+    /// covers the list and stays after a row of it is picked: a GM closes it with a tap on the page beside it.
+    private func pastTheSidebar(_ row: XCUIElement) -> XCUIElement {
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "No \(row): \(app.debugDescription)")
+        let covers = { self.sidebar.exists && self.sidebar.frame.maxX > row.frame.minX }
+        if covers() {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)).tap()
+            XCTAssertTrue(waitUntil { !covers() }, "The sidebar stayed over the list: \(app.debugDescription)")
+        }
+        return row
+    }
 
     private var sidebar: XCUIElement {
         app.collectionViews.containing(.any, identifier: "sidebarPeople").firstMatch

@@ -91,7 +91,8 @@ struct PartyEditorView: View {
         .formStyle(.grouped)
         .navigationTitle(party.name)
         .sheet(isPresented: $isPickingTableBuddy) {
-            TableBuddyPicker(choices: model.tableBuddyChoices, tableBuddyLevel: party.level) {
+            // No wanted level: a home party's level is no pregen's level, so each row would say it has no sheet there.
+            TableBuddyPicker(choices: model.tableBuddyChoices) {
                 await model.addTableBuddy($0, to: party.id)
             }
         }

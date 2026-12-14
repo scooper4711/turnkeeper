@@ -217,8 +217,9 @@ extension XCUIApplication {
     }
 }
 
-private extension XCUIElement {
-    /// Whether the keyboard types into this field. Named apart from the suites' own `hasKeyboardFocus`.
+extension XCUIElement {
+    /// Whether the keyboard types into this field, for a test that taps again when a first tap only closed the
+    /// number pad's popover (a hardware keyboard, as on CI).
     var holdsKeyboard: Bool { (value(forKey: "hasKeyboardFocus") as? Bool) ?? false }
 }
 

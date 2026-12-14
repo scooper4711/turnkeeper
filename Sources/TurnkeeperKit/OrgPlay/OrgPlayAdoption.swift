@@ -11,6 +11,14 @@ public extension OrgPlayPlayer {
         gm.isMe = true
         return gm
     }
+
+    /// My Card before anything is filled in on it: Me, with nothing yet, and not stored until something is. The
+    /// same every time, so a page showing it doesn't take it for a change; a save stamps the time.
+    static var myCard: OrgPlayPlayer {
+        var card = gm(societyID: "")
+        card.modifiedAt = .distantPast
+        return card
+    }
 }
 
 public extension Library {

@@ -665,13 +665,13 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 - R13.3 Pathfinder Society has one Reputation for the table: 4, 2, 1 or 0, starting at 4. The GM's credit gets it.
   Slow track halves a player's, rounding up (4 gives 2, 2 gives 1, 1 gives 1). Died sends none. Starfinder Society
   reports no reputation, and the sheet doesn't show it.
-- R13.4 The event has a Default GM Org Play ID, beside its Event ID. The GM's ID and the credit character are typed in
-  the sheet and kept in the report (and, until it is sent, in what the sheet remembers, R13.14), so a host can report
-  for another GM. The ID is the event's own, a separate value for each event: its sessions report from it unless a
-  session names another GM (R14.8, R14.24), and an event without one reports from Me as GM's Org Play ID, which
-  the event's sheet then says. An ID typed for an event never changes Me as GM's (R14.3.1); it only makes Me as
-  GM when there is none yet, as moving in would (R14.11.3). On a session's page the GM reads "Event's default
-  GM" with the event's ID when it isn't Me's.
+- R13.4 The event's sheet offers an Event ID and no Default GM Org Play ID (#278, since 2.5: hosting an event for
+  another GM is rare, and the GM's own ID is on My Card, R14.3.1). The GM's ID and the credit character are picked
+  per session (R14.8) and kept in the report (and, until it is sent, in what the sheet remembers, R13.14), so a
+  host can still report for another GM. A Default GM Org Play ID an older version stored on an event is kept and
+  still read, and nothing new writes it: its sessions report from it unless a session names another GM (R14.8,
+  R14.24), and an event without one reports from Me as GM's Org Play ID. On a session's page a stored ID that
+  isn't Me's starts the session as Another GM with that ID (R14.8). It is not copied onto sessions.
 - R13.5 The scenario is found on paizo.com by its code, read from its name when the report is sent (R12.2), or by its
   whole name when it has none. The game picks the session type: Pathfinder Society (second edition) or Starfinder
   Society (second edition).
@@ -765,8 +765,11 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   GM typed. People are kept once for the whole library, so a store regular who comes to a con is one person, and
   each remembers the events they were seated at and when they were last seated.
   - R14.3.1 One person is the device's owner, Me as GM. Their Org Play ID is the GM's where an event names no
-    other (R13.4), and their characters are the ones that get GM credit, which is picked per session. After
-    moving in (R14.11.3) Me's Org Play ID is edited on Me's page (R14.13.6). The Society events whose Default GM
+    other (R13.4), and their characters are the ones that get GM credit, which is picked per session. Me is My
+    Card in People (R14.13.1), whose page edits Me's Org Play ID (R14.13.6). Me is made the first time something
+    is filled in on My Card (a name, an Org Play ID, notes or a character), never just by showing it, with the
+    same record ID on every device, so two devices that each fill in My Card make one Me, not twins. A duplicate
+    card of the GM is merged with Merge Two… (R14.13.2). The Society events whose Default GM
     Org Play ID was Me's old one take the new one too, so a corrected ID is corrected where it was the same
     number. An event with another GM's ID, or none, keeps it. Me's ID can't be emptied while an event names it:
     the old one is put back, so the new one is typed over it and the event follows.
@@ -797,7 +800,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     points and the band they pick ("14 CP · 14–15 CP"); for Easier, Base and Harder, "Party points" with the points
     and the difficulty ("11 points · Base"). Each Table Buddy is named with its level ("12 CP (Amiri at level 3) ·
     12–13 CP", R14.27.1). The difficulty is the one the Encounters section marks "(from points)" (R14.21): points
-    outside every band name the nearest band, followed by "(nearest)". Nothing shows while no one is seated or
+    outside every band name the nearest band, followed by "(nearest)". For a scenario without typed levels the line
+    ends in the levels assumed (R3.2a2), "· assumed levels 1–4", as the Table Buddy note says them (R14.27). Nothing
+    shows while no one is seated or
     for a scenario with one version. Who's here?'s table shows the same line after its count (R14.12).
 - R14.5 The GM types only what combat needs: player name and character name, and the level. Org Play numbers can
   wait until the report, and can be typed at any time before it: on the seat (R14.4.1), where the GM has the paper
@@ -813,7 +818,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   (Pathfinder), and each seat's Slow track, Replay and Died. The sheet ends in two buttons. Save keeps what the
   sheet holds on the session, as closing the sheet does (R14.24), and makes the session To report; it needs
   nothing filled in, and saving again keeps the time of the first (R14.22). Report to Paizo sends the report
-  (R13), which makes the session Reported. Cancel closes the sheet and never changes the step. No form scan is
+  (R13), which makes the session Reported. On the Mac and on an iPad with a keyboard Return saves, also from a field,
+  and Report to Paizo takes a click: sending is a deliberate action. The screen's keyboard's Return only leaves
+  the field. Cancel closes the sheet and never changes the step. No form scan is
   ever required.
   - R14.7.1 When End Combat ends a session's fight of the scenario's last encounter (in the planner's order),
     while the session is still being played and none of its other fights is unfinished, Turnkeeper offers Done
@@ -824,10 +831,25 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     the bonus faction goal and the treasure bundles (Pathfinder) and for each seat's Infamy and XP, which
     paizo.com's report doesn't take and nothing in Turnkeeper read. They are no longer asked or shown. A session
     that holds them keeps them: they are read and written back unchanged, so no build loses them (R14.10).
-- R14.8 A session can report for another GM by their Org Play ID and character; it starts as its event's GM (R13.4).
-  The session page takes digits only for both and keeps them on the session as the GM types (the number pad has no
-  Return), so Report to Paizo and Mark as Reported on the page read what was typed, and the page shows what the
-  report sheet kept (#301). Keeping the same Org Play ID keeps the name paizo.com gave for that GM.
+- R14.8 A session's GM is a choice of two (#278), on the session's page and in its Report to Paizo sheet alike:
+  Me, which shows Me's Org Play ID (from My Card, R14.3.1) and credits one of Me's characters of the session's
+  game, picked from a menu ("Kyra · 2003"), or another number typed with Another Number…; or Another GM (R14.8.2).
+  Nothing stores the choice: it is Me when the session reports under Me's Org Play ID, else Another GM. A session
+  starts on Me. Only an event whose Default GM Org Play ID an older version stored names someone else (R13.4)
+  starts it on Another GM with that ID; choosing Me there stores Me's own ID on the session. Choosing Me clears the
+  other GM's numbers; choosing Another GM clears Me's credit. Without an Org Play ID for Me, Me can't be chosen in
+  such an event, and the page says to fill in the Org Play ID on My Card in People, as Me's row does wherever Me
+  has none. A reported session's page shows its GM but doesn't change it (R14.1.1).
+  - R14.8.1 The page takes digits only and keeps them on the session as the GM types (the number pad has no
+    Return), so Report to Paizo and Mark as Reported on the page read what was typed, and the page shows what the
+    report sheet kept (#301). Keeping the same Org Play ID keeps the name paizo.com gave for that GM. Another GM
+    whose ID field is emptied on the page reports under the event's default GM again, or Me where it names none.
+  - R14.8.2 Another GM is picked from People, a menu of everyone with an Org Play ID but Me ("Anna · 654321"),
+    or is Someone Not in People. A person picked fills in their Org Play ID, and the credit is a menu of that
+    person's characters of the session's game, as Me's is. The session keeps only their Org Play ID and, where
+    none is kept yet, their name (the existing GM name, which paizo.com's fills too); the person shown is found
+    again by the Org Play ID, and an ID that matches no one shows the two typed fields, their Org Play ID and
+    character number, with that ID. Someone Not in People empties both and types them.
 - R14.9 Reporting a session (sent, or marked reported by hand) deletes its fights; Handed to HQ doesn't.
   Reporting it again deletes its earlier report, so no report is left without its session.
 - R14.10 Older builds never lose data. New data goes only into the session and person records, and a session's kept
@@ -942,7 +964,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   game's skin, and picking a campaign in the sidebar leaves People. A Society event's own People still lists
   the people seated at its sessions, each opening their page, and its All People… goes to People. Housekeeping
   in People:
-  - R14.13.1 People lists Me as GM first, then everyone by name (R14.13.5). People not seated within a year fold
+  - R14.13.1 People lists My Card first, always, even before there is a Me (R14.3.1), as Contacts does: "My
+    Card", with Me's name (or "Me") and Org Play ID under it, opening the same page as anyone's. Me isn't listed
+    again below it, and a search shows My Card only when it matches. Then everyone by name (R14.13.5). People not seated within a year fold
     into "Not seen lately", with their number. A person never seated counts from when the GM added them, so one
     added for next week's game isn't folded away at once; a person moved in and never seated has no such
     time and stays listed, so a library that has just moved in doesn't open with everyone folded away. A search
@@ -988,7 +1012,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     picked. Only what the GM edited is written, onto the person as stored then, so a change from another device
     to a field the GM didn't touch stays, and the page shows it. An emptied name makes the person unnamed
     (R14.13.5). Merge with… starts a merge from this person (R14.13.2) and Delete Person… deletes them
-    (R14.13.3); Me as GM's page has no Delete Person…. The iconics a person played aren't among their
+    (R14.13.3); Me as GM's page, titled "My Card", has no Delete Person…, and before there is a Me no Merge
+    with… either. The iconics a person played aren't among their
     characters (R14.13.7).
   - R14.13.7 A person's page lists their sessions, the newest first: the ones they played, with the character
     of their seat, and the ones they were the GM of ("GM", or "GM · Kyra" for a GM who also played). A session's
