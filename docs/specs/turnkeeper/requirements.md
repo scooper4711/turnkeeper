@@ -1001,11 +1001,12 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     everyone who has one, by that character, then by Org Play ID. The name stays empty in the library. Me as GM
     without a name is "Me as GM", and with one is marked, "A. Player (Me as GM)".
   - R14.13.6 A person's page edits them: their name, Org Play ID (numbers only) and notes, and their own
-    characters under "Pathfinder", "Starfinder" and "No number yet (either game)" (R14.3.2), each with its name,
-    character number, level from a menu of 1 to 20 and, unless it is Starfinder's, faction (R14.3.3). A
-    character moves to its game's group when its number field is left, not while the number is typed. Add
-    Character adds a row to fill in, with the keyboard in its name: it is the person's once it has a name, and
-    a character's name can't be emptied. A character is removed after the GM confirms (R14.13.3); one added and
+    characters in one Characters section, under the headings "Pathfinder", "Starfinder" and "No number yet
+    (either game)" (R14.3.2), each with its character number first, then its name, level from a menu of 1 to 20
+    and, unless it is Starfinder's, faction (R14.3.3). A character moves to its game's heading when its number
+    field is left, not while the number is typed. Add Character, last in the section, adds a character of
+    either game, as its footer says: a row to fill in, with the keyboard in its number. It is the person's
+    once it has a name, and a character's name can't be emptied. A character is removed after the GM confirms (R14.13.3); one added and
     not named yet just goes. What is typed is saved when its field is left, on Return, when the page goes away
     and when the app leaves the foreground, never with every key, since a value half typed or emptied in
     passing would sync and could beat another device's (R14.12.4); a level or a faction is saved when it is
