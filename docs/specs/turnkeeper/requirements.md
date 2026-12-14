@@ -692,12 +692,13 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   - R13.7.2 Sign In and Change Password check the email and password on paizo.com's own sign-in page, in a web view
     of their own that is signed in to nothing (never a report's), and keep them only when paizo.com accepts them and
     the form wasn't canceled meanwhile. A refusal shows paizo.com's reason in the form, and a kept account stays as
-    it was.
+    it was. While a report is being sent, they say so and check nothing: paizo.com gets one call at a time.
   - R13.7.3 The report sheet's foot says which account reports go in with, or that the report will ask, and where
     Accounts is; it has no Sign Out of its own. A report's sign-in stays a step of the report (R13.7), in the sheet
     over the report sheet, with Cancel and closing off while it runs: a report is never left half filled in on
     paizo.com because a sign-in form was closed. Signing out in Accounts while a report sheet is open (on the Mac)
-    gives the sheet a new page, so the old page's sign-in goes too.
+    gives the sheet a new page, so the old page's sign-in goes too; a kept password the report itself forgot, because
+    paizo.com refused it, doesn't, so the report asks for a new one with paizo.com's reason.
 - R13.8 Before filling anything in, it checks that the account may report the event: the Event ID must be among the
   events on My Organized Play's Coordinator page. If it isn't, it says so, and that an event marked completely
   reported can't be reported anymore.

@@ -94,9 +94,9 @@ struct ReportSessionSheet: View {
         .onAppear(perform: open)
         .onDisappear(perform: close)
         // Signing out in Accounts (Settings on the Mac, which can be open beside the sheet) drops the page's own
-        // paizo.com sign-in with it.
-        .onChange(of: model.paizoAccount.state) { _, state in
-            if state == .signedOut, run?.isWorking != true { startRun() }
+        // paizo.com sign-in with it. Only Sign Out: a run that forgot a refused password is asking for a new one.
+        .onChange(of: model.paizoAccount.signOuts) {
+            if run?.isWorking != true { startRun() }
         }
         .overlay {
             if case .working(let doing) = run?.phase, run?.needsAttention == false { ReportProgress(doing: doing) }
@@ -183,7 +183,7 @@ struct ReportSessionSheet: View {
     private func send(signingInWith account: Credentials? = nil) {
         guard let draft, let run else { return }
         Task {
-            await run.submit(draft, signingInWith: account)
+            await model.paizoAccount.sendingReport { await run.submit(draft, signingInWith: account) }
             finishIfReported()
         }
     }
@@ -191,7 +191,7 @@ struct ReportSessionSheet: View {
     private func sendAnyway() {
         guard let run else { return }
         Task {
-            await run.sendAnyway()
+            await model.paizoAccount.sendingReport { await run.sendAnyway() }
             finishIfReported()
         }
     }
