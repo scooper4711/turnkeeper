@@ -1,5 +1,6 @@
 import BattleCards
 import Bestiary
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -10,15 +11,20 @@ struct SlotsSection: View {
     let party: Party?
     @Environment(AppModel.self) private var model
 
+    /// A plain `Section`, its rows on the face numbered by hand: swiping and dragging keep the form's own.
     var body: some View {
-        Section("Creatures") {
-            ForEach(encounter.variant(label).slots) { slot in
+        let slots = encounter.variant(label).slots
+        Section {
+            ForEach(Array(slots.enumerated()), id: \.element.id) { index, slot in
                 SlotRow(slot: slot, scenarioID: encounter.scenarioID, party: party,
                         change: { change in updateSlot(slot.id, change) },
                         remove: { updateVariant { $0.slots.removeAll { $0.id == slot.id } } })
+                    .paintedRow(index, of: slots.count, in: "creatures")
             }
             .onDelete { offsets in updateVariant { $0.slots.remove(atOffsets: offsets) } }
             .onMove { source, target in updateVariant { $0.slots.move(fromOffsets: source, toOffset: target) } }
+        } header: {
+            Text("Creatures").paintedSectionHeader()
         }
     }
 
@@ -46,6 +52,7 @@ private struct SlotRow: View {
     @State private var isEditingConditions = false
     @State private var isEditingCreature = false
     @State private var isConfirmingDelete = false
+    @PageSkin private var skin
 
     var body: some View {
         let entry = model.entry(slot.creatureKey)
@@ -69,6 +76,7 @@ private struct SlotRow: View {
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
+                .paintedChoice(field(\.template), options: Self.templates)
                 .frame(maxWidth: 240)
                 Picker("Side", selection: field(\.side)) {
                     Text("Enemy").tag(Side.enemy)
@@ -87,12 +95,15 @@ private struct SlotRow: View {
             Toggle("Starts on bench", isOn: field(\.startsOnBench))
             #endif
             startingState
-            TextField("Creature notes", text: noteBinding, prompt: Text("Notes for this creature in the scenario"),
-                      axis: .vertical)
+            TextField("Creature notes", text: noteBinding,
+                      prompt: Text("Notes for this creature in the scenario").paintedPrompt(on: skin), axis: .vertical)
                 .lineLimit(1...6)
                 .font(.callout)
+                .paintedField()
         }
         .padding(.vertical, 4)
+        // The side menu, the switch and the icon buttons in the face's accent.
+        .paintedTint()
         // The whole row, gaps included, answers a right-click.
         .contentShape(Rectangle())
         .sheet(isPresented: $isShowingCard) {
@@ -137,9 +148,10 @@ private struct SlotRow: View {
         Button { isShowingCard = true } label: {
             HStack(spacing: 12) {
                 ArtImage(path: entry?.art.thumbnail ?? "", size: 44, shape: .circle, alignment: .top)
+                    .paintedPortrait()
                 VStack(alignment: .leading) {
                     Text(entry?.name ?? "Unknown creature").font(.headline)
-                    Text(details(entry)).font(.caption).foregroundStyle(.secondary)
+                    Text(details(entry)).font(.caption).quiet()
                 }
                 .multilineTextAlignment(.leading)
             }
@@ -229,6 +241,12 @@ private struct SlotRow: View {
         let place = count == 1 ? "this encounter" : "\(count) encounters"
         return "It's removed from \(place), and from the campaign's custom creatures."
     }
+
+    private static let templates = [
+        PaintedOption(value: CreatureTemplate.weak, title: "Weak"),
+        PaintedOption(value: CreatureTemplate.normal, title: "Normal"),
+        PaintedOption(value: CreatureTemplate.elite, title: "Elite")
+    ]
 
     private func field<Value>(_ path: WritableKeyPath<EncounterSlot, Value>) -> Binding<Value> {
         Binding(get: { slot[keyPath: path] }, set: { value in change { $0[keyPath: path] = value } })
