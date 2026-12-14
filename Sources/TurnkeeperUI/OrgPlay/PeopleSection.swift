@@ -1,11 +1,10 @@
 import TurnkeeperKit
 import SwiftUI
 
-/// The people seated at a Society event's sessions, by name, and All People… for everyone (R14.3). The list shows
-/// All People: a sheet on a list's section closes itself on the iPad when the section is made again.
+/// The people seated at a Society event's sessions, by name, and All People…, which shows everyone in the
+/// sidebar's People (R14.13). A person's row shows their page beside the event's list.
 struct PeopleSection: View {
     let campaignID: UUID
-    let showAll: () -> Void
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -13,7 +12,7 @@ struct PeopleSection: View {
             ForEach(model.orgPlayPeople(in: campaignID)) { player in
                 personRow(player)
             }
-            Button("All People…", systemImage: "person.2", action: showAll)
+            Button("All People…", systemImage: "person.2") { model.showPeople() }
                 .plannerAddRow()
         } header: {
             Text("People").plannerListTitle()
@@ -21,7 +20,7 @@ struct PeopleSection: View {
     }
 
     private func personRow(_ player: OrgPlayPlayer) -> some View {
-        Label { PlannerName(player.displayName) } icon: { Image(systemName: "person") }
+        Label { PlannerName(player.distinctName) } icon: { Image(systemName: "person") }
             .plannerRow(selected: model.selection == .orgPlayPlayer(player.id))
             .tag(PlannerSelection.orgPlayPlayer(player.id))
     }

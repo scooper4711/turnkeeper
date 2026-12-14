@@ -4,27 +4,28 @@ import TurnkeeperKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The list of campaigns, with adding, deleting, importing and exporting.
+/// The list of campaigns, with adding, deleting, importing and exporting, and People under them (R14.13).
 struct CampaignSidebar: View {
     @Environment(AppModel.self) private var model
     @State private var renaming: Campaign?
 
     var body: some View {
         @Bindable var model = model
-        List(selection: $model.selectedCampaignID) {
+        List(selection: $model.sidebarItem) {
             ForEach(Game.allCases.filter { !campaigns(of: $0).isEmpty }, id: \.self) { game in
                 Section {
                     ForEach(campaigns(of: game)) { campaign in
                         CampaignRow(campaign: campaign)
-                            .plannerRow(selected: model.selectedCampaignID == campaign.id)
+                            .plannerRow(selected: model.sidebarItem == .campaign(campaign.id))
                             .boardSkin(for: game)
-                            .tag(campaign.id)
+                            .tag(SidebarItem.campaign(campaign.id))
                             .contextMenu { menu(for: campaign) }
                     }
                 } header: {
                     Text(game.title).gameHeader().boardSkin(for: game)
                 }
             }
+            if model.offersPeople { peopleSection }
         }
         .neutralSidebar()
         .navigationTitle("Campaigns")
@@ -34,7 +35,17 @@ struct CampaignSidebar: View {
             ToolbarItem { moreMenu }
         }
         .sheet(item: $renaming) { campaign in CampaignSheet(campaign: campaign).unpaintedSheet() }
-        .onChange(of: model.selectedCampaignID) { model.selection = nil }
+    }
+
+    /// People, under the games: everyone who plays at the GM's Society tables, whatever the game. It wears the
+    /// skin of the game last shown, as the list it opens does.
+    private var peopleSection: some View {
+        Section {
+            Label { PlannerName("People") } icon: { Image(systemName: "person.2") }
+                .plannerRow(selected: model.isShowingPeople)
+                .tag(SidebarItem.people)
+                .accessibilityIdentifier("sidebarPeople")
+        }
     }
 
     /// A game's campaigns, under its header.
@@ -124,7 +135,7 @@ struct CampaignSheet: View {
                     TextField("Event ID", text: $draft.eventID).fieldLabel("Event ID")
                     TextField("Default GM Org Play ID", text: $draft.defaultGMID)
                         .fieldLabel("Default GM Org Play ID")
-                    Text("Reporting a session to Paizo checks the Event ID, and starts from this GM.")
+                    Text(reportingNote)
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }
@@ -165,11 +176,23 @@ struct CampaignSheet: View {
 
     private var trimmedName: String { draft.name.trimmingCharacters(in: .whitespaces) }
 
-    /// The Event ID is kept when Society play is switched off, so switching it back on brings it back.
+    /// What the two IDs are for. An event without a GM of its own reports from Me as GM's Org Play ID (R13.4).
+    private var reportingNote: String {
+        let note = "Reporting a session to Paizo checks the Event ID, and starts from this GM."
+        guard draft.defaultGMID.trimmingCharacters(in: .whitespaces).isEmpty, let mine = model.gmSocietyID else {
+            return note
+        }
+        return note + " Left empty, it starts from your Org Play ID, \(mine)."
+    }
+
+    /// The Event ID is kept when Society play is switched off, so switching it back on brings it back. The Default
+    /// GM Org Play ID is the event's own (R13.4): it never changes Me as GM's, and only makes Me as GM when there
+    /// is none yet.
     private func save() {
         draft.name = trimmedName
         draft.eventID = draft.eventID.trimmingCharacters(in: .whitespaces)
         draft.defaultGMID = SocietyNumber.digits(draft.defaultGMID, limit: SocietyNumber.organizedPlayIDLength)
+        if draft.isSociety { model.library.makeGMIfNone(societyID: draft.defaultGMID) }
         if campaign == nil {
             lastWasSociety = draft.isSociety
             model.addCampaign(draft)

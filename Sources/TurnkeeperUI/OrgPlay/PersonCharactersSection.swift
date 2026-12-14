@@ -1,0 +1,216 @@
+import Bestiary
+import TurnkeeperKit
+import SwiftUI
+
+/// A person's own characters on their page (R14.13.6), under "Pathfinder", "Starfinder" and "No number yet (either
+/// game)", which a character's number tells (R14.3.2), and Add Character. The iconics a person played aren't here:
+/// each was for one session, and shows with it under Sessions.
+struct PersonCharactersSection: View {
+    @Binding var draft: PersonDraft
+    var focus: FocusState<PersonField?>.Binding
+    /// A character the GM asked to remove, for the page to confirm.
+    @Binding var removing: CharacterDraft?
+    /// Saves what was edited, as after a menu's pick, which is whole at once.
+    let save: () -> Void
+
+    var body: some View {
+        ForEach(draft.characterGroups) { group in
+            Section(group.kind.title) {
+                ForEach(group.characters) { character in
+                    PersonCharacterRow(character: binding(to: character), kind: group.kind, focus: focus,
+                                       edits: edits(of: character))
+                }
+            }
+        }
+        Section {
+            Button("Add Character", systemImage: "plus", action: add)
+                .accessibilityIdentifier("addCharacter")
+        } footer: {
+            if draft.details.characters.isEmpty { Text("No characters yet.") }
+        }
+    }
+
+    /// What a character's row can do besides typing: the name its identifiers use, saving and removing.
+    private func edits(of character: CharacterDraft) -> PersonCharacterRow.Edits {
+        PersonCharacterRow.Edits(savedName: draft.savedName(of: character.id), save: save) {
+            remove(character)
+        }
+    }
+
+    /// The character in the draft, by ID: its place changes when another is added or removed.
+    private func binding(to character: CharacterDraft) -> Binding<CharacterDraft> {
+        Binding {
+            draft.details.characters.first { $0.id == character.id } ?? character
+        } set: { changed in
+            guard let index = draft.details.characters.firstIndex(where: { $0.id == character.id }) else { return }
+            draft.details.characters[index] = changed
+        }
+    }
+
+    /// Adds a character to fill in, with the keyboard in its name. One added before and still without a name is
+    /// used again, so tapping twice doesn't leave an empty row.
+    private func add() {
+        let unnamed = draft.details.characters.first { draft.isNew($0.id) && $0.name.isEmpty }
+        let id = unnamed?.id ?? draft.addCharacter()
+        // After this update, when the row is there to take the keyboard.
+        Task { @MainActor in focus.wrappedValue = .characterName(id) }
+    }
+
+    /// A character added here and not saved yet just goes; one the person has is confirmed first (R14.13.3),
+    /// under the name it is stored with, not one half typed.
+    private func remove(_ character: CharacterDraft) {
+        if draft.isNew(character.id) {
+            draft.dropNewCharacter(character.id)
+        } else {
+            var stored = character
+            stored.name = draft.savedName(of: character.id)
+            removing = stored
+        }
+    }
+}
+
+/// One character: its name, number, level and, unless it is Starfinder's, faction (R14.3.3). In one line where
+/// the page is wide enough for it, else with the name above the rest, as on an iPhone.
+private struct PersonCharacterRow: View {
+    /// What the row asks of the page.
+    struct Edits {
+        /// The character's name as stored, for the identifiers: it doesn't change while a new one is typed.
+        let savedName: String
+        let save: () -> Void
+        let remove: () -> Void
+    }
+
+    @Binding var character: CharacterDraft
+    let kind: CharacterGroupKind
+    var focus: FocusState<PersonField?>.Binding
+    let edits: Edits
+
+    var body: some View {
+        layout
+            // Several controls in one row of a form: without this a tap anywhere on the row presses them all.
+            .buttonStyle(.borderless)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(character.summary(in: kind))
+            .contextMenu { Button(removeTitle, systemImage: "trash", role: .destructive, action: edits.remove) }
+            // No destructive role: SwiftUI takes such a swipe's row out at once, before the GM has confirmed.
+            .swipeActions { Button("Remove…", systemImage: "trash", action: edits.remove).tint(.red) }
+    }
+
+    private var layout: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) { nameField; numberField; levelMenu; factionMenu; removeButton }
+            VStack(alignment: .leading, spacing: 6) {
+                HStack { nameField; removeButton }
+                HStack(spacing: 12) { numberField; levelMenu; factionMenu; Spacer() }
+            }
+        }
+    }
+
+    /// As wide as the row leaves it. Its ideal width is fixed, so that the line it is on doesn't depend on how
+    /// long the name is: a row that changed its layout while the GM types would take the keyboard away.
+    private var nameField: some View {
+        TextField("Character name", text: $character.name, prompt: Text("Character name"))
+            .labelsHidden()
+            .nameEntry()
+            .frame(minWidth: 140, idealWidth: 140, maxWidth: .infinity)
+            .focused(focus, equals: .characterName(character.id))
+            .accessibilityIdentifier("personCharacterName.\(edits.savedName)")
+    }
+
+    private var numberField: some View {
+        DigitsField(prompt: "Char #", limit: SocietyNumber.characterNumberLength, value: $character.characterNumber)
+            .frame(width: 64)
+            .monospacedDigit()
+            .focused(focus, equals: .characterNumber(character.id))
+            .accessibilityIdentifier("personCharacterNumber.\(edits.savedName)")
+    }
+
+    private var levelMenu: some View {
+        LevelMenu(level: picked(\.level))
+            .accessibilityIdentifier("personLevel.\(edits.savedName)")
+    }
+
+    @ViewBuilder
+    private var factionMenu: some View {
+        if kind.takesFaction {
+            FactionMenu(faction: picked(\.faction), game: kind.game)
+                .accessibilityIdentifier("personFaction.\(edits.savedName)")
+        }
+    }
+
+    private var removeButton: some View {
+        Button(removeTitle, systemImage: "minus.circle", role: .destructive, action: edits.remove)
+            .labelStyle(.iconOnly)
+    }
+
+    private var removeTitle: String {
+        "Remove \(edits.savedName.isEmpty ? "Character" : edits.savedName)…"
+    }
+
+    /// A menu's value, saved as soon as it is picked: unlike typed text it is never half done.
+    private func picked<Value>(_ value: WritableKeyPath<CharacterDraft, Value>) -> Binding<Value> {
+        Binding {
+            character[keyPath: value]
+        } set: { picked in
+            character[keyPath: value] = picked
+            edits.save()
+        }
+    }
+}
+
+/// A character's faction as a pop-up menu (R14.3.3): "No faction" and the Pathfinder Society's, with the stored one
+/// when it isn't among them, so nothing is lost. Built as `LevelMenu` is, so it lines up with the text around it.
+/// VoiceOver and UI tests find it as "Faction" with the faction as its value; the choices are the factions' names.
+struct FactionMenu: View {
+    static let none = "No faction"
+
+    @Binding var faction: String
+    /// The character's game; nil when its number doesn't tell yet.
+    let game: Game?
+
+    var body: some View {
+        Menu {
+            Picker("Faction", selection: $faction) {
+                Text(Self.none).tag("")
+                ForEach(SocietyFactions.offered(for: game, keeping: faction), id: \.self) { Text($0).tag($0) }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(title)
+                MenuChevron()
+            }
+        }
+        .fixedSize()
+        .accessibilityLabel("Faction")
+        .accessibilityValue(title)
+    }
+
+    private var title: String { faction.isEmpty ? Self.none : faction }
+}
+
+extension View {
+    /// Asks before removing one of a person's characters (R14.13.3); `then` removes it.
+    func asksBeforeRemovingCharacter(_ character: Binding<CharacterDraft?>,
+                                     then remove: @escaping (CharacterDraft) -> Void) -> some View {
+        modifier(RemoveCharacterDialog(character: character, remove: remove))
+    }
+}
+
+private struct RemoveCharacterDialog: ViewModifier {
+    @Binding var character: CharacterDraft?
+    let remove: (CharacterDraft) -> Void
+
+    func body(content: Content) -> some View {
+        content.confirmationDialog("Remove this character?", isPresented: isAsking, titleVisibility: .visible,
+                                   presenting: character) { character in
+            Button("Remove \(character.name)", role: .destructive) { remove(character) }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("The sessions it played keep their seats.")
+        }
+    }
+
+    private var isAsking: Binding<Bool> {
+        Binding(get: { character != nil }, set: { isShown in if !isShown { character = nil } })
+    }
+}

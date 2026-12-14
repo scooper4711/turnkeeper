@@ -3,6 +3,14 @@ import Foundation
 public extension OrgPlayPlayer {
     /// Me as GM's ID, the same on every device, so two devices that make Me make one person.
     static let meID = UUID(seed: "org-play-player me")
+
+    /// Me as GM (R14.3.1), with an Org Play ID and no name yet: the one person with `meID`, however they are made.
+    static func gm(societyID: String) -> OrgPlayPlayer {
+        var gm = OrgPlayPlayer(name: "", societyID: societyID)
+        gm.id = meID
+        gm.isMe = true
+        return gm
+    }
 }
 
 public extension Library {
@@ -45,9 +53,7 @@ extension Library {
         }
         guard let event = campaigns.filter({ !$0.isDeleted && !$0.defaultGMID.isEmpty })
             .max(by: { ($0.modifiedAt, $0.id.uuidString) < ($1.modifiedAt, $1.id.uuidString) }) else { return nil }
-        var me = OrgPlayPlayer(name: "", societyID: event.defaultGMID)
-        me.id = OrgPlayPlayer.meID
-        me.isMe = true
+        let me = OrgPlayPlayer.gm(societyID: event.defaultGMID)
         adoption.add(me)
         adoption.useMe(me)
         return me

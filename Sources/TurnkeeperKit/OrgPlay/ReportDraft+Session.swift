@@ -2,7 +2,7 @@ import Foundation
 
 public extension Library {
     /// The report sheet of a session, filled in from it (R14.24): a row for each seat but a Table Buddy's (R14.27), the
-    /// session's day, its GM (the override, else Me as GM, else the event's Default GM ID), the
+    /// session's day, its GM (the override, else the event's Default GM ID, else Me as GM), the
     /// credit character, A to D, the reputation, and each seat's Slow track, Replay and Died. Its `partyID` is the
     /// session's table, so the report it makes names that table. Nil when the event or the scenario is gone.
     func reportDraft(for session: OrgPlaySession, timeZone: TimeZone = .current) -> ReportDraft? {
@@ -11,7 +11,7 @@ public extension Library {
             return nil
         }
         var event = campaign
-        if let meID = me?.societyID, !meID.isEmpty { event.defaultGMID = meID }
+        event.defaultGMID = defaultGMSocietyID(of: campaign)
         let date = ReportDraft.date(ofDay: session.day, timeZone: timeZone) ?? Date()
         let table = table(for: session)
         var draft = ReportDraft(campaign: event, scenario: scenario, party: table, date: date)

@@ -14,7 +14,10 @@ struct PlannerView: View {
             CampaignSidebar()
                 .navigationSplitViewColumnWidth(min: 200, ideal: 240)
         } content: {
-            if let campaign = model.selectedCampaign {
+            if model.isShowingPeople {
+                PeopleListView()
+                    .navigationSplitViewColumnWidth(min: 260, ideal: 320)
+            } else if let campaign = model.selectedCampaign {
                 CampaignContentView(campaign: campaign)
                     .navigationSplitViewColumnWidth(min: 260, ideal: 320)
             } else {
@@ -87,6 +90,7 @@ private struct PlannerDetail: View {
 
     private var empty: some View {
         ContentUnavailableView("Nothing selected", systemImage: "list.bullet.rectangle",
-                               description: Text("Choose a scenario, encounter or party."))
+                               description: Text(model.isShowingPeople ? "Choose a person."
+                                                                       : "Choose a scenario, encounter or party."))
     }
 }

@@ -1,8 +1,10 @@
 import XCTest
 
-/// All People in a Society event (R14.13): adding a person, deleting one after the confirmation, a suggested merge,
-/// and Merge Two… for two people with different Org Play IDs, whose confirmation names the ID dropped.
-/// `--demo-report` moves the demo's table into People, with made-up Org Play IDs 200000 to 200003.
+/// People (R14.13), the list of everyone at the GM's Society tables: it opens from an event's All People… and
+/// from the sidebar, finds a person by character or Org Play ID, adds a person with their first character and
+/// shows their page, deletes one after the confirmation, merges a suggested twin, and merges two with different
+/// Org Play IDs, whose confirmation names the ID dropped. The people of `--demo-report` have no player names:
+/// they are listed as "Unnamed player · 200002 · Kyra". A person's page has `PersonPageUITests`.
 final class AllPeopleUITests: XCTestCase {
     private var app: XCUIApplication!
 
@@ -13,86 +15,110 @@ final class AllPeopleUITests: XCTestCase {
         app.launch()
     }
 
+    /// All People… in an event's list goes to People; the sidebar leaves it for the event and comes back to it.
+    func testPeopleOpensFromAnEventAndFromTheSidebar() {
+        app.openPeopleFromTheEvent()
+        let event = sidebar.staticTexts["Demo: PFS Season 7"].firstMatch
+        reveal(event)
+        tap(event)
+        XCTAssertTrue(app.eventList.waitForExistence(timeout: 5),
+                      "The event didn't come back: \(app.debugDescription)")
+        XCTAssertFalse(app.peopleSearch.exists, "People stayed over the event: \(app.debugDescription)")
+        let people = app.descendants(matching: .any).matching(identifier: "sidebarPeople").firstMatch
+        reveal(people)
+        tap(people)
+        XCTAssertTrue(app.peopleSearch.waitForExistence(timeout: 5), "The sidebar didn't open People")
+        XCTAssertTrue(app.person(containing: "200002 · Kyra").waitForExistence(timeout: 5),
+                      "People doesn't list the unnamed player with Kyra: \(app.debugDescription)")
+    }
+
     func testAddDeleteAndMergePeople() {
-        openAllPeople()
+        app.openPeopleFromTheEvent()
         addAndDeleteAPerson()
         mergeASuggestedTwin()
         mergeTwoWithDifferentIDs()
     }
 
-    private func openAllPeople() {
-        let list = app.collectionViews.containing(NSPredicate(format: "label == 'All People…'")).firstMatch
-        XCTAssertTrue(list.waitForExistence(timeout: 10), "No People section: \(app.debugDescription)")
-        tap(list.buttons["All People…"])
-        XCTAssertTrue(app.navigationBars["All People"].waitForExistence(timeout: 5),
-                      "All People didn't open: \(app.debugDescription)")
+    /// The search finds a person by a character's name and by their Org Play ID (R14.13.1).
+    func testSearchFindsAPersonByCharacterAndOrgPlayID() {
+        app.openPeopleFromTheEvent()
+        app.enter("Merisiel", into: app.peopleSearch)
+        XCTAssertTrue(app.person(containing: "200003").waitForExistence(timeout: 5),
+                      "Merisiel's player isn't found: \(app.debugDescription)")
+        XCTAssertTrue(waitUntil { !app.person(containing: "200002").exists },
+                      "The search left Kyra's player in: \(app.debugDescription)")
+        tap(app.buttons["Clear Search"].firstMatch)
+        app.enter("200002", into: app.peopleSearch)
+        XCTAssertTrue(app.person(containing: "Kyra").waitForExistence(timeout: 5),
+                      "Kyra's player isn't found by ID: \(app.debugDescription)")
+        XCTAssertTrue(waitUntil { !app.person(containing: "200003").exists },
+                      "The search left Merisiel's player in: \(app.debugDescription)")
     }
 
-    /// A person added without an Org Play ID, then deleted after the confirmation (R14.13.3, R14.13.4).
+    // MARK: Steps
+
+    /// A person added with a first character has their page shown (R14.13.4), and is deleted after the
+    /// confirmation (R14.13.3), which leaves the page.
     private func addAndDeleteAPerson() {
-        addPerson("B. Player", societyID: "")
-        let row = app.cells.containing(.staticText, identifier: "B. Player").firstMatch
+        app.addPerson(NewTestPerson(name: "B. Player", character: "Lini", characterNumber: "2005", level: 4))
+        XCTAssertTrue(app.textFields["personCharacterName.Lini"].firstMatch.waitForExistence(timeout: 5),
+                      "The page doesn't have the first character: \(app.debugDescription)")
+        app.showPeopleList()
+        let row = app.person(containing: "B. Player")
         XCTAssertTrue(row.waitForExistence(timeout: 5), "B. Player wasn't added: \(app.debugDescription)")
+        app.scrollOnPhone(to: row)
         row.swipeLeft()
         tap(app.buttons["Delete…"].firstMatch)
         tap(app.buttons["Delete B. Player"].firstMatch)
         XCTAssertTrue(waitUntil { !row.exists }, "B. Player wasn't deleted: \(app.debugDescription)")
+        XCTAssertFalse(app.navigationBars["B. Player"].exists, "The deleted person's page stayed")
     }
 
-    /// A person with Ezren's Org Play ID is suggested as the same person, and merging leaves one with that ID.
+    /// A person with Ezren's player's Org Play ID is suggested as the same person, and merging leaves one with
+    /// that ID, who has the name typed.
     private func mergeASuggestedTwin() {
-        addPerson("A. Player", societyID: "200001")
+        app.addPerson(NewTestPerson(name: "A. Player", societyID: "200001"))
+        app.showPeopleList()
         let suggestions = app.staticTexts["These look like the same person"].firstMatch
         XCTAssertTrue(suggestions.waitForExistence(timeout: 5), "No suggested merge: \(app.debugDescription)")
-        tap(app.buttons["Merge"].firstMatch)
+        tap(app.buttons["mergeSuggestion"].firstMatch)
         tap(app.buttons["Merge People"].firstMatch)
         XCTAssertTrue(waitUntil { !suggestions.exists }, "The suggestion stayed: \(app.debugDescription)")
-        let withID = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH ', 200001'"))
-        XCTAssertEqual(withID.count, 1, "Not one person with the ID: \(app.debugDescription)")
+        XCTAssertEqual(app.people(containing: "200001").count, 1,
+                       "Not one person with the ID: \(app.debugDescription)")
+        XCTAssertTrue(app.person(containing: "A. Player · 200001").exists,
+                      "The one kept didn't take the name: \(app.debugDescription)")
     }
 
-    /// Kyra and Merisiel have different Org Play IDs: the confirmation says, before the merge, which one is dropped.
+    /// Kyra's and Merisiel's players have different Org Play IDs: the confirmation says, before the merge, which
+    /// one is dropped.
     private func mergeTwoWithDifferentIDs() {
+        app.showPeopleList()
         tap(app.buttons["Merge Two…"].firstMatch)
-        pick("Kyra · 200002", in: "Person")
-        pick("Merisiel · 200003", in: "Same person as")
+        pick("Unnamed player · 200002 · Kyra", in: "Person")
+        pick("Unnamed player · 200003 · Merisiel", in: "Same person as")
         tap(app.buttons["Merge…"].firstMatch)
         let dropped = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'is dropped'")).firstMatch
         XCTAssertTrue(dropped.waitForExistence(timeout: 5), "The dropped ID isn't named: \(app.debugDescription)")
         XCTAssertTrue(dropped.label.contains("200002") || dropped.label.contains("200003"),
                       "The dropped number isn't named: \(dropped.label)")
         tap(app.buttons["Merge People"].firstMatch)
-        XCTAssertTrue(app.navigationBars["All People"].waitForExistence(timeout: 5),
-                      "Merging didn't go back to All People: \(app.debugDescription)")
-        // By Org Play ID, which only All People shows: the event's list behind the sheet names Kyra and Merisiel.
-        let kept = ["200002", "200003"].filter { id in
-            app.staticTexts.matching(NSPredicate(format: "label ENDSWITH %@", ", \(id)")).firstMatch.exists
-        }
+        XCTAssertTrue(waitUntil { !app.navigationBars["Merge Two People"].exists },
+                      "Merging didn't close the form: \(app.debugDescription)")
+        let kept = ["200002", "200003"].filter { app.person(containing: $0).exists }
         XCTAssertEqual(kept.count, 1, "Not one of the two is left: \(app.debugDescription)")
     }
 
     // MARK: Helpers
 
-    /// Add Person, a name and an Org Play ID, then Add. With a hardware keyboard the ID's number pad is a popover,
-    /// which the first tap outside only closes: Add is tapped again while the form is still there.
-    private func addPerson(_ name: String, societyID: String) {
-        tap(app.buttons["Add Person"].firstMatch)
-        type(name, into: placeholder("Name"))
-        if !societyID.isEmpty { typeNumber(societyID, into: placeholder("Org Play ID")) }
-        let add = app.navigationBars["Add Person"].buttons["Add"]
-        tap(add)
-        if !waitUntil(timeout: 2, { !add.exists }), add.exists { add.tap() }
-        XCTAssertTrue(app.navigationBars["All People"].waitForExistence(timeout: 5),
-                      "Add didn't go back to All People: \(app.debugDescription)")
+    private var sidebar: XCUIElement {
+        app.collectionViews.containing(.any, identifier: "sidebarPeople").firstMatch
     }
 
-    /// Types a number at full speed, as a GM at the table does (#267).
-    private func typeNumber(_ number: String, into field: XCUIElement) {
-        tap(field)
-        if !waitUntil(timeout: 2, { field.hasKeyboardFocus }) { field.tap() }
-        field.typeText(number)
-        XCTAssertTrue(waitUntil { (field.value as? String) == number },
-                      "The field didn't take “\(number)”: \(String(describing: field.value))")
+    /// Goes back until a row of the sidebar can be tapped: the sidebar is behind the lists on an iPhone, and may
+    /// be hidden on an upright iPad.
+    private func reveal(_ row: XCUIElement) {
+        for _ in 0..<3 where !(row.exists && row.isHittable) { app.goBack() }
     }
 
     /// Opens a form's picker menu and picks an entry.
@@ -104,26 +130,9 @@ final class AllPeopleUITests: XCTestCase {
                       "\(title) didn't take \(entry): \(app.debugDescription)")
     }
 
-    private func placeholder(_ text: String) -> XCUIElement {
-        app.textFields.matching(NSPredicate(format: "placeholderValue == %@", text)).firstMatch
-    }
-
     private func tap(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(element.waitForExistence(timeout: 10), "No \(element): \(app.debugDescription)",
                       file: file, line: line)
         element.tap()
     }
-
-    /// Types into a field, tapping it again until it has the keyboard.
-    private func type(_ text: String, into field: XCUIElement) {
-        tap(field)
-        if !waitUntil(timeout: 2, { field.hasKeyboardFocus }) { field.tap() }
-        field.typeText(text)
-        XCTAssertTrue(waitUntil { (field.value as? String)?.contains(text) == true },
-                      "The field didn't take “\(text)”: \(app.debugDescription)")
-    }
-}
-
-private extension XCUIElement {
-    var hasKeyboardFocus: Bool { (value(forKey: "hasKeyboardFocus") as? Bool) ?? false }
 }

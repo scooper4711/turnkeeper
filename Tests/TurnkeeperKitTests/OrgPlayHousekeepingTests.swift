@@ -6,11 +6,17 @@ import Testing
 struct OrgPlayHousekeepingTests {
     private let now = Date(timeIntervalSinceReferenceDate: 800_000_000)
 
-    @Test("People not seated in a year, or never, are not seen lately; Me as GM isn't listed")
+    @Test("People not seated in a year are not seen lately, nor one added before it; one who moved in stays listed")
     func notSeenLately() {
         var library = Library()
+        var anna = PeopleFixture.person("Anna")
+        anna.createdAt = now.addingTimeInterval(-500 * 86_400)
+        // Moved in and never seated: no time of being added, and the move-in's stamp says nothing.
+        var dan = PeopleFixture.person("Dan")
+        dan.modifiedAt = OrgPlayAdoption.movedInAt
         library.orgPlayPlayers = [
-            PeopleFixture.person("Anna"),
+            anna,
+            dan,
             PeopleFixture.person("Ben", seatedAt: now.addingTimeInterval(-400 * 86_400)),
             PeopleFixture.person("Cleo", seatedAt: now.addingTimeInterval(-86_400)),
             PeopleFixture.me()

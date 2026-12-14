@@ -34,6 +34,8 @@ final class AppModel {
         didSet { if file != nil { LastCampaign.id = selectedCampaignID } }
     }
     var selection: PlannerSelection?
+    /// True while the planner lists People in place of a campaign (R14.13), which stays selected under it.
+    var isShowingPeople = false
     /// The fight on screen; the planner shows when nil.
     var activeSessionID: UUID? {
         // Leaving a fight applies what other devices changed in it meanwhile.

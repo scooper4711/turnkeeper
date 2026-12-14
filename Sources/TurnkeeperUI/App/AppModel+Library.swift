@@ -12,6 +12,7 @@ extension AppModel {
         // A campaign outside organized play has exactly one party, so it starts with it.
         if !campaign.allowsMultipleParties { makeParty(in: campaign.id) }
         selectedCampaignID = campaign.id
+        isShowingPeople = false
         selection = nil
         return campaign
     }
@@ -19,7 +20,8 @@ extension AppModel {
     func deleteCampaign(_ id: UUID) {
         library.deleteCampaign(id)
         if selectedCampaignID == id { selectedCampaignID = library.activeCampaign(preferring: nil)?.id }
-        selection = nil
+        // While People shows, the page is a person's, who is in no campaign.
+        if !isShowingPeople { selection = nil }
     }
 
     func addParty(to campaignID: UUID) {

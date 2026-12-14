@@ -43,10 +43,9 @@ public extension Library {
         return unreported.first { $0.step == .playing } ?? unreported.first
     }
 
-    /// Everyone in People, by name.
+    /// Everyone in People, by name; the people without a name come last (R14.13.5).
     var activeOrgPlayPlayers: [OrgPlayPlayer] {
-        orgPlayPlayers.filter { !$0.isDeleted }
-            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        orgPlayPlayers.filter { !$0.isDeleted }.sorted(by: { OrgPlayPlayer.isListed($0, before: $1) })
     }
 
     /// Me as GM, once there is one.

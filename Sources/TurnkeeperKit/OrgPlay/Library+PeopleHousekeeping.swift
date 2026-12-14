@@ -24,10 +24,15 @@ public struct PeopleMerge: Sendable, Hashable {
 }
 
 public extension Library {
-    /// People not seated within a year of `now`, or never: People folds them into "Not seen lately" (R14.13).
+    /// People not seated within a year of `now`: People folds them into "Not seen lately" (R14.13.1). A person
+    /// never seated counts from when the GM added them, so one added for next week's game isn't folded away at
+    /// once. One moved in and never seated has no time at all (the move-in stamps every device's copy alike,
+    /// with no clock), and stays listed: a library that has just moved in doesn't open with everyone folded away.
     func notSeenLately(now: Date = Date()) -> [OrgPlayPlayer] {
         let yearAgo = Self.yearBefore(now)
-        return seatablePlayers.filter { ($0.lastSeatedAt ?? .distantPast) < yearAgo }
+        return seatablePlayers.filter { player in
+            (player.lastSeatedAt ?? player.createdAt).map { $0 < yearAgo } ?? false
+        }
     }
 
     /// Pairs of people who may be one person: the same Org Play ID, or the same player name and a character name.
@@ -121,8 +126,7 @@ extension OrgPlayPlayer {
         let numbersShared = societyIDAgrees(with: other)
         for character in other.characters {
             let same = characters.firstIndex {
-                $0.id == character.id
-                    || (numbersShared ? $0.isSameCharacter(as: character) : $0.hasSameName(as: character))
+                $0.id == character.id || $0.merges(with: character, numbersShared: numbersShared)
             }
             if let index = same {
                 characters[index].absorb(character)
@@ -137,6 +141,18 @@ extension OrgPlayPlayer {
 }
 
 extension OrgPlayCharacter {
+    /// Whether a merge takes this and another person's character for one (R14.13.2). A person's own characters
+    /// are one by number when both people's numbers count under one Org Play ID (`numbersShared`), else by name.
+    /// An iconic a person played is one only with the same iconic, by its pregen: builds before the number
+    /// stayed on the seat (R14.27.4) could leave a character number on an iconic, and an own character folded
+    /// into that iconic would never be offered again (R14.3.2).
+    func merges(with other: OrgPlayCharacter, numbersShared: Bool) -> Bool {
+        guard !isIconic, !other.isIconic else {
+            return isIconic && other.isIconic && link?.characterID == other.link?.characterID
+        }
+        return numbersShared ? isSameCharacter(as: other) : hasSameName(as: other)
+    }
+
     /// The same character: the same number, or, when either has none, the same name.
     func isSameCharacter(as other: OrgPlayCharacter) -> Bool {
         if !characterNumber.isEmpty && !other.characterNumber.isEmpty {
