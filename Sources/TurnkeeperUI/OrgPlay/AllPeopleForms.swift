@@ -1,3 +1,4 @@
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -12,46 +13,18 @@ struct AddPersonForm: View {
 
     var body: some View {
         Form {
-            Section {
-                TextField("Name", text: $person.name)
-                    .accessibilityIdentifier("newPersonName")
-                    .nameEntry()
-                    .fieldLabel("Name")
-                LabeledContent("Org Play ID") {
-                    DigitsField(prompt: "Org Play ID", limit: SocietyNumber.organizedPlayIDLength,
-                                value: $person.societyID)
-                        .accessibilityIdentifier("newPersonSocietyID")
-                }
-                TextField("Notes", text: $person.notes, axis: .vertical)
-                    .lineLimit(2...5)
-                    .fieldLabel("Notes", stacked: true)
-            }
-            Section {
-                TextField("Character name", text: $person.characterName)
-                    .accessibilityIdentifier("newPersonCharacter")
-                    .nameEntry()
-                    .fieldLabel("Character")
-                LabeledContent("Character number") {
-                    DigitsField(prompt: "Char #", limit: SocietyNumber.characterNumberLength,
-                                value: $person.characterNumber)
-                        .accessibilityIdentifier("newPersonCharacterNumber")
-                }
-                LevelMenuRow(level: $person.characterLevel)
-                    .accessibilityIdentifier("newPersonLevel")
-            } header: {
-                Text("First character")
-            } footer: {
-                Text("Optional. More characters are added on the person's page.")
-            }
+            AddPersonFields(person: $person)
         }
         .formStyle(.grouped)
         .navigationTitle("Add Person")
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+            ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
             ToolbarItem(placement: .confirmationAction) {
-                Button("Add", action: add).disabled(!person.isComplete)
+                Button("Add", action: add).paintedButton(.primary).disabled(!person.isComplete)
             }
         }
+        // After the toolbar, so that its buttons are on the skin's plates (R11.7).
+        .paintedSheet()
     }
 
     private func add() {
@@ -60,127 +33,71 @@ struct AddPersonForm: View {
     }
 }
 
-/// Picks any two people to merge (R14.13.2) and asks only what they disagree on: whose name, Org Play ID and
-/// notes, and the name of a character number both have under two names. Then asks before merging them.
-struct MergePeopleForm: View {
-    /// Called with the merge and the ID of the person removed.
-    let merged: (PeopleMerge, UUID) -> Void
-    @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
-    @State private var firstID: UUID?
-    @State private var secondID: UUID?
-    @State private var choices: PeopleMergeChoices?
-    @State private var confirming: PeopleMergeChoices?
-
-    /// `first` and `second` are the people the form starts on: the one whose page it was opened from, or a
-    /// suggestion's two.
-    init(first: UUID? = nil, second: UUID? = nil, merged: @escaping (PeopleMerge, UUID) -> Void) {
-        self.merged = merged
-        _firstID = State(initialValue: first)
-        _secondID = State(initialValue: second)
-    }
+/// Add Person's fields: the person, then their first character. A view of its own, inside the painted form, for the
+/// prompts' skin.
+private struct AddPersonFields: View {
+    @Binding var person: NewPerson
+    @PageSkin private var skin
 
     var body: some View {
-        Form {
-            Section {
-                personPicker("Person", selection: $firstID)
-                personPicker("Same person as", selection: $secondID)
-            } footer: {
-                if let choices, !choices.hasConflicts {
-                    Text("Nothing conflicts: their characters, sessions and events are combined.")
-                }
+        PaintedSection {
+            TextField("Name", text: $person.name, prompt: Text("Name").paintedPrompt(on: skin))
+                .accessibilityIdentifier("newPersonName")
+                .nameEntry()
+                .fieldLabel("Name")
+            LabeledContent {
+                DigitsField(prompt: "Org Play ID", limit: SocietyNumber.organizedPlayIDLength,
+                            value: $person.societyID)
+                    .accessibilityIdentifier("newPersonSocietyID")
+                    .paintedField()
+            } label: {
+                Text("Org Play ID").paintedLabel()
             }
-            if let binding = Binding($choices), binding.wrappedValue.hasConflicts {
-                MergeConflictsSection(choices: binding)
-            }
+            // Flat has no prompt of its own here: iOS shows the title in its gray, which a well makes too faint.
+            TextField("Notes", text: $person.notes, prompt: skin.map { Text("Notes").paintedPrompt(on: $0) },
+                      axis: .vertical)
+                .lineLimit(2...5)
+                .fieldLabel("Notes", stacked: true)
         }
-        .formStyle(.grouped)
-        .navigationTitle("Merge Two People")
-        .onAppear(perform: pickChoices)
-        .onChange(of: [firstID, secondID]) { pickChoices() }
-        .asksBeforeMerging($confirming, then: merged)
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Merge…") { confirming = choices }.disabled(choices == nil)
+        PaintedSection("First character") {
+            TextField("Character name", text: $person.characterName,
+                      prompt: Text("Character name").paintedPrompt(on: skin))
+                .accessibilityIdentifier("newPersonCharacter")
+                .nameEntry()
+                .fieldLabel("Character")
+            LabeledContent {
+                DigitsField(prompt: "Char #", limit: SocietyNumber.characterNumberLength,
+                            value: $person.characterNumber)
+                    .accessibilityIdentifier("newPersonCharacterNumber")
+                    .paintedField()
+            } label: {
+                Text("Character number").paintedLabel()
             }
-        }
-    }
-
-    private var people: [OrgPlayPlayer] { model.library.activeOrgPlayPlayers }
-
-    /// Starts the choices anew for the two people picked, or none while they aren't two.
-    private func pickChoices() {
-        guard firstID != secondID,
-              let first = people.first(where: { $0.id == firstID }),
-              let second = people.first(where: { $0.id == secondID }) else {
-            choices = nil
-            return
-        }
-        choices = PeopleMergeChoices(first, second)
-    }
-
-    private func personPicker(_ title: String, selection: Binding<UUID?>) -> some View {
-        Picker(title, selection: selection) {
-            Text("None").tag(UUID?.none)
-            ForEach(people) { player in
-                Text(player.listingText).tag(UUID?.some(player.id))
-            }
-        }
-    }
-}
-
-/// "Keep whose?": a menu for each thing the two people disagree on, each offering both values.
-private struct MergeConflictsSection: View {
-    @Binding var choices: PeopleMergeChoices
-
-    var body: some View {
-        Section {
-            if choices.namesConflict {
-                sidePicker("Name", $choices.name, choices.first.name, choices.second.name)
-            }
-            if choices.societyIDsConflict {
-                sidePicker("Org Play ID", $choices.societyID, choices.first.societyID, choices.second.societyID)
-            }
-            if choices.notesConflict { notesPicker }
-            ForEach(choices.characterConflicts) { conflict in
-                sidePicker("Character \(conflict.number)", characterName(conflict.number),
-                           conflict.firstName, conflict.secondName)
-            }
-        } header: {
-            Text("They differ: keep whose?")
+            levelRow
         } footer: {
-            Text("Everything else is combined: both's characters, sessions and events.")
+            Text("Optional. More characters are added on the person's page.")
         }
     }
 
-    private func sidePicker(_ title: String, _ side: Binding<PeopleMergeChoices.Side>,
-                            _ first: String, _ second: String) -> some View {
-        Picker(title, selection: side) {
-            Text(first).tag(PeopleMergeChoices.Side.first)
-            Text(second).tag(PeopleMergeChoices.Side.second)
-        }
-    }
-
-    private var notesPicker: some View {
-        Picker("Notes", selection: $choices.notes) {
-            Text("Both").tag(PeopleMergeChoices.Notes.both)
-            Text(choices.first.notes).lineLimit(1).tag(PeopleMergeChoices.Notes.first)
-            Text(choices.second.notes).lineLimit(1).tag(PeopleMergeChoices.Notes.second)
-        }
-    }
-
-    private func characterName(_ number: String) -> Binding<PeopleMergeChoices.Side> {
-        Binding {
-            choices.characterNames[number] ?? .first
-        } set: { side in
-            choices.characterNames[number] = side
+    /// Flat, the level menu is the row; painted, the row is labeled Level, with the level's number box at its end.
+    @ViewBuilder private var levelRow: some View {
+        if skin == nil {
+            LevelMenuRow(level: $person.characterLevel)
+                .accessibilityIdentifier("newPersonLevel")
+        } else {
+            LabeledContent {
+                LevelMenu(level: $person.characterLevel)
+                    .accessibilityIdentifier("newPersonLevel")
+            } label: {
+                Text("Level").paintedLabel()
+            }
         }
     }
 }
 
 extension View {
-    /// A form of People as a sheet of its own: in a navigation stack, for its title and buttons, and unpainted.
+    /// A form of People as a sheet of its own: in a navigation stack, for its title and buttons. The form paints
+    /// itself (`paintedSheet()`); what it doesn't paint stays Flat.
     func peopleSheet() -> some View {
         NavigationStack { self }
             .sheetFrame(minWidth: 360, minHeight: 420)
