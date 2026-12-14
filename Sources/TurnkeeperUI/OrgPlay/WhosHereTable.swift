@@ -22,16 +22,21 @@ struct WhosHereTable: View {
                 if session.seats.isEmpty { Text("No one is seated yet.").foregroundStyle(.secondary) }
                 undoLine
             } header: {
-                Text(title).accessibilityIdentifier("whosHereTableTitle")
+                header
             }
         }
     }
 
-    /// "At the table (3) · 14 CP"; without the points until the scenario's levels and the seats give some.
-    private var title: String {
-        let count = "At the table (\(session.seats.count))"
-        guard let points = model.library.challengePoints(of: session) else { return count }
-        return "\(count) · \(points.pointsText)"
+    /// "At the table (3) · 14 CP · 12–15 CP": the seats' count, then what they come to, as the session's page
+    /// shows it; nothing after the count while no one is seated or the scenario has one version.
+    private var header: some View {
+        HStack(spacing: 4) {
+            Text("At the table (\(session.seats.count))").accessibilityIdentifier("whosHereTableTitle")
+            if let difficulty = model.library.seatsDifficulty(of: session) {
+                Text("·").accessibilityHidden(true)
+                SeatsDifficultyText(difficulty: difficulty)
+            }
+        }
     }
 
     /// "At the table: Kyra, Valeros, Amiri".

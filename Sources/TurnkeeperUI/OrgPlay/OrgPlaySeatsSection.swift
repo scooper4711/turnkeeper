@@ -2,22 +2,42 @@ import TurnkeeperKit
 import SwiftUI
 
 /// The session's seats (R14.4): for each the character, the level, the player, the Org Play ID and character number,
-/// and a warning when the numbers were seen with another character (R14.6), then Who's here? to seat more, which
-/// the page opens.
+/// and a warning when the numbers were seen with another character (R14.6), then what the seated characters come to
+/// (R14.4.2) and Who's here? to seat more, which the page opens.
 struct OrgPlaySeatsSection: View {
     let session: OrgPlaySession
     @Binding var prompts: SeatPrompts
     let pickPeople: () -> Void
+    @Environment(AppModel.self) private var model
 
     var body: some View {
         Section {
             SessionSeatRows(session: session, prompts: $prompts)
             if session.seats.isEmpty { Text("No one is seated yet.").foregroundStyle(.secondary) }
+            if let difficulty = model.library.seatsDifficulty(of: session) {
+                HStack {
+                    Text(difficulty.title)
+                    Spacer()
+                    SeatsDifficultyText(difficulty: difficulty).foregroundStyle(.secondary)
+                }
+            }
             Button("Who's here?", systemImage: "person.badge.plus", action: pickPeople)
                 .accessibilityIdentifier("whosHere")
         } header: {
             Text("Seats")
         }
+    }
+}
+
+/// "14 CP (Amiri at level 3) · 12–15 CP": what a session's seated characters come to, on its page and in Who's here?'s
+/// table, from one kit function (`Library.seatsDifficulty(of:)`), so the two always agree.
+struct SeatsDifficultyText: View {
+    let difficulty: SeatsDifficulty
+
+    var body: some View {
+        Text(difficulty.text)
+            .accessibilityLabel("\(difficulty.title): \(difficulty.text)")
+            .accessibilityIdentifier("seatsDifficulty")
     }
 }
 

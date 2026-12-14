@@ -788,6 +788,13 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     to 20, the player's name under the character ("Unnamed player" for a seat without one), the Org Play ID and
     character number as fields (R14.5), the warning of R14.6, and a Remove button. A Table Buddy's row reads
     "Table Buddy · not reported" in place of a player and has no number fields.
+  - R14.4.2 Under the seats, the session's page shows what the seated characters come to (#327), and follows the
+    seats as people sit down and leave: for a scenario that uses Challenge Points, "Challenge points" with the
+    points and the band they pick ("14 CP · 14–15 CP"); for Easier, Base and Harder, "Party points" with the points
+    and the difficulty ("11 points · Base"). Each Table Buddy is named with its level ("12 CP (Amiri at level 3) ·
+    12–13 CP", R14.27.1). The difficulty is the one the Encounters section marks "(from points)" (R14.21): points
+    outside every band name the nearest band, followed by "(nearest)". Nothing shows while no one is seated or
+    for a scenario with one version. Who's here?'s table shows the same line after its count (R14.12).
 - R14.5 The GM types only what combat needs: player name and character name, and the level. Org Play numbers can
   wait until the report, and can be typed at any time before it: on the seat (R14.4.1), where the GM has the paper
   form at hand, or with a new player (R14.12.2). A number typed on a seat or at report time is saved to the person
@@ -863,7 +870,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     moving in made it and keeps no form (#298). It is dated just after the move-in, so every device decides alike
     and any real change to it wins. A session moved in from a table's report stays when that report is deleted.
 - R14.12 Who's here? seats people in a session, on one screen (#320): the table being built, with its seats as on
-  the session's page (R14.4.1) under their number and the challenge points they make, and the people to seat. On
+  the session's page (R14.4.1) under their number and what they come to (R14.4.2: "At the table (3) · 14 CP ·
+  14–15 CP"), and the people to seat. On
   an iPad and a Mac the table and the people are side by side; on an iPhone they are one list, the table first,
   which folds to one line ("At the table: Kyra, Valeros, Amiri") while the GM searches. It offers the people
   seated at this event before, the one seated last first; then those seated elsewhere within a year, the same

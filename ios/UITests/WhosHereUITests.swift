@@ -64,6 +64,29 @@ final class WhosHereUITests: XCTestCase {
         assertTheTableHolds(["Kyra"])
     }
 
+    /// What the seats come to (#327) follows them, in Who's here?'s table and on the session's page, and agrees with
+    /// the difficulty the Encounters mark "(from points)". The demo's scenario has no typed levels, so it is read at
+    /// the assumed 1–4 (R3.2a2): each level 3 character makes 4 CP.
+    func testTheSeatsShowWhatTheyComeTo() {
+        app.seatInWhosHere("Kyra")
+        app.seatInWhosHere("Valeros")
+        assertSeatsDifficulty("8 CP · 10–12 CP (nearest)", in: table)
+        app.seatInWhosHere("Merisiel")
+        assertTheTableHolds(["Kyra", "Valeros", "Merisiel"])
+        assertSeatsDifficulty("12 CP · 10–12 CP", in: table)
+        app.closeWhosHere()
+
+        let page = app.collectionViews.containing(.button, identifier: "whosHere").firstMatch
+        assertSeatsDifficulty("12 CP · 10–12 CP", in: page)
+        let fromPoints = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@",
+                                                          "(from points)", "(from points)")).firstMatch
+        for _ in 0..<8 where !(fromPoints.exists && fromPoints.isHittable) { page.swipeUp() }
+        XCTAssertTrue(fromPoints.waitForExistence(timeout: 5),
+                      "No difficulty is marked from points: \(app.debugDescription)")
+        let shown = "\(fromPoints.label) \(fromPoints.value as? String ?? "")"
+        XCTAssertTrue(shown.contains("10–12 CP (from points)"), "The points pick another difficulty: \(shown)")
+    }
+
     /// The Org Play ID and character number typed on a new player's seat (#321) are on Report to Paizo, with
     /// nothing typed there.
     func testNumbersTypedOnASeatAreOnTheReport() {
