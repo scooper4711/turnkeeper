@@ -613,7 +613,8 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   game's symbol, in Flat too. No planner text is in all capitals. The detail column's pages and the sheets take the
   selected campaign's skin too (#336; People's pages that of the campaign selected before People), page by page
   starting with a person's page and My Card, with alerts and confirmation dialogs left as the system draws them; a
-  page or sheet not painted yet is Flat.
+  page or sheet not painted yet is Flat. A scenario's page is painted too, with its cover in its own colors in the
+  skin's frame.
 
 ## R12 Society scenario lookup (#199)
 - R12.1 In a Society event, typing a scenario's name, in New Scenario and in the scenario's Name field, searches

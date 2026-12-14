@@ -14,9 +14,10 @@ struct ScenarioDetailsSection: View {
     let scenario: Scenario
     let isWide: Bool
     @Environment(AppModel.self) private var model
+    @PageSkin private var skin
 
     var body: some View {
-        Section {
+        PaintedSection {
             arrangement {
                 if let cover = current.coverURL {
                     // Beside the fields it has a box of its own: covers are upright, and the fields stay where
@@ -62,7 +63,8 @@ struct ScenarioDetailsSection: View {
 
     /// Empty, a Society scenario is played at its game's assumed levels, which the prompt shows (R3.2a2).
     private var levelsField: some View {
-        TextField("Levels", text: binding(\.levelRange), prompt: Text(model.library.levelRangePrompt(of: current)))
+        TextField("Levels", text: binding(\.levelRange),
+                  prompt: Text(model.library.levelRangePrompt(of: current)).paintedPrompt(on: skin))
             .fieldLabel("Levels")
     }
 
@@ -74,12 +76,28 @@ struct ScenarioDetailsSection: View {
         HStack {
             TextField("Variants, comma separated", text: labelsBinding)
                 .fieldLabel("Variants")
-            Menu("Presets") {
+            Menu {
                 ForEach(VariantScheme.societyChoices, id: \.self) { scheme in
                     Button(scheme.title) { update { $0.variantLabels = scheme.labels } }
                 }
+            } label: {
+                presetsLabel
             }
+            .paintedMenu()
             .fixedSize()
+            .accessibilityLabel("Presets")
+        }
+    }
+
+    /// Painted, the menu's words with the chevron a painted menu shows on iOS; Flat, the words as before.
+    @ViewBuilder private var presetsLabel: some View {
+        if skin == nil {
+            Text("Presets")
+        } else {
+            HStack(spacing: 4) {
+                Text("Presets")
+                MenuChevron()
+            }
         }
     }
 

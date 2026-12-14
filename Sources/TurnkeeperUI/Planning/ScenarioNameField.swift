@@ -1,4 +1,5 @@
 import OrganizedPlay
+import PaintedSkins
 import SwiftUI
 import TurnkeeperKit
 
@@ -20,6 +21,7 @@ struct ScenarioNameField: View {
     @State private var openingText: String?
     /// The title of the match last picked here, for an adventure that brings no code or cover to mark it picked.
     @State private var pickedHere = ""
+    @PageSkin private var skin
 
     /// Warhorn's answer, with the text it answers.
     private struct Answer {
@@ -30,7 +32,8 @@ struct ScenarioNameField: View {
 
     var body: some View {
         Group {
-            TextField("Name", text: $text, prompt: prompt.map { Text($0) }).titleEntry()
+            TextField("Name", text: $text, prompt: prompt.map { Text($0).paintedPrompt(on: skin) }).titleEntry()
+                .paintedField()
                 .task(id: text) { await lookUp() }
             ForEach(shown, id: \.self) { adventure in
                 Button {
@@ -43,7 +46,7 @@ struct ScenarioNameField: View {
                     .accessibilityIdentifier("scenarioSuggestion")
             }
             if let note {
-                Text(note).font(.footnote).foregroundStyle(.secondary)
+                Text(note).font(.footnote).quiet()
             }
         }
     }
@@ -90,7 +93,7 @@ private struct SuggestionRow: View {
             CoverImage(url: adventure.coverArt, height: 40)
             VStack(alignment: .leading, spacing: 2) {
                 Text(adventure.title)
-                Text(details).font(.caption).foregroundStyle(.secondary)
+                Text(details).font(.caption).quiet()
             }
             Spacer(minLength: 0)
         }
