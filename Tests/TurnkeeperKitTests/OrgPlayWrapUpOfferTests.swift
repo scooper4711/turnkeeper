@@ -2,9 +2,9 @@ import Foundation
 import Testing
 @testable import TurnkeeperKit
 
-@Suite("Org Play sessions: offering Wrap Up after the scenario's last encounter")
+@Suite("Org Play sessions: offering Done Playing after the scenario's last encounter")
 struct OrgPlayWrapUpOfferTests {
-    @Test("Ending a fight of the scenario's last encounter, in the planner's order, offers Wrap Up")
+    @Test("Ending a fight of the scenario's last encounter, in the planner's order, offers Done Playing")
     func lastEncounter() {
         var fixture = SessionFlowFixture()
         let (_, last) = encounters(in: &fixture)
@@ -29,7 +29,7 @@ struct OrgPlayWrapUpOfferTests {
         #expect(fixture.library.sessionToWrapUp(afterFinishing: ended) == nil)
     }
 
-    @Test("A session already wrapped up, or deleted, isn't offered again")
+    @Test("A session already done playing, or deleted, isn't offered again")
     func notPlaying() {
         var fixture = SessionFlowFixture()
         let (_, last) = encounters(in: &fixture)
