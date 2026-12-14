@@ -16,6 +16,8 @@ struct KeptFormViewer: View {
             Group {
                 if let pdf {
                     DocumentPageView(pdf: pdf)
+                        // Painted, the pages keep their colors in a frame on the skin's ground.
+                        .paintedScanFrame()
                         .ignoresSafeArea(edges: .bottom)
                         .accessibilityElement(children: .contain)
                         .accessibilityLabel("The kept reporting form")
@@ -27,6 +29,8 @@ struct KeptFormViewer: View {
             }
             .navigationTitle("Reporting form")
             .toolbar { toolbar }
+            // Before the question attached below, which stays the system's.
+            .paintedSheet()
         }
         #if os(macOS)
         .frame(minWidth: 640, minHeight: 720)
@@ -43,7 +47,7 @@ struct KeptFormViewer: View {
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
-            Button("Done") { dismiss() }
+            Button("Done") { dismiss() }.paintedButton()
         }
         ToolbarItemGroup(placement: .primaryAction) {
             if let pdf {
@@ -54,6 +58,7 @@ struct KeptFormViewer: View {
                 .accessibilityIdentifier("shareForm")
             }
             Button("Remove Form…", systemImage: "trash", role: .destructive) { isRemoving = true }
+                .paintedDanger()
                 .accessibilityIdentifier("removeFormFromViewer")
         }
     }

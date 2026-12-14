@@ -616,7 +616,7 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   selected campaign's skin too (#336; People's pages that of the campaign selected before People), page by page
   starting with a person's page and My Card, with alerts and confirmation dialogs left as the system draws them; a
   page or sheet not painted yet is Flat. Report to Paizo and the sheets over it are painted too, with its checkboxes
-  as chips, Save and Report to Paizo on the skin's bar, and the kept form beside it in its own colors in a frame.
+  as chips, Save and Report to Paizo on the skin's bar, and the kept form, beside it and on its own page, in its own colors in a frame.
 
 ## R12 Society scenario lookup (#199)
 - R12.1 In a Society event, typing a scenario's name, in New Scenario and in the scenario's Name field, searches
