@@ -14,8 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   marked as seated, so no one is seated twice. A new player is seated in a few taps, with their Org Play # and
   character # if you have them, and Undo takes back the last seating. The session's page shows the seats,
   highlights the difficulty the challenge points pick (change it any time), starts each encounter for the seated
-  table and keeps its fights, and Wrap Up Session records A to D, reputation, treasure bundles and each player's
-  outcome. Your existing Society tables and reports move into sessions and People by themselves
+  table and keeps its fights, and Done Playing opens Report to Paizo, where you record A to D, reputation and each
+  player's Slow track, Replay and Died, then Save it for later or report it at once. Your existing Society
+  tables and reports move into sessions and People by themselves
 - A seat's character is a menu: a regular switches to another of their characters, a new one or an iconic in two
   taps, and only their characters for the event's game are offered (a character number below 2701 is Pathfinder
   Society's, 2701 to 2799 Starfinder Society's). The level is picked from a menu of 1 to 20, and the Org Play #
@@ -26,7 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   An event still lists the people seated at its sessions. A person's page is where you edit them: their name,
   Org Play # and notes, and their characters by game, each with its character #, level and, in Pathfinder
   Society, faction. It also lists the sessions they played or ran, each a tap away
-- Report to Paizo from a session's page: the sheet starts from its seats, day, GM and wrap-up, keeps what you
+- Report to Paizo from a session's page: the sheet starts from its seats, day, GM and outcome, keeps what you
   change on the session, and closes the session's fights once it is reported. Mark as Reported does the same for a
   session reported another way, and Reported to Paizo lists a session's report by its day and scenario
 - Run for: in a Society event, a scenario's page and its encounters pick one of the scenario's sessions in place of
@@ -51,7 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   same player, with suggestions for likely duplicates; a merge keeps both sets of notes and tells you first
   which Org Play # is dropped. A player whose name you don't know yet is listed as "Unnamed player", with
   their character beside it
-- Wrap Up Session is offered when you end the fight of the scenario's last encounter, and a session's page shows
+- Done Playing is offered when you end the fight of the scenario's last encounter, and a session's page shows
   where it stands (Playing, To report, Handed to HQ, Reported) in a step strip. A session's scenario can be changed
   until it is reported
 

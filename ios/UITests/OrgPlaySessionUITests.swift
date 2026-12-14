@@ -1,7 +1,8 @@
 import XCTest
 
 /// Runs an Org Play session in a Society event from start to report (R14): Start Session on the scenario's page,
-/// Who's here? for a new player and one from People, a fight from the session's grid, Wrap Up, and Report to Paizo.
+/// Who's here? for a new player and one from People, a fight from the session's grid, Done Playing and Save, and
+/// Report to Paizo.
 /// What Who's here? itself does is in `WhosHereUITests`.
 /// `--demo-report` gives the event an Event ID, moves the demo's table into People, and reports on a stand-in for
 /// paizo.com, so nothing leaves the simulator.
@@ -20,7 +21,7 @@ final class OrgPlaySessionUITests: XCTestCase {
         startSession()
         seatANewPlayerAndOneFromPeople()
         runAndEndAFight()
-        wrapUp()
+        donePlayingAndSave()
         reportToPaizo()
     }
 
@@ -111,8 +112,8 @@ final class OrgPlaySessionUITests: XCTestCase {
         if app.buttons["Got It"].waitForExistence(timeout: 3) { app.buttons["Got It"].tap() }
         tap(app.buttons["Fight"])
         tap(app.buttons["End Combat"])
-        // Wrap Up is offered only after the scenario's last encounter (R14.7.1), which this one may not be in the
-        // demo; the test wraps up from the page either way.
+        // Done Playing is offered only after the scenario's last encounter (R14.7.1), which this one may not be in
+        // the demo; the test says so from the page either way.
         let notNow = app.alerts.buttons["Not Now"]
         if notNow.waitForExistence(timeout: 3) { notNow.tap() }
 
@@ -124,42 +125,39 @@ final class OrgPlaySessionUITests: XCTestCase {
         XCTAssertTrue(over.exists, "The session doesn't list its finished fight: \(app.debugDescription)")
     }
 
-    /// Wrap Up keeps a box and makes the session To report (R14.7).
-    private func wrapUp() {
-        let wrapUp = app.buttons["wrapUpSession"]
-        scrollSession(to: wrapUp)
-        tap(wrapUp)
-        let boxA = app.switches["A"].firstMatch
-        XCTAssertTrue(boxA.waitForExistence(timeout: 5), "Wrap Up didn't open: \(app.debugDescription)")
-        // The toggle's middle is the gap between its letter and its switch: tap the switch itself.
-        boxA.switches.firstMatch.tap()
-        XCTAssertTrue(waitUntil { boxA.value as? String == "1" }, "Box A didn't turn on: \(app.debugDescription)")
-        app.navigationBars["Wrap Up Session"].buttons["Done"].tap()
+    /// Done Playing opens Report to Paizo (R14.7). Save needs nothing filled in, keeps the new player's numbers
+    /// typed there, and makes the session To report.
+    private func donePlayingAndSave() {
+        let done = app.buttons["donePlaying"]
+        scrollSession(to: done)
+        tap(done)
+        let save = app.buttons["saveReport"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5), "Done Playing didn't open the report: \(app.debugDescription)")
+        XCTAssertTrue(save.isEnabled, "Save is off: \(app.debugDescription)")
+        XCTAssertFalse(app.buttons["reportSubmit"].isEnabled, "Report to Paizo is on without the new player's numbers")
+
+        let societyID = app.textFields["reportSocietyID.Amiri"]
+        app.scroll(to: societyID)
+        type("234567", into: societyID)
+        type("2001", into: app.textFields["reportCharacterNumber.Amiri"])
+        pressUntilClosed(save)
         XCTAssertTrue(waitUntil { self.app.staticTexts["sessionRowStep"].firstMatch.label == "To report" },
                       "The session isn't To report: \(app.debugDescription)")
+        XCTAssertFalse(app.buttons["donePlaying"].exists, "A session To report still offers Done Playing")
     }
 
-    /// The report sheet starts from the session; the new player's numbers are typed there, and Submit reports it
-    /// (R14.24, R14.9).
+    /// Report to Paizo opens the same sheet with what Save kept, and sends it (R14.24, R14.9).
     private func reportToPaizo() {
         let report = app.buttons["sessionReportToPaizo"]
         scrollSession(to: report)
         tap(report)
         let submit = app.buttons["reportSubmit"]
         XCTAssertTrue(submit.waitForExistence(timeout: 5), "The report sheet didn't open: \(app.debugDescription)")
-        XCTAssertFalse(submit.isEnabled, "Submit is on without the new player's numbers")
-
+        XCTAssertTrue(waitUntil { submit.isEnabled }, "Save didn't keep the numbers: \(app.debugDescription)")
         let societyID = app.textFields["reportSocietyID.Amiri"]
         app.scroll(to: societyID)
-        type("234567", into: societyID)
-        type("2001", into: app.textFields["reportCharacterNumber.Amiri"])
-        XCTAssertTrue(waitUntil { submit.isEnabled }, "Submit is still off: \(app.debugDescription)")
-        // With a hardware keyboard, as the CI Macs' simulators have, the number pad is a popover and the first tap
-        // only closes it; with the keyboard on screen, the first tap submits.
-        submit.tap()
-        if !waitUntil(timeout: 2, { !submit.exists }) && submit.exists { submit.tap() }
-
-        XCTAssertTrue(waitUntil(timeout: 10) { !submit.exists }, "The sheet stayed open: \(app.debugDescription)")
+        XCTAssertEqual(societyID.value as? String, "234567", "The sheet lost the Org Play ID Save kept")
+        pressUntilClosed(submit)
         XCTAssertTrue(waitUntil { self.app.staticTexts["sessionRowStep"].firstMatch.label == "Reported" },
                       "The session's row doesn't read Reported: \(app.debugDescription)")
     }
@@ -170,6 +168,15 @@ final class OrgPlaySessionUITests: XCTestCase {
     private func scrollSession(to element: XCUIElement) {
         let page = app.collectionViews.containing(.button, identifier: "whosHere").firstMatch
         for _ in 0..<8 where !(element.exists && element.isHittable) { page.swipeUp() }
+    }
+
+    /// Presses one of the report sheet's buttons and waits for the sheet to close. With a hardware keyboard, as the
+    /// CI Macs' simulators have, the number pad is a popover and the first tap only closes it; with the keyboard on
+    /// screen, the first tap presses the button.
+    private func pressUntilClosed(_ button: XCUIElement) {
+        button.tap()
+        if !waitUntil(timeout: 2, { !button.exists }) && button.exists { button.tap() }
+        XCTAssertTrue(waitUntil(timeout: 10) { !button.exists }, "The sheet stayed open: \(app.debugDescription)")
     }
 
     /// A Form field with a title shows it only as its placeholder.

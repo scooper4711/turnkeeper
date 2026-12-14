@@ -114,8 +114,8 @@ final class ReportSessionUITests: XCTestCase {
     // MARK: Helpers
 
     /// Starts a session of the demo scenario with the demo table's players, then opens its report sheet from the
-    /// scenario's page, and returns its Submit button, ready to press. Before the session the page runs a trial,
-    /// which offers no report.
+    /// scenario's page, and returns its Report to Paizo button, ready to press. Before the session the page runs a
+    /// trial, which offers no report.
     private func openReportSheet(_ arguments: [String] = []) -> XCUIElement {
         app.launchArguments = ["--demo", "planner", "--demo-report"] + arguments
         app.launch()
@@ -190,7 +190,7 @@ final class ReportSessionUITests: XCTestCase {
         app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Demo GM (123456)'")).firstMatch
     }
 
-    /// Presses Report to Paizo on the scenario's page and returns the sheet's Submit button, ready to press.
+    /// Presses Report to Paizo on the scenario's page and returns the sheet's Report to Paizo button, ready to press.
     @discardableResult
     private func pressReport() -> XCUIElement {
         let report = app.buttons["reportToPaizo"]
