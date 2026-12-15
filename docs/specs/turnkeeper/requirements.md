@@ -621,6 +621,9 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   chips, its budget as the skin's gauge with the threats as ticks, Run and the Add buttons on plates and its creatures'
   art in the skin's portrait; so do the Bestiary, custom creature and event sheets it opens, the Bestiary's results on
   row plates (on iOS; the Mac's Bestiary, a list, stays the system's).
+- R11.8 With a painted skin, the app uses the dark appearance whatever the system's (#229): the window, its title bar,
+  toolbar and sidebar, every column, sheets, popovers and alerts, and the player screen. A face of the skin sets its
+  own ink on its paint. Flat follows the system.
 
 ## R12 Society scenario lookup (#199)
 - R12.1 In a Society event, typing a scenario's name, in New Scenario and in the scenario's Name field, searches

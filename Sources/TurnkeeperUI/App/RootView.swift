@@ -80,6 +80,8 @@ struct RootView: View {
         } message: { session in
             Text("Done playing \(session.label())? You can also do it later from the session's page.")
         }
+        // Outermost, so the window and all it presents wear it (#229).
+        .skinAppearance(for: model.game)
     }
 
     private static var demoCardBackKey: String? {
