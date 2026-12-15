@@ -1258,13 +1258,14 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     there (R14.4.1): only into a field that is empty at that moment, so a number typed meanwhile, on this device
     or another, is kept, and not at all to a seat whose filled field is now another number, so no pair is made
     that is on nobody's row. From the seat the numbers go to the person and the character as typed ones do, when the
-    session's page is left, and a number People has otherwise is kept and the GM told (R14.12.4). Nothing about
-    the reading is stored: not what was read, and not that the form was read.
+    session's page is left, and a number People has otherwise is kept and the GM told (R14.12.4). Numbers
+    filled in are looked up on paizo.com as typed ones are (R14.30.1). Nothing about the reading is stored: not what
+    was read, and not that the form was read.
 - R14.30 A character is looked up on paizo.com by its two numbers when the GM types them (#332), so only the
   characters in play are entered, spelled as paizo.com has them. It works as the reporting form's own lookup does
   for a row, through the GM's paizo.com sign-in, and replaces pulling in a player's whole roster (#331).
   - R14.30.1 Where: a character on a person's page (R14.13.6), a new player in Who's here? (R14.12.2), and the
-    numbers typed on a seat (R14.5). The lookup runs by itself once both numbers stand, an Org Play ID and a
+    numbers typed on a seat (R14.5), or filled in there from a read form (R14.29.8). The lookup runs by itself once both numbers stand, an Org Play ID and a
     character number of four digits, after a short pause in typing (0.8 s). There is no button. A small spinner
     shows under the numbers while it runs. A pair of numbers is looked up once, whichever rows show it; one that
     wasn't looked up is asked for again when it is typed again.
