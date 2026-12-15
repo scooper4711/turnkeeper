@@ -66,15 +66,24 @@ struct PaizoCallsTests {
         #expect(page.count(of: "save") == 1)
     }
 
-    @Test("An error page where the form should be is tried again; five retries later the report stops")
+    @Test("Once New Session is open nothing is opened again: an error page where the form should be stops the report")
     func unreadablePage() async {
         let page = ScriptedPage.cooperative()
         page.answers["formState"] = [ScriptedPage.noForm]
         let outcome = await reporter(page).report(submission())
         #expect(ReporterFixture.stop(outcome)?.messages.first?.contains("where its reporting form should be") == true)
-        #expect(waits.backoffs == [1, 2, 3, 4, 5].map(Duration.seconds))
-        #expect(page.count(of: "findEvent") == 6)
+        #expect(waits.backoffs.isEmpty, "paizo.com keeps a session once it is opened (#339)")
+        #expect(page.count(of: "findEvent") == 1 && page.loadsAsked == 2, "the sign-in page and one New Session")
         #expect(page.count(of: "save") == 0)
+    }
+
+    @Test("A failure after New Session opened is not tried again, so no second session is started")
+    func neverOpensASecondSession() async {
+        let page = ScriptedPage.cooperative()
+        page.failing["chooseScenario"] = timeout
+        let outcome = await reporter(page).report(submission())
+        #expect(ReporterFixture.stop(outcome) != nil)
+        #expect(waits.backoffs.isEmpty && page.count(of: "findEvent") == 1 && page.loadsAsked == 2)
     }
 
     @Test("Out of reach for good: the report stops after the last retry and says so")

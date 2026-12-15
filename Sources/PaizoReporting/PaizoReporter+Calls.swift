@@ -22,8 +22,9 @@ extension PaizoReporter {
         try await calls.queue.run { try await self.page.call(function, input, loads: loads) }
     }
 
-    /// Runs steps that save nothing on paizo.com, and again from their start after a failure that may pass: at
-    /// most five more times, a second longer each time. Never used from Save This Session on.
+    /// Runs steps that leave nothing behind on paizo.com, and again from their start after a failure that may pass:
+    /// at most five more times, a second longer each time. Never used from opening a New Session on, since paizo.com
+    /// keeps a session once it is opened (#339).
     func retrying<Value>(_ steps: @MainActor () async throws -> Value) async throws -> Value {
         let retries = calls.retry.retries
         return try await calls.retry.run(retrying: PaizoFailure.isTransient, onRetry: { retry, _ in

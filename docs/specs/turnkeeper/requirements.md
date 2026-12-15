@@ -773,8 +773,10 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   - R13.15.1 One queue for the whole app: one call at a time, in the order asked for, each half a second after the
     one before finished. A report and a lookup never call at once.
   - R13.15.2 A step that fails in passing is tried again at most 5 times, after 1, 2, 3, 4 and 5 seconds: a dropped,
-    slow or missing connection, a load paizo.com doesn't answer in time, a server error (5xx), and an error page
-    where the reporting form should be. What paizo.com said in so many words is never tried again: an event the
+    slow or missing connection, a load paizo.com doesn't answer in time, and a server error (5xx). A report tries
+    again only the sign-in and finding the event: paizo.com keeps a session once New Session has opened it (#339),
+    so a failure from there on, an error page where the reporting form should be too, stops the report and isn't
+    tried again. What paizo.com said in so many words is never tried again: an event the
     account can't report, a scenario it doesn't list, a value the form didn't take.
   - R13.15.3 A rejected password is never tried again, and a sign-in is never repeated to see whether it works
     this time: a report types the password at most twice (once, and once more when the sign-in ran out or its

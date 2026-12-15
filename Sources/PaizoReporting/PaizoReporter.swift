@@ -45,14 +45,13 @@ public final class PaizoReporter {
         waiting = nil
         passwordsTyped = 0
         return await outcome {
-            let receipt = try await self.retrying {
-                do {
-                    return try await self.prepare(submission, fresh: fresh)
-                } catch is SignedOut {
-                    // The sign-in ran out before anything was saved, and the form's state with it: once more from
-                    // the start. After Save is pressed nothing is ever tried again.
-                    return try await self.prepare(submission, fresh: fresh)
-                }
+            let receipt: ReportReceipt
+            do {
+                receipt = try await self.prepare(submission, fresh: fresh)
+            } catch is SignedOut {
+                // The sign-in ran out before anything was saved, and the form's state with it: once more from the
+                // start. After Save is pressed nothing is ever tried again.
+                receipt = try await self.prepare(submission, fresh: fresh)
             }
             guard receipt.unknownPlayers.isEmpty else {
                 self.waiting = Waiting(submission: submission, receipt: receipt)
@@ -81,13 +80,12 @@ public final class PaizoReporter {
 
     // MARK: The steps
 
-    /// Everything up to the filled-in form. Nothing is saved on paizo.com here, so it can be done again. Returns
-    /// what the form showed: the rows whose character paizo.com doesn't know, and its names for the rest.
+    /// Everything up to the filled-in form. Returns what the form showed: the rows whose character paizo.com
+    /// doesn't know, and its names for the rest. Only the sign-in and finding the event are tried again after a
+    /// failure that may pass: paizo.com keeps a session once it is opened (#339), so the rest is done once.
     private func prepare(_ submission: ReportSubmission, fresh: Credentials?) async throws -> ReportReceipt {
-        onStep(.signingIn)
-        try await signIn(fresh)
-        onStep(.findingEvent(submission.eventID))
-        try await openNewSession(for: submission.eventID)
+        let link = try await retrying { try await self.newSessionLink(for: submission.eventID, fresh: fresh) }
+        try await openNewSession(link)
         onStep(.choosingScenario)
         try await chooseSessionType(submission.sessionType)
         try await chooseScenario(submission.scenarioNeedle)
@@ -96,11 +94,19 @@ public final class PaizoReporter {
         return try await fillForm(submission)
     }
 
-    private func openNewSession(for eventID: String) async throws {
+    /// Signs in and finds the event's New Session link, which opens nothing yet.
+    private func newSessionLink(for eventID: String, fresh: Credentials?) async throws -> URL {
+        onStep(.signingIn)
+        try await signIn(fresh)
+        onStep(.findingEvent(eventID))
         let event: EventLink = try await page.call("findEvent", EventInput(eventID: eventID))
         guard event.found, let link = URL(string: event.href), Self.isPaizo(link) else {
             throw Halt(.notAuthorized(eventID: eventID))
         }
+        return link
+    }
+
+    private func openNewSession(_ link: URL) async throws {
         try await open(link)
         let form = try await waitForForm()
         guard form.heading.contains("New Session") else {

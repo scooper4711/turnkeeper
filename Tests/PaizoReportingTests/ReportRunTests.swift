@@ -122,4 +122,11 @@ struct ReportRunTests {
         #expect(run.phase == .reported && run.record != nil)
         #expect(ReportRun(page: WebReportPage(), credentials: InMemoryCredentialStore()).webPage != nil)
     }
+
+    @Test("The report's web view names the app after the browser's own User-Agent")
+    func namesTheApp() {
+        #expect(WebReportPage.appName(version: "2.5.0")
+                == "Turnkeeper/2.5.0 (Tableside Toolkit; +https://www.tablesidetoolkit.com)")
+        #expect(WebReportPage().webView.configuration.applicationNameForUserAgent?.hasPrefix("Turnkeeper/") == true)
+    }
 }

@@ -2,7 +2,8 @@ import Foundation
 
 /// How a step on paizo.com is tried again when the site stumbles (R13.15, #334): at most five more times, after
 /// one, two, three, four and five seconds. Which failures may pass is the caller's to say, as is which steps are
-/// safe to do twice: never a rejected password, and never a step that may have saved something on paizo.com.
+/// safe to do twice: never a rejected password, and never a step that may have saved something on paizo.com,
+/// opening a New Session included, which paizo.com keeps (#339).
 public struct PaizoRetryPolicy: Sendable {
     /// At most this many tries after the first.
     public let retries: Int
