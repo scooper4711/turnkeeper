@@ -82,6 +82,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   each scenario's encounters and handouts indented under it. Pathfinder's campaign names are in gold Cinzel capitals,
   and Society campaigns show the Pathfinder or Starfinder Society emblem.
   Flat keeps the plain lists, now with the two headings
+- With the Painted style Turnkeeper is always dark, its window, toolbar and sheets too, whatever the system's
+  appearance, so nothing draws dark text on the dark paint in light mode. Flat follows the system as before
 
 ### Fixed
 - A "Beat the clock" chase no longer offers "The other side: N rounds" on its obstacles, since it has no pursuer; a value you set earlier is kept if you switch the chase type back

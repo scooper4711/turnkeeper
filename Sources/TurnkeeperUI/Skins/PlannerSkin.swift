@@ -105,7 +105,6 @@ private struct NeutralSidebar: ViewModifier {
             content
                 .scrollContentBackground(.hidden)
                 .background { Self.ground.ignoresSafeArea() }
-                .environment(\.colorScheme, .dark)
                 .environment(\.plannerRowGround, Self.ground)
                 #if os(iOS)
                 // The plate shows the selection; the iPad's focused list would fill the row around it in the tint.
@@ -114,7 +113,6 @@ private struct NeutralSidebar: ViewModifier {
                 .listStyle(.plain)
                 .toolbarBackground(Self.ground, for: .navigationBar)
                 .toolbarBackground(.visible, for: .navigationBar)
-                .toolbarColorScheme(.dark, for: .navigationBar)
                 #endif
         }
     }

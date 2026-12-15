@@ -57,6 +57,7 @@ struct PlayerScreen: View {
                     content.battleCardEnvironment(model)
                 }
                 .boardSkin(for: model.game)
+                .skinAppearance(for: model.game)
                 .environment(model)
             } else {
                 Color.black.ignoresSafeArea()
