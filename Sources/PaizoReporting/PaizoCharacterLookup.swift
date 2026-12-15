@@ -31,7 +31,8 @@ public final class PaizoCharacterLookup: CharacterLookingUp {
     private let makePage: @MainActor () -> any ReportPage
     /// The page the lookups run on, behind a reporter for its sign-in and its place in the queue.
     private var site: PaizoReporter?
-    private var isSignedIn = false
+    /// The email of the account the page is signed in with; nil while it isn't signed in.
+    private var signedInAs: String?
     /// The kept account as last typed, and how often since paizo.com last took it.
     private var typed: (account: Credentials, times: Int)?
     /// One lookup at a time has the page: a sign-in and an answer belong together.
@@ -61,17 +62,23 @@ public final class PaizoCharacterLookup: CharacterLookingUp {
     }
 
     /// One try: signs in if the page isn't, and asks. An answer that isn't one means the sign-in ran out: the
-    /// page signs in anew and asks once more.
+    /// page signs in anew and asks once more. Lookups are the kept account's: without one, paizo.com is asked
+    /// nothing, and a page signed in for an account no longer kept goes, with its sign-in.
     private func ask(_ numbers: CharacterNumbers) async throws -> CharacterLookupAnswer {
+        guard let account = credentials.load(), account.isComplete else {
+            forgetPage()
+            throw LookupFailure(.notSignedIn, isTransient: false)
+        }
+        if let signedInAs, signedInAs != account.email { forgetPage() }
         let site = self.site ?? PaizoReporter(page: makePage(), credentials: credentials, patience: patience,
                                               calls: calls)
         self.site = site
-        if !isSignedIn { try await signIn(on: site) }
+        if signedInAs == nil { try await signIn(account, on: site) }
         do {
             return try await answer(for: numbers, on: site)
         } catch CharacterLookupError.notAnAnswer {
-            isSignedIn = false
-            try await signIn(on: site)
+            signedInAs = nil
+            try await signIn(account, on: site)
             do {
                 return try await answer(for: numbers, on: site)
             } catch CharacterLookupError.notAnAnswer {
@@ -80,14 +87,17 @@ public final class PaizoCharacterLookup: CharacterLookingUp {
         }
     }
 
-    private func signIn(on site: PaizoReporter) async throws {
-        // Without an account to sign in with, paizo.com isn't asked anything, not even for its sign-in page.
-        guard let account = credentials.load(), account.isComplete, canType(account) else {
-            throw LookupFailure(.notSignedIn, isTransient: false)
-        }
+    private func forgetPage() {
+        site = nil
+        signedInAs = nil
+    }
+
+    private func signIn(_ account: Credentials, on site: PaizoReporter) async throws {
+        // An account paizo.com didn't take isn't tried again, and its sign-in page isn't even opened.
+        guard canType(account) else { throw LookupFailure(.notSignedIn, isTransient: false) }
         switch try await site.signInQuietly(mayType: mayType) {
         case .signedIn:
-            isSignedIn = true
+            signedInAs = account.email
             typed = nil
         case .refused:
             // Never again with this account: a row of refused sign-ins could lock it.

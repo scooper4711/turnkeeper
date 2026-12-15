@@ -100,6 +100,24 @@ struct PaizoCharacterLookupTests {
         #expect(page.loadsAsked == 0 && page.calls.isEmpty)
     }
 
+    @Test("Signing out in Accounts ends the lookups, and another account gets a page of its own")
+    func followsTheAccount() async throws {
+        var pages: [ScriptedPage] = []
+        let lookup = PaizoCharacterLookup(credentials: store, calls: .immediate(), patience: .none) {
+            pages.append(LookupSite.signedIn())
+            return pages[pages.count - 1]
+        }
+        #expect(await lookup.lookUp(try LookupSite.numbers()) { _ in } == LookupSite.found)
+        try store.delete()
+        #expect(await lookup.lookUp(try LookupSite.numbers("2004")) { _ in } == .notLookedUp(.notSignedIn))
+        #expect(pages.count == 1 && pages[0].count(of: "characterInfo") == 1)
+        try store.save(LookupSite.account)
+        _ = await lookup.lookUp(try LookupSite.numbers("2004")) { _ in }
+        try store.save(Credentials(email: "other@example.com", password: "correct horse"))
+        #expect(await lookup.lookUp(try LookupSite.numbers("2005")) { _ in } == LookupSite.found)
+        #expect(pages.count == 3 && pages[2].count(of: "characterInfo") == 1)
+    }
+
     @Test("An account paizo.com doesn't take is kept, never typed again, and typed anew once it is changed")
     func refused() async throws {
         let page = LookupSite.askingToSignIn(accepts: false)
