@@ -8,10 +8,10 @@ import Testing
 @MainActor
 enum LookupSite {
     static let account = Credentials(email: "player@example.com", password: "correct horse")
-    static let hit = #"{\"playerNum\":\"0\",\"characterName\":\"PF Coop 359\",\"faction\":\"VS\","#
+    static let hit = #"{\"playerNum\":\"0\",\"characterName\":\"PF Character 12\",\"faction\":\"VS\","#
         + #"\"characterType\":\"PFS(2ed)\",\"canReplay\":false}"#
     static let found = CharacterLookupOutcome.answered(
-        .found(PaizoCharacter(name: "PF Coop 359", factionCode: "VS", type: "PFS(2ed)")))
+        .found(PaizoCharacter(name: "PF Character 12", factionCode: "VS", type: "PFS(2ed)")))
     static let offline = reply(failure: "network")
 
     static func numbers(_ characterNumber: String = "2003") throws -> CharacterNumbers {

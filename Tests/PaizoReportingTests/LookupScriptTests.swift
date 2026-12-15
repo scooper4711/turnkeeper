@@ -25,12 +25,12 @@ struct LookupScriptTests {
             async (url, options) => {
               window.asked = [url, options.method, options.body, options.credentials,
                               options.headers['X-Requested-With'], options.headers['Content-Type']].join(' | ');
-              return { status: 200, text: async () => '{"characterName":"PF Coop 359","faction":"VS"}' };
+              return { status: 200, text: async () => '{"characterName":"PF Character 12","faction":"VS"}' };
             }
             """)
         let reply: LookupReply = try await site.page.call("characterInfo", input)
         #expect(reply.failure.isEmpty && reply.status == 200)
-        #expect(reply.text == #"{"characterName":"PF Coop 359","faction":"VS"}"#)
+        #expect(reply.text == #"{"characterName":"PF Character 12","faction":"VS"}"#)
         #expect(try await site.read("window.asked") == [
             "/cgi-bin/WebObjects/Store.woa/wa/PathfinderSociety/getCharacterInfo", "POST", input.body, "same-origin",
             "XMLHttpRequest", "application/x-www-form-urlencoded; charset=UTF-8"

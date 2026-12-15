@@ -43,8 +43,8 @@ struct CharacterLookupsTests {
         #expect(lookups.state(of: numbers) == nil && lookups.state(of: nil) == nil)
         lookups.typed(numbers, in: "row")
         await lookups.settle()
-        #expect(lookups.state(of: numbers) == .answered(.found(PaizoCharacter(name: "PF Coop 359", factionCode: "VS",
-                                                                              type: "PFS(2ed)"))))
+        let expected = PaizoCharacter(name: "PF Character 12", factionCode: "VS", type: "PFS(2ed)")
+        #expect(lookups.state(of: numbers) == .answered(.found(expected)))
         #expect(client.asked == [numbers])
     }
 
@@ -110,7 +110,7 @@ struct CharacterLookupsTests {
         lookups.typed(nil, in: "row")
         client.letGo()
         await lookups.settle()
-        #expect(lookups.state(of: numbers)?.found?.name == "PF Coop 359")
+        #expect(lookups.state(of: numbers)?.found?.name == "PF Character 12")
     }
 
     @Test("Numbers that weren't looked up are asked for again when they are typed again")

@@ -92,7 +92,7 @@ public enum CharacterLookupState: Hashable, Sendable {
         }
     }
 
-    /// "paizo.com: PF Coop 359", when paizo.com's name isn't the one typed (R14.30.2). The typed name stays.
+    /// "paizo.com: PF Character 12", when paizo.com's name isn't the one typed (R14.30.2). The typed name stays.
     public func otherName(than typed: String) -> String? {
         guard let found, !found.name.isEmpty, !PaizoNames.isBlank(typed),
               !PaizoNames.areSame(found.name, typed) else { return nil }

@@ -5,7 +5,7 @@ import Testing
 
 /// paizo.com's answers to `getCharacterInfo`, with stand-in names and numbers.
 enum LookupFixture {
-    static let pathfinder = answer(name: "PF Coop 359", faction: "VS", type: "PFS(2ed)")
+    static let pathfinder = answer(name: "PF Character 12", faction: "VS", type: "PFS(2ed)")
     static let starfinder = answer(name: "SF Coop 12", faction: "", type: "SFS2")
     static let unknown = "{}"
     static let signInPage = "<!DOCTYPE html><html><head><title>paizo.com - Sign In</title></head></html>"
@@ -48,7 +48,7 @@ struct CharacterLookupTests {
     @Test("A hit gives the name as paizo.com spells it, the faction by its abbreviation, and the game")
     func hit() throws {
         let character = try LookupFixture.character(LookupFixture.pathfinder)
-        #expect(character.name == "PF Coop 359" && character.factionCode == "VS" && character.type == "PFS(2ed)")
+        #expect(character.name == "PF Character 12" && character.factionCode == "VS" && character.type == "PFS(2ed)")
         #expect(character.faction == "Vigilant Seal" && character.game == .pathfinder && !character.isFirstEdition)
     }
 
@@ -89,8 +89,8 @@ struct CharacterLookupTests {
     @Test("Names compare ignoring case, accents and extra spaces")
     func names() {
         #expect(PaizoNames.areSame("Zoë  the Bold", " zoe the bold "))
-        #expect(PaizoNames.areSame("Al3x Nozama", "AL3X NOZAMA"))
-        #expect(!PaizoNames.areSame("Al3x Nozama", "PF Coop 359"))
+        #expect(PaizoNames.areSame("Valeros", "VALEROS"))
+        #expect(!PaizoNames.areSame("Valeros", "PF Character 12"))
         #expect(PaizoNames.isBlank(" \n ") && !PaizoNames.isBlank("Kyra"))
     }
 }
@@ -154,10 +154,10 @@ struct CharacterLookupStateTests {
 
     @Test("paizo.com's name is told where it isn't the one typed, and only then")
     func otherName() throws {
-        #expect(try found().otherName(than: "Al3x Nozama") == "paizo.com: PF Coop 359")
-        #expect(try found().otherName(than: "pf  coop 359") == nil)
+        #expect(try found().otherName(than: "Valeros") == "paizo.com: PF Character 12")
+        #expect(try found().otherName(than: "pf  character 12") == nil)
         #expect(try found().otherName(than: "") == nil)
-        #expect(CharacterLookupState.answered(.unknown).otherName(than: "Al3x Nozama") == nil)
+        #expect(CharacterLookupState.answered(.unknown).otherName(than: "Valeros") == nil)
         #expect(CharacterLookupState.looking.found == nil)
     }
 
@@ -168,13 +168,13 @@ struct CharacterLookupStateTests {
         let id = draft.addCharacter()
         let filled = draft.details.characters[0].fill(from: character)
         #expect(filled)
-        #expect(draft.details.characters[0].name == "PF Coop 359")
+        #expect(draft.details.characters[0].name == "PF Character 12")
         #expect(draft.details.characters[0].faction == "Vigilant Seal")
-        draft.details[.characterName(id)] = "Al3x Nozama"
+        draft.details[.characterName(id)] = "Valeros"
         draft.details.characters[0].faction = "Grand Archive"
         let filledAgain = draft.details.characters[0].fill(from: character)
         #expect(!filledAgain)
-        #expect(draft.details.characters[0].name == "Al3x Nozama")
+        #expect(draft.details.characters[0].name == "Valeros")
         #expect(draft.details.characters[0].faction == "Grand Archive")
     }
 
@@ -187,10 +187,10 @@ struct CharacterLookupStateTests {
         newPlayer.characterNumber = "2003"
         #expect(newPlayer.numbers == numbers)
         newPlayer.fill(from: character)
-        #expect(newPlayer.characterName == "PF Coop 359" && newPlayer.faction == "Vigilant Seal")
-        var typed = NewPlayer(name: "Ben", characterName: "Al3x Nozama")
+        #expect(newPlayer.characterName == "PF Character 12" && newPlayer.faction == "Vigilant Seal")
+        var typed = NewPlayer(name: "Ben", characterName: "Valeros")
         typed.fill(from: character)
-        #expect(typed.characterName == "Al3x Nozama" && typed.faction == "Vigilant Seal")
+        #expect(typed.characterName == "Valeros" && typed.faction == "Vigilant Seal")
         var (library, session) = PeopleFixture.library()
         let seat = library.seat(newPlayer, in: &session)
         #expect(seat.numbers == numbers)
@@ -229,8 +229,8 @@ struct NameReminderTests {
 
     @Test("Names that differ give a reminder; the same name, or none from paizo.com, gives nothing")
     func reminder() {
-        #expect(player("Al3x Nozama", paizo: "PF Coop 359").nameReminder
-                == "Al3x Nozama: paizo.com has this character as “PF Coop 359”: "
+        #expect(player("Valeros", paizo: "PF Character 12").nameReminder
+                == "Valeros: paizo.com has this character as “PF Character 12”: "
                 + "remind the player to rename it on paizo.com.")
         #expect(player("Zoë the Bold", paizo: "zoe  the bold").nameReminder == nil)
         #expect(player("Kyra", paizo: nil).nameReminder == nil)
@@ -243,12 +243,12 @@ struct NameReminderTests {
         var library = Library()
         library.save(fixture.party)
         var report = fixture.draft.report(at: ReportFixture.date, timeZone: ReportFixture.timeZone)
-        report.keepNames(gm: "Jane Doe", players: ["Valeros", "PF Coop 359"])
+        report.keepNames(gm: "Jane Doe", players: ["Valeros", "PF Character 12"])
         library.save(report)
         #expect(report.nameReminders.count == 1)
         let table = library.reportedTables(of: fixture.scenario.id)[0]
         #expect(table.nameReminders == report.nameReminders)
-        #expect(table.nameReminders.first?.hasPrefix("Kyra: paizo.com has this character as “PF Coop 359”") == true)
+        #expect(table.nameReminders.first?.hasPrefix("Kyra: paizo.com has this character as “PF Character 12”") == true)
     }
 
     @Test("A reported session's page has its report's reminders; none before the report, or once it is forgotten")
@@ -256,7 +256,7 @@ struct NameReminderTests {
         var fixture = SessionFlowFixture()
         #expect(fixture.library.nameReminders(of: fixture.stored).isEmpty)
         var report = try #require(fixture.library.reportDraft(for: fixture.stored)).report()
-        report.keepNames(gm: "Jane Doe", players: report.players.map { _ in "PF Coop 359" })
+        report.keepNames(gm: "Jane Doe", players: report.players.map { _ in "PF Character 12" })
         fixture.library.markReported(orgPlaySession: fixture.session.id, with: report)
         #expect(fixture.library.nameReminders(of: fixture.stored) == report.nameReminders)
         #expect(!report.nameReminders.isEmpty)
