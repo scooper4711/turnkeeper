@@ -73,7 +73,7 @@ struct MergePeopleForm: View {
         } label: {
             Text(title).paintedLabel()
         }
-        .paintedAccentControl()
+        .paintedAccent()
     }
 }
 
@@ -107,7 +107,7 @@ private struct MergeConflictsSection: View {
         } label: {
             Text(title).paintedLabel()
         }
-        .paintedAccentControl()
+        .paintedAccent()
     }
 
     private var notesPicker: some View {
@@ -118,7 +118,7 @@ private struct MergeConflictsSection: View {
         } label: {
             Text("Notes").paintedLabel()
         }
-        .paintedAccentControl()
+        .paintedAccent()
     }
 
     private func characterName(_ number: String) -> Binding<PeopleMergeChoices.Side> {

@@ -32,7 +32,7 @@ private struct ShareSections: View {
     var body: some View {
         PaintedSection {
             Toggle(isOn: isOn) { Text("Share the Player Screen").paintedLabel() }
-                .paintedAccentControl()
+                .paintedAccent()
         } footer: {
             Text("Players follow the fight on their own iPhone, iPad or Mac: the initiative order, how hurt "
                  + "each enemy looks, handouts, and the art of anyone they tap. Never a stat block or a "
@@ -95,7 +95,7 @@ struct FollowTableSheet: View {
                         Button { selected = table } label: {
                             Label(table.name, systemImage: table == selected ? "checkmark.circle.fill" : "circle")
                         }
-                        .paintedAccentControl()
+                        .paintedAccent()
                     }
                 } header: {
                     Text("Tables nearby")
@@ -103,7 +103,7 @@ struct FollowTableSheet: View {
                     Text("The GM chooses Share with Players in Turnkeeper, on the same Wi-Fi network.")
                 }
                 PaintedSection {
-                    PageSkinField { skin in
+                    PageSkinReader { skin in
                         TextField("Code", text: $code, prompt: Text("Code").paintedPrompt(on: skin))
                             #if os(iOS)
                             .keyboardType(.numberPad)
