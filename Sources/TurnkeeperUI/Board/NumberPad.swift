@@ -118,7 +118,7 @@ struct HitPointsPad: View {
                 .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
-        .paintedButton(pad.kind) { $0.buttonStyle(.borderedProminent).tint(pad.color) }
+        .paintedActionButton(pad.kind) { $0.buttonStyle(.borderedProminent).tint(pad.color) }
         .disabled(digits.isEmpty)
     }
 }
@@ -146,7 +146,7 @@ struct InitiativePad: View {
                         .frame(maxWidth: .infinity)
                 }
                 Button("Set") { set(Double(Int(digits) ?? 0) + (addHalf ? 0.5 : 0)) }
-                    .paintedButton(.primary) { $0.buttonStyle(.borderedProminent) }
+                    .paintedActionButton(.primary) { $0.buttonStyle(.borderedProminent) }
                     .frame(maxWidth: .infinity)
                     .disabled(digits.isEmpty)
             }
