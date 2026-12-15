@@ -44,8 +44,8 @@ struct ExportSheet: View {
             .navigationTitle("Export \(campaign?.name ?? "")")
             .inlineTitle()
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
-                ToolbarItem(placement: .confirmationAction) {
+                PaintedBarItem(.cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
+                PaintedBarItem(.confirmationAction) {
                     if isPreparing {
                         ProgressView().controlSize(.small)
                     } else {
