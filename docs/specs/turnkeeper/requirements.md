@@ -625,6 +625,9 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   Bestiary's results on row plates (on iOS; the Mac's Bestiary, a list, stays the system's). Report to Paizo and the
   sheets over it are painted too, with its checkboxes as chips, Save and Report to Paizo on the skin's bar, and the
   kept form, beside it and on its own page, in its own colors in a frame.
+- R11.8 With a painted skin, the app uses the dark appearance whatever the system's (#229): the window, its title bar,
+  toolbar and sidebar, every column, sheets, popovers and alerts, and the player screen. A face of the skin sets its
+  own ink on its paint. Flat follows the system.
 
 ## R12 Society scenario lookup (#199)
 - R12.1 In a Society event, typing a scenario's name, in New Scenario and in the scenario's Name field, searches

@@ -49,8 +49,8 @@ struct EventEditor: View {
             .navigationTitle("Event")
             .onAppear(perform: load)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
-                ToolbarItem(placement: .confirmationAction) {
+                PaintedBarItem(.cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
+                PaintedBarItem(.confirmationAction) {
                     Button("Save", action: commit).paintedButton(.primary)
                 }
             }
