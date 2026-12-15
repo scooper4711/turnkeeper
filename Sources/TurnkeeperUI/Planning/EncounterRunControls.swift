@@ -62,7 +62,7 @@ struct DifficultyControls: View {
             }
             .paintedMenu()
         }
-        RunTablePicker(scenario: scenario, tableID: $selection.partyID).paintedTint()
+        RunTablePicker(scenario: scenario, tableID: $selection.partyID).paintedAccent(font: .system)
         if model.isSociety(scenario?.campaignID) {
             ChallengePointsLine(scenario: scenario, party: model.party(selection.partyID))
         }

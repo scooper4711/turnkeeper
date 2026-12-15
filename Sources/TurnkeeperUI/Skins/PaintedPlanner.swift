@@ -4,7 +4,7 @@ import SwiftUI
 import TurnkeeperKit
 
 // More parts for the painted pages and sheets of the planner (#336, R11.7): a picture's frame, a panel for a page
-// that isn't a form, a picker in the accent, and a choice between two drawings. The guide is in `PaintedDetail.swift`.
+// that isn't a form, a warning, and a choice between two drawings. The guide is in `PaintedDetail.swift`.
 // Flat, each returns what it was given.
 
 extension View {
@@ -20,12 +20,6 @@ extension View {
         modifier(PaintedPanel())
     }
 
-    /// A menu `Picker` in a form's row, its choice in the face's accent with the system's chevron. Give it a label of
-    /// `Text(…).paintedLabel()`. Flat, as it is.
-    func paintedPicker() -> some View {
-        modifier(PaintedPicker())
-    }
-
     /// A warning on a section's face, such as why an import failed, in the skin's red that reads there. Put it before
     /// Flat's own color: the one nearer the view wins. Flat, as it is.
     func paintedWarning() -> some View {
@@ -37,17 +31,6 @@ extension View {
     func painted<Painted: View, Flat: View>(@ViewBuilder _ painted: (Self) -> Painted,
                                             @ViewBuilder flat: (Self) -> Flat) -> some View {
         PaintedEither(painted: painted(self), flat: flat(self))
-    }
-}
-
-/// Hands its content the skin of the painted page it is on, as `@PageSkin` reads it: for a text field's prompt
-/// (`paintedPrompt(on:)`) written in a view that is outside the painted form, such as the one that paints it.
-struct PageSkinReader<Content: View>: View {
-    @ViewBuilder let content: (Skin?) -> Content
-    @PageSkin private var skin
-
-    var body: some View {
-        content(skin)
     }
 }
 
@@ -73,19 +56,6 @@ private struct PaintedPanel: ViewModifier {
             content
         } else {
             content.skinEdgePadding(.section).skinEdge(.section) { $0 }
-        }
-    }
-}
-
-private struct PaintedPicker: ViewModifier {
-    @PageSkin private var skin
-    @Environment(\.skinInk) private var ink
-
-    func body(content: Content) -> some View {
-        if skin != nil, let ink {
-            content.tint(ink.accent.color)
-        } else {
-            content
         }
     }
 }
