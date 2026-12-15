@@ -1,3 +1,4 @@
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -8,7 +9,7 @@ struct OrgPlayFightsSection: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        Section {
+        PaintedSection("Encounters") {
             if let scenario = model.scenario(session.scenarioID) {
                 difficultyPicker(scenario)
                 ChallengePointsLine(scenario: scenario, party: table)
@@ -16,10 +17,8 @@ struct OrgPlayFightsSection: View {
                     model.startFight(encounter: encounter, variantLabel: label, for: session)
                 }
             } else {
-                Text("This session's scenario was deleted.").foregroundStyle(.secondary)
+                Text("This session's scenario was deleted.").quiet()
             }
-        } header: {
-            Text("Encounters")
         }
         fightsList
     }
@@ -29,12 +28,15 @@ struct OrgPlayFightsSection: View {
 
     /// Starts on the difficulty the points pick; choosing another keeps it for later fights.
     private func difficultyPicker(_ scenario: Scenario) -> some View {
-        Picker("Difficulty", selection: chosenDifficulty) {
+        Picker(selection: chosenDifficulty) {
             ForEach(model.shownVariantLabels(of: scenario), id: \.self) { label in
                 Text(label == model.library.preselectedDifficulty(of: session) ? "\(label) (from points)" : label)
                     .tag(label)
             }
+        } label: {
+            Text("Difficulty").paintedLabel()
         }
+        .paintedAccent()
     }
 
     private var chosenDifficulty: Binding<String> {
@@ -49,14 +51,22 @@ struct OrgPlayFightsSection: View {
     private var fightsList: some View {
         let fights = model.library.fights(of: session)
         if !fights.isEmpty {
-            Section("Fights") {
+            PaintedSection("Fights") {
                 ForEach(fights.inProgress) { fight in
-                    LabeledContent("\(fight.name) · round \(max(fight.round, 1))") {
-                        Button("Resume") { model.resumeCombat(fight.id) }
+                    LabeledContent {
+                        Button("Resume") { model.resumeCombat(fight.id) }.paintedButton()
+                    } label: {
+                        Text("\(fight.name) · round \(max(fight.round, 1))").paintedLabel()
                     }
                 }
                 ForEach(fights.finished) { fight in
-                    LabeledContent(fight.name, value: "over")
+                    LabeledContent {
+                        Text("over").paintedValue()
+                    } label: {
+                        Text(fight.name).paintedLabel()
+                    }
+                    // One element, "A: … · 16–18 CP, over", as Flat's row reads: the painted styles split it.
+                    .accessibilityElement(children: .combine)
                 }
             }
         }
