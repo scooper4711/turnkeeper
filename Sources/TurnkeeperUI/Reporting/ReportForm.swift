@@ -44,7 +44,7 @@ struct ReportForm: View {
             if !draft.problems.isEmpty {
                 PaintedSection("Before you can report") {
                     ForEach(draft.problems, id: \.self) {
-                        Label($0, systemImage: "exclamationmark.triangle").paintedAlert { $0.foregroundStyle(.orange) }
+                        Label($0, systemImage: "exclamationmark.triangle").paintedWarning().foregroundStyle(.orange)
                     }
                 }
             }

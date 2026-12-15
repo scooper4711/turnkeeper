@@ -23,7 +23,8 @@ struct ReportWithForm<Fields: View>: View {
             layout {
                 if let pdf {
                     DocumentPageView(pdf: pdf)
-                        .paintedScanFrame()
+                        // Room on the ground around the framed pages, which fill what they are given.
+                        .painted { $0.paintedFrame().padding(20) } flat: { $0 }
                         .frame(width: isWide ? geometry.size.width * 0.55 : nil,
                                height: isWide ? nil : geometry.size.height * 0.42)
                         .accessibilityElement(children: .contain)

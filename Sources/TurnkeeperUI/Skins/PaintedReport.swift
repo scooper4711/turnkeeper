@@ -4,8 +4,8 @@ import SwiftUI
 import TurnkeeperKit
 
 // The parts Report to Paizo and the kept form add to the painted pages (#336, R11.7): a toggle as a chip, a bar along
-// a sheet's bottom, a scanned form in a frame, and a warning on a face. The guide is in `PaintedDetail.swift`. Flat,
-// each returns what it was given.
+// a sheet's bottom, and a name heading its row. The guide is in `PaintedDetail.swift`. Flat, each returns what it
+// was given.
 
 extension View {
     /// A toggle shown as a button, as a chip of the skin lit while it is on, as the mock-ups draw Reporting A to D and
@@ -21,12 +21,6 @@ extension View {
         PaintedBottomBar(content: self, flat: flat(self))
     }
 
-    /// A scanned form on a painted ground: some room around it and a frame, gold in Parchment, cyan in Starship. The
-    /// pages keep their own colors. Flat, as it is, with no room added.
-    func paintedScanFrame() -> some View {
-        modifier(PaintedScanFrame())
-    }
-
     /// Paints a sheet's root as `paintedSheet()` does, or, presented on the whole screen, as `paintedPage()`: a full
     /// screen cover gets no presentation background, which may keep the sheets presented over it from showing over
     /// it (see the report in #336).
@@ -39,12 +33,6 @@ extension View {
     /// headers' type. Flat, as it is.
     func paintedName() -> some View {
         modifier(PaintedName())
-    }
-
-    /// Something the GM must see on a section's face, such as what keeps a report from going: the skin's red that
-    /// reads there, where the system's orange doesn't. Flat, `flat`.
-    func paintedAlert<Flat: View>(@ViewBuilder flat: (Self) -> Flat) -> some View {
-        PaintedAlert(content: self, flat: flat(self))
     }
 }
 
@@ -124,39 +112,6 @@ private struct PaintedBottomBar<Content: View, Flat: View>: View {
     @ViewBuilder private func line(of skin: Skin) -> some View {
         if let line = skin.palette?.line {
             HexColor(line).color.frame(height: 2).allowsHitTesting(false).accessibilityHidden(true)
-        }
-    }
-}
-
-private struct PaintedScanFrame: ViewModifier {
-    /// The ground around the pages, as in the mock-ups.
-    private static let room: CGFloat = 20
-    @PageSkin private var skin
-
-    func body(content: Content) -> some View {
-        if let skin, let ground = skin.face(.background) {
-            // Starship's frames are its line's cyan; Parchment's the gold of its headers.
-            let color = skin.palette?.line.map { HexColor($0).color } ?? ground.ink.accent.color
-            content
-                .padding(3)
-                .overlay { Rectangle().strokeBorder(color, lineWidth: 3) }
-                .padding(Self.room)
-        } else {
-            content
-        }
-    }
-}
-
-private struct PaintedAlert<Content: View, Flat: View>: View {
-    let content: Content
-    let flat: Flat
-    @PageSkin private var skin
-
-    var body: some View {
-        if let palette = skin?.palette {
-            content.foregroundStyle(HexColor(palette.danger).color)
-        } else {
-            flat
         }
     }
 }

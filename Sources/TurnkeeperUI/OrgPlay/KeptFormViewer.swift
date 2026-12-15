@@ -16,8 +16,9 @@ struct KeptFormViewer: View {
             Group {
                 if let pdf {
                     DocumentPageView(pdf: pdf)
-                        // Painted, the pages keep their colors in a frame on the skin's ground.
-                        .paintedScanFrame()
+                        // Painted, the pages keep their colors in a frame, with room on the skin's ground around
+                        // it: the pages fill what they are given.
+                        .painted { $0.paintedFrame().padding(20) } flat: { $0 }
                         .ignoresSafeArea(edges: .bottom)
                         .accessibilityElement(children: .contain)
                         .accessibilityLabel("The kept reporting form")
