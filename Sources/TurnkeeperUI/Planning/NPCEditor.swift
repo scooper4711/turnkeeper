@@ -55,14 +55,14 @@ struct NPCEditor: View {
             .onChange(of: discoveryLine) { target.npc = withDiscovery(from: discoveryLine) }
             .onChange(of: skillsLine) { target.setChecks(from: skillsLine) }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
+                PaintedBarItem(.cancellationAction) {
                     Button("Cancel") {
                         removePictures(keeping: nil)
                         dismiss()
                     }
                     .paintedButton()
                 }
-                ToolbarItem(placement: .confirmationAction) { Button("Save", action: commit).paintedButton(.primary) }
+                PaintedBarItem(.confirmationAction) { Button("Save", action: commit).paintedButton(.primary) }
             }
             // After the toolbar, so that its buttons are on the skin's plates.
             .paintedSheet()

@@ -57,8 +57,8 @@ struct ResearchTopicEditor: View {
             .onAppear { line = target.checksLine }
             .onChange(of: line) { target.setChecks(from: line) }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
-                ToolbarItem(placement: .confirmationAction) {
+                PaintedBarItem(.cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
+                PaintedBarItem(.confirmationAction) {
                     Button("Save") {
                         target.setChecks(from: line)
                         save(target)

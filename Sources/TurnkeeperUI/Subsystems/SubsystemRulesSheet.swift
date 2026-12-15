@@ -45,7 +45,7 @@ struct SubsystemRulesSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { LastingDoneButton { dismiss() }.paintedButton(.primary) }
+                PaintedBarItem(.confirmationAction) { LastingDoneButton { dismiss() }.paintedButton(.primary) }
             }
             // After the toolbar, so that Done is on the skin's plate.
             .paintedSheet()

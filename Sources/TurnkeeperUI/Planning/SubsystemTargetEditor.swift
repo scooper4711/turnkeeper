@@ -28,8 +28,8 @@ struct SubsystemTargetEditor: View {
             .onAppear { line = target.checksLine }
             .onChange(of: line) { target.setChecks(from: line) }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
-                ToolbarItem(placement: .confirmationAction) { Button("Save", action: commit).paintedButton(.primary) }
+                PaintedBarItem(.cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
+                PaintedBarItem(.confirmationAction) { Button("Save", action: commit).paintedButton(.primary) }
             }
             // After the toolbar, so that its buttons are on the skin's plates.
             .paintedSheet()

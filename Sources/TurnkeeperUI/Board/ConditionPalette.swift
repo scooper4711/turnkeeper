@@ -57,7 +57,7 @@ struct ConditionEditor: View {
             }
             .navigationTitle("Conditions")
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() }.paintedButton(.primary) }
+                PaintedBarItem(.confirmationAction) { Button("Done") { dismiss() }.paintedButton(.primary) }
             }
             #if os(iOS)
             // After the toolbar, so that Done is on the skin's plate. A Mac's list has no faces for its sections.
