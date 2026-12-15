@@ -30,6 +30,9 @@ struct LabeledTextField: View {
             PlanTextField(title: title, prompt: prompt, axis: .horizontal, asksFirst: asksFirst, text: $text)
                 .labelsHidden()
                 .multilineTextAlignment(.trailing)
+                // A field with a prompt is named by its prompt, and a row with a view for its label doesn't hand
+                // the field its text as `LabeledContent(title)` does: so the name is given here, in both skins.
+                .accessibilityLabel(title)
                 .paintedField()
         } label: {
             Text(title).paintedLabel()
