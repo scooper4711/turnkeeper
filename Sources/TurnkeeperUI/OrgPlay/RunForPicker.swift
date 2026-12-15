@@ -32,7 +32,7 @@ struct RunForPicker: View {
         } label: {
             Text("Run for").paintedLabel { $0 }
         }
-        .paintedPicker()
+        .paintedAccent(font: .system)
         .accessibilityIdentifier("runFor")
         .onChange(of: isPickable, initial: true) {
             if !isPickable { tableID = model.defaultRunTable(for: scenario)?.id }

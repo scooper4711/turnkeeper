@@ -1,3 +1,4 @@
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -15,15 +16,18 @@ struct EventsSection: View {
         if offersAdding || !encounter.variant(label).events.isEmpty { section }
     }
 
+    /// A plain `Section`, its rows on the face numbered by hand: swiping keeps the form's own.
     private var section: some View {
-        Section("Events") {
-            ForEach(encounter.variant(label).events) { event in
+        let events = encounter.variant(label).events
+        let count = events.count + (offersAdding ? 1 : 0)
+        return Section {
+            ForEach(Array(events.enumerated()), id: \.element.id) { index, event in
                 HStack {
                     Button { editingEvent = event } label: {
                         VStack(alignment: .leading) {
                             Text(event.label).font(.headline)
                             Text(EventDescription.text(for: event, slots: encounter.variant(label).slots, model: model))
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(.caption).quiet()
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
@@ -37,6 +41,7 @@ struct EventsSection: View {
                         removeEvents { $0.id == event.id }
                     }
                 }
+                .paintedRow(index, of: count, in: "events")
             }
             .onDelete { offsets in
                 let ids = Set(offsets.map { encounter.variant(label).events[$0].id })
@@ -46,7 +51,11 @@ struct EventsSection: View {
                 Button("Add Event…", systemImage: "bell.badge") {
                     editingEvent = EncounterEvent(label: "", trigger: .startOfRound)
                 }
+                .paintedButton()
+                .paintedRow(events.count, of: count, in: "events")
             }
+        } header: {
+            Text("Events").paintedSectionHeader()
         }
     }
 

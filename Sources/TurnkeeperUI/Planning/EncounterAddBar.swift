@@ -1,3 +1,4 @@
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -28,14 +29,16 @@ struct EncounterAddBar: View {
             }
             Text("Paste takes stat blocks copied from Pluck; you can also drop them here.")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .quiet()
         }
     }
 
     /// One of the row's own buttons. Bordered: in a form, a tap anywhere in a row triggers every plain button in it,
-    /// and on the Mac a borderless one is drawn as plain gray text that looks disabled beside Paste (#217).
+    /// and on the Mac a borderless one is drawn as plain gray text that looks disabled beside Paste (#217). Painted,
+    /// on the skin's plate, whose style is the button's own and so wins over the bordered one.
     private func add(_ button: some View) -> some View {
         button
+            .paintedButton()
             .buttonStyle(.bordered)
             .controlSize(.small)
             .labelStyle(.titleAndIcon)

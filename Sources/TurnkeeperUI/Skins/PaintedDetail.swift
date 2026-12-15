@@ -22,18 +22,28 @@ import TurnkeeperKit
 //    and dragging are seen to work through a `PaintedSection` on an iPad.
 // 3. Ink (`PaintedControls.swift`): a row's label `.paintedLabel()`, its value `.paintedValue()`, small print
 //    `.quiet()`, a heading among the rows `.skinInk(.accent) { … }`. Never `.foregroundStyle(.secondary)` on a face:
-//    half an ink isn't readable there. A header and a footer lie on the ground and have its ink already.
+//    half an ink isn't readable there. A header and a footer lie on the ground and have its ink already. A label
+//    with a value nobody types is `PaintedLabeledValue("Org Play ID", value: id)`, not a `LabeledContent` of the two
+//    inks: it reads for VoiceOver as one element, "Org Play ID, 123456", as Flat's row does, where the two inks
+//    would split it in two. Not in a button's label, which is one element already.
 // 4. Controls: a text field `.paintedField()` (through `fieldLabel` it has it already), a `Menu` with a text label
 //    `.paintedMenu()`, `LevelMenu` as it is, a button `.paintedButton(.plain / .primary / .destructive)`, a remove
 //    icon `.paintedDanger()`, a segmented `Picker` `.paintedChoice(_:options:)`, a `DatePicker` as `ChipDatePicker`,
-//    any chip `.paintedChip(selected:)` (`PaintedChips.swift`). A sheet's bar button is a `PaintedBarItem`, not a
-//    `ToolbarItem`, around its `.paintedButton()`: in a plain item iOS cuts its words to fit a round capsule.
+//    any chip `.paintedChip(selected:)` (`PaintedChips.swift`). A control the system tints, in the accent: a menu
+//    `Picker` in a row or an icon-only `Menu` `.paintedAccent()`, in the rows' type; a stepper, a switch, an icon
+//    button or a picker whose choice keeps its own type `.paintedAccent(font: .system)`. One helper for all of them.
+//    A sheet's bar button is a `PaintedBarItem`, not a `ToolbarItem`, around its `.paintedButton()`: in a plain
+//    item iOS cuts its words to fit a round capsule.
 // 5. Give every text field a painted prompt, a multi-line one too: the system's gray is too faint in a well, and
 //    a field with a hidden label has no other name. It is the well's ink in italics, readable as any text (R11.5).
 //    `prompt: Text("Name").paintedPrompt(on: skin)`, or `skin.map { Text("Notes").paintedPrompt(on: $0) }` where
 //    Flat has none. `skin` is the view's `@PageSkin` (its file imports PaintedSkins), and the view must be one
-//    inside the painted form: the view that calls `paintedPage()` is outside it and reads none.
+//    inside the painted form: the view that calls `paintedPage()` is outside it and reads none. Where there is no
+//    such view, wrap the field in `PageSkinReader { skin in … }`, the one reader of the page's skin.
 // 6. Don't change identifiers, labels or what a row holds; check `ios/UITests` before replacing a control.
+// 7. A `List` has no section faces on the Mac. In a List, either paint the page or sheet on iOS only (the system's
+//    on the Mac), or keep each face-inked section a plain `Section` on the Mac (as TableBuddyPicker's
+//    IconicLevelSection does). Never leave a PaintedSection in a Mac List.
 //
 // The person page (`OrgPlayPlayerView`) is the worked example:
 //
@@ -137,6 +147,18 @@ struct PaintedBarItem<Content: View>: ToolbarContent {
                 content.fixedSize()
             }
         }
+    }
+}
+
+/// Hands its content the skin of the painted page it is on, as `@PageSkin` reads it, for a view written where there
+/// is no `@PageSkin` to read: a text field's prompt (`paintedPrompt(on:)`) in a view that is outside the painted
+/// form, such as the one that paints it, or a row in a closure. The one such reader: don't add another.
+struct PageSkinReader<Content: View>: View {
+    @ViewBuilder let content: (Skin?) -> Content
+    @PageSkin private var skin
+
+    var body: some View {
+        content(skin)
     }
 }
 

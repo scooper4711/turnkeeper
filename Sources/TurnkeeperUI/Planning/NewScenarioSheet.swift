@@ -48,7 +48,7 @@ struct NewScenarioSheet: View {
         } label: {
             Text("Difficulty variants").paintedLabel { $0 }
         }
-        .paintedPicker()
+        .paintedAccent(font: .system)
         PageSkinReader { skin in
             TextField("Variant labels, comma separated", text: $labels,
                       prompt: skin.map { Text("Variant labels, comma separated").paintedPrompt(on: $0) })
