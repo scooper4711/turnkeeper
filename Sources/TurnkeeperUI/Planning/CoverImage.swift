@@ -20,6 +20,8 @@ struct CoverImage: View {
                     .resizable()
                     .scaledToFit()
                     .clipShape(RoundedRectangle(cornerRadius: 3))
+                    // On a painted page the cover keeps its colors, in the skin's frame (R11.7).
+                    .paintedFrame()
                     .frame(height: height)
             } else {
                 Image(systemName: "map")

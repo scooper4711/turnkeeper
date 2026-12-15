@@ -39,7 +39,7 @@ struct SubsystemTargetEditor: View {
 
     private var identitySection: some View {
         PaintedSection {
-            WithPageSkin { skin in
+            PageSkinReader { skin in
                 TextField("Name", text: $target.name, prompt: Text("Crowded Pier").paintedPrompt(on: skin))
                     .titleEntry()
                     .fieldLabel("Name")
@@ -48,13 +48,13 @@ struct SubsystemTargetEditor: View {
             if let level = target.level {
                 AdjacentStepper(label: "Level \(level)", value: number(\.level), range: -1...25)
             }
-            WithPageSkin { skin in
+            PageSkinReader { skin in
                 TextField("What the players are told", text: $target.text,
                           prompt: skin.map { Text("What the players are told").paintedPrompt(on: $0) }, axis: .vertical)
                     .lineLimit(2...8)
                     .fieldLabel("What the players are told", stacked: true)
             }
-            WithPageSkin { skin in
+            PageSkinReader { skin in
                 TextField("GM notes", text: $target.gmNotes,
                           prompt: skin.map { Text("GM notes").paintedPrompt(on: $0) }, axis: .vertical)
                     .lineLimit(1...8)
@@ -66,7 +66,7 @@ struct SubsystemTargetEditor: View {
     @ViewBuilder
     private var overcomeSection: some View {
         PaintedSection {
-            WithPageSkin { skin in
+            PageSkinReader { skin in
                 TextField("Overcome", text: $line,
                           prompt: Text("DC 15 Athletics to climb over, DC 17 Society").paintedPrompt(on: skin),
                           axis: .vertical)

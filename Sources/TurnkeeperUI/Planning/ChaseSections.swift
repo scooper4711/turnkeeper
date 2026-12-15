@@ -38,7 +38,9 @@ struct ChaseSections: View {
                 }
             }
             if let warning = editing.plan.chaseStartWarning {
-                Label(warning, systemImage: "exclamationmark.triangle").paintedWarning()
+                Label(warning, systemImage: "exclamationmark.triangle")
+                    .paintedWarning()
+                    .foregroundStyle(.orange)
             }
         }
     }

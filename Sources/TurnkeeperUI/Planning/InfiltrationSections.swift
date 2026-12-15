@@ -44,7 +44,9 @@ struct InfiltrationSections: View {
                 .paintedButton()
                 .paintedRow(objectives.count, of: count, in: "objectives")
             ForEach(Array(warnings.enumerated()), id: \.element) { index, warning in
-                Label(warning, systemImage: "exclamationmark.triangle").paintedWarning()
+                Label(warning, systemImage: "exclamationmark.triangle")
+                    .paintedWarning()
+                    .foregroundStyle(.orange)
                     .paintedRow(objectives.count + 1 + index, of: count, in: "objectives")
             }
         } header: {

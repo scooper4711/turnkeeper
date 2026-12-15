@@ -24,7 +24,7 @@ struct NPCEditor: View {
                 CardPictureSection(scenarioID: scenarioID, cardName: target.name, handoutID: $target.pictureHandoutID,
                                    created: $createdPictures)
                 PaintedSection("Perception and Will") {
-                    WithPageSkin { skin in
+                    PageSkinReader { skin in
                         TextField("Statistics", text: details(\.statistics),
                                   prompt: Text("Perception +9, Will +12").paintedPrompt(on: skin))
                             .labelsHidden()
@@ -39,7 +39,7 @@ struct NPCEditor: View {
                                    prompt: "He lowers the rent", thresholds: details(\.thresholds))
                 NPCFactRows(facts: details(\.facts))
                 PaintedSection("GM notes") {
-                    WithPageSkin { skin in
+                    PageSkinReader { skin in
                         TextField(Self.notesPrompt, text: $target.gmNotes,
                                   prompt: skin.map { Text(Self.notesPrompt).paintedPrompt(on: $0) }, axis: .vertical)
                             .lineLimit(2...10)
@@ -74,7 +74,7 @@ struct NPCEditor: View {
 
     private var identitySection: some View {
         PaintedSection {
-            WithPageSkin { skin in
+            PageSkinReader { skin in
                 TextField("Name", text: $target.name, prompt: Text("Guildmistress Avra").paintedPrompt(on: skin))
                     .titleEntry()
                     .fieldLabel("Name")
@@ -85,7 +85,7 @@ struct NPCEditor: View {
                 AdjacentStepper(label: "Level \(level)", value: Binding(get: { level }, set: { target.level = $0 }),
                                 range: -1...25)
             }
-            WithPageSkin { skin in
+            PageSkinReader { skin in
                 TextField("Description", text: $target.text,
                           prompt: skin.map { Text("Description").paintedPrompt(on: $0) }, axis: .vertical)
                     .lineLimit(2...8)

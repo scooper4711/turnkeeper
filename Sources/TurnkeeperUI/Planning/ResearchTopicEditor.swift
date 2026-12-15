@@ -15,12 +15,12 @@ struct ResearchTopicEditor: View {
         NavigationStack {
             Form {
                 PaintedSection {
-                    WithPageSkin { skin in
+                    PageSkinReader { skin in
                         TextField("Name", text: $target.name, prompt: Text("Old Sea Charts").paintedPrompt(on: skin))
                             .titleEntry()
                             .fieldLabel("Name")
                     }
-                    WithPageSkin { skin in
+                    PageSkinReader { skin in
                         TextField(Self.textTitle, text: $target.text,
                                   prompt: skin.map { Text(Self.textTitle).paintedPrompt(on: $0) }, axis: .vertical)
                             .lineLimit(2...6)
@@ -42,7 +42,7 @@ struct ResearchTopicEditor: View {
                 PointThresholdRows(title: "What its Research Points uncover", unit: "RP",
                                    prompt: "The smugglers use the old north channel.", thresholds: $target.thresholds)
                 PaintedSection("GM notes") {
-                    WithPageSkin { skin in
+                    PageSkinReader { skin in
                         TextField("GM notes", text: $target.gmNotes,
                                   prompt: skin.map { Text("GM notes").paintedPrompt(on: $0) }, axis: .vertical)
                             .lineLimit(1...8)

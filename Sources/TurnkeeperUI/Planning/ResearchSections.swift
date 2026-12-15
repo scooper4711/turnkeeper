@@ -19,7 +19,7 @@ struct ResearchSections: View {
         if editing.plan.targets.isEmpty {
             PaintedSection {
                 Label("Add the topics the players can study.", systemImage: "exclamationmark.triangle")
-                    .paintedWarning()
+                    .paintedWarning().foregroundStyle(.orange)
             }
         }
     }

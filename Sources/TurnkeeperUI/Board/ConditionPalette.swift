@@ -89,7 +89,7 @@ struct ConditionEditor: View {
 
     private var persistentSection: some View {
         PaintedSection("Persistent damage") {
-            WithPageSkin { skin in
+            PageSkinReader { skin in
                 HStack {
                     TextField("Formula", text: $persistentFormula,
                               prompt: skin.map { Text("Formula").paintedPrompt(on: $0) })
@@ -108,7 +108,7 @@ struct ConditionEditor: View {
 
     private var reminderSection: some View {
         PaintedSection("Reminder") {
-            WithPageSkin { skin in
+            PageSkinReader { skin in
                 TextField("Sustain wall of fire", text: $reminderText,
                           prompt: skin.map { Text("Sustain wall of fire").paintedPrompt(on: $0) })
                     .paintedField()
