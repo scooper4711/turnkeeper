@@ -38,8 +38,8 @@ public final class PaizoOrganizedPlayAccount: AccountProvider {
     }
 
     public var footnote: String? {
-        "Turnkeeper signs in to paizo.com with this account when you report a session. The password is kept in "
-            + "your Keychain."
+        "Turnkeeper signs in to paizo.com with this account when you report a session, and to look up a "
+            + "character whose numbers you type. The password is kept in your Keychain."
     }
 
     public var signOutMessage: String {

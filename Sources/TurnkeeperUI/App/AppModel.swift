@@ -135,6 +135,10 @@ final class AppModel {
     /// How calls to paizo.com are paced and tried again (R13.15): the app's one queue; the demo's stand-in pages
     /// reach nothing, so they wait for nothing.
     @ObservationIgnored var paizoCalls = PaizoCalls.immediate()
+    /// The lookups of the numbers typed on a person's card and in Who's here? (R14.30): paizo.com in the app, with
+    /// the account kept in Accounts; in the demo a stand-in page that reaches nothing, so nothing is looked up.
+    @ObservationIgnored var characterLookups = CharacterLookups(client: PaizoCharacterLookup(
+        credentials: InMemoryCredentialStore(), calls: .immediate()) { DemoReportPage() })
     /// Where the Paizo account is kept, which reports read and write.
     var paizoCredentials: any CredentialStore { paizoAccount.store }
     /// The page a report runs on: paizo.com in a web view in the app; in the demo a stand-in that reaches nothing.

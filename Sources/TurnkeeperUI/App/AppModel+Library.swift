@@ -113,6 +113,9 @@ extension AppModel {
             WebReportPage()
         }
         makeReportPage = { WebReportPage() }
+        // A lookup gives a page ten seconds: a dying con network mustn't hold the queue (R14.30.4).
+        characterLookups = CharacterLookups(client: PaizoCharacterLookup(
+            credentials: paizoAccount.store, calls: paizoCalls) { WebReportPage(loadLimit: .seconds(10)) })
         pasteboard = SystemImagePasteboard()
         ReportDraftStore.deleteLeftover(beside: file)
     }
