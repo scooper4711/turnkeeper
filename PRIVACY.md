@@ -16,7 +16,9 @@ look up go to Warhorn (see "Looking up Society scenarios").
   Keychain (see "Reporting sessions to Paizo").
 - **A session's reporting form.** When you choose Scan Form, Turnkeeper uses the camera while the scanner is open,
   or takes the pictures or files you pick, and keeps the pages as a PDF with that session, on your device.
-  Turnkeeper doesn't read what is written on them. Removing the form, or deleting the session, deletes the pages.
+  Turnkeeper reads what is written on them only when you choose Read Form…, on your device, to propose Org Play
+  numbers for you to confirm. Nothing it reads is kept or sent, except the numbers you fill in, which are saved
+  with the session as if you had typed them. Removing the form, or deleting the session, deletes the pages.
 - **Voice initiative.** While the Voice Initiative screen is open, and only then, Turnkeeper listens through the
   microphone and turns what is said at the table into text with Apple's speech recognition, to pick out players'
   names and initiative totals. It runs on your device when it can; otherwise the audio goes to Apple's speech
