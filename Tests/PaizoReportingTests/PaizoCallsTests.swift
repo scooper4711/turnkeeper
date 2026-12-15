@@ -51,7 +51,7 @@ struct PaizoCallsTests {
         #expect(waits.backoffs.isEmpty)
     }
 
-    @Test("paizo.com stumbling before the save is tried again from the start, and said in the progress line")
+    @Test("paizo.com stumbling before New Session opens is tried again, and said in the progress line")
     func triesAgain() async {
         let page = ScriptedPage.cooperative()
         page.stumbles = [URLError(.timedOut), timeout]
@@ -159,16 +159,17 @@ struct PaizoCallsTests {
         #expect(page.count(of: "signIn") == 1)
     }
 
-    @Test("Which failures may pass: connections, timeouts, server errors, a page that isn't the one expected")
+    @Test("Which failures may pass: connections, timeouts and server errors; a page that isn't the form never")
     func transientFailures() {
         let passing: [any Error] = [
             URLError(.timedOut), URLError(.networkConnectionLost), URLError(.notConnectedToInternet),
             URLError(.cannotConnectToHost), URLError(.cannotFindHost), URLError(.dnsLookupFailed),
-            URLError(.badServerResponse), timeout, UnreadablePage(message: "paizo.com showed an error page.")
+            URLError(.badServerResponse), timeout
         ]
         #expect(passing.allSatisfy(PaizoFailure.isTransient))
         let staying: [any Error] = [
             URLError(.cancelled), URLError(.serverCertificateUntrusted), SignedOut(), CancellationError(),
+            UnreadablePage(message: "paizo.com showed an error page."),
             ReportPageError(operation: "Reading paizo.com's page (page)", reason: "the page gave no answer"),
             Halt(outcome: .needsCredentials(message: "That password is not right.")),
             Halt(.notAuthorized(eventID: "7654321"))

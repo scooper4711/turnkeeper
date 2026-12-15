@@ -23,12 +23,12 @@ public struct PaizoCalls {
 }
 
 /// Which failures of a step on paizo.com a later try may not meet (R13.15): a dropped, slow or missing connection,
-/// a server error, and a page that came back as something else. Never what paizo.com said in so many words: a
-/// refused password, an event the account can't report, a form that didn't take a value.
+/// and a server error. Never what paizo.com said in so many words: a refused password, an event the account can't
+/// report, a form that didn't take a value; nor a page that isn't the form where it should be, which comes only
+/// after New Session opened (#339).
 enum PaizoFailure {
     static func isTransient(_ error: any Error) -> Bool {
         switch error {
-        case is UnreadablePage: true
         case let error as ReportPageError: error.isTransient
         case let error as URLError: transientCodes.contains(error.code)
         default: false

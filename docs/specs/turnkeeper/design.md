@@ -710,13 +710,15 @@ Ported from the pf2e system, with tests.
   Character posting back, `fillHeader` and `fillPlayer`, whose changes set off the form's lookups, and Save); both
   wait in the queue. The functions that only read the page are asked directly. The script's `idle()` no longer
   pauses for its own sake: it gives a lookup 150 ms to start, then waits until `jQuery.active` is 0. Retries are
-  `PaizoReporter.retrying`, around everything up to the filled-in form (`prepare`, which saves nothing and starts
-  from the Coordinator page) and around opening the sign-in page in `checkSignIn`; `PaizoFailure.isTransient` says
-  what may pass: `URLError`s of the connection, a `ReportPageError` marked `isTransient` (`WebReportPage`'s load
-  timeout, and a main-frame answer with status 5xx, noted in `decidePolicyFor navigationResponse`), and
-  `UnreadablePage`, which `waitForForm` throws when another page shows where the form should be. A `Halt` never
-  is. `passwordsTyped` stops a report before it would type the password a third time. Opening the New Session
-  form again may leave an empty session behind on paizo.com, as the sign-in running out already could.
+  `PaizoReporter.retrying`, around the sign-in and finding the event (`newSessionLink`, which starts from the
+  Coordinator page) and around opening the sign-in page in `checkSignIn`; nothing from opening New Session on,
+  since paizo.com keeps a session once it is opened (#339). `PaizoFailure.isTransient` says what may pass:
+  `URLError`s of the connection and a `ReportPageError` marked `isTransient` (`WebReportPage`'s load timeout, and a
+  main-frame answer with status 5xx, noted in `decidePolicyFor navigationResponse`). `UnreadablePage`, which
+  `waitForForm` throws when another page shows where the form should be, comes after New Session and stops the
+  report. A `Halt` never passes. `passwordsTyped` stops a report before it would type the password a third time.
+  Only the sign-in running out after New Session opened still opens it again, and may leave an empty session
+  behind on paizo.com (#339).
 - **Outcomes.** `ReportOutcome`: `.reported(unknownPlayers:)`, `.needsCredentials(message:)`, `.unknownCharacters`
   (the one warning a GM may send past, with `PaizoReporter.sendAnyway()`), and `.stopped(ReportStop)` for the rest
   (`notAuthorized`, `scenarioNotListed`, `siteMessages`, `unexpectedPage`, `network`, and `afterSave`, whose

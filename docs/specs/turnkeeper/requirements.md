@@ -782,7 +782,7 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
     this time: a report types the password at most twice (once, and once more when the sign-in ran out or its
     answer was lost), and Accounts' check once.
   - R13.15.4 Nothing is tried again from Save This Session on (R13.11): a retry could report the session twice.
-    Before that a report saves nothing, so it starts again from the Coordinator page; the progress line says so
+    Only the sign-in and finding the event start again from the Coordinator page; the progress line says so
     ("paizo.com didn't answer. Trying again (2 of 5)…"). After the last retry the report stops and says what
     failed, as before.
 
