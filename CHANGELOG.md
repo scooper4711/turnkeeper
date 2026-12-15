@@ -42,6 +42,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to Paizo scans it with the camera or takes it from Photos or Files (Attach Form… on the Mac, or drop a PDF on
   the session). Report to Paizo shows the form beside its fields, so you can read the handwriting while you
   type, and the form opens full screen, shares as a PDF and syncs to your other devices
+- Read Form…, in a kept form's menu, fills in the Org Play # and character # it can read on the form for the seats
+  that lack them, for you to confirm: each number is shown with the form's own text before anything is filled in,
+  and a number it can't tie to one seat is yours to give to a seat. Handwriting will often defeat it; the form is
+  read on your device
 - Not Handed to HQ takes back a session marked Handed to HQ by mistake
 - A session records its start time, rounded to the nearest quarter hour and changeable, and is named by its day and
   time, so the same scenario run twice at a con keeps two sessions apart
@@ -60,8 +64,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Done Playing is offered when you end the fight of the scenario's last encounter, and a session's page shows
   where it stands (Playing, To report, Handed to HQ, Reported) in a step strip. A session's scenario can be changed
   until it is reported
+- Type a person's Org Play # and a character # and Turnkeeper looks the character up on paizo.com by itself: on a
+  person's page, for a new player in Who's here? and on a seat. It fills in the character's name, as paizo.com
+  spells it, and its faction where you haven't entered any, and warns when paizo.com doesn't know the character
+  or has it as another game's. Nothing you typed is changed and nothing waits for it: without a network, or
+  without a Paizo account in Accounts, a small note says it wasn't looked up. After a report, a character that
+  paizo.com has under another name gets a reminder for its player to rename it there
 
 ### Changed
+- Report to Paizo goes easier on paizo.com: it leaves half a second between its calls, so a report takes a few
+  seconds longer, and when paizo.com doesn't answer while it signs in and finds the event, it tries again by itself, up to five
+  times, before it stops; once the new session is open, it stops instead of trying again.
+  It never tries a rejected password again, and never anything after Save This Session
 - Style (Painted or Flat) is in the Campaigns ⋯ menu, and in the View menu on the Mac, as well as the board's menu
 - Paizo Organized Play sign-in moves to Accounts: Settings (⌘,) on the Mac, Accounts… in the Campaigns ⋯ menu on
   the iPad. Sign in, update the password or sign out there; an account you already use stays signed in. Report to

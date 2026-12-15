@@ -43,6 +43,8 @@ public final class DemoReportPage: ReportPage {
         "matchScenario": #"{"matches":1,"value":"0"}"#,
         "fillHeader": #"{"filled":true,"problem":"","gmName":"Demo GM"}"#,
         "setName": #"{"set":true}"#,
+        // The stand-in reaches nothing, so a character lookup finds no network (R14.30.4).
+        "characterInfo": #"{"failure":"network","status":0,"text":""}"#,
         "result": #"{"hasForm":true,"heading":"Demo Session # 1","messages":[]}"#
     ]
 

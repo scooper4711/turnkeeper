@@ -636,6 +636,11 @@ Ported from the pf2e system, with tests.
   stored format: format 5 has only been in development builds, so no released build reads these reports. A
   development build from before the names does drop them when it saves the library, since `library.json` is
   rewritten whole without the keys a build doesn't know; the line then falls back to the ID and the names sent.
+- **A name paizo.com has differently (R13.12.3, #332).** Nothing new is stored: `ReportedPlayer.nameReminder`
+  holds the name sent (`name`) against paizo.com's (`paizoName`) with `PaizoNames.areSame` (case, accents and
+  runs of spaces folded). `SessionReport.nameReminders` feeds `ReportedTable.nameReminders` for the scenario's line
+  and `Library.nameReminders(of:)` for the session's page (`SessionNameReminders`). The demo's stand-in page names
+  every character "Demo PC n", so a demo report always shows the reminders.
 - **Event.** `Campaign.defaultGMID`, decoded with `decodeIfPresent` and encoded only when it isn't empty, so a
   campaign without one is written byte for byte as before and its sync digest doesn't change.
 - **Format.** `StoredFormat` 5 (`reporting`): asked of a `SessionReport` and of a campaign with a `defaultGMID`, which
@@ -697,6 +702,23 @@ Ported from the pf2e system, with tests.
   error that the page is showing (the form keeps a red warning ready, hidden). Empty rows always read "Missing
   character number.", so only filled rows count. A saved session's heading has its number ("Session # 8"); a heading
   that still says "New Session" isn't taken for a save.
+- **Pacing and retries (R13.15, #334).** `PaizoCallQueue` and `PaizoRetryPolicy` (TurnkeeperKit, `Paizo/`) are the
+  policy, with an injected clock so tests wait for nothing; `PaizoCalls` (PaizoReporting) pairs one of each.
+  `PaizoCalls.shared` is the app's (`AppModel.paizoCalls`, set in `useTheSystem`); the demo and tests use
+  `.immediate()`, since their pages reach nothing. The reporter asks for a page with `open(_:)` and runs the
+  script's functions that call paizo.com with `send(_:_:loads:)` (the sign-in button, a dropdown or Add Extra
+  Character posting back, `fillHeader` and `fillPlayer`, whose changes set off the form's lookups, and Save); both
+  wait in the queue. The functions that only read the page are asked directly. The script's `idle()` no longer
+  pauses for its own sake: it gives a lookup 150 ms to start, then waits until `jQuery.active` is 0. Retries are
+  `PaizoReporter.retrying`, around the sign-in and finding the event (`newSessionLink`, which starts from the
+  Coordinator page) and around opening the sign-in page in `checkSignIn`; nothing from opening New Session on,
+  since paizo.com keeps a session once it is opened (#339). `PaizoFailure.isTransient` says what may pass:
+  `URLError`s of the connection and a `ReportPageError` marked `isTransient` (`WebReportPage`'s load timeout, and a
+  main-frame answer with status 5xx, noted in `decidePolicyFor navigationResponse`). `UnreadablePage`, which
+  `waitForForm` throws when another page shows where the form should be, comes after New Session and stops the
+  report. A `Halt` never passes. `passwordsTyped` stops a report before it would type the password a third time.
+  Only the sign-in running out after New Session opened still opens it again, and may leave an empty session
+  behind on paizo.com (#339).
 - **Outcomes.** `ReportOutcome`: `.reported(unknownPlayers:)`, `.needsCredentials(message:)`, `.unknownCharacters`
   (the one warning a GM may send past, with `PaizoReporter.sendAnyway()`), and `.stopped(ReportStop)` for the rest
   (`notAuthorized`, `scenarioNotListed`, `siteMessages`, `unexpectedPage`, `network`, and `afterSave`, whose
@@ -721,8 +743,9 @@ Ported from the pf2e system, with tests.
   calls `checkSignIn`: the Coordinator page must show the sign-in form (a page already signed in fails, so no
   session can pass the check), the same guards and typing as a report's step 1, and a form still there is a
   `PaizoSignInError` with paizo.com's words. Then `Task.checkCancellation()`, then the save. A report sheet runs each
-  step inside `sendingReport`, and a check while one runs is refused at once (one paizo.com call at a time). One try, no retries: a
-  refused password is never tried again. `state` is read from the store by `refresh()`, after a sign-in or out, when
+  step inside `sendingReport`, and a check while one runs is refused at once (one paizo.com call at a time). The
+  password is typed once: only opening the sign-in page is tried again when paizo.com stumbles (R13.15.3), and a
+  refused password never is. `state` is read from the store by `refresh()`, after a sign-in or out, when
   Accounts or the report sheet appears, and after each report step (a report keeps or forgets the account too). The
   Mac shows `AccountsSettingsTab` in a `Settings` scene; the iPad shows `AccountsSheet` as `LibrarySheet.accounts`.
   The report's sign-in step shows the kit's `SignInFields` for the shared look, but keeps its own button and its
@@ -855,6 +878,61 @@ Ported from the pf2e system, with tests.
     (`ReportTarget.opensFullScreen`), decided when it opens so a form scanned in the sheet doesn't reopen it.
   - `--demo-form` adds Demo Form to Scan Form (`DemoForm`), a drawn page handed over as a scan is, for
     `KeptFormUITests`.
+- **Reading the kept form** (R14.29, #246). Nothing is stored: no field, no record kind and no `StoredFormat`
+  change, so an older build has nothing to lose. The logic is pure and in the kit
+  (`Sources/TurnkeeperKit/OrgPlay/Form*.swift`):
+  - `RecognizedLine` is one line of a page's text: its text, its page, a `LineBox` in parts of the page from the
+    top left, and the recognition's confidence. `Library.formReading(of:for:)` turns the lines and a session into
+    a `FormReading`: a `FormFinding` for each seat a number was read for (which of its two fields it fills, the
+    line, and the row's text for the GM to check), and the `UnassignedNumber`s.
+  - `FormNumber.numbers(in:of:)` finds the numbers in a line (R14.29.1) by hand, from each dash outward, so that
+    what stands next to a number decides whether it is one. `FormWords` folds a name or a row to words and matches
+    them (R14.29.2). `FormReader` puts each number with its row and the seats the row names, then gives a seat its
+    number only when both sides are unambiguous and what the seat has filled is the number's own
+    (`Seat.agrees(with:)`, R14.29.3); `FormReading.leastConfidence` is the threshold.
+  - `FormFillChoices` is what the GM chose: the findings turned off and the seat each unassigned number was given
+    to, with the rule that a seat takes one number. `OrgPlaySession.fillEmptyNumbers(_:)` writes the choices to
+    the seats' fields that are empty at that moment.
+  - `FormRecognizer` (R14.29.5), in the kit behind `#if canImport(Vision)` so the tests reach it: `lines(inPDF:)`
+    draws each page with Core Graphics (`image(of:)`; the context scales, since a PDF's drawing transform never
+    enlarges) and runs `VNRecognizeTextRequest` (accurate, no language correction, en-US) on it, off the main
+    actor. Vision counts a line's box from the bottom left, `LineBox` from the top left. A canceled task stops
+    between pages and cancels the request under way. Vision blocks its thread while it reads, so the tests that
+    read a picture are one serialized suite, and that suite runs only where a probe reads a drawn number: on some
+    hosted CI virtual machines Vision finds nothing.
+  - `ReadFormSheet` (R14.29.7) is presented by the session's page (`readsKeptForm(of:isPresented:)`), which holds
+    what the form's row asks for in `KeptFormPrompts`. Its `.task` calls `AppModel.readForm(of:)`, so closing the
+    sheet cancels the reading; the rows are `FormFindingsSection` and `UnassignedNumbersSection`
+    (`ReadFormRows.swift`), thin over `FormFillChoices`. Open Form presents the kept form from the sheet itself:
+    a sheet closed and another opened at once loses the second on an iPad.
+  - `AppModel.fillIn(_:of:)` (R14.29.8) changes the session as a seat's number field does, so the page's
+    `savesSeatNumbers` takes the numbers to People when the page is left, and reports what People keeps.
+  - `--demo-form` also puts the demo form's first player, A. Player on Kyra, into People without numbers
+    (`DemoForm.addPlayer(to:)`): `ReadFormUITests` seats them with a tap, keeps the demo form and reads it. The
+    test skips where a probe in its own process shows that Vision reads nothing.
+
+- **Looking a character up (R14.30, #332).** Pure parts in `TurnkeeperKit/Paizo/`: `CharacterNumbers` (nil until
+  both numbers are complete; `formBody` is what the reporting form posts for a row: `playerID`, `characterID`,
+  `playerNum`, `canReplay`), `CharacterLookupAnswer(json:)` (`{}` is `.unknown`; anything but a JSON object throws
+  `notAnAnswer`, as the sign-in page of a sign-in that ran out), `PaizoCharacter` (`faction` through
+  `SocietyFactions.name(ofAbbreviation:)`, `game` and `isFirstEdition` from `characterType`), and
+  `CharacterLookupState` with the note, the warning and `otherName(than:)` a row shows, and `fill(from:)` on
+  `CharacterDraft` and `NewPlayer` (`NewPlayer.faction` is new and transient; `Library.fillFaction(from:forSeat:)`
+  for a seat). The client is `PaizoCharacterLookup` (PaizoReporting): a `PaizoReporter` on a page of its own, kept
+  for the app's life (`WebReportPage(loadLimit: 10 s)`, cookies in memory), signed in by
+  `signInQuietly(mayType:)`, which keeps and forgets nothing; the script's `characterInfo` posts
+  `…/wa/PathfinderSociety/getCharacterInfo` with `fetch` from that page (same origin, the page's cookies, jQuery's
+  headers, an `AbortController` after 5 s) and returns status and text, only from an https paizo.com page. One
+  lookup has the page at a time (`turns`), each call waits in `PaizoCalls.queue`, and `calls.retry` tries again
+  what `LookupFailure` marks transient. With no complete account in the store, or one paizo.com refused, no page
+  is opened, and a page signed in for an account that is no longer the kept one is dropped
+  (`signedInAs`). `CharacterLookups` (`@Observable`, `AppModel.characterLookups`) holds a state per pair of numbers:
+  `typed(_:in:)` restarts a row's 800 ms pause, a lookup under way runs to its end, an answer is never asked for
+  again. Views: `looksUpCharacter(_:row:fill:)` and `CharacterLookupLine` (`PersonCharactersSection`,
+  `WhosHereNewPlayer`, `SeatRow`). The demo's client runs on `DemoReportPage`, whose `characterInfo` answers
+  "network", so a demo shows "Not looked up: sign in to paizo.com in Accounts" and, once signed in there, "Not
+  looked up: offline". Tests never reach paizo.com: the client's run on `ScriptedPage`, and `LookupScriptTests`
+  replace the page's `fetch` and stop if the stand-in isn't in place.
 
 ## Testing on devices
 - `scripts/run-ipad-uitests.sh` runs the UI tests on an iPad, or with `DEVICE_KIND=iPhone` on an iPhone

@@ -36,6 +36,27 @@ extension AppModel {
         library.removeForm(of: sessionID)
     }
 
+    /// Reads the session's kept form for the numbers its seats lack (R14.29), for the GM to confirm: nothing is
+    /// changed. The pages are recognized off the main actor, and the seats are the session's when that is done.
+    /// An empty reading when the form's pages aren't on this device or the session is gone. Throws
+    /// `CancellationError` when its task is canceled, and what kept the pages from being read.
+    func readForm(of sessionID: UUID) async throws -> FormReading {
+        guard let pdf = orgPlayForm(of: sessionID).flatMap(pdf(of:)) else { return FormReading() }
+        #if canImport(Vision)
+        let lines = try await FormRecognizer.lines(inPDF: pdf)
+        guard let session = orgPlaySession(sessionID) else { return FormReading() }
+        return library.formReading(of: lines, for: session)
+        #else
+        return FormReading()
+        #endif
+    }
+
+    /// Fills in the numbers the GM confirmed from a read form (R14.29.8), as typing them on the seats does: they
+    /// are the seats' at once, and the people's when the session's page is left (R14.12.4).
+    func fillIn(_ fillings: [SeatFilling], of sessionID: UUID) {
+        changeOrgPlaySession(sessionID) { $0.fillEmptyNumbers(fillings) }
+    }
+
     /// Deletes the PDFs no kept form points to anymore, once the kept forms have changed: a removed or replaced
     /// form's pages, and those of a deleted session, here or on another device.
     func sweepFormFiles() {

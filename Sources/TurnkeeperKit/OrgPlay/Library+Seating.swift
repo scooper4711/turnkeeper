@@ -25,6 +25,8 @@ public struct NewPlayer: Sendable, Hashable {
     public var societyID = ""
     /// The character's number; empty for later.
     public var characterNumber = ""
+    /// The character's faction, as paizo.com gave it for the numbers (R14.30.2); empty for none.
+    public var faction = ""
 
     public init(name: String, characterName: String, level: Int? = nil) {
         self.name = name
@@ -68,6 +70,7 @@ public extension Library {
         var character = OrgPlayCharacter(name: name, level: level)
         character.characterNumber = SocietyNumber.digits(newPlayer.characterNumber,
                                                          limit: SocietyNumber.characterNumberLength)
+        character.faction = newPlayer.faction
         return seat(Seating(player: player, character: character, level: level), in: &session)
     }
 

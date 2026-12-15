@@ -10,8 +10,7 @@ struct OrgPlaySessionView: View {
     @Environment(AppModel.self) private var model
     @State private var isPickingPeople = false
     @State private var isMarkingReported = false
-    @State private var isShowingForm = false
-    @State private var isRemovingForm = false
+    @State private var formPrompts = KeptFormPrompts()
     @State private var seatPrompts = SeatPrompts()
 
     var body: some View {
@@ -21,9 +20,10 @@ struct OrgPlaySessionView: View {
                     .disabled(session.reportID != nil)
                 ScenarioPicker(session: session)
                 OrgPlayStepStrip(session: session)
+                SessionNameReminders(session: session)
             }
             OrgPlayGMSection(session: session).id(session.id)
-            OrgPlayFormSection(session: session, isShowingForm: $isShowingForm, isRemovingForm: $isRemovingForm)
+            OrgPlayFormSection(session: session, prompts: $formPrompts)
             OrgPlaySeatsSection(session: session, prompts: $seatPrompts) { isPickingPeople = true }
             OrgPlayFightsSection(session: session)
             actions
@@ -40,8 +40,9 @@ struct OrgPlaySessionView: View {
             Text("For a session reported on paizo.com without Turnkeeper. Its fights are deleted.")
         }
         .takesDroppedForms(for: session.id)
-        .showsKeptForm(of: session, isPresented: $isShowingForm)
-        .asksBeforeRemovingForm(of: session.id, isPresented: $isRemovingForm)
+        .showsKeptForm(of: session, isPresented: $formPrompts.isShowingForm)
+        .asksBeforeRemovingForm(of: session.id, isPresented: $formPrompts.isRemovingForm)
+        .readsKeptForm(of: session, isPresented: $formPrompts.isReadingForm)
         // On the form, not on its Seats section: a sheet on a form's row closes when the row is made again.
         .sheet(isPresented: $isPickingPeople) { WhosHereSheet(sessionID: session.id) }
         // Here for the same reason: what a seat's row asks for is shown by the page.

@@ -37,9 +37,10 @@ public final class ReportRun {
     /// Whether the work under way was started from the sheet that asked for the GM.
     private var startedFromAttention = false
 
-    public init(page: any ReportPage, credentials: any CredentialStore, patience: PaizoReporter.Patience = .standard) {
+    public init(page: any ReportPage, credentials: any CredentialStore, patience: PaizoReporter.Patience = .standard,
+                calls: PaizoCalls = .shared) {
         self.page = page
-        reporter = PaizoReporter(page: page, credentials: credentials, patience: patience)
+        reporter = PaizoReporter(page: page, credentials: credentials, patience: patience, calls: calls)
         reporter.onStep = { [weak self] step in self?.phase = .working(step.title) }
     }
 

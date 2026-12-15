@@ -622,10 +622,17 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   Table Buddy pickers it opens are painted alike, the iconics as the planner's rows. The encounter editor paints its
   difficulties as chips, its budget as the skin's gauge with the threats as ticks, Run and the Add buttons on plates
   and its creatures' art in the skin's portrait; so do the Bestiary, custom creature and event sheets it opens, the
-  Bestiary's results on row plates (on iOS; the Mac's Bestiary, a list, stays the system's). Report to Paizo and the
-  sheets over it are painted too, with its checkboxes as chips, Save and Report to Paizo on the skin's bar, and the
-  kept form, beside it and on its own page, in its own colors in a frame; its sign-in and paizo.com's page stay as the
-  system draws them.
+  Bestiary's results on row plates (on iOS; the Mac's Bestiary, a list, stays the system's). The subsystem editors
+  paint their choices as chips or accent menus, their switches and steppers in the accent and their targets as rows,
+  with Rules on a plate; so do the obstacle, topic and NPC sheets, a card's picture unpainted. The board's hit point
+  and initiative pads paint the number in a well and the keys on plates, Damage in red ink, and the conditions sheet
+  shows the current conditions as lit chips and the ones to add as chips (on the Mac it stays as the system draws it).
+  A subsystem's rules sheet lays its page on a section's face, from the planner and the board. Add Person and Merge
+  Two People are painted too, each choice of what to keep in a merge in the accent with its chevron, and so are Share
+  with Players and Follow a Table, the code on a face.
+  Report to Paizo and the sheets over it are painted too, with its checkboxes as chips, Save and Report to Paizo on
+  the skin's bar, and the kept form, beside it and on its own page, in its own colors in a frame; its sign-in and
+  paizo.com's page stay as the system draws them.
 - R11.8 With a painted skin, the app uses the dark appearance whatever the system's (#229): the window, its title bar,
   toolbar and sidebar, every column, sheets, popovers and alerts, and the player screen. A face of the skin sets its
   own ink on its paint. Flat follows the system.
@@ -740,12 +747,20 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
     afterward, so the line is what was reported, not who sits at the table now. Where paizo.com gave no name (a
     character it didn't know, a report finished by hand and kept with Mark as Reported, a report from before names
     were kept), the line has the GM's ID alone and the character's name in Turnkeeper when it was sent.
+  - R13.12.3 The report goes in under paizo.com's name for each character, as its form fills it in. Where that
+    isn't the character's name in Turnkeeper when the report was sent, the report shows an info line for that
+    player, on the reported session's page and under its line on the scenario: "<name>: paizo.com has this
+    character as “<paizo.com's name>”: remind the player to rename it on paizo.com." It is a reminder, not an
+    error: nothing is blocked, and nothing is renamed in Turnkeeper. Names compare ignoring case, accents and
+    extra spaces (#332).
   - R13.12.1 A table's line under Reported to Paizo can be removed, for a report that went wrong: a trash button on
     the Mac, a swipe or the row's menu on iPad and iPhone. It asks first, and says that Turnkeeper forgets it
     reported the table and that the session on paizo.com isn't deleted. Every report of that table for the scenario
     is then marked deleted, on every device, and the table can be reported again without being asked.
-- R13.13 Nothing is sent to paizo.com until the GM presses Report to Paizo in the sheet, and nothing but the report
-  and the sign-in. Save sends nothing. The privacy policy says so.
+- R13.13 No report is sent to paizo.com until the GM presses Report to Paizo in the sheet, and a report sends
+  nothing but the report and the sign-in. Save sends nothing. Apart from reports, paizo.com gets the sign-in
+  check of Accounts (R13.7.2) and the two numbers of a character being looked up (R14.30). The privacy policy
+  says so.
 - R13.14 (Superseded by R14.24 since Society events report from sessions, #258: a session keeps the sheet's edits
   on itself. The device-only store below is no longer used, and the file an earlier build kept it in, which
   can hold players' Org Play IDs, is deleted when the library opens.) The sheet remembers what was entered. When it
@@ -762,6 +777,24 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   - R13.14.4 Each table remembers its own. Choosing another table in the sheet shows what is kept for that table,
     or a fresh sheet when nothing is; nothing entered for one table is carried to another, so looking at a second
     table and coming back can't put its GM or date on the first.
+- R13.15 paizo.com's Organized Play pages run on old servers, so every call Turnkeeper makes to them is paced and,
+  where that is safe, tried again (#334, the suite's rule). It covers a report's page loads and the form's own
+  lookups, Accounts' sign-in check (R13.7.2) and a character lookup (R14.30).
+  - R13.15.1 One queue for the whole app: one call at a time, in the order asked for, each half a second after the
+    one before finished. A report and a lookup never call at once.
+  - R13.15.2 A step that fails in passing is tried again at most 5 times, after 1, 2, 3, 4 and 5 seconds: a dropped,
+    slow or missing connection, a load paizo.com doesn't answer in time, and a server error (5xx). A report tries
+    again only the sign-in and finding the event: paizo.com keeps a session once New Session has opened it (#339),
+    so a failure from there on, an error page where the reporting form should be too, stops the report and isn't
+    tried again. What paizo.com said in so many words is never tried again: an event the
+    account can't report, a scenario it doesn't list, a value the form didn't take.
+  - R13.15.3 A rejected password is never tried again, and a sign-in is never repeated to see whether it works
+    this time: a report types the password at most twice (once, and once more when the sign-in ran out or its
+    answer was lost), and Accounts' check once.
+  - R13.15.4 Nothing is tried again from Save This Session on (R13.11): a retry could report the session twice.
+    Only the sign-in and finding the event start again from the Coordinator page; the progress line says so
+    ("paizo.com didn't answer. Trying again (2 of 5)…"). After the last retry the report stops and says what
+    failed, as before.
 
 ## R14 Org Play sessions and People (#243)
 In a Society event the session is the unit of play: one run of a scenario on one day, with the people seated, the GM
@@ -1175,3 +1208,94 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     session's form, on every device alike, and the next scan or removal clears the other.
   - R14.28.9 Exported `.turnkeeper` files hold no sessions and so no forms: a form names the players and their
     Org Play IDs, and stays in the GM's own library and iCloud.
+- R14.29 A kept form can be read for the Org Play IDs and character numbers its seats still lack (#246). It is a
+  hope, not a promise: handwriting will often defeat it, and everything before it works the same when it reads
+  nothing. Only empty fields are ever filled, every number read is shown to the GM first, nothing is sent or
+  saved by the reading itself, and a blank beats a guess: a number that might be wrong, or might be someone
+  else's, is not proposed. Names and levels are not read, since a seat has them from the start (R14.5).
+  - R14.29.1 A number on the form is an Org Play ID of one to eight digits (R14.5.1), a hyphen or a dash with up to two
+    spaces on each side, and a character number of three or four digits, as "123456-2003" or "123456 - 2003".
+    Inside such a number a letter that text recognition gives for a digit is put right: O and o are 0, I, l and |
+    are 1, S is 5 and B is 8. A part of which fewer than half were digits to begin with is a word, no part
+    starts with a zero, and a part that doesn't start and end with a digit is left out, since a bar or a letter
+    there may be the edge of the form's box. The number must stand by itself: one that touches a letter, a slash or another dash is
+    part of a word, a date or a longer number. Its character number must be of the session's game (R14.3: below
+    2701 Pathfinder Society's, 2701 to 2799 Starfinder Society's), else it is not read as a number.
+  - R14.29.2 A number belongs to a seat when its row names the seat: the row holds the seat's character name or
+    its player's name. A row is the number's line and the lines on the same page whose middles are within half a
+    line's height of its own, the taller of the two lines counting, since text recognition gives a row's columns
+    as lines of their own. A name is held when all of its words are there, whole and in their order, whatever
+    their case and diacritics; a word of five letters or more may be one letter off (changed, added or left
+    out), a shorter one may not. A name of one letter names no one. A Table Buddy's seat has no numbers.
+  - R14.29.3 A blank beats a guess. A seat gets a number only when the rows that name it hold one number, and
+    that number's rows name no other seat. A field the seat already has is never proposed and never changed,
+    so a seat with both numbers gets nothing. A seat whose Org Play ID or character number differs from the
+    form's number gets nothing for that row, neither field, and the number is not unassigned either: the form
+    was misread or the row is someone else's, and the GM types what is right. A line that text
+    recognition is less than half sure of (a confidence below 0.5) is left out, its number and its names alike.
+    A number in a row that says "GM" or "Game Master" is the GM's own and no player's.
+  - R14.29.4 A number that was read and given to no seat (no row names a seat, or the rows name two, or the seat
+    has two numbers) is unassigned: the GM can give it to a seat. It is left out when a seat already has exactly
+    that number, and when no seat has an empty field.
+  - R14.29.5 The form's text is recognized on the device, by the system's text recognition: no page and no number
+    leaves it. Every page of the kept PDF is read, drawn upright at about twice its size and no longer than 2400
+    pixels, in English and without language correction, which would turn digits into words. The reading doesn't
+    hold up the app, and stops when the GM cancels it.
+  - R14.29.6 Read Form… is in the kept form's menu on the session's page (R14.28.5), above Scan Form Again. It is
+    off when every seat has both its numbers (a Table Buddy has none, R14.27), and while the form's pages haven't
+    arrived on the device.
+  - R14.29.7 Read Form… opens a sheet, painted as the session's page is (R11.7), with Cancel and Fill In in its
+    bar. While the form is read it says "Reading the form…"; Cancel stops the reading and changes nothing.
+    - R14.29.7.1 Each seat a number was read for has a row: the seat as "Kyra (A. Player)", what would be filled
+      in ("Org Play ID 123456, character 2003", or the one field the seat lacks), the text of the form's row it
+      was read from, small, and a switch that is on.
+    - R14.29.7.2 Each unassigned number (R14.29.4) has a row under them: the number, the text of its row, and a
+      menu of the seats that still have an empty field and whose filled field, if any, is this number's own
+      (an ID 111111 seat isn't offered 222222-2003), which starts at No one. A seat takes one number: a seat
+      whose own row is on, or that another number was given to, isn't offered, and turning a seat's row on takes
+      back a number given to it.
+    - R14.29.7.3 When nothing was read for a seat and nothing is unassigned, the sheet says "Nothing on the form
+      could be read with confidence. Type the numbers from the form." and offers Open Form, which shows the kept
+      form (R14.28.5) over the sheet. When the pages couldn't be read at all, it says why instead of the first
+      sentence.
+    - R14.29.7.4 Fill In is off while nothing is on: every row turned off and no number given a seat.
+  - R14.29.8 Fill In closes the sheet and writes each number that is on to its seat, as if the GM had typed it
+    there (R14.4.1): only into a field that is empty at that moment, so a number typed meanwhile, on this device
+    or another, is kept, and not at all to a seat whose filled field is now another number, so no pair is made
+    that is on nobody's row. From the seat the numbers go to the person and the character as typed ones do, when the
+    session's page is left, and a number People has otherwise is kept and the GM told (R14.12.4). Numbers
+    filled in are looked up on paizo.com as typed ones are (R14.30.1). Nothing about the reading is stored: not what
+    was read, and not that the form was read.
+- R14.30 A character is looked up on paizo.com by its two numbers when the GM types them (#332), so only the
+  characters in play are entered, spelled as paizo.com has them. It works as the reporting form's own lookup does
+  for a row, through the GM's paizo.com sign-in, and replaces pulling in a player's whole roster (#331).
+  - R14.30.1 Where: a character on a person's page (R14.13.6), a new player in Who's here? (R14.12.2), and the
+    numbers typed on a seat (R14.5), or filled in there from a read form (R14.29.8). The lookup runs by itself once both numbers stand, an Org Play ID and a
+    character number of four digits, after a short pause in typing (0.8 s). There is no button. A small spinner
+    shows under the numbers while it runs. A pair of numbers is looked up once, whichever rows show it; one that
+    wasn't looked up is asked for again when it is typed again.
+  - R14.30.2 A hit fills in the character's name, as paizo.com spells it, and its faction (paizo.com's
+    abbreviation, one of the six of R14.3.3; a Starfinder character has none), but only where none is entered. A
+    name the GM typed stays as typed, and a faction picked stays: nothing is ever written over, and there is no
+    button to take paizo.com's name. Where paizo.com's name isn't the one in Turnkeeper, the row says
+    "paizo.com: <name>" in small print. A seat keeps its character's name; a hit gives that character its faction
+    where it has none. A new player's faction goes to the character they are seated with.
+  - R14.30.3 Warnings, in small print under the numbers, which block nothing: the GM seats and saves as before.
+    No hit: "paizo.com doesn't know character <number> for this Org Play ID". A first-edition character
+    ("PFS(1ed)", "SFS"), and one of another game than the session's, or on a person's page than the one its
+    number tells (R14.3.2): "paizo.com has character <number> as a Starfinder Society character, not Pathfinder
+    Society".
+  - R14.30.4 Offline first: the use is a con with poor or no network. Looking up never asks the GM anything, and
+    never shows a sign-in form: it signs in to paizo.com in the background with the account kept in Accounts
+    (R13.7.1), and with none kept it asks paizo.com nothing at all: Sign Out in Accounts ends the lookups, and the
+    page they ran on goes with its sign-in. A lookup that can't run leaves the numbers as
+    typed and says why in a quiet note under them: "Not looked up: offline", "Not looked up: paizo.com didn't
+    answer" (five seconds for an answer, ten for a page), "Not looked up: sign in to paizo.com in Accounts",
+    "Not looked up: paizo.com is having trouble". Seating, saving and Who's here? never wait for it.
+  - R14.30.5 Lookups wait in the app's one queue for paizo.com and are tried again by its rule (R13.15), in the
+    background: the note shows with the spinner while a lookup is tried again, and stays when the retries run
+    out. An account paizo.com doesn't take is typed once and never again until another is kept in Accounts, and a
+    sign-in whose answer was lost is typed twice at most (R13.15.3). A lookup keeps and forgets no password: a
+    refusal in the background never costs the GM the account kept for reporting.
+  - R14.30.6 Nothing of a lookup is stored: where it stands lasts as long as the app is open, and what it filled
+    in is the person's like anything typed. The page the lookups run on keeps paizo.com's cookies in memory only.

@@ -180,7 +180,7 @@ struct ReportSessionSheet: View {
     /// A run on a page of its own. Signing out in Accounts starts a new one, so the old page's paizo.com sign-in goes
     /// with it.
     private func startRun() {
-        run = ReportRun(page: model.makeReportPage(), credentials: model.paizoCredentials)
+        run = ReportRun(page: model.makeReportPage(), credentials: model.paizoCredentials, calls: model.paizoCalls)
     }
 
     private func submitOrAsk() {

@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Edits an influence NPC in the order of GM Core's influence stat block: who they are and their picture, Perception
 /// and Will, Discovery, the Influence skills, the thresholds, resistances, weaknesses and biases, and the GM's notes.
+/// Painted in the selected campaign's skin (R11.7); the picture keeps its own colors.
 struct NPCEditor: View {
     let scenarioID: UUID
     @State var target: SubsystemTarget
@@ -14,15 +15,21 @@ struct NPCEditor: View {
     @State private var createdPictures: [UUID] = []
     @Environment(AppModel.self) private var model
 
+    private static let notesPrompt = "Background, appearance, personality, penalty"
+
     var body: some View {
         NavigationStack {
             Form {
                 identitySection
                 CardPictureSection(scenarioID: scenarioID, cardName: target.name, handoutID: $target.pictureHandoutID,
                                    created: $createdPictures)
-                Section("Perception and Will") {
-                    TextField("Statistics", text: details(\.statistics), prompt: Text("Perception +9, Will +12"))
-                        .labelsHidden()
+                PaintedSection("Perception and Will") {
+                    PageSkinReader { skin in
+                        TextField("Statistics", text: details(\.statistics),
+                                  prompt: Text("Perception +9, Will +12").paintedPrompt(on: skin))
+                            .labelsHidden()
+                            .paintedField()
+                    }
                 }
                 CheckLineSection(title: "Discovery", prompt: "DC 18 Perception, DC 15 Society", line: $discoveryLine,
                                  checks: details(\.discovery).wrappedValue)
@@ -31,11 +38,15 @@ struct NPCEditor: View {
                 PointThresholdRows(title: "Influence thresholds", unit: "Influence Points",
                                    prompt: "He lowers the rent", thresholds: details(\.thresholds))
                 NPCFactRows(facts: details(\.facts))
-                Section("GM notes") {
-                    TextField("Background, appearance, personality, penalty", text: $target.gmNotes, axis: .vertical)
-                        .lineLimit(2...10)
-                        .labelsHidden()
-                        .leadingMultiline()
+                PaintedSection("GM notes") {
+                    PageSkinReader { skin in
+                        TextField(Self.notesPrompt, text: $target.gmNotes,
+                                  prompt: skin.map { Text(Self.notesPrompt).paintedPrompt(on: $0) }, axis: .vertical)
+                            .lineLimit(2...10)
+                            .labelsHidden()
+                            .leadingMultiline()
+                            .paintedField()
+                    }
                 }
             }
             .formStyle(.grouped)
@@ -44,14 +55,17 @@ struct NPCEditor: View {
             .onChange(of: discoveryLine) { target.npc = withDiscovery(from: discoveryLine) }
             .onChange(of: skillsLine) { target.setChecks(from: skillsLine) }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
+                PaintedBarItem(.cancellationAction) {
                     Button("Cancel") {
                         removePictures(keeping: nil)
                         dismiss()
                     }
+                    .paintedButton()
                 }
-                ToolbarItem(placement: .confirmationAction) { Button("Save", action: commit) }
+                PaintedBarItem(.confirmationAction) { Button("Save", action: commit).paintedButton(.primary) }
             }
+            // After the toolbar, so that its buttons are on the skin's plates.
+            .paintedSheet()
         }
         .sheetFrame(minWidth: 480, minHeight: 560)
         // A swipe would be neither Cancel nor Save, and leave a new picture's handout behind.
@@ -59,16 +73,24 @@ struct NPCEditor: View {
     }
 
     private var identitySection: some View {
-        Section {
-            TextField("Name", text: $target.name, prompt: Text("Guildmistress Avra")).titleEntry()
-                .fieldLabel("Name")
-            Toggle("Has a level", isOn: Binding(get: { target.level != nil }, set: { target.level = $0 ? 1 : nil }))
+        PaintedSection {
+            PageSkinReader { skin in
+                TextField("Name", text: $target.name, prompt: Text("Guildmistress Avra").paintedPrompt(on: skin))
+                    .titleEntry()
+                    .fieldLabel("Name")
+            }
+            PaintedToggle("Has a level", isOn: Binding(get: { target.level != nil },
+                                                       set: { target.level = $0 ? 1 : nil }))
             if let level = target.level {
                 AdjacentStepper(label: "Level \(level)", value: Binding(get: { level }, set: { target.level = $0 }),
                                 range: -1...25)
             }
-            TextField("Description", text: $target.text, axis: .vertical).lineLimit(2...8)
-                .fieldLabel("Description", stacked: true)
+            PageSkinReader { skin in
+                TextField("Description", text: $target.text,
+                          prompt: skin.map { Text("Description").paintedPrompt(on: $0) }, axis: .vertical)
+                    .lineLimit(2...8)
+                    .fieldLabel("Description", stacked: true)
+            }
         }
     }
 
