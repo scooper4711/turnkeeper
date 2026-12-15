@@ -759,6 +759,22 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   - R13.14.4 Each table remembers its own. Choosing another table in the sheet shows what is kept for that table,
     or a fresh sheet when nothing is; nothing entered for one table is carried to another, so looking at a second
     table and coming back can't put its GM or date on the first.
+- R13.15 paizo.com's Organized Play pages run on old servers, so every call Turnkeeper makes to them is paced and,
+  where that is safe, tried again (#334, the suite's rule). It covers a report's page loads and the form's own
+  lookups, Accounts' sign-in check (R13.7.2) and a character lookup (R14.30).
+  - R13.15.1 One queue for the whole app: one call at a time, in the order asked for, each half a second after the
+    one before finished. A report and a lookup never call at once.
+  - R13.15.2 A step that fails in passing is tried again at most 5 times, after 1, 2, 3, 4 and 5 seconds: a dropped,
+    slow or missing connection, a load paizo.com doesn't answer in time, a server error (5xx), and an error page
+    where the reporting form should be. What paizo.com said in so many words is never tried again: an event the
+    account can't report, a scenario it doesn't list, a value the form didn't take.
+  - R13.15.3 A rejected password is never tried again, and a sign-in is never repeated to see whether it works
+    this time: a report types the password at most twice (once, and once more when the sign-in ran out or its
+    answer was lost), and Accounts' check once.
+  - R13.15.4 Nothing is tried again from Save This Session on (R13.11): a retry could report the session twice.
+    Before that a report saves nothing, so it starts again from the Coordinator page; the progress line says so
+    ("paizo.com didn't answer. Trying again (2 of 5)…"). After the last retry the report stops and says what
+    failed, as before.
 
 ## R14 Org Play sessions and People (#243)
 In a Society event the session is the unit of play: one run of a scenario on one day, with the people seated, the GM

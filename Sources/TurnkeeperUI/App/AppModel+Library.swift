@@ -108,7 +108,10 @@ extension AppModel {
     /// report sheets' old file beside the library, which can hold players' Org Play IDs, is deleted.
     func useTheSystem(beside file: LibraryFile) {
         adventureSearch = WarhornCatalog()
-        paizoAccount = PaizoOrganizedPlayAccount(store: KeychainCredentialStore()) { WebReportPage() }
+        paizoCalls = .shared
+        paizoAccount = PaizoOrganizedPlayAccount(store: KeychainCredentialStore(), calls: paizoCalls) {
+            WebReportPage()
+        }
         makeReportPage = { WebReportPage() }
         pasteboard = SystemImagePasteboard()
         ReportDraftStore.deleteLeftover(beside: file)

@@ -697,6 +697,21 @@ Ported from the pf2e system, with tests.
   error that the page is showing (the form keeps a red warning ready, hidden). Empty rows always read "Missing
   character number.", so only filled rows count. A saved session's heading has its number ("Session # 8"); a heading
   that still says "New Session" isn't taken for a save.
+- **Pacing and retries (R13.15, #334).** `PaizoCallQueue` and `PaizoRetryPolicy` (TurnkeeperKit, `Paizo/`) are the
+  policy, with an injected clock so tests wait for nothing; `PaizoCalls` (PaizoReporting) pairs one of each.
+  `PaizoCalls.shared` is the app's (`AppModel.paizoCalls`, set in `useTheSystem`); the demo and tests use
+  `.immediate()`, since their pages reach nothing. The reporter asks for a page with `open(_:)` and runs the
+  script's functions that call paizo.com with `send(_:_:loads:)` (the sign-in button, a dropdown or Add Extra
+  Character posting back, `fillHeader` and `fillPlayer`, whose changes set off the form's lookups, and Save); both
+  wait in the queue. The functions that only read the page are asked directly. The script's `idle()` no longer
+  pauses for its own sake: it gives a lookup 150 ms to start, then waits until `jQuery.active` is 0. Retries are
+  `PaizoReporter.retrying`, around everything up to the filled-in form (`prepare`, which saves nothing and starts
+  from the Coordinator page) and around opening the sign-in page in `checkSignIn`; `PaizoFailure.isTransient` says
+  what may pass: `URLError`s of the connection, a `ReportPageError` marked `isTransient` (`WebReportPage`'s load
+  timeout, and a main-frame answer with status 5xx, noted in `decidePolicyFor navigationResponse`), and
+  `UnreadablePage`, which `waitForForm` throws when another page shows where the form should be. A `Halt` never
+  is. `passwordsTyped` stops a report before it would type the password a third time. Opening the New Session
+  form again may leave an empty session behind on paizo.com, as the sign-in running out already could.
 - **Outcomes.** `ReportOutcome`: `.reported(unknownPlayers:)`, `.needsCredentials(message:)`, `.unknownCharacters`
   (the one warning a GM may send past, with `PaizoReporter.sendAnyway()`), and `.stopped(ReportStop)` for the rest
   (`notAuthorized`, `scenarioNotListed`, `siteMessages`, `unexpectedPage`, `network`, and `afterSave`, whose
@@ -721,8 +736,9 @@ Ported from the pf2e system, with tests.
   calls `checkSignIn`: the Coordinator page must show the sign-in form (a page already signed in fails, so no
   session can pass the check), the same guards and typing as a report's step 1, and a form still there is a
   `PaizoSignInError` with paizo.com's words. Then `Task.checkCancellation()`, then the save. A report sheet runs each
-  step inside `sendingReport`, and a check while one runs is refused at once (one paizo.com call at a time). One try, no retries: a
-  refused password is never tried again. `state` is read from the store by `refresh()`, after a sign-in or out, when
+  step inside `sendingReport`, and a check while one runs is refused at once (one paizo.com call at a time). The
+  password is typed once: only opening the sign-in page is tried again when paizo.com stumbles (R13.15.3), and a
+  refused password never is. `state` is read from the store by `refresh()`, after a sign-in or out, when
   Accounts or the report sheet appears, and after each report step (a report keeps or forgets the account too). The
   Mac shows `AccountsSettingsTab` in a `Settings` scene; the iPad shows `AccountsSheet` as `LibrarySheet.accounts`.
   The report's sign-in step shows the kit's `SignInFields` for the shared look, but keeps its own button and its

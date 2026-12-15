@@ -62,6 +62,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   until it is reported
 
 ### Changed
+- Report to Paizo goes easier on paizo.com: it leaves half a second between its calls, so a report takes a few
+  seconds longer, and when paizo.com doesn't answer it tries again by itself, up to five times, before it stops.
+  It never tries a rejected password again, and never anything after Save This Session
 - Style (Painted or Flat) is in the Campaigns ⋯ menu, and in the View menu on the Mac, as well as the board's menu
 - Paizo Organized Play sign-in moves to Accounts: Settings (⌘,) on the Mac, Accounts… in the Campaigns ⋯ menu on
   the iPad. Sign in, change the password or sign out there; an account you already use stays signed in. Report to
