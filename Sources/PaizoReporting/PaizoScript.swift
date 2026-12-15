@@ -26,10 +26,13 @@ enum PaizoScript {
       // The form keeps warnings ready that it isn't showing, such as one styled "visibility: hidden; color: red".
       const shown = el => getComputedStyle(el).visibility !== 'hidden' && el.getClientRects().length > 0;
 
-      // paizo.com looks names up with jQuery; jQuery.active counts the lookups still running.
+      // paizo.com looks names up with jQuery; jQuery.active counts the lookups still running. A change starts its
+      // lookup at once; one that starts late gets 150 ms to show. The pause between calls isn't made here: every
+      // function that calls paizo.com waits its turn in the app's one queue (PaizoCallQueue).
+      const looking = () => !!window.jQuery && window.jQuery.active > 0;
       const idle = async () => {
-        await sleep(150);
-        for (let waited = 0; waited < 8000 && window.jQuery && window.jQuery.active > 0; waited += 100) await sleep(100);
+        for (let waited = 0; waited < 150 && !looking(); waited += 10) await sleep(10);
+        for (let waited = 0; waited < 8000 && looking(); waited += 100) await sleep(100);
       };
 
       const saveButton = () => [...document.querySelectorAll('input[type="submit"]')].find(b => b.value === 'Save This Session');

@@ -10,6 +10,8 @@ public final class WebReportPage: NSObject, ReportPage {
     private var alerts: [String] = []
     private var loading: CheckedContinuation<Void, any Error>?
     private var loadTimer: Task<Void, Never>?
+    /// The status of the page being loaded when paizo.com's server answered with an error of its own (5xx).
+    private var serverError: Int?
     /// For tests: asked before each page load; false keeps the load off the network.
     var allowsLoad: (URLRequest) -> Bool = { _ in true }
 
@@ -71,15 +73,22 @@ public final class WebReportPage: NSObject, ReportPage {
     /// Starts something that loads a page and waits until it has loaded, failed, or taken too long.
     private func waitForLoad(of operation: String, starting start: () -> Void) async throws {
         finishLoad(.failure(ReportPageError(operation: operation, reason: "another page load took its place")))
+        serverError = nil
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
             loading = continuation
             let limit = loadLimit
             loadTimer = Task { [weak self] in
                 try? await Task.sleep(for: limit)
                 guard !Task.isCancelled else { return }
-                self?.finishLoad(.failure(ReportPageError(operation: operation, reason: "paizo.com didn't answer")))
+                self?.finishLoad(.failure(ReportPageError(operation: operation, reason: "paizo.com didn't answer",
+                                                          isTransient: true)))
             }
             start()
+        }
+        // The page is shown as it came, for Open Browser; the step that asked for it failed.
+        if let serverError {
+            throw ReportPageError(operation: operation, reason: "paizo.com answered with an error (\(serverError))",
+                                  isTransient: true)
         }
     }
 
@@ -103,6 +112,17 @@ extension WebReportPage: WKNavigationDelegate {
     public func webView(_ webView: WKWebView,
                         decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
         allowsLoad(action.request) ? .allow : .cancel
+    }
+
+    /// Notes a server error (5xx) of the page itself, so the load counts as failed (R13.15). What is shown and
+    /// what is canceled stay as without this: a page is shown when the web view can show its type.
+    public func webView(_ webView: WKWebView,
+                        decidePolicyFor response: WKNavigationResponse) async -> WKNavigationResponsePolicy {
+        if response.isForMainFrame, let status = (response.response as? HTTPURLResponse)?.statusCode,
+           (500..<600).contains(status) {
+            serverError = status
+        }
+        return response.canShowMIMEType ? .allow : .cancel
     }
 
     public func webView(_ webView: WKWebView, didFinish navigation: WKNavigation?) {

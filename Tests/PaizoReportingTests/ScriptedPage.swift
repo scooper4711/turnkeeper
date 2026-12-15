@@ -18,11 +18,20 @@ final class ScriptedPage: ReportPage {
     /// Where a load ends up, when not where it was asked to go.
     var redirect: URL?
     var loadError: (any Error)?
+    /// Failures of the next loads, one each, before loads work again: paizo.com stumbling.
+    var stumbles: [any Error] = []
+    /// Makes every load whose count divides by this time out, as when each answer to a step gets lost.
+    var stumbleOnEvery: Int?
+    /// Every load asked for, also the ones that failed.
+    private(set) var loadsAsked = 0
     /// Functions that fail when run, as when a page never loads.
     var failing: [String: any Error] = [:]
 
     func load(_ url: URL) async throws {
+        loadsAsked += 1
         if let loadError { throw loadError }
+        if !stumbles.isEmpty { throw stumbles.removeFirst() }
+        if let stumbleOnEvery, loadsAsked.isMultiple(of: stumbleOnEvery) { throw URLError(.timedOut) }
         loaded.append(url)
         self.url = redirect ?? url
     }

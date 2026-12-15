@@ -24,7 +24,7 @@ struct ReportRunTests {
     }
 
     private func run(on page: any ReportPage) -> ReportRun {
-        ReportRun(page: page, credentials: InMemoryCredentialStore(), patience: .none)
+        ReportRun(page: page, credentials: InMemoryCredentialStore(), patience: .none, calls: .immediate())
     }
 
     @Test("A report that goes through leaves its record, with every character known")
@@ -97,7 +97,7 @@ struct ReportRunTests {
     @Test("A demo page can ask to sign in and not know the first player, and the sheet stays up throughout")
     func carefulDemo() async throws {
         let page = DemoReportPage(asksToSignIn: true, knowsEveryone: false)
-        let run = ReportRun(page: page, credentials: InMemoryCredentialStore(), patience: .none)
+        let run = ReportRun(page: page, credentials: InMemoryCredentialStore(), patience: .none, calls: .immediate())
         var shown: [Bool] = []
         run.onPhase = { _ in shown.append(run.needsAttention) }
         await run.submit(draft)
