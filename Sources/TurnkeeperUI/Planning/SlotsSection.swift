@@ -103,7 +103,7 @@ private struct SlotRow: View {
         }
         .padding(.vertical, 4)
         // The side menu, the switch and the icon buttons in the face's accent.
-        .paintedTint()
+        .paintedAccent(font: .system)
         // The whole row, gaps included, answers a right-click.
         .contentShape(Rectangle())
         // Opened from inside a painted face: the system's look, not the face's (the custom creature editor below

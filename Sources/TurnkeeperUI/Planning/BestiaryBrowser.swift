@@ -210,7 +210,7 @@ private struct BestiaryRow: View {
             Button("Add", systemImage: "plus.circle.fill", action: add).labelStyle(.iconOnly).font(.title2)
         }
         .buttonStyle(.borderless)
-        .paintedTint()
+        .paintedAccent(font: .system)
     }
 
     private var subtitle: String {

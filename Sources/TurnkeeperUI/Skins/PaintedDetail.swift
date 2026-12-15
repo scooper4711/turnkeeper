@@ -26,7 +26,9 @@ import TurnkeeperKit
 // 4. Controls: a text field `.paintedField()` (through `fieldLabel` it has it already), a `Menu` with a text label
 //    `.paintedMenu()`, `LevelMenu` as it is, a button `.paintedButton(.plain / .primary / .destructive)`, a remove
 //    icon `.paintedDanger()`, a segmented `Picker` `.paintedChoice(_:options:)`, a `DatePicker` as `ChipDatePicker`,
-//    any chip `.paintedChip(selected:)` (`PaintedChips.swift`).
+//    any chip `.paintedChip(selected:)` (`PaintedChips.swift`). A control the system tints, in the accent: a menu
+//    `Picker` in a row or an icon-only `Menu` `.paintedAccent()`, in the rows' type; a stepper, a switch, an icon
+//    button or a picker whose choice keeps its own type `.paintedAccent(font: .system)`. One helper for all of them.
 // 5. Give every text field a painted prompt, a multi-line one too: the system's gray is too faint in a well, and
 //    a field with a hidden label has no other name. It is the well's ink in italics, readable as any text (R11.5).
 //    `prompt: Text("Name").paintedPrompt(on: skin)`, or `skin.map { Text("Notes").paintedPrompt(on: $0) }` where

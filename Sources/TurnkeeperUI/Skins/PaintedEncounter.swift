@@ -2,8 +2,8 @@ import PaintedSkins
 import SwiftUI
 
 // What the encounter editor and its Add sheets add to the painted pages' helpers (#336, R11.7): a picker as an
-// accent menu, the face's accent for the system's own controls, a list's rows on plates and art in the skin's
-// portrait. The guide is in `PaintedDetail.swift`. Flat, each returns what it was given.
+// accent menu, a list's rows on plates and art in the skin's portrait. The guide is in `PaintedDetail.swift`. Flat,
+// each returns what it was given.
 
 extension View {
     /// A menu `Picker` in a form row as a labeled accent menu with a chevron, as `FactionMenu` is: `title` names the
@@ -11,12 +11,6 @@ extension View {
     func paintedMenuPicker<Value: Hashable>(_ title: String, selection: Binding<Value>,
                                             options: [PaintedOption<Value>]) -> some View {
         PaintedMenuPicker(title: title, selection: selection, options: options, flat: self)
-    }
-
-    /// The system's own controls in a row, such as a stepper, a switch or an icon button, in the face's accent:
-    /// the system's blue doesn't read on every face. Flat, as it is.
-    func paintedTint() -> some View {
-        modifier(PaintedTint())
     }
 
     /// A row of a painted sheet's `List` on the skin's row plate (stone in Parchment, a hexagon in Starship), with
@@ -94,19 +88,6 @@ private struct PaintedFormField: ViewModifier {
             #else
             content.paintedField()
             #endif
-        }
-    }
-}
-
-private struct PaintedTint: ViewModifier {
-    @PageSkin private var skin
-    @Environment(\.skinInk) private var ink
-
-    func body(content: Content) -> some View {
-        if skin != nil, let ink {
-            content.tint(ink.accent.color)
-        } else {
-            content
         }
     }
 }

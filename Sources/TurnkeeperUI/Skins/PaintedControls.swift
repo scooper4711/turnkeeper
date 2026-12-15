@@ -6,6 +6,16 @@ import TurnkeeperKit
 // The inks and controls of a painted page or sheet (#336, R11.7). The guide is in `PaintedDetail.swift`. Flat, each
 // returns what it was given, so a screen reads the same in both styles.
 
+/// The type a control in the accent writes its own text in (`paintedAccent(font:)`).
+enum PaintedAccentFont {
+    /// The painted rows' type, as a label's: for a menu `Picker` in a row, whose chosen value then reads as a painted
+    /// menu's, or an icon-only `Menu`.
+    case rows
+    /// The type the control has, for one whose label is a row's own text, such as a stepper's or a switch's, or a
+    /// `Picker` whose choice is set apart from its label.
+    case system
+}
+
 /// What a painted button is for.
 enum PaintedButtonKind {
     /// Any button: the skin's plate.
@@ -31,6 +41,13 @@ extension View {
     /// A row's value on a face, in the face's full ink: a form grays a value, and half an ink isn't readable.
     func paintedValue() -> some View {
         skinInk(.primary) { $0 }
+    }
+
+    /// A control the system tints, in the face's accent: the system's blue doesn't read on every face. A menu
+    /// `Picker` in a row (its label a `Text(…).paintedLabel()`), an icon-only `Menu`, a stepper, a switch or an icon
+    /// button. `font` says whether it also takes the painted rows' type. Flat, as it is.
+    func paintedAccent(font: PaintedAccentFont = .rows) -> some View {
+        modifier(PaintedAccent(font: font))
     }
 
     /// A text field in the skin's well: paper inset in Parchment, dark glass in Starship. The well reaches a little
@@ -95,6 +112,23 @@ private struct PaintedLabel<Content: View, Flat: View>: View {
             content.font(PaintedType.label).foregroundStyle(ink.accent.color)
         } else {
             flat
+        }
+    }
+}
+
+private struct PaintedAccent: ViewModifier {
+    let font: PaintedAccentFont
+    @PageSkin private var skin
+    @Environment(\.skinInk) private var ink
+
+    func body(content: Content) -> some View {
+        if skin != nil, let ink {
+            switch font {
+            case .rows: content.font(PaintedType.label).tint(ink.accent.color)
+            case .system: content.tint(ink.accent.color)
+            }
+        } else {
+            content
         }
     }
 }

@@ -60,7 +60,7 @@ struct PartyPicker: View {
         } label: {
             Text("Party").paintedLabel { $0 }
         }
-        .paintedPicker()
+        .paintedAccent(font: .system)
     }
 }
 
