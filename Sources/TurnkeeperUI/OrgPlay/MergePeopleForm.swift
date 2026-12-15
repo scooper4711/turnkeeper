@@ -41,8 +41,8 @@ struct MergePeopleForm: View {
         .onAppear(perform: pickChoices)
         .onChange(of: [firstID, secondID]) { pickChoices() }
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
-            ToolbarItem(placement: .confirmationAction) {
+            PaintedBarItem(.cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
+            PaintedBarItem(.confirmationAction) {
                 Button("Merge…") { confirming = choices }.paintedButton(.primary).disabled(choices == nil)
             }
         }

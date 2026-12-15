@@ -14,7 +14,7 @@ struct TableShareSheet: View {
             .formStyle(.grouped)
             .navigationTitle("Share with Players")
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
+                PaintedBarItem(.confirmationAction) {
                     Button("Done") { dismiss() }.paintedButton(.primary)
                 }
             }
@@ -120,8 +120,8 @@ struct FollowTableSheet: View {
             .formStyle(.grouped)
             .navigationTitle("Follow a Table")
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
-                ToolbarItem(placement: .confirmationAction) {
+                PaintedBarItem(.cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
+                PaintedBarItem(.confirmationAction) {
                     Button("Follow", action: follow)
                         .paintedButton(.primary)
                         .disabled(!canFollow)

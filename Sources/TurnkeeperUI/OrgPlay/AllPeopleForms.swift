@@ -18,8 +18,8 @@ struct AddPersonForm: View {
         .formStyle(.grouped)
         .navigationTitle("Add Person")
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
-            ToolbarItem(placement: .confirmationAction) {
+            PaintedBarItem(.cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
+            PaintedBarItem(.confirmationAction) {
                 Button("Add", action: add).paintedButton(.primary).disabled(!person.isComplete)
             }
         }
