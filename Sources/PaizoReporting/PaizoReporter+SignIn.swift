@@ -98,7 +98,7 @@ extension PaizoReporter {
         guard !said.isEmpty else {
             throw Halt(.unexpectedPage(
                 "paizo.com didn't take the sign-in, and didn't say why. Try again in a moment. If your Paizo "
-                + "password has changed, choose Change Password… in Accounts and submit again."))
+                + "password has changed, choose Update Password… in Accounts and submit again."))
         }
         do {
             try credentials.delete()

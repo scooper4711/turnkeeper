@@ -684,7 +684,7 @@ Ported from the pf2e system, with tests.
   `unexpectedPage`. After that: a form still there means the sign-in wasn't taken. A kept password is forgotten only
   when paizo.com said so in words that weren't on the page before the attempt, since the Keychain item syncs to the
   GM's other devices: a CAPTCHA in answer, or a form still there with no message (a slow or troubled site), stops the
-  report and keeps the account, and says to use Change Password… in Accounts if the password has changed. A new password that isn't taken is
+  report and keeps the account, and says to use Update Password… in Accounts if the password has changed. A new password that isn't taken is
   asked for again. The script checks the page's address itself, too, before it types. (2) Find the `tr` whose "#
   7,654,321", commas removed, is the Event ID, and follow its `reportEvent` link. (3) Wait for
   `form[name=editObject]`, set the session type, and let the page post back. (4) Choose the one scenario option that
