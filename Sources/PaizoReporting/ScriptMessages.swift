@@ -120,6 +120,21 @@ struct NameInput: Encodable {
     var name: String
 }
 
+struct LookupInput: Encodable {
+    /// The form-encoded numbers (`CharacterNumbers.formBody`).
+    var body: String
+    /// How long paizo.com gets to answer, in milliseconds.
+    var timeout: Int
+}
+
+struct LookupReply: Decodable {
+    /// Why there is no answer: "network", "timeout", or "page" when the page isn't paizo.com's; empty with one.
+    var failure: String
+    var status: Int
+    /// paizo.com's answer as it came: JSON, or the sign-in page when the sign-in has run out.
+    var text: String
+}
+
 struct RowsInput: Encodable {
     var rows: Int
 }

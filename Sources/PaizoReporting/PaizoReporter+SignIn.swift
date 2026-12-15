@@ -43,6 +43,18 @@ extension PaizoReporter {
         }
     }
 
+    /// Signs in for a character lookup, in the background (R14.30.4): with the kept account, when `mayType` allows
+    /// typing it once more, and without a word to the GM. It keeps and forgets nothing, unlike a report's sign-in:
+    /// a lookup never costs the GM a kept password.
+    func signInQuietly(mayType: (Credentials) -> Bool) async throws -> QuietSignIn {
+        try await open(Self.coordinatorPage)
+        let state: PageState = try await page.call("page", NoInput())
+        guard state.kind == .signIn else { return .signedIn }
+        try checkSignInPage(state)
+        guard let account = credentials.load(), account.isComplete, mayType(account) else { return .noAccount }
+        return try await attempt(account).isAccepted ? .signedIn : .refused
+    }
+
     /// What a refused sign-in says when paizo.com puts it in no words of its own.
     static let notAccepted = "paizo.com didn't accept the email and password."
 
@@ -119,6 +131,16 @@ extension PaizoReporter {
         }
         return ""
     }
+}
+
+/// How a lookup's sign-in in the background ended.
+enum QuietSignIn {
+    /// The page is signed in: it was already, or paizo.com took the kept account.
+    case signedIn
+    /// No account is kept, or it may not be typed again.
+    case noAccount
+    /// paizo.com didn't take the kept account.
+    case refused
 }
 
 /// paizo.com's answer to a sign-in.
