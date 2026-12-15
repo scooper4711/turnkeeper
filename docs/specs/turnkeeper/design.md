@@ -549,7 +549,11 @@ Ported from the pf2e system, with tests.
 ## Painted boards (R11)
 - `Skins/BoardSkin.swift` holds Turnkeeper's catalog: the kit's Parchment and Starship tables with its own `strip` and
   `stripCurrent` faces, the result buttons' icons as extra pieces, and `boardSkin(for:)`, which sets `\.skin`, the
-  board theme's ink and the card art from the style in user defaults (`boardStyle`).
+  board theme's ink and the card art from the style in user defaults. The style is the kit's
+  `SkinStyleSetting(key: "boardStyle")` (`AppSkins.style`, the old key, so no choice changes), read everywhere with
+  `@AppStorage(AppSkins.style)`. The kit's `SkinStylePicker` is in the board's and subsystem's menus and the
+  Campaigns ⋯ menu, and `SkinStyleCommands` puts it in the Mac's View menu, each offered when
+  `AppModel.offersStyle` (`SkinCatalog.offersStyle(in:)`).
 - A strip's tint comes from its magnet through `Skin.stripTint`, and its ink from the face for that tint, so text and
   symbols agree with the paint. `StripShape` repeats the kit's plate geometry for the template border and the lifted
   preview; `plateInset` pads content clear of a hexagon's points.
@@ -675,7 +679,7 @@ Ported from the pf2e system, with tests.
   `unexpectedPage`. After that: a form still there means the sign-in wasn't taken. A kept password is forgotten only
   when paizo.com said so in words that weren't on the page before the attempt, since the Keychain item syncs to the
   GM's other devices: a CAPTCHA in answer, or a form still there with no message (a slow or troubled site), stops the
-  report and keeps the account, and says to Sign Out if the password has changed. A new password that isn't taken is
+  report and keeps the account, and says to use Change Password… in Accounts if the password has changed. A new password that isn't taken is
   asked for again. The script checks the page's address itself, too, before it types. (2) Find the `tr` whose "#
   7,654,321", commas removed, is the Event ID, and follow its `reportEvent` link. (3) Wait for
   `form[name=editObject]`, set the session type, and let the page post back. (4) Choose the one scenario option that
@@ -705,13 +709,27 @@ Ported from the pf2e system, with tests.
   report with its text.
 - **Credentials.** The kit's `CredentialStore`: `KeychainCredentialStore` in the app, `InMemoryCredentialStore` in
   tests and the demo. Each report sheet has a `WebReportPage` of its own with a non-persistent `WKWebsiteDataStore`,
-  so paizo.com's cookies never reach the disk and end with the sheet; Sign Out gives the sheet a new page, so a
-  sign-in already made on the old one goes too. A Keychain that won't keep or forget the account is told to the GM
+  so paizo.com's cookies never reach the disk and end with the sheet; signing out in Accounts gives the sheet a new
+  page (it watches the account's `signOuts`, which only Sign Out raises, not a report forgetting a refused password),
+  so a sign-in already made on the old one goes too. A Keychain that won't keep or forget the account is told to the GM
   (`PaizoReporter.keychainProblem`), not passed over. The Mac mini has no login Keychain (see the CI rule): no test
   touches the real one.
+- **Accounts (R13.7.1, R13.7.2).** `PaizoOrganizedPlayAccount` (PaizoReporting) is the kit's `AccountProvider`
+  (`TablesideAccounts`) over the same `CredentialStore` the reports use (`AppModel.paizoAccount`; `paizoCredentials`
+  is its store), so the Keychain item for paizo.com is unchanged. Its `signIn` makes a `PaizoReporter` on a page from
+  its own factory (a new `WebReportPage`, whose non-persistent data store is its own) with an in-memory store, and
+  calls `checkSignIn`: the Coordinator page must show the sign-in form (a page already signed in fails, so no
+  session can pass the check), the same guards and typing as a report's step 1, and a form still there is a
+  `PaizoSignInError` with paizo.com's words. Then `Task.checkCancellation()`, then the save. A report sheet runs each
+  step inside `sendingReport`, and a check while one runs is refused at once (one paizo.com call at a time). One try, no retries: a
+  refused password is never tried again. `state` is read from the store by `refresh()`, after a sign-in or out, when
+  Accounts or the report sheet appears, and after each report step (a report keeps or forgets the account too). The
+  Mac shows `AccountsSettingsTab` in a `Settings` scene; the iPad shows `AccountsSheet` as `LibrarySheet.accounts`.
+  The report's sign-in step shows the kit's `SignInFields` for the shared look, but keeps its own button and its
+  run: the fields are gone, replaced by the progress, as soon as the run works.
 - **UI.** `ReportSessionSheet` holds the draft and the run, and can't be closed while a report is under way (Cancel is
-  off, and a swipe or Escape does nothing): it would go on unseen. `ReportForm` is its form, with the Paizo account's
-  email and Sign Out at the foot. While the run works, a progress overlay names the step. What needs the GM comes up
+  off, and a swipe or Escape does nothing): it would go on unseen. `ReportForm` is its form, with a line at the foot
+  naming the account and pointing to Accounts (R13.7.3). While the run works, a progress overlay names the step. What needs the GM comes up
   in one sheet over it, `ReportAttentionSheet`, shown while `ReportRun.needsAttention`: it stays up, with the progress
   in it, while work started from it runs (a sign-in, Submit Anyway), because an iPad loses a sheet that closes and
   opens again within a moment. It shows the sign-in (email and password, `.textContentType(.username)` and

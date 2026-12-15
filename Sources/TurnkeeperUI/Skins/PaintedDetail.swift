@@ -9,6 +9,7 @@ import TurnkeeperKit
 //
 // The detail column and the sheets are pinned Flat (`PlannerView`, `unpaintedSheet()`); a screen opts in by itself,
 // so a screen not painted yet stays as it was. Flat, every helper here returns what it was given.
+// A painted skin makes the whole app dark (`skinAppearance(for:)`, R11.8); faces set their own scheme.
 //
 // 1. Put `.paintedPage()` (a sheet: `.paintedSheet()`) on the grouped `Form` itself, or on a sheet's root view when
 //    it has no form, inside any `NavigationStack`, and before the form's `.sheet`, `.alert` and

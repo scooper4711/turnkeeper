@@ -6,8 +6,6 @@ struct ReportForm: View {
     @Binding var draft: ReportDraft
     /// The Org Play session reported, whose seats are the table (R14.24); nil once it is gone.
     let session: OrgPlaySession?
-    /// Told when the GM signs out, so the sheet's page, which may be signed in to paizo.com, is replaced.
-    let signedOut: () -> Void
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -64,7 +62,7 @@ struct ReportForm: View {
                         .accessibilityIdentifier("reportClosesFight")
                 }
             }
-            PaizoAccountSection(signedOut: signedOut)
+            PaizoAccountLine()
         }
         .formStyle(.grouped)
     }
@@ -146,46 +144,33 @@ private struct ReportPlayerNumberFields: View {
     }
 }
 
-/// The Paizo account the reports are sent with, kept in the Keychain, and Sign Out to forget it.
-private struct PaizoAccountSection: View {
-    let signedOut: () -> Void
+/// Which Paizo Organized Play account the report goes in with, and where it is changed: Accounts (R13.7.1). The
+/// sign-in itself is a step of the report, asked for only when paizo.com asks.
+private struct PaizoAccountLine: View {
     @Environment(AppModel.self) private var model
-    @State private var email = ""
-    @State private var problem = ""
 
     var body: some View {
         Section {
-            if email.isEmpty {
-                Text("Not signed in. Turnkeeper asks for your Paizo email and password when you report.")
-                    .foregroundStyle(.secondary)
-            } else {
-                LabeledContent("Signed in as", value: email)
-                Button("Sign Out", role: .destructive, action: signOut)
-            }
-            if !problem.isEmpty {
-                Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
-            }
-        } header: {
-            Text("Paizo account")
-        } footer: {
-            Text("Turnkeeper signs in to paizo.com for each report and fills in its reporting form for you.")
+            Text(line).font(.footnote).foregroundStyle(.secondary)
+                .accessibilityIdentifier("reportAccountLine")
         }
-        .onAppear(perform: read)
+        .onAppear { model.paizoAccount.refresh() }
     }
 
-    private func read() {
-        email = model.paizoCredentials.load()?.email ?? ""
+    private var line: String {
+        let account = if case .signedIn(let email?) = model.paizoAccount.state {
+            "Reports go to paizo.com as \(email). To change the account, or sign out, use \(Self.accounts)."
+        } else {
+            "Turnkeeper asks for your Paizo Organized Play email and password when you report, or sign in "
+                + "beforehand in \(Self.accounts)."
+        }
+        return account
     }
 
-    /// Forgets the account. If the Keychain won't, the account stays shown: it is still kept.
-    private func signOut() {
-        do {
-            try model.paizoCredentials.delete()
-            problem = ""
-            signedOut()
-        } catch {
-            problem = "The password is still kept: \(error.localizedDescription)"
-        }
-        read()
-    }
+    /// Where Accounts is.
+    #if os(macOS)
+    private static let accounts = "Turnkeeper Settings (⌘,)"
+    #else
+    private static let accounts = "Accounts… in the Campaigns ⋯ menu"
+    #endif
 }

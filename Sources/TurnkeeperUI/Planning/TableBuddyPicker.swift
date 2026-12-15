@@ -23,7 +23,7 @@ struct TableBuddyPicker: View {
             }
             .navigationTitle(title)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { CancelButton { dismiss() } }
+                PaintedBarItem(.cancellationAction) { CancelButton { dismiss() } }
             }
             // Inside the stack, for its bar; after the toolbar, so that Cancel is on the skin's plate.
             .paintedSheet()

@@ -5,20 +5,18 @@ import PaintedSkins
 import SwiftUI
 import TurnkeeperKit
 
-/// The style preference, kept per device.
-enum BoardStyle {
-    static let key = "boardStyle"
-    static let standard = SkinStyle.painted
+/// The app's one Style setting, Painted or Flat, kept per device (tabletop-kit#191). Kept under "boardStyle", the
+/// key Turnkeeper always used, so nobody's choice changes. Read it with `@AppStorage(AppSkins.style)`.
+enum AppSkins {
+    static let style = SkinStyleSetting(key: "boardStyle")
+}
 
+/// What the style decides beyond the skins.
+enum BoardStyle {
     /// The battle cards' UI art in a style. Chosen Flat, the cards use no Rexard art either; without the skins' art
     /// they keep theirs.
     static func cardArt(_ style: SkinStyle, bestiary: BestiaryStore) -> CardArtPieces {
         CardArtPieces(folder: style == .flat ? nil : bestiary.cardArtFolder)
-    }
-
-    /// The style this device keeps.
-    static var current: SkinStyle {
-        UserDefaults.standard.string(forKey: key).flatMap(SkinStyle.init(rawValue:)) ?? standard
     }
 }
 
@@ -147,17 +145,44 @@ struct PlateNameStyle: ViewModifier {
 extension View {
     /// The skin and theme of a game's boards, by this device's style.
     func boardSkin(for game: Game) -> some View { modifier(BoardSkinModifier(game: game)) }
+
+    /// A window's appearance, set once at its root: dark while a skin is painted, the system's in Flat (#229, R11.8).
+    func skinAppearance(for game: Game) -> some View { modifier(SkinAppearance(game: game)) }
+}
+
+extension BoardSkins {
+    /// A game's skin in a style: Flat where its art is missing.
+    @MainActor
+    static func skin(_ style: SkinStyle, for game: Game, art: SkinArt) -> Skin {
+        catalog.skin(style, for: game == .starfinder ? .starfinder : .pathfinder, art: art)
+    }
+}
+
+extension Skin {
+    /// The app's appearance in this skin: painted is always dark, whatever the system's (#229); Flat follows it.
+    var appColorScheme: ColorScheme? { id == .flat ? nil : .dark }
+}
+
+/// The preference sets the Mac window's appearance, title bar and toolbar included, and the iPad scene's; what the
+/// window presents (sheets, popovers, alerts) takes it from there.
+private struct SkinAppearance: ViewModifier {
+    let game: Game
+    @Environment(AppModel.self) private var model
+    @AppStorage(AppSkins.style) private var style
+
+    func body(content: Content) -> some View {
+        content.preferredColorScheme(BoardSkins.skin(style, for: game, art: model.skinArt).appColorScheme)
+    }
 }
 
 private struct BoardSkinModifier: ViewModifier {
     let game: Game
     @Environment(AppModel.self) private var model
-    @AppStorage(BoardStyle.key) private var style = BoardStyle.standard
+    @AppStorage(AppSkins.style) private var style
 
     func body(content: Content) -> some View {
-        let skin = BoardSkins.catalog.skin(style, for: game == .starfinder ? .starfinder : .pathfinder,
-                                           art: model.skinArt)
-        content
+        let skin = BoardSkins.skin(style, for: game, art: model.skinArt)
+        return content
             .environment(\.skin, skin)
             .environment(\.boardTheme, BoardTheme.forGame(game).painted(by: skin))
             .environment(\.cardArt, BoardStyle.cardArt(style, bestiary: model.bestiary))
@@ -176,19 +201,9 @@ extension BoardTheme {
     }
 }
 
-/// Painted or Flat, for a menu.
-struct BoardStylePicker: View {
-    @Environment(AppModel.self) private var model
-    @AppStorage(BoardStyle.key) private var style = BoardStyle.standard
-
-    var body: some View {
-        if !BoardSkins.catalog.completeSkins(in: model.skinArt).isEmpty {
-            Picker("Style", selection: $style) {
-                ForEach(SkinStyle.allCases) { Text($0.title).tag($0) }
-            }
-            .pickerStyle(.menu)
-        }
-    }
+extension AppModel {
+    /// Whether Style is offered: when a painted skin's art is all there.
+    var offersStyle: Bool { BoardSkins.catalog.offersStyle(in: skinArt) }
 }
 
 extension SkinTable {

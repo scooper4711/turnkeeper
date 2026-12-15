@@ -5,18 +5,59 @@ import OrganizedPlay
 extension PaizoReporter {
     func signIn(_ fresh: Credentials?) async throws {
         try await page.load(Self.coordinatorPage)
-        var state: PageState = try await page.call("page", NoInput())
+        let state: PageState = try await page.call("page", NoInput())
         guard state.kind == .signIn else { return }
-        // The password goes to paizo.com's own page and nowhere else, wherever a redirect led.
-        guard Self.isPaizo(page.url) else {
-            throw Halt(.unexpectedPage("paizo.com sent the sign-in to a page Turnkeeper doesn't know."))
-        }
-        guard !state.captcha else {
-            throw Halt(.unexpectedPage("paizo.com asks for a CAPTCHA to sign in. Open the page and sign in there."))
-        }
+        try checkSignInPage(state)
         guard let account = fresh ?? credentials.load(), account.isComplete else {
             throw Halt(outcome: .needsCredentials(message: ""))
         }
+        let answer = try await attempt(account)
+        guard answer.isAccepted else {
+            try refuse(said: answer.said, isFresh: fresh != nil, captcha: answer.captcha)
+        }
+        if let fresh { keepAccepted(fresh) }
+    }
+
+    /// Checks an account for Accounts, on a page of its own that is signed in to nothing, so no earlier sign-in
+    /// can pass for this one. Keeps and forgets nothing: the caller keeps the account once this returns. Throws
+    /// `PaizoSignInError` with paizo.com's reason when it isn't accepted.
+    public func checkSignIn(_ account: Credentials) async throws {
+        do {
+            try await page.load(Self.coordinatorPage)
+            let state: PageState = try await page.call("page", NoInput())
+            guard state.kind == .signIn else {
+                throw Halt(.unexpectedPage("paizo.com didn't ask to sign in, so the password wasn't checked. "
+                                           + "Try again in a moment."))
+            }
+            try checkSignInPage(state)
+            let answer = try await attempt(account)
+            guard answer.isAccepted else {
+                if answer.captcha { throw Self.captchaHalt }
+                throw Halt(outcome: .needsCredentials(message: answer.said.isEmpty ? Self.notAccepted : answer.said))
+            }
+        } catch let halt as Halt {
+            throw PaizoSignInError(reason: halt.lines.joined(separator: " "))
+        }
+    }
+
+    /// What a refused sign-in says when paizo.com puts it in no words of its own.
+    static let notAccepted = "paizo.com didn't accept the email and password."
+
+    private static let captchaHalt = Halt(.unexpectedPage(
+        "paizo.com asks for a CAPTCHA to sign in. Open the page and sign in there."))
+
+    /// The password goes to paizo.com's own page and nowhere else, wherever a redirect led, and never past a
+    /// CAPTCHA.
+    private func checkSignInPage(_ state: PageState) throws {
+        guard Self.isPaizo(page.url) else {
+            throw Halt(.unexpectedPage("paizo.com sent the sign-in to a page Turnkeeper doesn't know."))
+        }
+        guard !state.captcha else { throw Self.captchaHalt }
+    }
+
+    /// Types the account into the sign-in form and reads paizo.com's answer: whether the form went away, what it
+    /// said, and whether it came back with a CAPTCHA.
+    private func attempt(_ account: Credentials) async throws -> SignInAnswer {
         // Whatever the page says before the attempt isn't an answer to it.
         let before: SignInMessage? = try? await page.call("signInMessage", NoInput())
         let input = SignInInput(email: account.email, password: account.password)
@@ -26,29 +67,23 @@ extension PaizoReporter {
         }
         let said = await signInAnswer(ignoring: before?.message ?? "")
         try await page.load(Self.coordinatorPage)
-        state = try await page.call("page", NoInput())
-        guard state.kind == .signIn else {
-            if let fresh { keepAccepted(fresh) }
-            return
-        }
-        try refuse(said: said, isFresh: fresh != nil, captcha: state.captcha)
+        let state: PageState = try await page.call("page", NoInput())
+        return SignInAnswer(isAccepted: state.kind != .signIn, said: said, captcha: state.captcha)
     }
 
     /// The sign-in form is still there after signing in. Only a refusal paizo.com put into words costs a kept
     /// password: a CAPTCHA in answer, a slow or troubled site, or a message Turnkeeper can't find must not delete an
     /// account that also syncs to the GM's other devices.
     private func refuse(said: String, isFresh: Bool, captcha: Bool) throws -> Never {
-        if captcha {
-            throw Halt(.unexpectedPage("paizo.com asks for a CAPTCHA to sign in. Open the page and sign in there."))
-        }
+        if captcha { throw Self.captchaHalt }
         if isFresh {
-            let message = said.isEmpty ? "paizo.com didn't accept the email and password." : said
+            let message = said.isEmpty ? Self.notAccepted : said
             throw Halt(outcome: .needsCredentials(message: message))
         }
         guard !said.isEmpty else {
             throw Halt(.unexpectedPage(
                 "paizo.com didn't take the sign-in, and didn't say why. Try again in a moment. If your Paizo "
-                + "password has changed, choose Sign Out in the report sheet and submit again."))
+                + "password has changed, choose Change Password… in Accounts and submit again."))
         }
         do {
             try credentials.delete()
@@ -81,4 +116,18 @@ extension PaizoReporter {
         }
         return ""
     }
+}
+
+/// paizo.com's answer to a sign-in.
+private struct SignInAnswer {
+    let isAccepted: Bool
+    let said: String
+    let captcha: Bool
+}
+
+/// Why paizo.com didn't take an account Accounts checked, in its own words where it gave any.
+public struct PaizoSignInError: Error, Equatable, LocalizedError {
+    public let reason: String
+
+    public var errorDescription: String? { reason }
 }
