@@ -55,6 +55,12 @@ extension XCUIApplication {
         button.tap()
     }
 
+    /// A choice among a few, such as the GM's Me or Another GM, whose buttons are named by their titles: a segmented
+    /// control in Flat, a group of chips under the same identifier on a painted page (`paintedChoice`).
+    func choice(_ identifier: String) -> XCUIElement {
+        descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
     /// Picks a level from a level menu (`LevelMenu`): a button labeled "Level" whose value is the number, which
     /// shows the buttons "Level 1" to "Level 20" when tapped. Several on one screen are told apart by identifier.
     func pickLevel(_ level: Int, from menu: XCUIElement) {

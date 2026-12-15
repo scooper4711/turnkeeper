@@ -1,3 +1,4 @@
+import PaintedSkins
 import Bestiary
 import TurnkeeperKit
 import SwiftUI
@@ -11,6 +12,7 @@ struct WhosHerePeople: View {
     /// Whether to show a search field of its own, beside the table; one list searches from the navigation bar.
     let hasSearchField: Bool
     @Environment(AppModel.self) private var model
+    @PageSkin private var skin
 
     var body: some View {
         if hasSearchField { searchField }
@@ -31,10 +33,11 @@ struct WhosHerePeople: View {
     private var hasPregens: Bool { !model.tableBuddyChoices(for: session).isEmpty }
 
     private var searchField: some View {
-        Section {
+        PaintedSection {
             HStack {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField("Search", text: $state.search, prompt: Text("Search player or character"))
+                Image(systemName: "magnifyingglass").quiet()
+                TextField("Search", text: $state.search,
+                          prompt: Text("Search player or character").paintedPrompt(on: skin))
                     .labelsHidden()
                     .autocorrectionDisabled()
                     .accessibilityIdentifier("whosHereSearch")
@@ -42,7 +45,7 @@ struct WhosHerePeople: View {
                     Button("Clear Search", systemImage: "xmark.circle.fill") { state.search = "" }
                         .labelStyle(.iconOnly)
                         .buttonStyle(.borderless)
-                        .foregroundStyle(.secondary)
+                        .quiet()
                 }
             }
         }
@@ -55,14 +58,14 @@ struct WhosHerePeople: View {
         group("Seen lately", choices.seenRecently)
         group("Everyone else", choices.everyoneElse)
         if state.isSearching && choices.all.isEmpty {
-            Section { Text("No one in People matches the search.").foregroundStyle(.secondary) }
+            PaintedSection { Text("No one in People matches the search.").quiet() }
         }
     }
 
     @ViewBuilder
     private func group(_ title: String, _ players: [OrgPlayPlayer]) -> some View {
         if !players.isEmpty {
-            Section(title) {
+            PaintedSection {
                 ForEach(players) { player in
                     if let seat = session.seat(of: player.id) {
                         seatedRow(player, in: seat)
@@ -70,6 +73,10 @@ struct WhosHerePeople: View {
                         offeredRow(player)
                     }
                 }
+            } header: {
+                Text(title)
+            } footer: {
+                EmptyView()
             }
         }
     }
@@ -78,12 +85,17 @@ struct WhosHerePeople: View {
     private func offeredRow(_ player: OrgPlayPlayer) -> some View {
         HStack {
             Button { seat(player) } label: {
-                LabeledContent(title(of: player), value: offerText(for: player))
+                LabeledContent {
+                    Text(offerText(for: player)).paintedValue()
+                } label: {
+                    Text(title(of: player)).paintedLabel { $0 }
+                }
             }
             .accessibilityIdentifier("whosHerePerson.\(player.identifierName)")
             Menu { personActions(player) } label: {
                 Image(systemName: "ellipsis.circle").imageScale(.large)
             }
+            .paintedAccent()
             .accessibilityLabel("More")
             .accessibilityIdentifier("whosHereMore.\(player.identifierName)")
         }
@@ -101,7 +113,7 @@ struct WhosHerePeople: View {
                 Spacer()
                 Text("\(seat.characterName) · level \(seat.level) · seated")
             }
-            .foregroundStyle(.secondary)
+            .quiet()
             // The whole row answers a tap, not just its texts.
             .contentShape(Rectangle())
         }
@@ -128,22 +140,25 @@ struct WhosHerePeople: View {
     private var tableBuddySection: some View {
         if hasPregens {
             let ruling = model.library.tableBuddyRuling(for: session)
-            Section {
+            PaintedSection {
                 if ruling.level != nil {
                     Button("Add a Table Buddy…", systemImage: "person.2.badge.plus") {
                         state.isPickingTableBuddy = true
                     }
                     .accessibilityIdentifier("addTableBuddy")
+                    .paintedButton()
                     Text(ruling.whosHereNote)
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.caption).quiet()
                         .accessibilityIdentifier("tableBuddyNote")
                 } else {
                     Text(ruling.whosHereNote)
-                        .foregroundStyle(.secondary)
+                        .quiet()
                         .accessibilityIdentifier("tableBuddyNote")
                 }
             } header: {
                 Text("Table Buddy")
+            } footer: {
+                EmptyView()
             }
         }
     }

@@ -60,7 +60,7 @@ struct PartyPicker: View {
         } label: {
             Text("Party").paintedLabel { $0 }
         }
-        .paintedPicker()
+        .paintedAccent(font: .system)
     }
 }
 
@@ -211,11 +211,8 @@ struct ChallengePointsLine: View {
             if let pick = model.library.difficulty(of: scenario, for: counted) {
                 let sessions = model.orgPlaySessionIndex
                 let note = model.library.tableBuddiesNote(of: counted, in: sessions)
-                LabeledContent {
-                    Text(pick.pointsText + note + (pick.label.map { " → \($0)" } ?? "")).paintedValue()
-                } label: {
-                    Text(scheme == .challengePoints ? "Challenge points" : "Party points").paintedLabel()
-                }
+                PaintedLabeledValue(scheme == .challengePoints ? "Challenge points" : "Party points",
+                                    value: pick.pointsText + note + (pick.label.map { " → \($0)" } ?? ""))
                 if !model.library.presentTableBuddies(of: party, in: sessions).isEmpty
                     && model.library.presentTableBuddies(of: counted, in: sessions).isEmpty,
                    let uncounted = model.tableBuddyRuling(for: party, in: scenario).uncountedNote {

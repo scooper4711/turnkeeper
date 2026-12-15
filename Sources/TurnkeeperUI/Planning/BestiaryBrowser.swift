@@ -5,7 +5,8 @@ import TurnkeeperKit
 import SwiftUI
 
 /// Searches and filters the bestiary and adds creatures to an encounter. Stays open so several can be added. Painted
-/// in the selected campaign's skin (R11.7): the filters on a face, the results on the skin's row plates.
+/// in the selected campaign's skin on iOS (R11.7): the filters on a face, the results on the skin's row plates. On
+/// the Mac it stays the system's, as every `List` does.
 struct BestiaryBrowser: View {
     let game: Game
     let partyLevel: Int?
@@ -77,7 +78,10 @@ struct BestiaryBrowser: View {
                 ToolbarItem(placement: .confirmationAction) { LastingDoneButton { dismiss() }.paintedButton(.primary) }
             }
             // After the toolbar, so Done is on the skin's plate, and before the card's sheet, which is the card's own.
+            // iOS only: a Mac `List` has no section faces, so there the sheet stays the system's.
+            #if os(iOS)
             .paintedSheet()
+            #endif
             .sheet(item: Binding(get: { previewKey.map(PreviewKey.init) }, set: { previewKey = $0?.id })) { key in
                 CreaturePreview(key: key.id)
             }
@@ -206,7 +210,7 @@ private struct BestiaryRow: View {
             Button("Add", systemImage: "plus.circle.fill", action: add).labelStyle(.iconOnly).font(.title2)
         }
         .buttonStyle(.borderless)
-        .paintedTint()
+        .paintedAccent(font: .system)
     }
 
     private var subtitle: String {

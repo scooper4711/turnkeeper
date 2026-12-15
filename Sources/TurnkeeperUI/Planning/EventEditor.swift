@@ -68,7 +68,7 @@ struct EventEditor: View {
             .paintedMenuPicker("Trigger", selection: $kind,
                                options: allowedTriggers.map { PaintedOption(value: $0, title: $0.rawValue) })
             if kind == .initiative {
-                Stepper("Initiative \(count)", value: $count, in: 0...50).paintedTint()
+                Stepper("Initiative \(count)", value: $count, in: 0...50).paintedAccent(font: .system)
             }
             if kind == .turnStart || kind == .turnEnd {
                 Picker("Creature", selection: $slotID) {
@@ -92,10 +92,10 @@ struct EventEditor: View {
                                options: Timing.allCases.map { PaintedOption(value: $0, title: $0.rawValue) })
             if timing != .everyRound {
                 Stepper(timing == .every ? "From round \(round)" : "Round \(round)", value: $round, in: 1...20)
-                    .paintedTint()
+                    .paintedAccent(font: .system)
             }
             if timing == .every {
-                Stepper("Every \(interval) rounds", value: $interval, in: 2...10).paintedTint()
+                Stepper("Every \(interval) rounds", value: $interval, in: 2...10).paintedAccent(font: .system)
             }
         }
     }
@@ -109,7 +109,7 @@ struct EventEditor: View {
                         event.bringsInSlotIDs.removeAll { $0 == slot.id }
                         if isOn { event.bringsInSlotIDs.append(slot.id) }
                     }))
-                    .paintedTint()
+                    .paintedAccent(font: .system)
             }
         }
     }

@@ -70,11 +70,8 @@ struct PartyEditorView: View {
                                                 : "At the table")
                         }
                         if member.isTableBuddy {
-                            LabeledContent {
-                                Text("set by the scenario when a fight starts").paintedValue()
-                            } label: {
-                                Text("Level \(member.level ?? party.level)").paintedLabel()
-                            }
+                            PaintedLabeledValue("Level \(member.level ?? party.level)",
+                                                value: "set by the scenario when a fight starts")
                         } else {
                             LevelMenu(level: levelBinding(member.id))
                         }

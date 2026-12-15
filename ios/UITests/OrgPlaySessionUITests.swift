@@ -44,13 +44,13 @@ final class OrgPlaySessionUITests: XCTestCase {
     /// (R14.8); choosing Me in the sheet takes the other GM's ID away.
     func testAnotherGMChosenOnThePageReachesTheReport() {
         startSession()
-        let pageChoice = app.segmentedControls["sessionGMChoice"]
+        let pageChoice = app.choice("sessionGMChoice")
         scrollSession(to: pageChoice)
         tap(pageChoice.buttons["Another GM"])
         type("234567", into: app.textFields["sessionGMSocietyID"])
         type("2003", into: app.textFields["sessionGMCredit"])
         openReportFromThePage()
-        let sheetChoice = app.segmentedControls["reportGMChoice"]
+        let sheetChoice = app.choice("reportGMChoice")
         XCTAssertTrue(sheetChoice.waitForExistence(timeout: 5), "No GM choice in the sheet")
         XCTAssertTrue(sheetChoice.buttons["Another GM"].isSelected, "The sheet isn't Another GM")
         let sheetID = app.textFields["reportGMSocietyID"]
@@ -68,7 +68,7 @@ final class OrgPlaySessionUITests: XCTestCase {
     /// shows the same person and character.
     func testAnotherGMPickedFromPeopleReachesTheReport() {
         startSession()
-        let pageChoice = app.segmentedControls["sessionGMChoice"]
+        let pageChoice = app.choice("sessionGMChoice")
         scrollSession(to: pageChoice)
         tap(pageChoice.buttons["Another GM"])
         let person = app.buttons["sessionGMPerson"]
@@ -87,7 +87,7 @@ final class OrgPlaySessionUITests: XCTestCase {
         assertMenu(credit, shows: "Kyra · 2003")
 
         openReportFromThePage()
-        let sheetChoice = app.segmentedControls["reportGMChoice"]
+        let sheetChoice = app.choice("reportGMChoice")
         XCTAssertTrue(sheetChoice.waitForExistence(timeout: 5), "No GM choice in the sheet")
         XCTAssertTrue(sheetChoice.buttons["Another GM"].isSelected, "The sheet isn't Another GM")
         assertMenu(app.buttons["reportGMPerson"], shows: "200002")
@@ -102,7 +102,7 @@ final class OrgPlaySessionUITests: XCTestCase {
         app.launch()
         startSession()
         openReportFromThePage()
-        let sheetAnother = app.segmentedControls["reportGMChoice"].buttons["Another GM"]
+        let sheetAnother = app.choice("reportGMChoice").buttons["Another GM"]
         app.scroll(to: sheetAnother)
         sheetAnother.tap()
         XCTAssertTrue(sheetAnother.isSelected, "Another GM snapped back to Me")
@@ -110,7 +110,7 @@ final class OrgPlaySessionUITests: XCTestCase {
         XCTAssertTrue(sheetID.waitForExistence(timeout: 5), "The sheet has no field for the GM's ID")
         type("234567", into: sheetID)
         pressUntilClosed(app.buttons["saveReport"])
-        let pageAnother = app.segmentedControls["sessionGMChoice"].buttons["Another GM"]
+        let pageAnother = app.choice("sessionGMChoice").buttons["Another GM"]
         scrollSession(to: pageAnother)
         XCTAssertTrue(pageAnother.isSelected, "The page doesn't read Another GM")
         XCTAssertEqual(app.textFields["sessionGMSocietyID"].value as? String, "234567", "The page lost the ID")

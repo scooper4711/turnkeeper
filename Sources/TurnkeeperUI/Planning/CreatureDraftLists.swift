@@ -30,7 +30,7 @@ struct StrikesSection: View {
                                skin: skin)
                     DraftField(title: "Effects", text: $strike.effects, prompt: "Grab", skin: skin)
                 }
-                .paintedTint()
+                .paintedAccent(font: .system)
                 .paintedRow(index, of: count, in: "strikes")
             }
             .onDelete { strikes.remove(atOffsets: $0) }
@@ -114,7 +114,7 @@ struct AbilitiesSection: View {
                         .lineLimit(2...10)
                         .paintedFormField("Text")
                 }
-                .paintedTint()
+                .paintedAccent(font: .system)
                 .paintedRow(index, of: count, in: "abilities")
             }
             .onDelete { abilities.remove(atOffsets: $0) }
