@@ -1,4 +1,5 @@
 import BattleCards
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -7,6 +8,7 @@ struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openURL) private var openURL
     @State private var following = TableFollowing.shared
+    @AppStorage(AppSkins.style) private var style
     @State private var isAskingForUpdate = false
 
     var body: some View {
@@ -54,7 +56,7 @@ struct RootView: View {
         .overlay {
             if following.isViewerOpen {
                 TableViewer()
-                    .environment(\.cardArt, BoardStyle.cardArt(BoardStyle.current, bestiary: model.bestiary))
+                    .environment(\.cardArt, BoardStyle.cardArt(style, bestiary: model.bestiary))
                     .transition(.opacity)
             }
         }
@@ -80,6 +82,8 @@ struct RootView: View {
         } message: { session in
             Text("Done playing \(session.label())? You can also do it later from the session's page.")
         }
+        // Outermost, so the window and all it presents wear it (#229).
+        .skinAppearance(for: model.game)
     }
 
     private static var demoCardBackKey: String? {

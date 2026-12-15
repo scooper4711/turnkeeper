@@ -1,5 +1,6 @@
 import Bestiary
 import OrganizedPlay
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 import UniformTypeIdentifiers
@@ -53,9 +54,9 @@ struct CampaignSidebar: View {
         model.library.activeCampaigns.filter { $0.game == game }
     }
 
-    /// Importing, creature art and (on the iPad) About, in one menu that always fits the sidebar; the File
-    /// menu has the same (`LibraryCommands`). Missing art PDFs are counted on the menu's button and its
-    /// Creature Art item.
+    /// Importing, creature art, Style and (on the iPad) Accounts and About, in one menu that always fits the
+    /// sidebar; the File menu has the same (`LibraryCommands`), and the View menu has Style. Missing art PDFs are
+    /// counted on the menu's button and its Creature Art item.
     private var moreMenu: some View {
         let missing = model.artSourcesNeeded.count
         return Menu {
@@ -68,8 +69,11 @@ struct CampaignSidebar: View {
                 model.librarySheet = .shareWithPlayers
             }
             Button("Follow a Table…", systemImage: "person.2.wave.2") { model.librarySheet = .followTable }
-            // The Mac has About in the app menu.
+            Divider()
+            SkinStylePicker(AppSkins.style, isOffered: model.offersStyle)
+            // The Mac has Accounts in Settings and About in the app menu.
             #if os(iOS)
+            Button("Accounts…", systemImage: "person.crop.circle") { model.librarySheet = .accounts }
             Button("About", systemImage: "info.circle") { model.librarySheet = .about }
             #endif
         } label: {

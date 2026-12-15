@@ -126,8 +126,13 @@ final class AppModel {
     /// The last time a report sheet kept its edits, with its numbers saved to People, and for which session, so
     /// that session's page begins its sitting again after each (#323).
     var reportEditsKept = ReportEditsKept()
-    /// The Paizo account for reporting sessions (R13): the Keychain in the app, memory in the demo.
-    @ObservationIgnored var paizoCredentials: any CredentialStore = InMemoryCredentialStore()
+    /// The Paizo Organized Play account for reporting sessions (R13), in Accounts: the Keychain in the app, memory
+    /// in the demo, whose stand-in page takes any password.
+    @ObservationIgnored var paizoAccount = PaizoOrganizedPlayAccount(store: InMemoryCredentialStore()) {
+        DemoReportPage(asksToSignIn: true)
+    }
+    /// Where the Paizo account is kept, which reports read and write.
+    var paizoCredentials: any CredentialStore { paizoAccount.store }
     /// The page a report runs on: paizo.com in a web view in the app; in the demo a stand-in that reaches nothing.
     @ObservationIgnored var makeReportPage: @MainActor () -> any ReportPage = {
         // After `--demo-report`: `signin` makes the stand-in ask to sign in, `unknown` not know the first player.

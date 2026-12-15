@@ -51,12 +51,14 @@ When you choose Report to Paizo on a Society scenario and press Submit, Turnkeep
 [paizo.com](https://paizo.com) for you and fills in and saves its session reporting form, as you would in a browser.
 It sends paizo.com your Paizo email and password, to sign in, and the report: the event, the scenario, the date, the
 GM's and each player's Organized Play number and character number, the reporting checkboxes, reputation, and whether
-a player replayed or their character died. Nothing is sent before you press Submit, and nothing goes anywhere but
+a player replayed or their character died. No report is sent before you press Submit, and nothing goes anywhere but
 paizo.com, under Paizo's own privacy policy. The developer sees none of it.
 
 Your Paizo email and password are typed into paizo.com's own sign-in page and nowhere else. They are kept in your
-Keychain (and in iCloud Keychain, if you use it) only once paizo.com accepts them, and Sign Out in the report sheet
-forgets them. paizo.com's sign-in cookies are kept in memory while the report sheet is open and never saved.
+Keychain (and in iCloud Keychain, if you use it) only once paizo.com accepts them. You can also sign in, change the
+password or sign out in Accounts (Settings on the Mac, Accounts… in the Campaigns ⋯ menu on iPad and iPhone): signing
+in there sends only your email and password, to paizo.com's sign-in page, to check them, and Sign Out there forgets
+them. paizo.com's sign-in cookies are kept in memory while the report sheet or the check is open and never saved.
 
 ## Syncing your devices
 

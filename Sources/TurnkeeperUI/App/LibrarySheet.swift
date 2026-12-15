@@ -1,5 +1,6 @@
 import AppNotices
 import SwiftUI
+import TablesideAccounts
 
 /// A sheet about the whole library, opened from the campaign sidebar's toolbar or the File menu.
 enum LibrarySheet: String, Identifiable {
@@ -8,6 +9,7 @@ enum LibrarySheet: String, Identifiable {
     case shareWithPlayers
     case followTable
     case about
+    case accounts
 
     var id: String { rawValue }
 
@@ -19,9 +21,38 @@ enum LibrarySheet: String, Identifiable {
         case .shareWithPlayers: TableShareSheet()
         case .followTable: FollowTableSheet()
         case .about: AboutSheet(info: .turnkeeper)
+        case .accounts: PaizoAccountsSheet()
         }
     }
 }
+
+/// Accounts on the iPad and iPhone, from the planner's ⋯ menu: the Paizo Organized Play account. It never opens
+/// by itself; Report to Paizo asks for a sign-in only when paizo.com does.
+struct PaizoAccountsSheet: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        AccountsSheet { AccountSection(provider: model.paizoAccount) }
+            .onAppear { model.paizoAccount.refresh() }
+            .sheetFrame(minWidth: 420, minHeight: 320)
+    }
+}
+
+#if os(macOS)
+/// Accounts on the Mac, as a tab of Settings (⌘,).
+struct TurnkeeperSettings: View {
+    let model: AppModel
+
+    var body: some View {
+        TabView {
+            AccountsSettingsTab { AccountSection(provider: model.paizoAccount) }
+        }
+        .frame(width: 460)
+        .frame(minHeight: 240)
+        .onAppear { model.paizoAccount.refresh() }
+    }
+}
+#endif
 
 /// The campaign sidebar's buttons as File menu commands, so they're there however narrow or hidden the sidebar is.
 /// On the iPad they show in the menu bar a keyboard brings up.

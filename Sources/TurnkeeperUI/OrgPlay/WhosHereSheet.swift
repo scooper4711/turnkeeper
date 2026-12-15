@@ -40,7 +40,7 @@ struct WhosHereSheet: View {
             content
                 .navigationTitle("Who's here?")
                 .toolbar {
-                    ToolbarItem(placement: .confirmationAction) { DoneButton { dismiss() } }
+                    PaintedBarItem(.confirmationAction) { DoneButton { dismiss() } }
                 }
                 // Inside the stack, for its bar; after the toolbar, so that Done is on the skin's plate.
                 .paintedSheet()
