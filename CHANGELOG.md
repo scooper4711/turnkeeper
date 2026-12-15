@@ -86,6 +86,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   each scenario's encounters and handouts indented under it. Pathfinder's campaign names are in gold Cinzel capitals,
   and Society campaigns show the Pathfinder or Starfinder Society emblem.
   Flat keeps the plain lists, now with the two headings
+- The planner's pages and sheets are painted too: a scenario, an encounter and a Society session, the subsystem
+  editors and the sheets they open, the hit point, initiative and condition pads, People, sharing a table and Report
+  to Paizo, with sections on faces, fields in wells and buttons on plates. Sign-in and Accounts keep the system's
+  look, and on the Mac lists do too. Flat is unchanged
 - With the Painted style Turnkeeper is always dark, its window, toolbar and sheets too, whatever the system's
   appearance, so nothing draws dark text on the dark paint in light mode. Flat follows the system as before
 
