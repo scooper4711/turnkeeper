@@ -89,8 +89,8 @@ struct DemiplaneImportSheet: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
-        ToolbarItem(placement: .confirmationAction) {
+        PaintedBarItem(.cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
+        PaintedBarItem(.confirmationAction) {
             Button("Import") { Task { await importReference() } }
                 .paintedButton(.primary)
                 .disabled(reference == nil || model.demiplaneProgress != nil)

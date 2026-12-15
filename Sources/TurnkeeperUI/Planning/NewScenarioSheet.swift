@@ -31,8 +31,8 @@ struct NewScenarioSheet: View {
             .navigationTitle("New \(campaign.scenarioTitle)")
             .onChange(of: scheme, initial: true) { labels = scheme.labels.joined(separator: ", ") }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
-                ToolbarItem(placement: .confirmationAction) { Button("Add", action: add).paintedButton(.primary) }
+                PaintedBarItem(.cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
+                PaintedBarItem(.confirmationAction) { Button("Add", action: add).paintedButton(.primary) }
             }
             .paintedSheet(for: campaign.game)
         }
