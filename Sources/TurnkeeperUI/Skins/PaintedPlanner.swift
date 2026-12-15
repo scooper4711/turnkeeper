@@ -40,6 +40,13 @@ extension View {
     }
 }
 
+/// Room on painted pages.
+enum PaintedSpacing {
+    /// Between a field and the control beside it in a row. The field's well reaches past the field and takes no
+    /// room (`paintedField()`), so a row's usual spacing would let the well touch, or cover, the control's words.
+    static let besideWell: CGFloat = 16
+}
+
 /// Hands its content the skin of the painted page it is on, as `@PageSkin` reads it: for a text field's prompt
 /// (`paintedPrompt(on:)`) written in a view that is outside the painted form, such as the one that paints it.
 struct PageSkinReader<Content: View>: View {
