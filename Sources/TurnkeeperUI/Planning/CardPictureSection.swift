@@ -39,7 +39,7 @@ struct CardPictureSection: View {
                 Button("Choose Image…", systemImage: "folder") { isChoosingFile = true }
             }
             .buttonStyle(.bordered)
-            .paintedTint()
+            .paintedAccent(font: .system)
         } header: {
             Text("Picture")
         } footer: {

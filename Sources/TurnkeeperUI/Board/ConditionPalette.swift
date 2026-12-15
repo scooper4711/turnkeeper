@@ -78,7 +78,7 @@ struct ConditionEditor: View {
                         change { $0.setValue(newValue, of: condition.id) }
                     }), in: 0...10)
                     .labelsHidden()
-                    .paintedTint()
+                    .paintedAccent(font: .system)
                 }
                 Button("Remove", systemImage: "xmark.circle.fill", role: .destructive) {
                     change { $0.removeAll { $0.id == condition.id } }

@@ -14,7 +14,7 @@ struct AdjacentStepper: View {
             Text(label).monospacedDigit().paintedLabel()
             Stepper(label, value: $value, in: range, step: step)
                 .labelsHidden()
-                .paintedTint()
+                .paintedAccent(font: .system)
         }
         .fixedSize()
     }

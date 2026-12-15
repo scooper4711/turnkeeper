@@ -18,7 +18,7 @@ struct PaintedToggle: View {
 
     var body: some View {
         Toggle(isOn: $isOn) { Text(title).paintedLabel() }
-            .paintedTint()
+            .paintedAccent(font: .system)
     }
 }
 

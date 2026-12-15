@@ -83,7 +83,7 @@ private struct ResultsGroup: View {
         } label: {
             Text("What each result does").paintedLabel()
         }
-        .paintedTint()
+        .paintedAccent(font: .system)
     }
 
     private func stepper(_ title: String, for degree: DegreeOfSuccess,
