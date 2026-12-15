@@ -627,7 +627,9 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   with Rules on a plate; so do the obstacle, topic and NPC sheets, a card's picture unpainted. The board's hit point
   and initiative pads paint the number in a well and the keys on plates, Damage in red ink, and the conditions sheet
   shows the current conditions as lit chips and the ones to add as chips (on the Mac it stays as the system draws it).
-  A subsystem's rules sheet lays its page on a section's face, from the planner and the board.
+  A subsystem's rules sheet lays its page on a section's face, from the planner and the board. Add Person and Merge
+  Two People are painted too, each choice of what to keep in a merge in the accent with its chevron, and so are Share
+  with Players and Follow a Table, the code on a face.
 - R11.8 With a painted skin, the app uses the dark appearance whatever the system's (#229): the window, its title bar,
   toolbar and sidebar, every column, sheets, popovers and alerts, and the player screen. A face of the skin sets its
   own ink on its paint. Flat follows the system.
