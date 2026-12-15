@@ -24,12 +24,15 @@ struct RunForPicker: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        Picker("Run for", selection: $tableID) {
+        Picker(selection: $tableID) {
             ForEach(model.runForSessions(of: scenario)) { session in
                 Text("\(session.label()) · \(session.step.title)").tag(UUID?.some(session.tableID))
             }
             Text("No session (trial run)").tag(UUID?.some(scenario.trialTableID))
+        } label: {
+            Text("Run for").paintedLabel { $0 }
         }
+        .paintedPicker()
         .accessibilityIdentifier("runFor")
         .onChange(of: isPickable, initial: true) {
             if !isPickable { tableID = model.defaultRunTable(for: scenario)?.id }
@@ -51,6 +54,8 @@ struct RunForReportRow: View {
     var body: some View {
         if let session = model.orgPlaySession(table: tableID), session.reportID == nil {
             Button("Report to Paizo…", systemImage: "paperplane") { model.report(session) }
+                // Before the Flat style: the one nearer the button wins.
+                .paintedButton()
                 .buttonStyle(.bordered)
                 .accessibilityIdentifier("reportToPaizo")
         }

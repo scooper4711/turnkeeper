@@ -7,12 +7,16 @@ struct ScenarioSessionsSection: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        Section {
+        PaintedSection("Sessions") {
             ForEach(sessions) { session in
                 Button {
                     model.selection = .orgPlaySession(session.id)
                 } label: {
-                    LabeledContent(session.label(), value: session.step.title)
+                    LabeledContent {
+                        Text(session.step.title).paintedValue()
+                    } label: {
+                        Text(session.label()).paintedLabel()
+                    }
                 }
                 .buttonStyle(.borderless)
             }
@@ -20,8 +24,7 @@ struct ScenarioSessionsSection: View {
                 model.startOrgPlaySession(scenarioID: scenario.id)
             }
             .accessibilityIdentifier("startSession")
-        } header: {
-            Text("Sessions")
+            .paintedButton()
         }
     }
 

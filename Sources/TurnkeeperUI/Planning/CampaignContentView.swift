@@ -33,7 +33,7 @@ struct CampaignContentView: View {
         }
         .plannerPage()
         .renamableTitle(campaign.name, rename: rename)
-        .sheet(isPresented: $isAddingScenario) { NewScenarioSheet(campaign: campaign).unpaintedSheet() }
+        .sheet(isPresented: $isAddingScenario) { NewScenarioSheet(campaign: campaign) }
         .asksBeforeDeletingSession($deletingSession)
     }
 
