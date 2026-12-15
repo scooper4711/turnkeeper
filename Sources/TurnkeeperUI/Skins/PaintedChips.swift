@@ -36,6 +36,8 @@ struct ChipDatePicker: View {
     let title: LocalizedStringKey
     @Binding var selection: Date
     var components: DatePickerComponents = [.date, .hourAndMinute]
+    /// The picker's accessibility identifier; painted, the date chip's, and the time chip's with "Time" after it.
+    var identifier = ""
     @PageSkin private var skin
     @State private var opened: Part?
 
@@ -47,6 +49,7 @@ struct ChipDatePicker: View {
     var body: some View {
         if skin == nil {
             DatePicker(title, selection: $selection, displayedComponents: components)
+                .accessibilityIdentifier(identifier)
         } else {
             LabeledContent {
                 HStack(spacing: 8) {
@@ -64,6 +67,7 @@ struct ChipDatePicker: View {
             .buttonStyle(ChipButtonStyle(isSelected: false, fills: false))
             .accessibilityLabel(part == .date ? "Date" : "Time")
             .accessibilityValue(words(of: part))
+            .accessibilityIdentifier(part == .date ? identifier : identifier + "Time")
             .popover(isPresented: isOpen(part)) { picker(for: part) }
     }
 

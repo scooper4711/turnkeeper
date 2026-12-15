@@ -615,8 +615,16 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   game's symbol, in Flat too. No planner text is in all capitals. The detail column's pages and the sheets take the
   selected campaign's skin too (#336; People's pages that of the campaign selected before People), page by page
   starting with a person's page and My Card, with alerts and confirmation dialogs left as the system draws them; a
-  page or sheet not painted yet is Flat. Report to Paizo and the sheets over it are painted too, with its checkboxes
-  as chips, Save and Report to Paizo on the skin's bar, and the kept form, beside it and on its own page, in its own colors in a frame.
+  page or sheet not painted yet is Flat. A scenario's page, a party's and a handout's are painted too, with the
+  scenario's cover and the handout's picture in their own colors in the skin's frame, and so are New Scenario, the
+  event sheet, Export (on iOS) and Add from Demiplane. An Org Play session's page is painted with its start as date
+  and time chips, its step and Me or Another GM as chips, and its buttons as plates; Who's here? and the iconic and
+  Table Buddy pickers it opens are painted alike, the iconics as the planner's rows. The encounter editor paints its
+  difficulties as chips, its budget as the skin's gauge with the threats as ticks, Run and the Add buttons on plates
+  and its creatures' art in the skin's portrait; so do the Bestiary, custom creature and event sheets it opens, the
+  Bestiary's results on row plates (on iOS; the Mac's Bestiary, a list, stays the system's). Report to Paizo and the
+  sheets over it are painted too, with its checkboxes as chips, Save and Report to Paizo on the skin's bar, and the
+  kept form, beside it and on its own page, in its own colors in a frame.
 
 ## R12 Society scenario lookup (#199)
 - R12.1 In a Society event, typing a scenario's name, in New Scenario and in the scenario's Name field, searches

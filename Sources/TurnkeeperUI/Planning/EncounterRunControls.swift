@@ -1,3 +1,4 @@
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -14,13 +15,17 @@ struct RunSelection: Equatable {
 struct EncounterDetailsSection: View {
     let encounter: Encounter
     @Environment(AppModel.self) private var model
+    @PageSkin private var skin
 
     var body: some View {
-        Section {
-            TextField("Name", text: textBinding(\.name)).titleEntry().fieldLabel("Name")
-            TextField("Location", text: textBinding(\.location), prompt: Text("A3. Docks")).titleEntry()
-                .fieldLabel("Location")
-            TextField("Notes", text: textBinding(\.notes), axis: .vertical).lineLimit(2...10)
+        PaintedSection {
+            TextField("Name", text: textBinding(\.name), prompt: skin.map { Text("Name").paintedPrompt(on: $0) })
+                .titleEntry().fieldLabel("Name")
+            TextField("Location", text: textBinding(\.location), prompt: Text("A3. Docks").paintedPrompt(on: skin))
+                .titleEntry().fieldLabel("Location")
+            TextField("Notes", text: textBinding(\.notes), prompt: skin.map { Text("Notes").paintedPrompt(on: $0) },
+                      axis: .vertical)
+                .lineLimit(2...10)
                 .fieldLabel("Notes", stacked: true)
         }
     }
@@ -49,18 +54,20 @@ struct DifficultyControls: View {
                 ForEach(labels, id: \.self) { Text($0).tag($0) }
             }
             .pickerStyle(.segmented)
+            .paintedChoice($selection.label, options: labels.map { PaintedOption(value: $0, title: $0) })
             Menu("Copy from another difficulty") {
                 ForEach(labels.filter { $0 != selection.label }, id: \.self) { source in
                     Button(source) { copy(from: source) }
                 }
             }
+            .paintedMenu()
         }
-        RunTablePicker(scenario: scenario, tableID: $selection.partyID)
+        RunTablePicker(scenario: scenario, tableID: $selection.partyID).paintedAccent(font: .system)
         if model.isSociety(scenario?.campaignID) {
             ChallengePointsLine(scenario: scenario, party: model.party(selection.partyID))
         }
         if !encounter.canRun(with: model.party(selection.partyID)) {
-            Text(encounter.needsPlayersMessage).font(.footnote).foregroundStyle(.secondary)
+            Text(encounter.needsPlayersMessage).font(.footnote).quiet()
         }
     }
 
@@ -134,6 +141,7 @@ private struct EncounterRunner: ViewModifier {
                 }
             }
             .disabled(!hasWhatItNeeds)
+            .paintedButton(.primary)
             .confirmationDialog("This research is already in progress.", isPresented: isAskingAboutResearch,
                                 titleVisibility: .visible) {
                 Button("Open It") {

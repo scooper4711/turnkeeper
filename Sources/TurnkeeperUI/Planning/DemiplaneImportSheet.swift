@@ -2,11 +2,12 @@ import CharacterImport
 import TurnkeeperKit
 import CoreGraphics
 import ImageIO
+import PaintedSkins
 import SwiftUI
 import UniformTypeIdentifiers
 
 /// Adds a shared character from Demiplane, or links a quick PC to one: by the sheet's link or ID, a pasted
-/// image of the sheet's QR code, or (on iPad) scanning the code.
+/// image of the sheet's QR code, or (on iPad) scanning the code. Painted in the campaign's skin (R11.7).
 struct DemiplaneImportSheet: View {
     let partyID: UUID
     /// The quick PC being linked; nil to add new members.
@@ -25,10 +26,15 @@ struct DemiplaneImportSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    TextField("Character link or ID", text: $text, axis: .vertical)
-                        .lineLimit(1...3)
-                        .autocorrectionDisabled()
+                PaintedSection {
+                    PageSkinReader { skin in
+                        TextField("Character link or ID", text: $text,
+                                  prompt: skin.map { Text("Character link or ID").paintedPrompt(on: $0) },
+                                  axis: .vertical)
+                            .lineLimit(1...3)
+                            .autocorrectionDisabled()
+                            .paintedField()
+                    }
                     HStack {
                         // One button for a link and a picture alike: two read "Paste" the same (#195).
                         PasteButton(supportedContentTypes: DemiplanePasteboard.types) { providers in paste(providers) }
@@ -37,6 +43,7 @@ struct DemiplaneImportSheet: View {
                         if QRScannerView.isAvailable {
                             // Borderless: in a Form row, buttons of another style all fire on a tap anywhere in it.
                             Button("Scan QR Code", systemImage: "qrcode.viewfinder") { isScanning = true }
+                                .paintedButton()
                                 .buttonStyle(.borderless)
                         }
                         #endif
@@ -45,11 +52,12 @@ struct DemiplaneImportSheet: View {
                     Text(footer)
                 }
                 if let progress = model.demiplaneProgress {
-                    Section { ProgressView(progress) }
+                    PaintedSection { ProgressView(progress) }
                 }
                 if let importError {
-                    Section {
+                    PaintedSection {
                         Label(importError, systemImage: "exclamationmark.triangle.fill")
+                            .paintedWarning()
                             .foregroundStyle(.red)
                         if let importErrorURL {
                             Link("Open on Demiplane", destination: importErrorURL)
@@ -64,6 +72,8 @@ struct DemiplaneImportSheet: View {
                 importErrorURL = nil
             }
             .toolbar { toolbar }
+            // Before the scanner, which keeps the system's look.
+            .paintedSheet()
             .onDrop(of: [.image], isTargeted: nil) { providers in
                 readQRCode(providers)
                 return true
@@ -79,9 +89,10 @@ struct DemiplaneImportSheet: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+        ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
         ToolbarItem(placement: .confirmationAction) {
             Button("Import") { Task { await importReference() } }
+                .paintedButton(.primary)
                 .disabled(reference == nil || model.demiplaneProgress != nil)
         }
     }

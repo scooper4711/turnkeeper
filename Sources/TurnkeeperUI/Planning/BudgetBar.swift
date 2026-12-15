@@ -1,40 +1,64 @@
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
-/// The XP total against the threat tiers, with the threat label: the encounter budget at a glance.
+/// The XP total against the threat tiers, with the threat label: the encounter budget at a glance. Painted, the bar
+/// is the skin's gauge with the tiers as ticks, its fill the warning one from Severe on, and the label in the face's
+/// accent, where the threat's own color wouldn't read.
 struct BudgetBar: View {
     let experience: Int
     let budget: EncounterBudget
+    @PageSkin private var skin
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text("\(experience) XP").font(.headline.monospacedDigit())
                 Spacer()
-                Text(label).font(.headline).foregroundStyle(color)
+                threatLabel
             }
-            GeometryReader { geometry in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(.quaternary)
-                    Capsule().fill(color.gradient)
-                        .frame(width: geometry.size.width * fraction(experience))
-                    ForEach(ThreatLevel.allCases.dropFirst(), id: \.self) { threat in
-                        Rectangle().fill(.secondary).frame(width: 1)
-                            .offset(x: geometry.size.width * fraction(budget.budget(for: threat)))
-                    }
-                }
-            }
-            .frame(height: 10)
+            SkinGauge(value: Double(experience), total: maximum, look: gaugeLook) { bar }
+                .frame(height: 10)
             HStack(spacing: 0) {
                 ForEach(ThreatLevel.allCases, id: \.self) { threat in
                     Text("\(threat.rawValue.capitalized) \(budget.budget(for: threat))")
                         .font(.caption2)
-                        .foregroundStyle(.secondary)
+                        .quiet()
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private var threatLabel: some View {
+        if skin == nil {
+            Text(label).font(.headline).foregroundStyle(color)
+        } else {
+            Text(label).font(PaintedType.header).skinInk(.accent) { $0 }
+        }
+    }
+
+    /// The tiers above Trivial as ticks, and the warning fill from Severe on.
+    private var gaugeLook: SkinGaugeLook {
+        let threat = budget.threat(forExperience: experience)
+        let isAlarming = budget.isBeyondExtreme(experience: experience) || threat == .severe || threat == .extreme
+        let marks = ThreatLevel.allCases.dropFirst().map { Double(fraction(budget.budget(for: $0))) }
+        return SkinGaugeLook(isAlarming: isAlarming, marks: marks)
+    }
+
+    private var bar: some View {
+        GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+                Capsule().fill(.quaternary)
+                Capsule().fill(color.gradient)
+                    .frame(width: geometry.size.width * fraction(experience))
+                ForEach(ThreatLevel.allCases.dropFirst(), id: \.self) { threat in
+                    Rectangle().fill(.secondary).frame(width: 1)
+                        .offset(x: geometry.size.width * fraction(budget.budget(for: threat)))
+                }
+            }
+        }
     }
 
     private var maximum: Double { Double(budget.budget(for: .extreme)) * 1.25 }

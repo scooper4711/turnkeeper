@@ -1,10 +1,11 @@
 import OrganizedPlay
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
 /// Asks for a scenario's name and, in Society play, its difficulty scheme. A Society scenario's name is looked up
 /// on Warhorn as it is typed (R12). A name typed over after picking a match drops the match, so its code can't
-/// come with a different name.
+/// come with a different name. Painted in the campaign's skin (R11.7).
 struct NewScenarioSheet: View {
     let campaign: Campaign
     @Environment(AppModel.self) private var model
@@ -17,20 +18,23 @@ struct NewScenarioSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                ScenarioNameField(text: $name, prompt: namePrompt, campaign: campaign,
-                                  pickedTitle: picked?.title ?? "") { adventure in
-                    picked = adventure
-                    name = adventure.title
+                PaintedSection {
+                    ScenarioNameField(text: $name, prompt: namePrompt, campaign: campaign,
+                                      pickedTitle: picked?.title ?? "") { adventure in
+                        picked = adventure
+                        name = adventure.title
+                    }
+                    if campaign.allowsDifficultyVariants { variantFields }
                 }
-                if campaign.allowsDifficultyVariants { variantFields }
             }
             .formStyle(.grouped)
             .navigationTitle("New \(campaign.scenarioTitle)")
             .onChange(of: scheme, initial: true) { labels = scheme.labels.joined(separator: ", ") }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button("Add", action: add) }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
+                ToolbarItem(placement: .confirmationAction) { Button("Add", action: add).paintedButton(.primary) }
             }
+            .paintedSheet(for: campaign.game)
         }
         .sheetFrame(minWidth: 420, minHeight: 280)
     }
@@ -39,13 +43,20 @@ struct NewScenarioSheet: View {
 
     @ViewBuilder
     private var variantFields: some View {
-        Picker("Difficulty variants", selection: $scheme) {
+        Picker(selection: $scheme) {
             ForEach(VariantScheme.societyChoices, id: \.self) { Text($0.title).tag($0) }
+        } label: {
+            Text("Difficulty variants").paintedLabel { $0 }
         }
-        TextField("Variant labels, comma separated", text: $labels)
+        .paintedAccent(font: .system)
+        PageSkinReader { skin in
+            TextField("Variant labels, comma separated", text: $labels,
+                      prompt: skin.map { Text("Variant labels, comma separated").paintedPrompt(on: $0) })
+                .paintedField()
+        }
         Text("The labels can be edited to match the scenario being run.")
             .font(.footnote)
-            .foregroundStyle(.secondary)
+            .quiet()
     }
 
     private func add() {

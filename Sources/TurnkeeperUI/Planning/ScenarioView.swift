@@ -1,7 +1,9 @@
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
-/// A scenario's details and the grid of every encounter at every difficulty, with XP and threat.
+/// A scenario's details and the grid of every encounter at every difficulty, with XP and threat. Painted in the
+/// campaign's skin (R11.7); the cover keeps its own colors in a frame.
 struct ScenarioView: View {
     let scenario: Scenario
     @Environment(AppModel.self) private var model
@@ -14,18 +16,17 @@ struct ScenarioView: View {
             ScenarioDetailsSection(scenario: scenario, isWide: width >= ScenarioDetailsSection.wideWidth)
             if isSociety { ScenarioSessionsSection(scenario: scenario) }
             ReportedTablesSection(scenarioID: scenario.id)
-            Section {
+            PaintedSection("Encounters by difficulty") {
                 RunTablePicker(scenario: scenario, tableID: $partyID)
                 if isSociety {
                     ChallengePointsLine(scenario: scenario, party: model.party(partyID))
                     RunForReportRow(tableID: partyID)
                 }
                 ScenarioGrid(scenario: scenario, party: model.party(partyID), highlighted: highlighted)
-            } header: {
-                Text("Encounters by difficulty")
             }
         }
         .formStyle(.grouped)
+        .paintedPage()
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .navigationTitle(scenario.name)
         .toolbar {
@@ -50,13 +51,16 @@ struct PartyPicker: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        Picker("Party", selection: $partyID) {
+        Picker(selection: $partyID) {
             Text("None").tag(UUID?.none)
             ForEach(model.shownParties(in: campaignID)) { party in
                 Text("\(party.name) (level \(party.level), \(party.presentMembers.count) PCs)")
                     .tag(UUID?.some(party.id))
             }
+        } label: {
+            Text("Party").paintedLabel { $0 }
         }
+        .paintedAccent(font: .system)
     }
 }
 
@@ -78,16 +82,22 @@ struct ScenarioGrid: View {
             GridRow {
                 Text("")
                 ForEach(labels, id: \.self) { label in
-                    Text(label).font(.caption.bold())
-                        .padding(.horizontal, 6).padding(.vertical, 2)
-                        .background(label == highlighted ? Color.accentColor.opacity(0.2) : .clear,
-                                    in: Capsule())
+                    Text(label).painted { $0.paintedChip(selected: label == highlighted) } flat: {
+                        $0.font(.caption.bold())
+                            .padding(.horizontal, 6).padding(.vertical, 2)
+                            .background(label == highlighted ? Color.accentColor.opacity(0.2) : .clear,
+                                        in: Capsule())
+                    }
                 }
             }
             ForEach(encounters) { encounter in
                 GridRow {
-                    Button(encounter.name) { model.selection = .encounter(encounter.id) }
-                        .buttonStyle(.borderless)
+                    Button {
+                        model.selection = .encounter(encounter.id)
+                    } label: {
+                        Text(encounter.name).paintedLabel { $0 }
+                    }
+                    .buttonStyle(.borderless)
                     ForEach(labels, id: \.self) { label in
                         if let kind = encounter.subsystemKind {
                             SubsystemCell(encounter: encounter, kind: kind, label: label, party: party,
@@ -100,7 +110,7 @@ struct ScenarioGrid: View {
             }
         }
         if encounters.isEmpty {
-            Text("No encounters yet.").foregroundStyle(.secondary)
+            Text("No encounters yet.").quiet()
         }
     }
 
@@ -115,8 +125,8 @@ struct ScenarioGrid: View {
             } label: {
                 VStack(alignment: .leading) {
                     // Threat first: most tables level by milestone, so the XP is the detail (#192).
-                    Text(budget.threat(forExperience: experience).rawValue.capitalized)
-                    Text("\(experience) XP").font(.caption).monospacedDigit()
+                    Text(budget.threat(forExperience: experience).rawValue.capitalized).paintedLabel { $0 }
+                    Text("\(experience) XP").font(.caption).monospacedDigit().paintedValue()
                     if model.inProgressFight(encounterID: encounter.id, variantLabel: label, table: party) != nil {
                         InProgressLabel()
                     }
@@ -127,7 +137,7 @@ struct ScenarioGrid: View {
             .accessibilityIdentifier("runFight.\(encounter.name).\(label)")
         } else {
             Text(variant.slots.isEmpty ? "—" : "\(variant.slots.reduce(0) { $0 + $1.count }) creatures")
-                .foregroundStyle(.secondary)
+                .quiet()
         }
     }
 
@@ -156,8 +166,8 @@ private struct SubsystemCell: View {
             start(encounter, label)
         } label: {
             VStack(alignment: .leading) {
-                Text(kind.title)
-                if targets > 0 { Text(kind.targetCount(targets)).font(.caption) }
+                Text(kind.title).paintedLabel { $0 }
+                if targets > 0 { Text(kind.targetCount(targets)).font(.caption).paintedValue() }
                 if isInProgress { InProgressLabel() }
             }
         }
@@ -201,17 +211,17 @@ struct ChallengePointsLine: View {
             if let pick = model.library.difficulty(of: scenario, for: counted) {
                 let sessions = model.orgPlaySessionIndex
                 let note = model.library.tableBuddiesNote(of: counted, in: sessions)
-                LabeledContent(scheme == .challengePoints ? "Challenge points" : "Party points",
-                               value: pick.pointsText + note + (pick.label.map { " → \($0)" } ?? ""))
+                PaintedLabeledValue(scheme == .challengePoints ? "Challenge points" : "Party points",
+                                    value: pick.pointsText + note + (pick.label.map { " → \($0)" } ?? ""))
                 if !model.library.presentTableBuddies(of: party, in: sessions).isEmpty
                     && model.library.presentTableBuddies(of: counted, in: sessions).isEmpty,
                    let uncounted = model.tableBuddyRuling(for: party, in: scenario).uncountedNote {
-                    Text(uncounted).font(.footnote).foregroundStyle(.secondary)
+                    Text(uncounted).font(.footnote).quiet()
                 }
             } else if model.library.levels(of: scenario).lowestLevel == nil {
                 // Only a home campaign's scenario goes without levels: a Society one assumes them (R3.2a2).
                 Text("Set the scenario's levels (such as 3–6) to work out challenge points.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).quiet()
             }
         }
     }
