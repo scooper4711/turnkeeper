@@ -33,6 +33,9 @@ import TurnkeeperKit
 //    Flat has none. `skin` is the view's `@PageSkin` (its file imports PaintedSkins), and the view must be one
 //    inside the painted form: the view that calls `paintedPage()` is outside it and reads none.
 // 6. Don't change identifiers, labels or what a row holds; check `ios/UITests` before replacing a control.
+// 7. A `List` has no section faces on the Mac. In a List, either paint the page or sheet on iOS only (the system's
+//    on the Mac), or keep each face-inked section a plain `Section` on the Mac (as TableBuddyPicker's
+//    IconicLevelSection does). Never leave a PaintedSection in a Mac List.
 //
 // The person page (`OrgPlayPlayerView`) is the worked example:
 //

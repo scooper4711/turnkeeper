@@ -17,7 +17,7 @@ struct EncounterEditorView: View {
         let current = model.encounter(encounter.id) ?? encounter
         Form {
             EncounterDetailsSection(encounter: current)
-            Section {
+            PaintedSection {
                 DifficultyControls(encounter: current, selection: $selection)
                 if let party = model.party(selection.partyID) { budget(for: current.variant(label), party: party) }
                 EncounterAddBar(encounterID: current.id, label: label, isBrowsing: $isBrowsing,
@@ -27,9 +27,12 @@ struct EncounterEditorView: View {
             EventsSection(encounter: current, label: label, editingEvent: $editingEvent, offersAdding: false)
         }
         .formStyle(.grouped)
+        // Inside the skin, so Run is on its plate in the painted bar; its dialogs are the system's either way.
+        .runsEncounter(current, selection: $selection)
+        // Before the import's alert and the sheets below, which stay the system's or paint themselves.
+        .paintedPage()
         .modifier(StatBlockImportModifier(encounterID: encounter.id, label: label))
         .navigationTitle(current.name)
-        .runsEncounter(current, selection: $selection)
         .sheet(isPresented: $isBrowsing) {
             BestiaryBrowser(game: model.game, partyLevel: model.party(selection.partyID)?.level,
                             add: { key in addCreature(key) }, scenarioID: encounter.scenarioID)

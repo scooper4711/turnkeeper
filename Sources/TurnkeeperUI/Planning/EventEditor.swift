@@ -1,8 +1,10 @@
 import Bestiary
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
-/// Edits an event's label, text, trigger, timing, and the benched creatures it brings in.
+/// Edits an event's label, text, trigger, timing, and the benched creatures it brings in. Painted in the selected
+/// campaign's skin wherever it opens (R11.7).
 struct EventEditor: View {
     @State var event: EncounterEvent
     let slots: [EncounterSlot]
@@ -36,10 +38,7 @@ struct EventEditor: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Label", text: $event.label, prompt: Text("Reinforcements arrive")).titleEntry()
-                    .fieldLabel("Label")
-                TextField("What happens", text: $event.text, axis: .vertical).lineLimit(2...6)
-                    .fieldLabel("What happens", stacked: true)
+                EventTextSection(label: $event.label, text: $event.text)
                 triggerSection
                 if kind != .endOfCombat {
                     timingSection
@@ -50,20 +49,26 @@ struct EventEditor: View {
             .navigationTitle("Event")
             .onAppear(perform: load)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button("Save", action: commit) }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save", action: commit).paintedButton(.primary)
+                }
             }
+            // After the toolbar, so that its buttons are on the skin's plates.
+            .paintedSheet()
         }
         .sheetFrame(minWidth: 420, minHeight: 420)
     }
 
     private var triggerSection: some View {
-        Section("When") {
+        PaintedSection("When") {
             Picker("Trigger", selection: $kind) {
                 ForEach(allowedTriggers, id: \.self) { Text($0.rawValue).tag($0) }
             }
+            .paintedMenuPicker("Trigger", selection: $kind,
+                               options: allowedTriggers.map { PaintedOption(value: $0, title: $0.rawValue) })
             if kind == .initiative {
-                Stepper("Initiative \(count)", value: $count, in: 0...50)
+                Stepper("Initiative \(count)", value: $count, in: 0...50).paintedTint()
             }
             if kind == .turnStart || kind == .turnEnd {
                 Picker("Creature", selection: $slotID) {
@@ -71,23 +76,32 @@ struct EventEditor: View {
                         Text(EventDescription.name(slot.id, slots, model)).tag(UUID?.some(slot.id))
                     }
                 }
+                .paintedMenuPicker("Creature", selection: $slotID, options: slots.map { slot in
+                    PaintedOption(value: UUID?.some(slot.id), title: EventDescription.name(slot.id, slots, model))
+                })
             }
         }
     }
 
     private var timingSection: some View {
-        Section("Rounds") {
+        PaintedSection("Rounds") {
             Picker("Timing", selection: $timing) {
                 ForEach(Timing.allCases, id: \.self) { Text($0.rawValue).tag($0) }
             }
-            if timing != .everyRound { Stepper(timing == .every ? "From round \(round)" : "Round \(round)",
-                                               value: $round, in: 1...20) }
-            if timing == .every { Stepper("Every \(interval) rounds", value: $interval, in: 2...10) }
+            .paintedMenuPicker("Timing", selection: $timing,
+                               options: Timing.allCases.map { PaintedOption(value: $0, title: $0.rawValue) })
+            if timing != .everyRound {
+                Stepper(timing == .every ? "From round \(round)" : "Round \(round)", value: $round, in: 1...20)
+                    .paintedTint()
+            }
+            if timing == .every {
+                Stepper("Every \(interval) rounds", value: $interval, in: 2...10).paintedTint()
+            }
         }
     }
 
     private var benchSection: some View {
-        Section("Brings in from the bench") {
+        PaintedSection("Brings in from the bench") {
             ForEach(slots.filter(\.startsOnBench)) { slot in
                 Toggle(EventDescription.name(slot.id, slots, model), isOn: Binding(
                     get: { event.bringsInSlotIDs.contains(slot.id) },
@@ -95,6 +109,7 @@ struct EventEditor: View {
                         event.bringsInSlotIDs.removeAll { $0 == slot.id }
                         if isOn { event.bringsInSlotIDs.append(slot.id) }
                     }))
+                    .paintedTint()
             }
         }
     }
@@ -137,6 +152,25 @@ struct EventEditor: View {
         case .everyRound: return .everyRound
         case .onlyRound: return .onlyRound(round)
         case .every: return .every(interval: interval, start: round)
+        }
+    }
+}
+
+/// The event's label and what happens, in the well's ink when painted.
+private struct EventTextSection: View {
+    @Binding var label: String
+    @Binding var text: String
+    @PageSkin private var skin
+
+    var body: some View {
+        PaintedSection {
+            TextField("Label", text: $label, prompt: Text("Reinforcements arrive").paintedPrompt(on: skin))
+                .titleEntry()
+                .fieldLabel("Label")
+            TextField("What happens", text: $text, prompt: skin.map { Text("What happens").paintedPrompt(on: $0) },
+                      axis: .vertical)
+                .lineLimit(2...6)
+                .fieldLabel("What happens", stacked: true)
         }
     }
 }
