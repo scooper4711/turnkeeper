@@ -60,7 +60,7 @@ final class AllPeopleUITests: XCTestCase {
         tap(event)
         tap(pastTheSidebar(app.staticTexts["#7-99: The Goblin Docks"].firstMatch))
         tap(app.buttons["startSession"])
-        let me = app.segmentedControls["sessionGMChoice"].buttons["Me"]
+        let me = app.choice("sessionGMChoice").buttons["Me"]
         let page = app.collectionViews.containing(.button, identifier: "whosHere").firstMatch
         XCTAssertTrue(page.waitForExistence(timeout: 5), "No session page: \(app.debugDescription)")
         for _ in 0..<8 where !(me.exists && me.isHittable) { page.swipeUp() }

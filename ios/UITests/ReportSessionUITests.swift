@@ -208,7 +208,7 @@ final class ReportSessionUITests: XCTestCase {
     private var gmField: XCUIElement { app.textFields["reportGMSocietyID"] }
 
     /// The sheet's choice of GM, Me or Another GM (R14.8).
-    private var gmChoice: XCUIElement { app.segmentedControls["reportGMChoice"] }
+    private var gmChoice: XCUIElement { app.choice("reportGMChoice") }
 
     /// Chooses Another GM in the sheet and waits for its Org Play ID field.
     private func chooseAnotherGM() {

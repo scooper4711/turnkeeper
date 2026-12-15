@@ -1,3 +1,4 @@
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -12,17 +13,19 @@ struct WhosHereTable: View {
 
     var body: some View {
         if isFolded {
-            Section {
-                Text(foldedText).foregroundStyle(.secondary)
+            PaintedSection {
+                Text(foldedText).quiet()
                     .accessibilityIdentifier("whosHereFoldedTable")
             }
         } else {
-            Section {
+            PaintedSection {
                 SessionSeatRows(session: session, prompts: $state.prompts, flashedSeatID: state.flashedSeatID)
-                if session.seats.isEmpty { Text("No one is seated yet.").foregroundStyle(.secondary) }
+                if session.seats.isEmpty { Text("No one is seated yet.").quiet() }
                 undoLine
             } header: {
                 header
+            } footer: {
+                EmptyView()
             }
         }
     }
@@ -54,6 +57,7 @@ struct WhosHereTable: View {
                 Spacer()
                 Button("Undo", systemImage: "arrow.uturn.backward") { undo(seating) }
                     .accessibilityIdentifier("undoSeating")
+                    .paintedButton()
             }
             // Without this a tap anywhere on the row presses Undo.
             .buttonStyle(.borderless)
