@@ -64,7 +64,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Style (Painted or Flat) is in the Campaigns ⋯ menu, and in the View menu on the Mac, as well as the board's menu
 - Paizo Organized Play sign-in moves to Accounts: Settings (⌘,) on the Mac, Accounts… in the Campaigns ⋯ menu on
-  the iPad. Sign in, change the password or sign out there; an account you already use stays signed in. Report to
+  the iPad. Sign in, update the password or sign out there; an account you already use stays signed in. Report to
   Paizo still asks for the password when paizo.com does
 - The event's Default GM Org Play ID moved to My Card in People: each session reports as you, or as another GM you
   pick from People or type in. An ID an event already has is still used for its sessions
