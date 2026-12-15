@@ -53,7 +53,7 @@ struct CampaignSidebar: View {
         model.library.activeCampaigns.filter { $0.game == game }
     }
 
-    /// Importing, creature art and (on the iPad) About, in one menu that always fits the sidebar; the File
+    /// Importing, creature art and (on the iPad) Accounts and About, in one menu that always fits the sidebar; the File
     /// menu has the same (`LibraryCommands`). Missing art PDFs are counted on the menu's button and its
     /// Creature Art item.
     private var moreMenu: some View {
@@ -68,8 +68,10 @@ struct CampaignSidebar: View {
                 model.librarySheet = .shareWithPlayers
             }
             Button("Follow a Table…", systemImage: "person.2.wave.2") { model.librarySheet = .followTable }
-            // The Mac has About in the app menu.
+            // The Mac has Accounts in Settings and About in the app menu.
             #if os(iOS)
+            Divider()
+            Button("Accounts…", systemImage: "person.crop.circle") { model.librarySheet = .accounts }
             Button("About", systemImage: "info.circle") { model.librarySheet = .about }
             #endif
         } label: {
