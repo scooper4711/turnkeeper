@@ -27,6 +27,14 @@ extension View {
         modifier(PaintedScanFrame())
     }
 
+    /// Paints a sheet's root as `paintedSheet()` does, or, presented on the whole screen, as `paintedPage()`: a full
+    /// screen cover gets no presentation background, which may keep the sheets presented over it from showing over
+    /// it (see the report in #336).
+    @ViewBuilder
+    func paintedSheet(isFullScreen: Bool) -> some View {
+        if isFullScreen { paintedPage() } else { paintedSheet() }
+    }
+
     /// A name heading its row on a face, such as a player's in Report to Paizo: the face's full ink in the painted
     /// headers' type. Flat, as it is.
     func paintedName() -> some View {

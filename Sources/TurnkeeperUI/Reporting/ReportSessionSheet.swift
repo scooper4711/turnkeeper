@@ -89,7 +89,7 @@ struct ReportSessionSheet: View {
             #endif
             // After the bars, so the toolbar and the bottom bar are painted too; before the sheets and the dialog
             // attached below, which stay the system's or paint themselves.
-            .paintedSheet()
+            .paintedSheet(isFullScreen: target.opensFullScreen)
         }
         .formScanHost(formScan)
         .sheetFrame(minWidth: target.hasFormBeside ? 1000 : 480, minHeight: 600)

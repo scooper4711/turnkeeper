@@ -42,6 +42,7 @@ struct ReportFormMenu: View {
     let sessionID: UUID
     @Binding var showsForm: Bool
     @Environment(AppModel.self) private var model
+    @PageSkin private var skin
 
     var body: some View {
         Menu {
@@ -54,7 +55,12 @@ struct ReportFormMenu: View {
                 ScanFormItems(sessionID: sessionID)
             }
         } label: {
-            Label("Form", systemImage: "doc.viewfinder")
+            // A toolbar shows a label as its icon alone, which leaves a painted plate empty: on the plate, both.
+            if skin == nil {
+                Label("Form", systemImage: "doc.viewfinder")
+            } else {
+                Label("Form", systemImage: "doc.viewfinder").labelStyle(.titleAndIcon)
+            }
         }
         // A plate in the painted bar, as Cancel is; Flat, the toolbar's own menu.
         .skinMenu(.plain) { $0 }

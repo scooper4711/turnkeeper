@@ -30,7 +30,7 @@ struct KeptFormViewer: View {
             .navigationTitle("Reporting form")
             .toolbar { toolbar }
             // Before the question attached below, which stays the system's.
-            .paintedSheet()
+            .paintedSheet(isFullScreen: Self.isFullScreen)
         }
         #if os(macOS)
         .frame(minWidth: 640, minHeight: 720)
@@ -40,6 +40,13 @@ struct KeptFormViewer: View {
             if isGone { dismiss() }
         }
     }
+
+    /// Whether the viewer takes the whole screen (`showsKeptForm`): on an iPhone and an iPad, not on the Mac.
+    #if os(macOS)
+    private static let isFullScreen = false
+    #else
+    private static let isFullScreen = true
+    #endif
 
     private var pdf: Data? {
         model.orgPlayForm(of: session.id).flatMap(model.pdf(of:))
