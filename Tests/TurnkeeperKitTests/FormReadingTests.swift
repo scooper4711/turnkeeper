@@ -243,6 +243,15 @@ struct PrintedFormReadingTests {
         #expect(reading(misread, seats: [kyra]).findings.map(\.number.text) == ["123456-2003"])
     }
 
+    @Test("A tall line with no digit across two rows doesn't join their pieces into a number")
+    func tallLineBetweenRows() {
+        var tall = FormFixture.line("scribble", row: 3, left: 0.8)
+        tall.box = LineBox(left: 0.8, top: 0.215, width: 0.2, height: 0.07)
+        let lines = [FormFixture.line("Character Name: Kyra", row: 2), FormFixture.line("Org Play #: 123456", row: 3),
+                     FormFixture.line("-2003", row: 4), tall]
+        #expect(reading(lines, seats: [kyra]).isEmpty)
+    }
+
     @Test("Pieces on other rows never make a number")
     func piecesOnOtherRows() {
         let lines = [FormFixture.line("Character Name: Kyra", row: 2), FormFixture.line("Org Play #: 123456", row: 3),

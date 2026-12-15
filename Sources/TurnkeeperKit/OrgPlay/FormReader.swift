@@ -36,6 +36,9 @@ struct FormReader {
     private func sightings(in lines: [RecognizedLine]) -> [Sighting] {
         let names = seats.map { (id: $0.id, names: [FormWords($0.characterName), FormWords($0.playerName)]) }
         return lines.sorted(by: Self.isBefore).flatMap { line -> [Sighting] in
+            // Only a piece with a digit starts a row's reading: a tall name or note between two rows is in both, and
+            // its own row would join their pieces into a number nobody wrote.
+            guard line.text.contains(where: \.isNumber) else { return [] }
             // The row's pieces side by side: on the printed form the Org Play ID and the character number after
             // the dash are boxes of their own, which text recognition gives as pieces of their own (#360).
             var row = Self.row(of: line, in: lines)
