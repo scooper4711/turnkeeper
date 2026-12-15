@@ -43,9 +43,15 @@ final class KeptFormUITests: XCTestCase {
         XCTAssertTrue(rowMark.waitForExistence(timeout: 5), "The row has no form mark: \(app.debugDescription)")
     }
 
-    /// A second scan asks Replace or Add Pages; Add Pages puts the new page after the kept one (R14.28.2).
+    /// A second scan, from the kept form's ⋯ menu, asks Replace or Add Pages; Add Pages puts the new page after
+    /// the kept one (R14.28.2).
     private func addAPage() {
-        scanTheDemoForm()
+        let actions = app.buttons["formActions"]
+        scrollSession(to: actions)
+        tap(actions)
+        XCTAssertTrue(app.buttons["removeForm"].waitForExistence(timeout: 5),
+                      "The form's menu has no Remove Form…: \(app.debugDescription)")
+        tap(app.buttons["Demo Form"])
         let question = app.alerts["This session already has a form"]
         XCTAssertTrue(question.waitForExistence(timeout: 5), "The second scan didn't ask: \(app.debugDescription)")
         XCTAssertTrue(question.buttons["Replace"].exists, "The question doesn't offer Replace")

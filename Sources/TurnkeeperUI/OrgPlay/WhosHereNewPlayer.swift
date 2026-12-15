@@ -1,3 +1,4 @@
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -7,21 +8,26 @@ struct WhosHereNewPlayer: View {
     let session: OrgPlaySession
     @Binding var state: WhosHereState
     @Environment(AppModel.self) private var model
+    @PageSkin private var skin
 
     var body: some View {
-        Section {
-            TextField("Player name", text: $state.newPlayer.name)
+        PaintedSection {
+            TextField("Player name", text: $state.newPlayer.name,
+                      prompt: Text("Player name").paintedPrompt(on: skin))
                 .fieldLabel("Player name")
-            TextField("Character name", text: $state.newPlayer.characterName)
+            TextField("Character name", text: $state.newPlayer.characterName,
+                      prompt: Text("Character name").paintedPrompt(on: skin))
                 .fieldLabel("Character name")
             levelAndNumbers
             Button("Seat New Player", systemImage: "person.badge.plus", action: seat)
                 .accessibilityIdentifier("seatNewPlayer")
                 .disabled(!state.newPlayer.isComplete)
+                .paintedButton()
             if hasPregens {
                 Button("Play an Iconic…", systemImage: "person.crop.square", action: playIconic)
                     .accessibilityIdentifier("newPlayerPlaysIconic")
                     .disabled(name.isEmpty)
+                    .paintedButton()
             }
         } header: {
             Text("New player")
@@ -41,9 +47,11 @@ struct WhosHereNewPlayer: View {
             DigitsField(prompt: "Org Play #", limit: SocietyNumber.organizedPlayIDLength,
                         value: $state.newPlayer.societyID)
                 .accessibilityIdentifier("newPlayerSocietyID")
+                .paintedField()
             DigitsField(prompt: "Char #", limit: SocietyNumber.characterNumberLength,
                         value: $state.newPlayer.characterNumber)
                 .accessibilityIdentifier("newPlayerCharacterNumber")
+                .paintedField()
         }
         // A menu in a row of a form: without this a tap anywhere on the row opens it.
         .buttonStyle(.borderless)

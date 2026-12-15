@@ -613,8 +613,16 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   game's symbol, in Flat too. No planner text is in all capitals. The detail column's pages and the sheets take the
   selected campaign's skin too (#336; People's pages that of the campaign selected before People), page by page
   starting with a person's page and My Card, with alerts and confirmation dialogs left as the system draws them; a
-  page or sheet not painted yet is Flat. Add Person and Merge Two People are painted too, each choice of what to keep
-  in a merge in the accent with its chevron, and so are Share with Players and Follow a Table, the code on a face.
+  page or sheet not painted yet is Flat. A scenario's page, a party's and a handout's are painted too, with the
+  scenario's cover and the handout's picture in their own colors in the skin's frame, and so are New Scenario, the
+  event sheet, Export (on iOS) and Add from Demiplane. An Org Play session's page is painted with its start as date
+  and time chips, its step and Me or Another GM as chips, and its buttons as plates; Who's here? and the iconic and
+  Table Buddy pickers it opens are painted alike, the iconics as the planner's rows. The encounter editor paints its
+  difficulties as chips, its budget as the skin's gauge with the threats as ticks, Run and the Add buttons on plates
+  and its creatures' art in the skin's portrait; so do the Bestiary, custom creature and event sheets it opens, the
+  Bestiary's results on row plates (on iOS; the Mac's Bestiary, a list, stays the system's). Add Person and Merge Two
+  People are painted too, each choice of what to keep in a merge in the accent with its chevron, and so are Share with
+  Players and Follow a Table, the code on a face.
 
 ## R12 Society scenario lookup (#199)
 - R12.1 In a Society event, typing a scenario's name, in New Scenario and in the scenario's Name field, searches
@@ -1125,12 +1133,13 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     was. A form added to stays kept from its first page; a replaced one is kept from the new scan. Adding needs the
     kept pages on the device: without them nothing is changed, and the GM is told.
   - R14.28.3 A session with a kept form shows a form mark on its row, and its page says how many pages are kept
-    and since when. While the pages haven't arrived on a device, its page says so, and Open Form is off.
+    and since when. While the pages haven't arrived on a device, its page says so, and Open is off.
   - R14.28.4 Report to Paizo shows the kept form with its fields, scrollable and zoomable by pinching: to the left
     of them where there is room for both (an iPad on its side, the Mac), else above them. Hide Form in the Form
     menu puts it away, and Show Form brings it back. Opened for a session with a kept form, the report takes the
     whole screen on an iPhone or iPad, and a wider sheet on the Mac.
-  - R14.28.5 The kept form opens full screen from the session's page, can be shared as a PDF named after the
+  - R14.28.5 The session's page shows the kept form in one row, with its pages and when it was kept, Open, and a
+    menu with Scan Form Again's sources (Attach Form… on the Mac) under that heading, and Remove Form…. The kept form opens full screen, can be shared as a PDF named after the
     scenario and the session's day, and can be removed, which asks first. Removing it leaves the session as it was.
   - R14.28.6 A form goes with its session: deleting the session deletes its form, and so does deleting the
     session's event or scenario, however late either arrives from another device (R14.1.2). A form on a moved-in
