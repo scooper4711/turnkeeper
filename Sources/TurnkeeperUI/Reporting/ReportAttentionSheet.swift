@@ -111,8 +111,9 @@ private struct PaizoSignInForm: View {
         Form {
             SignInFields(model: fields, message: message.isEmpty ? nil : message, footnote: Self.footnote,
                          onSubmit: send)
-            PaintedSection {
-                Button("Sign In and Submit", action: send).paintedButton(.primary).disabled(!fields.isComplete)
+            // The system's look, as the kit's fields above it: the sign-in is never painted.
+            Section {
+                Button("Sign In and Submit", action: send).disabled(!fields.isComplete)
             }
         }
     }
