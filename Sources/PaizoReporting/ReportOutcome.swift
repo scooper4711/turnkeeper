@@ -7,9 +7,12 @@ public enum ReportStep: Sendable, Equatable {
     case choosingScenario
     case fillingIn
     case saving
+    /// paizo.com stumbled before anything was saved: the steps so far start again after a wait (R13.15).
+    case tryingAgain(Int, of: Int)
 
     public var title: String {
         switch self {
+        case .tryingAgain(let retry, let retries): "paizo.com didn't answer. Trying again (\(retry) of \(retries))…"
         case .signingIn: "Signing in to paizo.com…"
         case .findingEvent(let eventID): "Finding event \(eventID)…"
         case .choosingScenario: "Choosing the scenario…"

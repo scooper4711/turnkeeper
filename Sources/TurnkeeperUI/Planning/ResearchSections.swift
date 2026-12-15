@@ -7,7 +7,7 @@ struct ResearchSections: View {
     let editing: PlanEditing
 
     var body: some View {
-        Section {
+        PaintedSection {
             LabeledTextField(title: "Each check takes", prompt: "1 hour", asksFirst: editing.isBeingRun,
                              text: editing.binding(\.roundLength))
         } header: {
@@ -17,9 +17,9 @@ struct ResearchSections: View {
                 + "brings it back. Whatever a topic's points reach, the players learn.")
         }
         if editing.plan.targets.isEmpty {
-            Section {
+            PaintedSection {
                 Label("Add the topics the players can study.", systemImage: "exclamationmark.triangle")
-                    .foregroundStyle(.orange)
+                    .paintedWarning().foregroundStyle(.orange)
             }
         }
     }

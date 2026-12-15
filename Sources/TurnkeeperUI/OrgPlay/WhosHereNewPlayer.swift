@@ -19,6 +19,11 @@ struct WhosHereNewPlayer: View {
                       prompt: Text("Character name").paintedPrompt(on: skin))
                 .fieldLabel("Character name")
             levelAndNumbers
+                // The numbers are looked up once both are typed (R14.30): a hit names the character and its faction
+                // where none is typed. Seating never waits for it.
+                .looksUpCharacter(state.newPlayer.numbers, row: "newPlayer") { state.newPlayer.fill(from: $0) }
+            CharacterLookupLine(numbers: state.newPlayer.numbers, game: model.library.game(of: session),
+                                name: state.newPlayer.characterName)
             Button("Seat New Player", systemImage: "person.badge.plus", action: seat)
                 .accessibilityIdentifier("seatNewPlayer")
                 .disabled(!state.newPlayer.isComplete)

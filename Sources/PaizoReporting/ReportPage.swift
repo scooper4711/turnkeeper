@@ -22,10 +22,14 @@ public protocol ReportPage: AnyObject {
 public struct ReportPageError: Error, Equatable, LocalizedError {
     public let operation: String
     public let reason: String
+    /// Whether a later try may not meet it (R13.15): paizo.com didn't answer in time, or answered with an error
+    /// of its server's.
+    public let isTransient: Bool
 
-    public init(operation: String, reason: String) {
+    public init(operation: String, reason: String, isTransient: Bool = false) {
         self.operation = operation
         self.reason = reason
+        self.isTransient = isTransient
     }
 
     public var errorDescription: String? { "\(operation) failed: \(reason)" }

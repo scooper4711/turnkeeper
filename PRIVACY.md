@@ -18,7 +18,8 @@ look up go to Warhorn (see "Looking up Society scenarios").
   or takes the pictures or files you pick, and keeps the pages as a PDF with that session, on your device.
   Turnkeeper reads what is written on them only when you choose Read Form…, on your device, to propose Org Play
   numbers for you to confirm. Nothing it reads is kept or sent, except the numbers you fill in, which are saved
-  with the session as if you had typed them. Removing the form, or deleting the session, deletes the pages.
+  with the session and, while a Paizo account is kept, looked up on paizo.com as typed ones are (see "Looking up
+  characters on paizo.com"). Removing the form, or deleting the session, deletes the pages.
 - **Voice initiative.** While the Voice Initiative screen is open, and only then, Turnkeeper listens through the
   microphone and turns what is said at the table into text with Apple's speech recognition, to pick out players'
   names and initiative totals. It runs on your device when it can; otherwise the audio goes to Apple's speech
@@ -61,6 +62,15 @@ Keychain (and in iCloud Keychain, if you use it) only once paizo.com accepts the
 password or sign out in Accounts (Settings on the Mac, Accounts… in the Campaigns ⋯ menu on iPad and iPhone): signing
 in there sends only your email and password, to paizo.com's sign-in page, to check them, and Sign Out there forgets
 them. paizo.com's sign-in cookies are kept in memory while the report sheet or the check is open and never saved.
+
+## Looking up characters on paizo.com
+
+When you type a person's Organized Play number and a character number, on their page in People, for a new player in
+Who's here? or on a seat, or fill them in from a read form, Turnkeeper looks the character up on paizo.com, as paizo.com's reporting form does: it
+sends those two numbers, through your own paizo.com sign-in, and gets back the character's name, faction and game.
+It does this only while a Paizo account is kept in Accounts, signing in with it when needed; without one, the
+numbers stay on your device and nothing is sent. The lookup's sign-in cookies are kept in memory while Turnkeeper
+is open and never saved.
 
 ## Syncing your devices
 

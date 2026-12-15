@@ -69,12 +69,16 @@ struct SeatRow: View {
             }
             Text(subtitle).font(.subheadline).quiet()
             if !seat.isTableBuddy { numbers }
+            CharacterLookupLine(numbers: seat.numbers, game: model.library.game(of: session),
+                                name: seat.characterName)
             if let warning {
                 Label(warning, systemImage: "exclamationmark.triangle").font(.caption).seatWarning()
             }
         }
         // Several buttons in one row of a form: without this a tap anywhere on the row presses them all.
         .buttonStyle(.borderless)
+        // Numbers typed on the seat are looked up on paizo.com (R14.30); the seat's name stays as it is.
+        .looksUpCharacter(seat.numbers, row: seat.id) { model.library.fillFaction(from: $0, forSeat: seat) }
         .contextMenu {
             Button("Remove from Session", systemImage: "person.badge.minus", role: .destructive, action: remove)
         }

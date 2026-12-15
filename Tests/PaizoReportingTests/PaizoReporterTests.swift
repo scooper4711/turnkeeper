@@ -24,7 +24,7 @@ enum ReporterFixture {
     static func reporter(_ page: ScriptedPage, keeping kept: Credentials? = nil)
         -> (reporter: PaizoReporter, store: InMemoryCredentialStore) {
         let store = InMemoryCredentialStore(kept)
-        return (PaizoReporter(page: page, credentials: store, patience: .none), store)
+        return (PaizoReporter(page: page, credentials: store, patience: .none, calls: .immediate()), store)
     }
 
     static func stop(_ outcome: ReportOutcome) -> ReportStop? {

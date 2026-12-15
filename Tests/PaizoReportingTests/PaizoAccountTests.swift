@@ -24,7 +24,7 @@ struct PaizoAccountTests {
     private func provider(keeping stored: Credentials?, pages: [ScriptedPage]) -> Subject {
         let store = InMemoryCredentialStore(stored)
         let queue = PageQueue(pages)
-        let account = PaizoOrganizedPlayAccount(store: store, patience: .none) { queue.next() }
+        let account = PaizoOrganizedPlayAccount(store: store, patience: .none, calls: .immediate()) { queue.next() }
         return Subject(account: account, store: store, pages: queue)
     }
 
@@ -136,7 +136,9 @@ struct PaizoAccountTests {
             func save(_ credentials: Credentials) throws { throw Refusal() }
             func delete() throws { throw Refusal() }
         }
-        let locked = PaizoOrganizedPlayAccount(store: Locked(kept: kept)) { ScriptedPage.cooperative() }
+        let locked = PaizoOrganizedPlayAccount(store: Locked(kept: kept), calls: .immediate()) {
+            ScriptedPage.cooperative()
+        }
         await #expect(throws: Refusal.self) { try await locked.signOut() }
         #expect(locked.state == .signedIn(email: kept.email))
     }
