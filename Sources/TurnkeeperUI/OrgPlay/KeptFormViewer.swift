@@ -54,7 +54,7 @@ struct KeptFormViewer: View {
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
+        PaintedBarItem(.cancellationAction) {
             Button("Done") { dismiss() }.paintedButton()
         }
         ToolbarItemGroup(placement: .primaryAction) {

@@ -18,7 +18,7 @@ struct ReportAttentionSheet: View {
             content
                 .formStyle(.grouped)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
+                    PaintedBarItem(.cancellationAction) {
                         Button("Cancel") { dismiss() }.paintedButton().disabled(run.isWorking)
                     }
                 }

@@ -66,20 +66,20 @@ struct ReportSessionSheet: View {
             .onSubmit(saveOnHardwareReturn)
             #endif
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
+                PaintedBarItem(.cancellationAction) {
                     Button("Cancel") { dismiss() }.paintedButton().disabled(run?.isWorking == true)
                 }
-                ToolbarItem(placement: .primaryAction) {
+                PaintedBarItem(.primaryAction) {
                     ReportFormMenu(sessionID: target.orgPlaySessionID, showsForm: $showsForm)
                 }
                 #if os(macOS)
                 // Return saves: it keeps the sheet's edits and sends nothing. Reporting sends to paizo.com, so it
                 // is a deliberate click, never a key, and stays out of the confirmation placement, which would make
                 // it a default button too.
-                ToolbarItem(placement: .confirmationAction) {
+                PaintedBarItem(.confirmationAction) {
                     actions.saveButton.paintedButton().keyboardShortcut(.defaultAction)
                 }
-                ToolbarItem(placement: .primaryAction) { actions.reportButton.paintedButton(.primary) }
+                PaintedBarItem(.primaryAction) { actions.reportButton.paintedButton(.primary) }
                 #endif
             }
             #if os(iOS)
