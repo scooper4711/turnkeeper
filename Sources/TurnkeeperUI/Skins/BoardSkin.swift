@@ -168,7 +168,7 @@ extension Skin {
 private struct SkinAppearance: ViewModifier {
     let game: Game
     @Environment(AppModel.self) private var model
-    @AppStorage(BoardStyle.key) private var style = BoardStyle.standard
+    @AppStorage(AppSkins.style) private var style
 
     func body(content: Content) -> some View {
         content.preferredColorScheme(BoardSkins.skin(style, for: game, art: model.skinArt).appColorScheme)
