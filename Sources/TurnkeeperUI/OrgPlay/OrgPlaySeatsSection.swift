@@ -1,3 +1,4 @@
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -11,22 +12,21 @@ struct OrgPlaySeatsSection: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        Section {
+        PaintedSection("Seats") {
             SessionSeatRows(session: session, prompts: $prompts)
-            if session.seats.isEmpty { Text("No one is seated yet.").foregroundStyle(.secondary) }
+            if session.seats.isEmpty { Text("No one is seated yet.").quiet() }
             if let difficulty = model.library.seatsDifficulty(of: session) {
                 HStack {
-                    Text(difficulty.title)
+                    Text(difficulty.title).paintedLabel { $0 }
                     Spacer()
-                    SeatsDifficultyText(difficulty: difficulty).foregroundStyle(.secondary)
+                    SeatsDifficultyText(difficulty: difficulty).skinInk(.primary) { $0.foregroundStyle(.secondary) }
                 }
             }
             // A reported session's table is what was reported: Who's here? shows, grayed out.
             Button("Who's here?", systemImage: "person.badge.plus", action: pickPeople)
                 .disabled(!session.canChangeSeating)
                 .accessibilityIdentifier("whosHere")
-        } header: {
-            Text("Seats")
+                .paintedButton()
         }
     }
 }

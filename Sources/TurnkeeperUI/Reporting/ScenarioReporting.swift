@@ -1,3 +1,4 @@
+import PaintedSkins
 import SwiftUI
 import TurnkeeperKit
 
@@ -9,13 +10,17 @@ struct ReportedTablesSection: View {
     var body: some View {
         let tables = model.library.reportedTables(of: scenarioID)
         if !tables.isEmpty {
-            Section("Reported to Paizo") {
-                ForEach(tables) { table in
+            // A plain section, its rows numbered by hand: a row is removed by a swipe (PaintedDetail.swift).
+            Section {
+                ForEach(Array(tables.enumerated()), id: \.element.id) { index, table in
                     ReportedTableRow(table: table, line: line(of: table)) {
                         // Also takes the report off its session, which can then be reported again (R14.23).
                         model.library.forgetReports(scenarioID: scenarioID, partyID: table.partyID)
                     }
+                    .paintedRow(index, of: tables.count, in: "reportedTables")
                 }
+            } header: {
+                Text("Reported to Paizo").paintedSectionHeader()
             }
             .accessibilityIdentifier("reportedTables")
         }
@@ -45,21 +50,22 @@ private struct ReportedTableRow: View {
             Label {
                 // Who was reported, in paizo.com's words: the table's members may have changed since (R13.12.2).
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(line)
+                    Text(line).paintedValue()
                     Group {
                         Text(table.gm)
                         Text(table.players)
                     }
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .quiet()
                 }
             } icon: {
-                Image(systemName: "checkmark.seal")
+                Image(systemName: "checkmark.seal").skinInk(.accent) { $0 }
             }
             #if os(macOS)
             Spacer()
             Button("Remove…", systemImage: "trash", action: ask)
                 .labelStyle(.iconOnly)
+                .paintedDanger()
                 .buttonStyle(.borderless)
                 .help("Remove this line")
             #endif

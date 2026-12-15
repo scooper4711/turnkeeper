@@ -1,10 +1,12 @@
 import BattleCards
 import Bestiary
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
 /// Edits a custom creature: the form on the left, its battle card on the right, updating as you type.
-/// Cancel discards the edits; Done saves them.
+/// Cancel discards the edits; Done saves them. Painted in the selected campaign's skin wherever it opens (R11.7),
+/// with the card beside the form as the card draws itself.
 struct CustomCreatureEditor: View {
     let original: CustomCreature
     let save: (CustomCreature) -> Void
@@ -44,8 +46,8 @@ struct CustomCreatureEditor: View {
             }
             .navigationTitle(draft.name.isEmpty ? "New Creature" : draft.name)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                PaintedBarItem(.cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
+                PaintedBarItem(.confirmationAction) {
                     Button("Done") {
                         var edited = original
                         edited.creature = preview
@@ -53,8 +55,11 @@ struct CustomCreatureEditor: View {
                         dismiss()
                     }
                     .disabled(draft.name.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .paintedButton(.primary)
                 }
             }
+            // On the sheet's root, which has no form of its own: the form beside the card takes its faces from it.
+            .paintedSheet()
         }
         .sheetFrame(minWidth: 760, minHeight: 760)
     }
@@ -67,7 +72,7 @@ struct CustomCreatureEditor: View {
         HStack {
             PasteButton(supportedContentTypes: StatBlockPasteboard.acceptedTypes) { replace(from: $0) }
                 .labelStyle(.titleAndIcon)
-            Text("Replace with a stat block copied from Pluck").font(.caption).foregroundStyle(.secondary)
+            Text("Replace with a stat block copied from Pluck").font(.caption).quiet()
             Spacer()
         }
         .padding(.horizontal)

@@ -1,4 +1,5 @@
 import Bestiary
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -15,7 +16,7 @@ struct PersonCharactersSection: View {
     let save: () -> Void
 
     var body: some View {
-        Section {
+        PaintedSection("Characters") {
             ForEach(draft.characterGroups) { group in
                 GameHeading(title: group.kind.title)
                 ForEach(group.characters) { character in
@@ -25,8 +26,7 @@ struct PersonCharactersSection: View {
             }
             Button("Add Character", systemImage: "plus", action: add)
                 .accessibilityIdentifier("addCharacter")
-        } header: {
-            Text("Characters")
+                .paintedButton()
         } footer: {
             Text(footer)
         }
@@ -85,7 +85,7 @@ private struct GameHeading: View {
     var body: some View {
         Text(title)
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(.secondary)
+            .skinInk(.accent) { $0.foregroundStyle(.secondary) }
             .accessibilityAddTraits(.isHeader)
     }
 }
@@ -106,6 +106,7 @@ private struct PersonCharacterRow: View {
     let kind: CharacterGroupKind
     var focus: FocusState<PersonField?>.Binding
     let edits: Edits
+    @PageSkin private var skin
 
     var body: some View {
         layout
@@ -131,12 +132,13 @@ private struct PersonCharacterRow: View {
     /// As wide as the row leaves it. Its ideal width is fixed, so that the line it is on doesn't depend on how
     /// long the name is: a row that changed its layout while the GM types would take the keyboard away.
     private var nameField: some View {
-        TextField("Character name", text: $character.name, prompt: Text("Character name"))
+        TextField("Character name", text: $character.name, prompt: Text("Character name").paintedPrompt(on: skin))
             .labelsHidden()
             .nameEntry()
             .frame(minWidth: 140, idealWidth: 140, maxWidth: .infinity)
             .focused(focus, equals: .characterName(character.id))
             .accessibilityIdentifier("personCharacterName.\(edits.savedName)")
+            .paintedField()
     }
 
     private var numberField: some View {
@@ -145,6 +147,7 @@ private struct PersonCharacterRow: View {
             .monospacedDigit()
             .focused(focus, equals: .characterNumber(character.id))
             .accessibilityIdentifier("personCharacterNumber.\(edits.savedName)")
+            .paintedField()
     }
 
     private var levelMenu: some View {
@@ -163,6 +166,7 @@ private struct PersonCharacterRow: View {
     private var removeButton: some View {
         Button(removeTitle, systemImage: "minus.circle", role: .destructive, action: edits.remove)
             .labelStyle(.iconOnly)
+            .paintedDanger()
     }
 
     private var removeTitle: String {
@@ -202,6 +206,7 @@ struct FactionMenu: View {
                 MenuChevron()
             }
         }
+        .paintedMenu()
         .fixedSize()
         .accessibilityLabel("Faction")
         .accessibilityValue(title)

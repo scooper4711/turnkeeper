@@ -35,7 +35,7 @@ struct CampaignSidebar: View {
             // The rest share one menu: a narrow sidebar hides toolbar buttons that don't fit, with no sign of them.
             ToolbarItem { moreMenu }
         }
-        .sheet(item: $renaming) { campaign in CampaignSheet(campaign: campaign).unpaintedSheet() }
+        .sheet(item: $renaming) { campaign in CampaignSheet(campaign: campaign) }
     }
 
     /// People, under the games: everyone who plays at the GM's Society tables, whatever the game. It wears the
@@ -111,7 +111,8 @@ private struct CampaignRow: View {
     }
 }
 
-/// Asks for a campaign's name, game and whether it is Society play, for a new campaign or to edit one.
+/// Asks for a campaign's name, game and whether it is Society play, for a new campaign or to edit one. Painted in
+/// the skin of the campaign it edits, a new one in that of the campaign selected (R11.7).
 struct CampaignSheet: View {
     /// The campaign being edited, or nil to add one.
     let campaign: Campaign?
@@ -125,20 +126,15 @@ struct CampaignSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Name", text: $draft.name, prompt: Text("PFS Season 7"))
-                    .nameEntry()
-                    .fieldLabel("Name")
-                Picker("Game", selection: $draft.game) {
-                    Text("Pathfinder").tag(Game.pathfinder)
-                    Text("Starfinder").tag(Game.starfinder)
-                }
-                .pickerStyle(.segmented)
-                Toggle("Society play (PFS or SFS)", isOn: $draft.isSociety)
-                if !switchOffEffects.isEmpty { switchOffWarning }
-                if draft.isSociety {
-                    TextField("Event ID", text: $draft.eventID).fieldLabel("Event ID")
-                    Text("Reporting a session to Paizo checks the Event ID. Your Org Play ID is on My Card in People.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                PaintedSection {
+                    CampaignFields(draft: $draft)
+                    if !switchOffEffects.isEmpty { switchOffWarning }
+                    if draft.isSociety {
+                        CampaignEventIDField(eventID: $draft.eventID)
+                        Text("Reporting a session to Paizo checks the Event ID. "
+                             + "Your Org Play ID is on My Card in People.")
+                            .font(.footnote).quiet()
+                    }
                 }
             }
             .formStyle(.grouped)
@@ -147,12 +143,14 @@ struct CampaignSheet: View {
                 if let campaign { draft = campaign } else { draft.isSociety = lastWasSociety }
             }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
+                PaintedBarItem(.cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
+                PaintedBarItem(.confirmationAction) {
                     Button(campaign == nil ? "Add" : "Save", action: save)
+                        .paintedButton(.primary)
                         .disabled(trimmedName.isEmpty)
                 }
             }
+            .paintedSheet(for: campaign?.game)
         }
         .sheetFrame(minWidth: 360, minHeight: 260)
     }

@@ -145,6 +145,34 @@ struct PlateNameStyle: ViewModifier {
 extension View {
     /// The skin and theme of a game's boards, by this device's style.
     func boardSkin(for game: Game) -> some View { modifier(BoardSkinModifier(game: game)) }
+
+    /// A window's appearance, set once at its root: dark while a skin is painted, the system's in Flat (#229, R11.8).
+    func skinAppearance(for game: Game) -> some View { modifier(SkinAppearance(game: game)) }
+}
+
+extension BoardSkins {
+    /// A game's skin in a style: Flat where its art is missing.
+    @MainActor
+    static func skin(_ style: SkinStyle, for game: Game, art: SkinArt) -> Skin {
+        catalog.skin(style, for: game == .starfinder ? .starfinder : .pathfinder, art: art)
+    }
+}
+
+extension Skin {
+    /// The app's appearance in this skin: painted is always dark, whatever the system's (#229); Flat follows it.
+    var appColorScheme: ColorScheme? { id == .flat ? nil : .dark }
+}
+
+/// The preference sets the Mac window's appearance, title bar and toolbar included, and the iPad scene's; what the
+/// window presents (sheets, popovers, alerts) takes it from there.
+private struct SkinAppearance: ViewModifier {
+    let game: Game
+    @Environment(AppModel.self) private var model
+    @AppStorage(BoardStyle.key) private var style = BoardStyle.standard
+
+    func body(content: Content) -> some View {
+        content.preferredColorScheme(BoardSkins.skin(style, for: game, art: model.skinArt).appColorScheme)
+    }
 }
 
 private struct BoardSkinModifier: ViewModifier {
@@ -153,9 +181,8 @@ private struct BoardSkinModifier: ViewModifier {
     @AppStorage(AppSkins.style) private var style
 
     func body(content: Content) -> some View {
-        let skin = BoardSkins.catalog.skin(style, for: game == .starfinder ? .starfinder : .pathfinder,
-                                           art: model.skinArt)
-        content
+        let skin = BoardSkins.skin(style, for: game, art: model.skinArt)
+        return content
             .environment(\.skin, skin)
             .environment(\.boardTheme, BoardTheme.forGame(game).painted(by: skin))
             .environment(\.cardArt, BoardStyle.cardArt(style, bestiary: model.bestiary))

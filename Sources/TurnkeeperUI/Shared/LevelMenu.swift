@@ -1,3 +1,4 @@
+import PaintedSkins
 import SwiftUI
 
 /// A character's level as a pop-up menu, 1 to 20: one tap and a pick, where a stepper takes a tap for every
@@ -13,6 +14,7 @@ struct LevelMenu: View {
         } label: {
             LevelMenuLabel(level: level)
         }
+        .paintedMenu()
         .fixedSize()
         .accessibilityLabel("Level")
         .accessibilityValue("\(level)")
@@ -32,6 +34,7 @@ struct LevelMenuRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
         }
+        .paintedMenu()
         .accessibilityLabel("Level")
         .accessibilityValue("\(level)")
     }
@@ -49,24 +52,35 @@ private struct LevelChoices: View {
     }
 }
 
-/// "Level 7" with the chevron that marks it as a menu.
+/// "Level 7" with the chevron that marks it as a menu. On a painted page the level is in the skin's number box
+/// (R11.7); VoiceOver reads the menu's own label and value either way.
 private struct LevelMenuLabel: View {
     let level: Int
+    @PageSkin private var skin
 
     var body: some View {
         HStack(spacing: 4) {
-            Text("Level \(level)")
+            if skin?.face(.numberBox) == nil {
+                Text("Level \(level)")
+            } else {
+                PaintedLevelBox(level: level)
+            }
             MenuChevron()
         }
     }
 }
 
-/// The up-and-down chevron that marks a text label as a pop-up menu, on iPhone and iPad.
+/// The chevron that marks a text label as a pop-up menu, on iPhone and iPad: up and down as the system's, and a
+/// single one on a painted page, where `paintedMenu()` draws the Mac's too.
 struct MenuChevron: View {
+    #if !os(macOS)
+    @PageSkin private var skin
+    #endif
+
     var body: some View {
         // The Mac draws its own indicator on a menu button, so the chevron would show twice there.
         #if !os(macOS)
-        Image(systemName: "chevron.up.chevron.down").imageScale(.small)
+        Image(systemName: skin == nil ? "chevron.up.chevron.down" : "chevron.down").imageScale(.small)
         #endif
     }
 }

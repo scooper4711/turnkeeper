@@ -1,3 +1,4 @@
+import PaintedSkins
 import CharacterImport
 import TurnkeeperKit
 import SwiftUI
@@ -39,8 +40,10 @@ struct WhosHereSheet: View {
             content
                 .navigationTitle("Who's here?")
                 .toolbar {
-                    ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                    PaintedBarItem(.confirmationAction) { DoneButton { dismiss() } }
                 }
+                // Inside the stack, for its bar; after the toolbar, so that Done is on the skin's plate.
+                .paintedSheet()
         }
         .whosHereFrame()
         .showsSeatPrompts($state.prompts, pregens: pregenChoices)
@@ -69,7 +72,7 @@ struct WhosHereSheet: View {
             // A person who sits down, or leaves, moves into or out of the table in view.
             .animation(.default, value: session.seats.map(\.id))
         } else {
-            Text("This session was deleted.").foregroundStyle(.secondary)
+            Text("This session was deleted.").quiet()
         }
     }
 
@@ -95,6 +98,15 @@ struct WhosHereSheet: View {
                 .formStyle(.grouped)
             }
         }
+    }
+}
+
+/// The sheet's Done, the primary plate on a painted sheet. A view of its own, so that it reads the sheet's skin.
+private struct DoneButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button("Done", action: action).paintedButton(.primary)
     }
 }
 

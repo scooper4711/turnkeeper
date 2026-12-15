@@ -1,3 +1,4 @@
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -9,20 +10,24 @@ struct PersonSessionsSection: View {
 
     var body: some View {
         let sessions = model.library.sessions(of: player)
-        Section("Sessions") {
+        PaintedSection("Sessions") {
             ForEach(sessions) { entry in
                 Button {
                     model.show(entry.session)
                 } label: {
-                    LabeledContent(title(of: entry.session), value: entry.roleText)
-                        // The whole row answers a tap, not just its texts.
-                        .contentShape(Rectangle())
+                    LabeledContent {
+                        Text(entry.roleText).paintedValue()
+                    } label: {
+                        Text(title(of: entry.session)).paintedLabel()
+                    }
+                    // The whole row answers a tap, not just its texts.
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)
                 .accessibilityIdentifier("personSession")
             }
             if sessions.isEmpty {
-                Text(player.isGM ? "No sessions yet." : "Not seated at a session yet.").foregroundStyle(.secondary)
+                Text(player.isGM ? "No sessions yet." : "Not seated at a session yet.").quiet()
             }
         }
     }

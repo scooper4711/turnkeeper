@@ -1,3 +1,4 @@
+import PaintedSkins
 import SwiftUI
 import TurnkeeperKit
 
@@ -10,7 +11,7 @@ struct OrgPlayGMSection: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        Section("GM") {
+        PaintedSection("GM") {
             SessionGMRows(editor: editor, identifiers: .page)
                 .disabled(session.reportID != nil)
         }
@@ -111,16 +112,10 @@ struct SessionGMRows: View {
     @State private var typesSomeoneElse = false
 
     var body: some View {
-        Picker("Reported by", selection: choice) {
-            Text("Me").tag(SessionGMChoice.me)
-            Text("Another GM").tag(SessionGMChoice.anotherGM)
-        }
-        .pickerStyle(.segmented)
-        .disabled(!editor.rule.canChooseMe)
-        .accessibilityIdentifier(identifiers.choice)
+        SessionGMChoicePicker(choice: choice, canChooseMe: editor.rule.canChooseMe, identifier: identifiers.choice)
         if !editor.rule.canChooseMe {
             Text("To report as Me, fill in your Org Play ID on My Card in People.")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).quiet()
         }
         if shown == .me { meRows } else { anotherGMRows }
     }
@@ -147,7 +142,7 @@ struct SessionGMRows: View {
     }
 
     @ViewBuilder private var meRows: some View {
-        LabeledContent("Org Play ID", value: editor.rule.meID.isEmpty ? Self.fillInMyCard : editor.rule.meID)
+        PaintedLabeledValue("Org Play ID", value: editor.rule.meID.isEmpty ? Self.fillInMyCard : editor.rule.meID)
         GMCreditRow(credits: editor.credits, creditNumber: editor.creditNumber, identifier: identifiers.credit,
                     typesAnotherNumber: $typesAnotherNumber)
     }
@@ -155,28 +150,37 @@ struct SessionGMRows: View {
     @ViewBuilder private var anotherGMRows: some View {
         if !editor.people.offered.isEmpty { personPicker }
         if let person = shownPerson {
-            LabeledContent("Org Play ID", value: person.societyID)
+            PaintedLabeledValue("Org Play ID", value: person.societyID)
             GMCreditRow(credits: editor.people.credits, creditNumber: editor.creditNumber,
                         identifier: identifiers.credit, typesAnotherNumber: $typesAnotherNumber)
         } else {
-            LabeledContent("Org Play ID") {
+            LabeledContent {
                 DigitsField(prompt: "Org Play ID", limit: SocietyNumber.organizedPlayIDLength,
                             value: editor.otherGMID)
                     .accessibilityIdentifier(identifiers.societyID)
+                    .paintedField()
+            } label: {
+                Text("Org Play ID").paintedLabel()
             }
-            LabeledContent("Character number") {
+            LabeledContent {
                 DigitsField(prompt: "Char #", limit: SocietyNumber.characterNumberLength, value: editor.creditNumber)
                     .accessibilityIdentifier(identifiers.credit)
+                    .paintedField()
+            } label: {
+                Text("Character number").paintedLabel()
             }
         }
     }
 
     /// The other GM from People, "Anna · 654321", or Someone Not in People, whose numbers are typed.
     private var personPicker: some View {
-        Picker("GM", selection: person) {
+        Picker(selection: person) {
             Text("Someone Not in People").tag(UUID?.none)
             ForEach(editor.people.offered) { Text($0.listingText).tag(UUID?.some($0.id)) }
+        } label: {
+            Text("GM").paintedLabel()
         }
+        .paintedAccent()
         .accessibilityIdentifier(identifiers.person)
     }
 
@@ -214,19 +218,25 @@ private struct GMCreditRow: View {
 
     var body: some View {
         if isTyped {
-            LabeledContent("Character getting credit") {
+            LabeledContent {
                 HStack {
                     DigitsField(prompt: "Char #", limit: SocietyNumber.characterNumberLength, value: creditNumber)
                         .accessibilityIdentifier(identifier)
+                        .paintedField()
                     if !credits.isEmpty { charactersMenu }
                 }
+            } label: {
+                Text("Character getting credit").paintedLabel()
             }
         } else {
-            Picker("Character getting credit", selection: pick) {
+            Picker(selection: pick) {
                 Text("None").tag("")
                 ForEach(credits) { Text("\($0.name) · \($0.characterNumber)").tag($0.characterNumber) }
                 Text("Another Number…").tag(Self.anotherNumber)
+            } label: {
+                Text("Character getting credit").paintedLabel()
             }
+            .paintedAccent()
             .accessibilityIdentifier(identifier)
         }
     }
@@ -248,6 +258,7 @@ private struct GMCreditRow: View {
         } label: {
             Image(systemName: "person.crop.circle")
         }
+        .paintedMenu()
         .accessibilityLabel("The GM's characters")
         .fixedSize()
     }

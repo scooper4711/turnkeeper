@@ -1,4 +1,5 @@
 import CharacterImport
+import PaintedSkins
 import SwiftUI
 
 /// Picks an iconic pregen, each with its portrait, name and class: a Table Buddy for a party or a session's Who's
@@ -17,20 +18,15 @@ struct TableBuddyPicker: View {
     var body: some View {
         NavigationStack {
             List {
-                if let level {
-                    Section {
-                        LevelMenuRow(level: level)
-                            .accessibilityIdentifier("iconicLevel")
-                    } footer: {
-                        Text("The sheet is the iconic's at this level, or the nearest level below it comes at.")
-                    }
-                }
+                if let level { IconicLevelSection(level: level) }
                 ForEach(choices) { pregen in row(pregen) }
             }
             .navigationTitle(title)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                PaintedBarItem(.cancellationAction) { CancelButton { dismiss() } }
             }
+            // Inside the stack, for its bar; after the toolbar, so that Cancel is on the skin's plate.
+            .paintedSheet()
         }
         .sheetFrame(minWidth: 360, minHeight: 480)
     }
@@ -44,9 +40,9 @@ struct TableBuddyPicker: View {
                 TableBuddyPortrait(url: model.pregenArtURL(pregen.key))
                 VStack(alignment: .leading) {
                     Text(pregen.name).font(.headline)
-                    Text(pregen.className).foregroundStyle(.secondary)
+                    Text(pregen.className).quiet()
                     if let note = sheetNote(pregen) {
-                        Text(note).font(.caption).foregroundStyle(.secondary)
+                        Text(note).font(.caption).quiet()
                     }
                 }
                 Spacer()
@@ -55,6 +51,7 @@ struct TableBuddyPicker: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .pregenRow()
     }
 
     /// "No level 7 sheet: plays at level 5", when the pregen has no sheet at the level picked or wanted.
@@ -73,10 +70,61 @@ private struct TableBuddyPortrait: View {
             if let url, let image = CGImageSource.firstImage(at: url) {
                 Image(decorative: image, scale: 1).resizable().scaledToFit()
             } else {
-                Image(systemName: "person.crop.square").font(.title).foregroundStyle(.secondary)
+                Image(systemName: "person.crop.square").font(.title).quiet()
             }
         }
         .frame(width: 44, height: 56)
+    }
+}
+
+/// The level an iconic is played at. On the Mac a plain `Section`: a list's section there has no face of its own
+/// (a grouped form's `GroupBox` is what the skin restyles), so painted ink would lie on the sheet's ground.
+private struct IconicLevelSection: View {
+    let level: Binding<Int>
+
+    var body: some View {
+        #if os(macOS)
+        Section { row } footer: { footer }
+        #else
+        PaintedSection { row } footer: { footer }
+        #endif
+    }
+
+    private var row: some View {
+        LevelMenuRow(level: level).accessibilityIdentifier("iconicLevel")
+    }
+
+    private var footer: some View {
+        Text("The sheet is the iconic's at this level, or the nearest level below it comes at.")
+    }
+}
+
+/// The sheet's Cancel, on the skin's plate on a painted sheet. A view of its own, so that it reads the sheet's skin.
+private struct CancelButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button("Cancel", action: action).paintedButton()
+    }
+}
+
+private extension View {
+    /// An iconic's row: on a painted sheet the planner's plate (Parchment) or terminal row (Starship), as the iconics
+    /// are drawn in the mock-up. Flat, as it is.
+    func pregenRow() -> some View {
+        modifier(PregenRow())
+    }
+}
+
+private struct PregenRow: ViewModifier {
+    @PageSkin private var skin
+
+    func body(content: Content) -> some View {
+        if skin == nil {
+            content
+        } else {
+            content.plannerRow(selected: false)
+        }
     }
 }
 

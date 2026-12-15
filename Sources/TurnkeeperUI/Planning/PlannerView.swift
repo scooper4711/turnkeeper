@@ -25,7 +25,7 @@ struct PlannerView: View {
                                        description: Text("Add a campaign to start planning."))
             }
         } detail: {
-            // The pages are painted in later steps of #223; until then they are drawn as before.
+            // Flat until a page paints itself with `paintedPage()` (#336), so one not painted yet is as before.
             PlannerDetail().environment(\.skin, .flat)
         }
         .formScanHost(formScan)
