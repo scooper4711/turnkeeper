@@ -32,6 +32,8 @@ import TurnkeeperKit
 //    any chip `.paintedChip(selected:)` (`PaintedChips.swift`). A control the system tints, in the accent: a menu
 //    `Picker` in a row or an icon-only `Menu` `.paintedAccent()`, in the rows' type; a stepper, a switch, an icon
 //    button or a picker whose choice keeps its own type `.paintedAccent(font: .system)`. One helper for all of them.
+//    A sheet's bar button is a `PaintedBarItem`, not a `ToolbarItem`, around its `.paintedButton()`: in a plain
+//    item iOS cuts its words to fit a round capsule.
 // 5. Give every text field a painted prompt, a multi-line one too: the system's gray is too faint in a well, and
 //    a field with a hidden label has no other name. It is the well's ink in italics, readable as any text (R11.5).
 //    `prompt: Text("Name").paintedPrompt(on: skin)`, or `skin.map { Text("Notes").paintedPrompt(on: $0) }` where
@@ -109,6 +111,43 @@ struct PageSkin: DynamicProperty {
     @Environment(\.isOnPaintedPage) private var isOnPaintedPage
 
     var wrappedValue: Skin? { isOnPaintedPage && skin.id != .flat ? skin : nil }
+}
+
+/// A painted sheet's Cancel, Add or Save in the bar:
+/// `PaintedBarItem(.cancellationAction) { Button(…).paintedButton() }`. Painted on iOS 26, the bar would put the
+/// plate in a glass capsule of its own, sized for an icon, and cut its words to "Ca…": here the plate is its own
+/// background and as wide as its words. Flat, a `ToolbarItem` as before.
+struct PaintedBarItem<Content: View>: ToolbarContent {
+    let placement: ToolbarItemPlacement
+    let content: Content
+    @PageSkin private var skin
+
+    init(_ placement: ToolbarItemPlacement, @ViewBuilder content: () -> Content) {
+        self.placement = placement
+        self.content = content()
+    }
+
+    var body: some ToolbarContent {
+        #if os(iOS)
+        if #available(iOS 26, *) {
+            item.sharedBackgroundVisibility(skin == nil ? .automatic : .hidden)
+        } else {
+            item
+        }
+        #else
+        item
+        #endif
+    }
+
+    private var item: some ToolbarContent {
+        ToolbarItem(placement: placement) {
+            if skin == nil {
+                content
+            } else {
+                content.fixedSize()
+            }
+        }
+    }
 }
 
 /// Hands its content the skin of the painted page it is on, as `@PageSkin` reads it, for a view written where there

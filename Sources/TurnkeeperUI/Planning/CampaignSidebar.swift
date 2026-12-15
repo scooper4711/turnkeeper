@@ -143,8 +143,8 @@ struct CampaignSheet: View {
                 if let campaign { draft = campaign } else { draft.isSociety = lastWasSociety }
             }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
-                ToolbarItem(placement: .confirmationAction) {
+                PaintedBarItem(.cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
+                PaintedBarItem(.confirmationAction) {
                     Button(campaign == nil ? "Add" : "Save", action: save)
                         .paintedButton(.primary)
                         .disabled(trimmedName.isEmpty)

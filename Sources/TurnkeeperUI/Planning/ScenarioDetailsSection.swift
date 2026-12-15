@@ -78,7 +78,7 @@ struct ScenarioDetailsSection: View {
     }
 
     private var variantsRow: some View {
-        HStack {
+        HStack(spacing: skin == nil ? nil : PaintedSpacing.besideWell) {
             TextField("Variants, comma separated", text: labelsBinding,
                       prompt: skin.map { Text("Variants, comma separated").paintedPrompt(on: $0) })
                 .fieldLabel("Variants")
