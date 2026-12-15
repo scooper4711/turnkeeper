@@ -108,8 +108,14 @@ extension AppModel {
     /// report sheets' old file beside the library, which can hold players' Org Play IDs, is deleted.
     func useTheSystem(beside file: LibraryFile) {
         adventureSearch = WarhornCatalog()
-        paizoAccount = PaizoOrganizedPlayAccount(store: KeychainCredentialStore()) { WebReportPage() }
+        paizoCalls = .shared
+        paizoAccount = PaizoOrganizedPlayAccount(store: KeychainCredentialStore(), calls: paizoCalls) {
+            WebReportPage()
+        }
         makeReportPage = { WebReportPage() }
+        // A lookup gives a page ten seconds: a dying con network mustn't hold the queue (R14.30.4).
+        characterLookups = CharacterLookups(client: PaizoCharacterLookup(
+            credentials: paizoAccount.store, calls: paizoCalls) { WebReportPage(loadLimit: .seconds(10)) })
         pasteboard = SystemImagePasteboard()
         ReportDraftStore.deleteLeftover(beside: file)
     }

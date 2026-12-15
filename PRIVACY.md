@@ -60,6 +60,15 @@ password or sign out in Accounts (Settings on the Mac, Accounts… in the Campai
 in there sends only your email and password, to paizo.com's sign-in page, to check them, and Sign Out there forgets
 them. paizo.com's sign-in cookies are kept in memory while the report sheet or the check is open and never saved.
 
+## Looking up characters on paizo.com
+
+When you type a person's Organized Play number and a character number, on their page in People, for a new player in
+Who's here? or on a seat, Turnkeeper looks the character up on paizo.com, as paizo.com's reporting form does: it
+sends those two numbers, through your own paizo.com sign-in, and gets back the character's name, faction and game.
+It does this only while a Paizo account is kept in Accounts, signing in with it when needed; without one, the
+numbers stay on your device and nothing is sent. The lookup's sign-in cookies are kept in memory while Turnkeeper
+is open and never saved.
+
 ## Syncing your devices
 
 When you are signed in to iCloud, Turnkeeper keeps your campaigns, parties, encounters, fights, handouts, notes, the

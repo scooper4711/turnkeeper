@@ -44,7 +44,8 @@ struct WholeReportTests {
         serve(signedOut: true)
         let store = InMemoryCredentialStore()
         let reporter = PaizoReporter(page: site.page, credentials: store,
-                                     patience: .init(signInChecks: 1, formChecks: 10, interval: .milliseconds(50)))
+                                     patience: .init(signInChecks: 1, formChecks: 10, interval: .milliseconds(50)),
+                                     calls: .immediate())
         let outcome = await reporter.report(submission(third: "200000"), signingInWith: account)
         // The third player's character number isn't one the stand-in knows.
         #expect(outcome == .unknownCharacters([2]))
@@ -70,7 +71,8 @@ struct WholeReportTests {
     @Test("An event the account doesn't have stops before any form is opened")
     func notAuthorized() async {
         serve()
-        let reporter = PaizoReporter(page: site.page, credentials: InMemoryCredentialStore(), patience: .none)
+        let reporter = PaizoReporter(page: site.page, credentials: InMemoryCredentialStore(), patience: .none,
+                                     calls: .immediate())
         var other = submission(third: "200001")
         other.eventID = "1111111"
         #expect(await reporter.report(other) == .stopped(.notAuthorized(eventID: "1111111")))

@@ -16,6 +16,7 @@ enum PaizoScript {
       const SCENARIO = '[name="17.2.1.3.1.1.1.17"]';
       const FLAGS = ['27.1', '27.3', '27.5', '27.7'].map(n => '[name="17.2.1.3.1.1.1.' + n + '"]');
       const ADD_ROW = '[name="17.2.1.3.1.1.1.41"]';
+      const LOOKUP = '/cgi-bin/WebObjects/Store.woa/wa/PathfinderSociety/getCharacterInfo';
       const CAPTCHA = ['g-recaptcha', 'h-captcha', 'cf-turnstile', 'recaptcha/api', 'hcaptcha.com'];
       const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
       const form = () => document.querySelector('form[name="editObject"]');
@@ -26,10 +27,13 @@ enum PaizoScript {
       // The form keeps warnings ready that it isn't showing, such as one styled "visibility: hidden; color: red".
       const shown = el => getComputedStyle(el).visibility !== 'hidden' && el.getClientRects().length > 0;
 
-      // paizo.com looks names up with jQuery; jQuery.active counts the lookups still running.
+      // paizo.com looks names up with jQuery; jQuery.active counts the lookups still running. A change starts its
+      // lookup at once; one that starts late gets 150 ms to show. The pause between calls isn't made here: every
+      // function that calls paizo.com waits its turn in the app's one queue (PaizoCallQueue).
+      const looking = () => !!window.jQuery && window.jQuery.active > 0;
       const idle = async () => {
-        await sleep(150);
-        for (let waited = 0; waited < 8000 && window.jQuery && window.jQuery.active > 0; waited += 100) await sleep(100);
+        for (let waited = 0; waited < 150 && !looking(); waited += 10) await sleep(10);
+        for (let waited = 0; waited < 8000 && looking(); waited += 100) await sleep(100);
       };
 
       const saveButton = () => [...document.querySelectorAll('input[type="submit"]')].find(b => b.value === 'Save This Session');
@@ -194,6 +198,27 @@ enum PaizoScript {
         save() {
           saveButton().click();
           return { done: true };
+        },
+
+        // Asks paizo.com for a character by its two numbers, as its reporting form does for a row, from the
+        // signed-in page: the answer comes back as text, for Swift to read. Only ever from paizo.com's own https
+        // page. An answer that takes longer than `timeout` ms is given up.
+        async characterInfo({ body, timeout }) {
+          const host = location.hostname.toLowerCase();
+          if (location.protocol !== 'https:' || !(host === 'paizo.com' || host.endsWith('.paizo.com'))) return { failure: 'page', status: 0, text: '' };
+          const stop = new AbortController();
+          const timer = setTimeout(() => stop.abort(), timeout);
+          try {
+            const response = await fetch(LOOKUP, {
+              method: 'POST', credentials: 'same-origin', signal: stop.signal, body,
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'Accept': 'application/json, text/javascript, */*; q=0.01', 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            return { failure: '', status: response.status, text: (await response.text()).slice(0, 2000) };
+          } catch (error) {
+            return { failure: error && error.name === 'AbortError' ? 'timeout' : 'network', status: 0, text: '' };
+          } finally {
+            clearTimeout(timer);
+          }
         },
 
         // What paizo.com says after a save. Each player's row is followed by a small-print row with its message;

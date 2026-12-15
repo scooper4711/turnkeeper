@@ -21,6 +21,7 @@ struct OrgPlaySessionView: View {
                     .disabled(session.reportID != nil)
                 ScenarioPicker(session: session)
                 OrgPlayStepStrip(session: session)
+                SessionNameReminders(session: session)
             }
             OrgPlayGMSection(session: session).id(session.id)
             OrgPlayFormSection(session: session, isShowingForm: $isShowingForm, isRemovingForm: $isRemovingForm)
