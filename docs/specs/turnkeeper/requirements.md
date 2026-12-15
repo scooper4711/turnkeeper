@@ -705,10 +705,10 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   sign-in page and nowhere else.
   - R13.7.1 Accounts holds the Paizo Organized Play account (tabletop-kit#190): Settings (⌘,) on the Mac, and
     Accounts… in the Campaigns sidebar's ⋯ menu on the iPad and iPhone. It shows whether an account is kept and its
-    email, with Sign In…, Change Password… and Sign Out…, which asks first and says what it removes (the email and
+    email, with Sign In…, Update Password… and Sign Out…, which asks first and says what it removes (the email and
     password in the Keychain, on every device that shares it). It is the account Report to Paizo uses, so an
     account kept before Accounts existed shows there signed in. Turnkeeper never asks for a sign-in at launch.
-  - R13.7.2 Sign In and Change Password check the email and password on paizo.com's own sign-in page, in a web view
+  - R13.7.2 Sign In and Update Password check the email and password on paizo.com's own sign-in page, in a web view
     of their own that is signed in to nothing (never a report's), and keep them only when paizo.com accepts them and
     the form wasn't canceled meanwhile. A refusal shows paizo.com's reason in the form, and a kept account stays as
     it was. While a report is being sent, they say so and check nothing: paizo.com gets one call at a time.
