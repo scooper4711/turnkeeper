@@ -22,7 +22,10 @@ import TurnkeeperKit
 //    and dragging are seen to work through a `PaintedSection` on an iPad.
 // 3. Ink (`PaintedControls.swift`): a row's label `.paintedLabel()`, its value `.paintedValue()`, small print
 //    `.quiet()`, a heading among the rows `.skinInk(.accent) { … }`. Never `.foregroundStyle(.secondary)` on a face:
-//    half an ink isn't readable there. A header and a footer lie on the ground and have its ink already.
+//    half an ink isn't readable there. A header and a footer lie on the ground and have its ink already. A label
+//    with a value nobody types is `PaintedLabeledValue("Org Play ID", value: id)`, not a `LabeledContent` of the two
+//    inks: it reads for VoiceOver as one element, "Org Play ID, 123456", as Flat's row does, where the two inks
+//    would split it in two. Not in a button's label, which is one element already.
 // 4. Controls: a text field `.paintedField()` (through `fieldLabel` it has it already), a `Menu` with a text label
 //    `.paintedMenu()`, `LevelMenu` as it is, a button `.paintedButton(.plain / .primary / .destructive)`, a remove
 //    icon `.paintedDanger()`, a segmented `Picker` `.paintedChoice(_:options:)`, a `DatePicker` as `ChipDatePicker`,

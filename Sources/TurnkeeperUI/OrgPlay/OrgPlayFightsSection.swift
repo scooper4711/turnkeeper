@@ -60,13 +60,8 @@ struct OrgPlayFightsSection: View {
                     }
                 }
                 ForEach(fights.finished) { fight in
-                    LabeledContent {
-                        Text("over").paintedValue()
-                    } label: {
-                        Text(fight.name).paintedLabel()
-                    }
-                    // One element, "A: … · 16–18 CP, over", as Flat's row reads: the painted styles split it.
-                    .accessibilityElement(children: .combine)
+                    // One element, "A: … · 16–18 CP, over", in both styles.
+                    PaintedLabeledValue(fight.name, value: "over")
                 }
             }
         }

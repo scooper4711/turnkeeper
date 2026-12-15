@@ -84,6 +84,32 @@ extension Text {
     }
 }
 
+/// A row with a label and a value nobody types: "Org Play ID, 123456". Painted, the label in the accent and the
+/// value in full ink, read as one element with both, as the system's own row is. Flat, `LabeledContent` itself.
+struct PaintedLabeledValue: View {
+    let title: String
+    let value: String
+    @PageSkin private var skin
+
+    init(_ title: String, value: String) {
+        self.title = title
+        self.value = value
+    }
+
+    var body: some View {
+        if skin == nil {
+            LabeledContent(title, value: value)
+        } else {
+            LabeledContent {
+                Text(value).paintedValue()
+            } label: {
+                Text(title).paintedLabel()
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+}
+
 /// A level in the skin's number box, as a level menu shows it. The box reaches past the number and takes no room
 /// above or below it.
 struct PaintedLevelBox: View {
