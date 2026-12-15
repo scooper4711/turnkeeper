@@ -18,14 +18,7 @@ struct TableBuddyPicker: View {
     var body: some View {
         NavigationStack {
             List {
-                if let level {
-                    PaintedSection {
-                        LevelMenuRow(level: level)
-                            .accessibilityIdentifier("iconicLevel")
-                    } footer: {
-                        Text("The sheet is the iconic's at this level, or the nearest level below it comes at.")
-                    }
-                }
+                if let level { IconicLevelSection(level: level) }
                 ForEach(choices) { pregen in row(pregen) }
             }
             .navigationTitle(title)
@@ -81,6 +74,28 @@ private struct TableBuddyPortrait: View {
             }
         }
         .frame(width: 44, height: 56)
+    }
+}
+
+/// The level an iconic is played at. On the Mac a plain `Section`: a list's section there has no face of its own
+/// (a grouped form's `GroupBox` is what the skin restyles), so painted ink would lie on the sheet's ground.
+private struct IconicLevelSection: View {
+    let level: Binding<Int>
+
+    var body: some View {
+        #if os(macOS)
+        Section { row } footer: { footer }
+        #else
+        PaintedSection { row } footer: { footer }
+        #endif
+    }
+
+    private var row: some View {
+        LevelMenuRow(level: level).accessibilityIdentifier("iconicLevel")
+    }
+
+    private var footer: some View {
+        Text("The sheet is the iconic's at this level, or the nearest level below it comes at.")
     }
 }
 

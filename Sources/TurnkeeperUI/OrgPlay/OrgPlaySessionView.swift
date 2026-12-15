@@ -17,9 +17,8 @@ struct OrgPlaySessionView: View {
     var body: some View {
         Form {
             PaintedSection {
-                ChipDatePicker(title: "Starts", selection: startsAt)
+                ChipDatePicker(title: "Starts", selection: startsAt, identifier: "sessionStartsAt")
                     .disabled(session.reportID != nil)
-                    .accessibilityIdentifier("sessionStartsAt")
                 ScenarioPicker(session: session)
                 OrgPlayStepStrip(session: session)
             }

@@ -11,12 +11,11 @@ struct SessionSeatRows: View {
     /// A seat to point out for a moment, as when its person is tapped again in Who's here?.
     var flashedSeatID: UUID?
     @Environment(AppModel.self) private var model
-    @PageSkin private var skin
 
     var body: some View {
         ForEach(session.seats) { seat in
             SeatRow(seat: seat, session: session, prompts: $prompts)
-                .flashed(seat.id == flashedSeatID, isPainted: skin != nil)
+                .flashed(seat.id == flashedSeatID)
             if let offer = model.tableBuddyLevelOffer(for: seat, in: session) {
                 tableBuddyOffer(offer, for: seat)
             }
@@ -209,19 +208,29 @@ private struct SeatCharacterMenu: View {
 }
 
 private extension View {
-    /// A seat pointed out for a moment: the row's background in Flat; painted, a tint over the row's part of the face,
-    /// whose background is the face's.
-    @ViewBuilder func flashed(_ isFlashed: Bool, isPainted: Bool) -> some View {
-        if isPainted {
-            background { if isFlashed { Color.accentColor.opacity(0.2).padding(-6) } }
-        } else {
-            listRowBackground(isFlashed ? Color.accentColor.opacity(0.2) : nil)
-        }
+    /// A seat pointed out for a moment: the row's background in Flat; painted, the face's accent over the row's part
+    /// of the face, whose background is the face's.
+    func flashed(_ isFlashed: Bool) -> some View {
+        modifier(FlashedSeat(isFlashed: isFlashed))
     }
 
     /// "Seen as Seelah": orange in Flat; painted, the skin's red that reads on its face.
     func seatWarning() -> some View {
         modifier(SeatWarning())
+    }
+}
+
+private struct FlashedSeat: ViewModifier {
+    let isFlashed: Bool
+    @PageSkin private var skin
+    @Environment(\.skinInk) private var ink
+
+    func body(content: Content) -> some View {
+        if skin != nil, let ink {
+            content.background { if isFlashed { ink.accent.color.opacity(0.2).padding(-6) } }
+        } else {
+            content.listRowBackground(isFlashed ? Color.accentColor.opacity(0.2) : nil)
+        }
     }
 }
 
