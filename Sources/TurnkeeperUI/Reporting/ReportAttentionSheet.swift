@@ -15,20 +15,34 @@ struct ReportAttentionSheet: View {
 
     var body: some View {
         NavigationStack {
-            content
-                .formStyle(.grouped)
-                .toolbar {
-                    PaintedBarItem(.cancellationAction) {
-                        Button("Cancel") { dismiss() }.paintedButton().disabled(run.isWorking)
-                    }
-                }
-                // A small sheet over the painted report, painted too. The kit's sign-in fields stay as it draws them.
-                .paintedSheet()
+            // The sign-in is the system's, as in Accounts (R11.7): no ground, bar or plates of the skin. The other
+            // phases are a small sheet over the painted report, painted too. Opened from outside the report's
+            // painted scope, the sheet gets no skin but its own.
+            if isSignIn {
+                framed(content)
+            } else {
+                framed(content).paintedSheet()
+            }
         }
         .sheetFrame(minWidth: 440, minHeight: 360)
         // Work started from here keeps the sheet up until it ends: closing and opening it again between two steps
         // loses the second sheet on an iPad.
         .interactiveDismissDisabled(run.isWorking)
+    }
+
+    private var isSignIn: Bool {
+        if case .needsSignIn = run.phase { true } else { false }
+    }
+
+    /// The sheet's form style and Cancel, which read as Flat where no page skin is set.
+    private func framed(_ view: some View) -> some View {
+        view
+            .formStyle(.grouped)
+            .toolbar {
+                PaintedBarItem(.cancellationAction) {
+                    Button("Cancel") { dismiss() }.paintedButton().disabled(run.isWorking)
+                }
+            }
     }
 
     @ViewBuilder
