@@ -34,17 +34,6 @@ extension View {
     }
 }
 
-/// Hands its content the skin of the painted page it is on, as `@PageSkin` reads it: for a text field's prompt
-/// (`paintedPrompt(on:)`) written in a view that is outside the painted form, such as the one that paints it.
-struct PageSkinReader<Content: View>: View {
-    @ViewBuilder let content: (Skin?) -> Content
-    @PageSkin private var skin
-
-    var body: some View {
-        content(skin)
-    }
-}
-
 private struct PaintedFrame: ViewModifier {
     @PageSkin private var skin
 

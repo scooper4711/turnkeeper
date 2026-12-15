@@ -33,7 +33,8 @@ import TurnkeeperKit
 //    a field with a hidden label has no other name. It is the well's ink in italics, readable as any text (R11.5).
 //    `prompt: Text("Name").paintedPrompt(on: skin)`, or `skin.map { Text("Notes").paintedPrompt(on: $0) }` where
 //    Flat has none. `skin` is the view's `@PageSkin` (its file imports PaintedSkins), and the view must be one
-//    inside the painted form: the view that calls `paintedPage()` is outside it and reads none.
+//    inside the painted form: the view that calls `paintedPage()` is outside it and reads none. Where there is no
+//    such view, wrap the field in `PageSkinReader { skin in … }`, the one reader of the page's skin.
 // 6. Don't change identifiers, labels or what a row holds; check `ios/UITests` before replacing a control.
 // 7. A `List` has no section faces on the Mac. In a List, either paint the page or sheet on iOS only (the system's
 //    on the Mac), or keep each face-inked section a plain `Section` on the Mac (as TableBuddyPicker's
@@ -105,6 +106,18 @@ struct PageSkin: DynamicProperty {
     @Environment(\.isOnPaintedPage) private var isOnPaintedPage
 
     var wrappedValue: Skin? { isOnPaintedPage && skin.id != .flat ? skin : nil }
+}
+
+/// Hands its content the skin of the painted page it is on, as `@PageSkin` reads it, for a view written where there
+/// is no `@PageSkin` to read: a text field's prompt (`paintedPrompt(on:)`) in a view that is outside the painted
+/// form, such as the one that paints it, or a row in a closure. The one such reader: don't add another.
+struct PageSkinReader<Content: View>: View {
+    @ViewBuilder let content: (Skin?) -> Content
+    @PageSkin private var skin
+
+    var body: some View {
+        content(skin)
+    }
 }
 
 extension Skin {
