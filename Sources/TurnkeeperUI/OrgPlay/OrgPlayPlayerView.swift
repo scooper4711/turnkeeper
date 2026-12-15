@@ -1,3 +1,4 @@
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -7,6 +8,9 @@ import SwiftUI
 /// What the GM types goes into a draft and is saved when the field is left, never with every key: a value half
 /// typed or emptied in passing would sync, and could beat another device's (R14.12.4). Only what was edited is
 /// written, onto the person as stored then, so a change from another device to a field left alone stays.
+///
+/// The page is painted in the skin of the campaign selected before People (R11.7), and is the pattern for the other
+/// painted pages: see the guide in `Skins/PaintedDetail.swift`.
 struct OrgPlayPlayerView: View {
     let player: OrgPlayPlayer
     @Environment(AppModel.self) private var model
@@ -24,12 +28,14 @@ struct OrgPlayPlayerView: View {
 
     var body: some View {
         Form {
-            detailsSection
+            PersonDetailsSection(draft: $draft, focus: $focus, isGM: player.isGM)
             PersonCharactersSection(draft: $draft, focus: $focus, removing: $removing, save: saveEdited)
             PersonSessionsSection(player: player)
             housekeepingSection
         }
         .formStyle(.grouped)
+        // Before the dialogs and the sheet below, which stay the system's.
+        .paintedPage()
         .navigationTitle(player.isGM ? "My Card" : player.distinctName)
         .onSubmit(saveAll)
         .onChange(of: focus) { saveEdited() }
@@ -43,32 +49,9 @@ struct OrgPlayPlayerView: View {
         .sheet(isPresented: $isMerging) { mergeForm }
     }
 
-    private var detailsSection: some View {
-        Section {
-            TextField("Name", text: $draft.details.name, prompt: Text("Name"))
-                .focused($focus, equals: .name)
-                .accessibilityIdentifier("personName")
-                .nameEntry()
-                .fieldLabel("Name")
-            LabeledContent("Org Play ID") {
-                DigitsField(prompt: "Org Play ID", limit: SocietyNumber.organizedPlayIDLength,
-                            value: $draft.details.societyID)
-                    .focused($focus, equals: .societyID)
-                    .accessibilityIdentifier("personSocietyID")
-            }
-            TextField("Notes", text: $draft.details.notes, axis: .vertical)
-                .lineLimit(2...6)
-                .focused($focus, equals: .notes)
-                .accessibilityIdentifier("personNotes")
-                .fieldLabel("Notes", stacked: true)
-        } footer: {
-            if player.isGM { Text("This is you. Your sessions report under your Org Play ID.") }
-        }
-    }
-
     /// Merge with… for everyone, and Delete Person… for everyone but Me as GM, who can't be deleted (R14.13.3).
     private var housekeepingSection: some View {
-        Section {
+        PaintedSection {
             HStack {
                 Button("Merge with…", systemImage: "arrow.triangle.merge") {
                     saveAll()
@@ -77,10 +60,12 @@ struct OrgPlayPlayerView: View {
                 // My Card before anything is filled in is no one yet, so nothing can merge into it.
                 .disabled(model.library.activeOrgPlayPlayers.count < 2 || !isStored)
                 .accessibilityIdentifier("mergePerson")
+                .paintedButton()
                 Spacer()
                 if !player.isGM {
                     Button("Delete Person…", systemImage: "trash", role: .destructive) { deleting = player }
                         .accessibilityIdentifier("deletePerson")
+                        .paintedButton(.destructive)
                 }
             }
             // Two buttons in one row of a form: without this a tap anywhere on the row presses both.
@@ -120,6 +105,43 @@ struct OrgPlayPlayerView: View {
         } else {
             model.save(&draft)
             draft = PersonDraft(now)
+        }
+    }
+}
+
+/// A person's name, Org Play ID and notes, first on their page. A view of its own, inside the painted form: the
+/// page's own view is outside it, and would read no skin for the prompts.
+private struct PersonDetailsSection: View {
+    @Binding var draft: PersonDraft
+    var focus: FocusState<PersonField?>.Binding
+    let isGM: Bool
+    @PageSkin private var skin
+
+    var body: some View {
+        PaintedSection {
+            TextField("Name", text: $draft.details.name, prompt: Text("Name").paintedPrompt(on: skin))
+                .focused(focus, equals: .name)
+                .accessibilityIdentifier("personName")
+                .nameEntry()
+                .fieldLabel("Name")
+            LabeledContent {
+                DigitsField(prompt: "Org Play ID", limit: SocietyNumber.organizedPlayIDLength,
+                            value: $draft.details.societyID)
+                    .focused(focus, equals: .societyID)
+                    .accessibilityIdentifier("personSocietyID")
+                    .paintedField()
+            } label: {
+                Text("Org Play ID").paintedLabel()
+            }
+            // Flat has no prompt of its own here: iOS shows the title in its gray, which a well makes too faint.
+            TextField("Notes", text: $draft.details.notes,
+                      prompt: skin.map { Text("Notes").paintedPrompt(on: $0) }, axis: .vertical)
+                .lineLimit(2...6)
+                .focused(focus, equals: .notes)
+                .accessibilityIdentifier("personNotes")
+                .fieldLabel("Notes", stacked: true)
+        } footer: {
+            if isGM { Text("This is you. Your sessions report under your Org Play ID.") }
         }
     }
 }

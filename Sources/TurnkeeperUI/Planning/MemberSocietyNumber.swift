@@ -1,3 +1,4 @@
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -30,9 +31,10 @@ struct DigitsField: View {
     @State private var text = ""
     /// What this field stored that hasn't come back yet: a change of `value` to one of these is its own echo (#267).
     @State private var sent: Set<String> = []
+    @PageSkin private var skin
 
     var body: some View {
-        TextField(prompt, text: $text, prompt: Text(prompt))
+        TextField(prompt, text: $text, prompt: Text(prompt).paintedPrompt(on: skin))
             .labelsHidden()
             .textFieldStyle(.plain)
             #if os(iOS)
