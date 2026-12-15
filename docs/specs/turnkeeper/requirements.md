@@ -1172,3 +1172,30 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     session's form, on every device alike, and the next scan or removal clears the other.
   - R14.28.9 Exported `.turnkeeper` files hold no sessions and so no forms: a form names the players and their
     Org Play IDs, and stays in the GM's own library and iCloud.
+- R14.29 A kept form can be read for the Org Play IDs and character numbers its seats still lack (#246). It is a
+  hope, not a promise: handwriting will often defeat it, and everything before it works the same when it reads
+  nothing. Only empty fields are ever filled, every number read is shown to the GM first, nothing is sent or
+  saved by the reading itself, and a blank beats a guess: a number that might be wrong, or might be someone
+  else's, is not proposed. Names and levels are not read, since a seat has them from the start (R14.5).
+  - R14.29.1 A number on the form is an Org Play ID of one to seven digits, a hyphen or a dash with up to two
+    spaces on each side, and a character number of three or four digits, as "123456-2003" or "123456 - 2003".
+    Inside such a number a letter that text recognition gives for a digit is put right: O and o are 0, I, l and |
+    are 1, S is 5 and B is 8. A part of which fewer than half were digits to begin with is a word, no part
+    starts with a zero, and a part with a | at either end is left out, since the bar may be the edge of the
+    form's box. The number must stand by itself: one that touches a letter, a slash or another dash is
+    part of a word, a date or a longer number. Its character number must be of the session's game (R14.3: below
+    2701 Pathfinder Society's, 2701 to 2799 Starfinder Society's), else it is not read as a number.
+  - R14.29.2 A number belongs to a seat when its row names the seat: the row holds the seat's character name or
+    its player's name. A row is the number's line and the lines on the same page whose middles are within half a
+    line's height of its own, the taller of the two lines counting, since text recognition gives a row's columns
+    as lines of their own. A name is held when all of its words are there, whole and in their order, whatever
+    their case and diacritics; a word of five letters or more may be one letter off (changed, added or left
+    out), a shorter one may not. A name of one letter names no one. A Table Buddy's seat has no numbers.
+  - R14.29.3 A blank beats a guess. A seat gets a number only when the rows that name it hold one number, and
+    that number's rows name no other seat. A field the seat already has is never proposed and never changed,
+    whether the form agrees with it or not, so a seat with both numbers gets nothing. A line that text
+    recognition is less than half sure of (a confidence below 0.5) is left out, its number and its names alike.
+    A number in a row that says "GM" or "Game Master" is the GM's own and no player's.
+  - R14.29.4 A number that was read and given to no seat (no row names a seat, or the rows name two, or the seat
+    has two numbers) is unassigned: the GM can give it to a seat. It is left out when a seat already has exactly
+    that number, and when no seat has an empty field.

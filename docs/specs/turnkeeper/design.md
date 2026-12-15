@@ -855,6 +855,20 @@ Ported from the pf2e system, with tests.
     (`ReportTarget.opensFullScreen`), decided when it opens so a form scanned in the sheet doesn't reopen it.
   - `--demo-form` adds Demo Form to Scan Form (`DemoForm`), a drawn page handed over as a scan is, for
     `KeptFormUITests`.
+- **Reading the kept form** (R14.29, #246). Nothing is stored: no field, no record kind and no `StoredFormat`
+  change, so an older build has nothing to lose. The logic is pure and in the kit
+  (`Sources/TurnkeeperKit/OrgPlay/Form*.swift`):
+  - `RecognizedLine` is one line of a page's text: its text, its page, a `LineBox` in parts of the page from the
+    top left, and the recognition's confidence. `Library.formReading(of:for:)` turns the lines and a session into
+    a `FormReading`: a `FormFinding` for each seat a number was read for (which of its two fields it fills, the
+    line, and the row's text for the GM to check), and the `UnassignedNumber`s.
+  - `FormNumber.numbers(in:of:)` finds the numbers in a line (R14.29.1) by hand, from each dash outward, so that
+    what stands next to a number decides whether it is one. `FormWords` folds a name or a row to words and matches
+    them (R14.29.2). `FormReader` puts each number with its row and the seats the row names, then gives a seat its
+    number only when both sides are unambiguous (R14.29.3); `FormReading.leastConfidence` is the threshold.
+  - `FormFillChoices` is what the GM chose: the findings turned off and the seat each unassigned number was given
+    to, with the rule that a seat takes one number. `OrgPlaySession.fillEmptyNumbers(_:)` writes the choices to
+    the seats' fields that are empty at that moment.
 
 ## Testing on devices
 - `scripts/run-ipad-uitests.sh` runs the UI tests on an iPad, or with `DEVICE_KIND=iPhone` on an iPhone
