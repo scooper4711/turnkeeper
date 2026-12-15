@@ -65,6 +65,8 @@ struct OrgPlayFightsSection: View {
                     } label: {
                         Text(fight.name).paintedLabel()
                     }
+                    // One element, "A: … · 16–18 CP, over", as Flat's row reads: the painted styles split it.
+                    .accessibilityElement(children: .combine)
                 }
             }
         }
