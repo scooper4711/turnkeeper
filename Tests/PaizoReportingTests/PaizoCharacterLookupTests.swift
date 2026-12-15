@@ -44,12 +44,13 @@ enum LookupSite {
 @Suite("Looking a character up on paizo.com, in the background (R14.30)")
 struct PaizoCharacterLookupTests {
     private let waits = RecordedWaits()
-    private let store = InMemoryCredentialStore()
+    /// An account is kept in Accounts, unless a test says otherwise.
+    private let store = InMemoryCredentialStore(LookupSite.account)
 
-    private func lookup(on page: ScriptedPage, retrying: Bool = false) -> PaizoCharacterLookup {
-        PaizoCharacterLookup(credentials: store, calls: retrying ? waits.calls() : .immediate(), patience: .none) {
-            page
-        }
+    private func lookup(on page: ScriptedPage, retrying: Bool = false,
+                        keeping store: InMemoryCredentialStore? = nil) -> PaizoCharacterLookup {
+        PaizoCharacterLookup(credentials: store ?? self.store, calls: retrying ? waits.calls() : .immediate(),
+                             patience: .none) { page }
     }
 
     private func outcome(on page: ScriptedPage) async throws -> CharacterLookupOutcome {
@@ -84,7 +85,6 @@ struct PaizoCharacterLookupTests {
 
     @Test("With an account kept in Accounts it signs in quietly, and keeps the account as it is")
     func signsInQuietly() async throws {
-        try store.save(LookupSite.account)
         let page = LookupSite.askingToSignIn(accepts: true)
         #expect(try await outcome(on: page) == LookupSite.found)
         #expect(page.count(of: "signIn") == 1)
@@ -92,21 +92,22 @@ struct PaizoCharacterLookupTests {
         #expect(store.load() == LookupSite.account)
     }
 
-    @Test("Without an account it isn't looked up, says so, and types nothing")
+    @Test("Without an account it isn't looked up, says so, and asks paizo.com nothing at all")
     func noAccount() async throws {
         let page = LookupSite.askingToSignIn(accepts: true)
-        #expect(try await outcome(on: page) == .notLookedUp(.notSignedIn))
-        #expect(page.count(of: "signIn") == 0 && page.count(of: "characterInfo") == 0)
+        let lookup = lookup(on: page, keeping: InMemoryCredentialStore())
+        #expect(await lookup.lookUp(try LookupSite.numbers()) { _ in } == .notLookedUp(.notSignedIn))
+        #expect(page.loadsAsked == 0 && page.calls.isEmpty)
     }
 
     @Test("An account paizo.com doesn't take is kept, never typed again, and typed anew once it is changed")
     func refused() async throws {
-        try store.save(LookupSite.account)
         let page = LookupSite.askingToSignIn(accepts: false)
         let lookup = lookup(on: page, retrying: true)
         #expect(await lookup.lookUp(try LookupSite.numbers()) { _ in } == .notLookedUp(.notSignedIn))
         #expect(await lookup.lookUp(try LookupSite.numbers("2004")) { _ in } == .notLookedUp(.notSignedIn))
         #expect(page.count(of: "signIn") == 1 && waits.backoffs.isEmpty)
+        #expect(page.loadsAsked == 2, "the page isn't opened again for an account it didn't take")
         #expect(store.load() == LookupSite.account)
         try store.save(Credentials(email: "player@example.com", password: "battery staple"))
         _ = await lookup.lookUp(try LookupSite.numbers()) { _ in }
@@ -115,7 +116,6 @@ struct PaizoCharacterLookupTests {
 
     @Test("A sign-in whose answer keeps getting lost types the password twice at most")
     func passwordTypedTwiceAtMost() async throws {
-        try store.save(LookupSite.account)
         let page = LookupSite.askingToSignIn(accepts: false)
         page.stumbleOnEvery = 2
         let lookup = lookup(on: page, retrying: true)
@@ -177,7 +177,6 @@ struct PaizoCharacterLookupTests {
 
     @Test("A CAPTCHA is never typed past, nor tried again")
     func captcha() async throws {
-        try store.save(LookupSite.account)
         let page = LookupSite.askingToSignIn(accepts: true)
         page.answers["page"] = [#"{"kind":"signIn","captcha":true,"title":"Sign In"}"#]
         let outcome = await lookup(on: page, retrying: true).lookUp(try LookupSite.numbers()) { _ in }
@@ -217,5 +216,9 @@ struct PaizoCharacterLookupTests {
             DemoReportPage()
         }
         #expect(await lookup.lookUp(try LookupSite.numbers()) { _ in } == .notLookedUp(.offline))
+        let signedOut = PaizoCharacterLookup(credentials: InMemoryCredentialStore(), calls: .immediate()) {
+            DemoReportPage()
+        }
+        #expect(await signedOut.lookUp(try LookupSite.numbers()) { _ in } == .notLookedUp(.notSignedIn))
     }
 }

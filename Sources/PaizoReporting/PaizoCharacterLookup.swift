@@ -81,6 +81,10 @@ public final class PaizoCharacterLookup: CharacterLookingUp {
     }
 
     private func signIn(on site: PaizoReporter) async throws {
+        // Without an account to sign in with, paizo.com isn't asked anything, not even for its sign-in page.
+        guard let account = credentials.load(), account.isComplete, canType(account) else {
+            throw LookupFailure(.notSignedIn, isTransient: false)
+        }
         switch try await site.signInQuietly(mayType: mayType) {
         case .signedIn:
             isSignedIn = true
@@ -96,10 +100,14 @@ public final class PaizoCharacterLookup: CharacterLookingUp {
 
     /// Whether the kept account may be typed into paizo.com's sign-in page: at most twice without paizo.com
     /// taking it, as in a report (R13.15.3), until another account is kept.
+    private func canType(_ account: Credentials) -> Bool {
+        typed?.account != account || (typed?.times ?? 0) < PaizoReporter.passwordLimit
+    }
+
+    /// Counts the account as typed once more, if it may be.
     private func mayType(_ account: Credentials) -> Bool {
-        if typed?.account != account { typed = (account, 0) }
-        guard let times = typed?.times, times < PaizoReporter.passwordLimit else { return false }
-        typed?.times = times + 1
+        guard canType(account) else { return false }
+        typed = (account, typed?.account == account ? (typed?.times ?? 0) + 1 : 1)
         return true
     }
 
