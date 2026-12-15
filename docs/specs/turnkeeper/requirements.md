@@ -1216,12 +1216,17 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     there may be the edge of the form's box. The number must stand by itself: one that touches a letter, a slash or another dash is
     part of a word, a date or a longer number. Its character number must be of the session's game (R14.3: below
     2701 Pathfinder Society's, 2701 to 2799 Starfinder Society's), else it is not read as a number.
-  - R14.29.2 A number belongs to a seat when its row names the seat: the row holds the seat's character name or
-    its player's name. A row is the number's line and the lines on the same page whose middles are within half a
-    line's height of its own, the taller of the two lines counting, since text recognition gives a row's columns
-    as lines of their own. A name is held when all of its words are there, whole and in their order, whatever
-    their case and diacritics; a word of five letters or more may be one letter off (changed, added or left
-    out), a shorter one may not. A name of one letter names no one. A Table Buddy's seat has no numbers.
+  - R14.29.2 A number belongs to a seat when its row names the seat: the row holds the seat's character name or its
+    player's name. A row is the number's line and the lines on the same page whose middles are within half a line's
+    height of its own, the taller of the two lines counting, since text recognition may give a row's columns as
+    lines of their own (the printed form's Org Play ID and the character number after its dash come so; iOS can as
+    well return a whole row as one line and lose a gap, which is why a number glued to a letter is not read). A
+    number is looked for in the row's pieces side by side, so that those two make one (#360). A row that names no
+    seat takes the name from the row above it when that row carries the form's "Character Name" label and lies
+    within 5% of the page's height above; a bare name above a number is not its row. A name is held when all of its
+    words are there, whole and in their order, whatever their case and diacritics; a word of five letters or more
+    may be one letter off (changed, added or left out), a shorter one may not. A name of one letter names no one. A
+    Table Buddy's seat has no numbers.
   - R14.29.3 A blank beats a guess. A seat gets a number only when the rows that name it hold one number, and
     that number's rows name no other seat. A field the seat already has is never proposed and never changed,
     so a seat with both numbers gets nothing. A seat whose Org Play ID or character number differs from the
