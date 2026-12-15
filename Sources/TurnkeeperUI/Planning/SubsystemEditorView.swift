@@ -31,7 +31,7 @@ private struct SubsystemForm: View {
         let editing = editing(current)
         Form {
             EncounterDetailsSection(encounter: current)
-            Section {
+            PaintedSection {
                 DifficultyControls(encounter: current, selection: $selection)
             }
             if kind == .victoryPoints {
@@ -60,7 +60,10 @@ private struct SubsystemForm: View {
         .formStyle(.grouped)
         .navigationTitle(current.name)
         .toolbar { ToolbarItem { SubsystemRulesButton(kind: kind) } }
+        // Inside the skin, so Rules and Run are on its plates in the painted bar; their dialogs are the system's.
         .runsEncounter(current, selection: $selection)
+        // Before the sheets below, which paint themselves.
+        .paintedPage()
         .sheet(item: $editedTarget) { target in
             targetEditor(target, in: current.scenarioID, editing: editing)
         }
@@ -119,12 +122,12 @@ private struct PlayersSeeSection: View {
     let editing: PlanEditing
 
     var body: some View {
-        Section("Players see") {
-            Toggle("The checks' DCs", isOn: editing.binding(\.showsDCsToPlayers))
+        PaintedSection("Players see") {
+            PaintedToggle("The checks' DCs", isOn: editing.binding(\.showsDCsToPlayers))
             // Other kinds' targets have no points of their own to show.
             if editing.plan.kind.countsPointsOnTargets {
-                Toggle("How far along each \(editing.plan.kind.targetTitle.lowercased()) is",
-                       isOn: editing.binding(\.showsPointsToPlayers))
+                PaintedToggle("How far along each \(editing.plan.kind.targetTitle.lowercased()) is",
+                              isOn: editing.binding(\.showsPointsToPlayers))
             }
         }
     }

@@ -1,3 +1,4 @@
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -8,33 +9,46 @@ struct SubsystemTargetsSection: View {
 
     private var kind: SubsystemKind { editing.plan.kind }
 
+    /// A plain `Section`, its rows on the face numbered by hand: swiping and dragging keep the form's own.
     var body: some View {
-        Section {
-            ForEach(editing.plan.targets) { target in
-                row(target)
+        let targets = editing.plan.targets
+        let count = targets.count + (kind == .infiltration ? 3 : 1)
+        return Section {
+            ForEach(Array(targets.enumerated()), id: \.element.id) { index, target in
+                row(target).paintedRow(index, of: count, in: "targets")
             }
             .onDelete { offsets in remove(Set(offsets.map { editing.plan.targets[$0].id })) }
             .onMove { source, destination in
                 editing.change { $0.targets.move(fromOffsets: source, toOffset: destination) }
             }
             Button("Add \(kind.targetTitle)…", systemImage: "plus") { editedTarget = editing.plan.newTarget }
+                .paintedButton()
+                .paintedRow(targets.count, of: count, in: "targets")
             if kind == .infiltration {
                 Button("Add Complication…", systemImage: "exclamationmark.triangle") {
                     editedTarget = SubsystemPlan.newEvent(.complication)
                 }
+                .paintedButton()
+                .paintedRow(targets.count + 1, of: count, in: "targets")
                 Button("Add Opportunity…", systemImage: "sparkles") {
                     editedTarget = SubsystemPlan.newEvent(.opportunity)
                 }
+                .paintedButton()
+                .paintedRow(targets.count + 2, of: count, in: "targets")
             }
         } header: {
-            Text(kind.targetsTitle)
+            Text(kind.targetsTitle).paintedSectionHeader()
         } footer: {
-            if kind == .victoryPoints {
-                Text("Optional. Each turn's points go to the totals, whichever obstacle it was against.")
-            } else if kind == .chase {
-                Text("In order. GM Core: 6 obstacles for a short chase, 8 for medium, 10 for long. Where the path "
-                    + "splits, add both ways; on the board, skip the one the party doesn't take.")
-            }
+            footer.paintedSectionFooter()
+        }
+    }
+
+    @ViewBuilder private var footer: some View {
+        if kind == .victoryPoints {
+            Text("Optional. Each turn's points go to the totals, whichever obstacle it was against.")
+        } else if kind == .chase {
+            Text("In order. GM Core: 6 obstacles for a short chase, 8 for medium, 10 for long. Where the path "
+                + "splits, add both ways; on the board, skip the one the party doesn't take.")
         }
     }
 
@@ -43,13 +57,13 @@ struct SubsystemTargetsSection: View {
             VStack(alignment: .leading) {
                 Text(target.name).font(.headline)
                 if !target.checks.isEmpty {
-                    Text(target.checksLine).font(.caption).foregroundStyle(.secondary)
+                    Text(target.checksLine).font(.caption).quiet()
                 }
                 if kind == .chase {
-                    Text("Chase Points: \(target.chasePoints.title)").font(.caption).foregroundStyle(.secondary)
+                    Text("Chase Points: \(target.chasePoints.title)").font(.caption).quiet()
                 }
                 if kind == .infiltration {
-                    Text(infiltrationCaption(target)).font(.caption).foregroundStyle(.secondary)
+                    Text(infiltrationCaption(target)).font(.caption).quiet()
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

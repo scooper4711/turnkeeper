@@ -111,14 +111,15 @@ struct PaizoSignInTests {
         page.answers["page"] = [ScriptedPage.signInForm, ScriptedPage.signInForm, ScriptedPage.signedIn]
         page.answers["signIn"] = [#"{"pressed":true}"#]
         page.answers["signInMessage"] = [#"{"message":""}"#]
-        let saving = PaizoReporter(page: page, credentials: Locked(kept: nil), patience: .none)
+        let saving = PaizoReporter(page: page, credentials: Locked(kept: nil), patience: .none, calls: .immediate())
         #expect(await saving.report(submission(), signingInWith: account) == .reported(ScriptedPage.knownReceipt))
         #expect(saving.keychainProblem?.contains("Saving") == true)
         let refusing = ScriptedPage.cooperative()
         refusing.answers["page"] = [ScriptedPage.signInForm]
         refusing.answers["signIn"] = [#"{"pressed":true}"#]
         refusing.answers["signInMessage"] = [#"{"message":""}"#, #"{"message":"That password is not right."}"#]
-        let deleting = PaizoReporter(page: refusing, credentials: Locked(kept: account), patience: .none)
+        let deleting = PaizoReporter(page: refusing, credentials: Locked(kept: account), patience: .none,
+                                     calls: .immediate())
         #expect(await deleting.report(submission()) == .needsCredentials(message: "That password is not right."))
         #expect(deleting.keychainProblem?.contains("Removing") == true)
     }

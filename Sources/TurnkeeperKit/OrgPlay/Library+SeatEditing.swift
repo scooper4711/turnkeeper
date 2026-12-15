@@ -35,6 +35,18 @@ public extension Library {
         save(player)
     }
 
+    /// Gives the character a seat plays the faction paizo.com has for its numbers, where the character has none
+    /// (R14.30.2), and saves its person. A faction already picked stays, as does an iconic's, a Table Buddy's and
+    /// a seat's whose person or character is gone.
+    mutating func fillFaction(from found: PaizoCharacter, forSeat seat: Seat) {
+        guard var player = livePerson(of: seat),
+              let index = player.characters.firstIndex(where: { $0.id == seat.characterID }),
+              !player.characters[index].isIconic,
+              let faction = found.factionToFill(over: player.characters[index].faction) else { return }
+        player.characters[index].faction = faction
+        save(player)
+    }
+
     /// The person a seat points at, while People has them. A Table Buddy's seat has none.
     internal func livePerson(of seat: Seat) -> OrgPlayPlayer? {
         guard !seat.isTableBuddy else { return nil }

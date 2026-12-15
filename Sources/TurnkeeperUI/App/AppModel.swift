@@ -128,9 +128,17 @@ final class AppModel {
     var reportEditsKept = ReportEditsKept()
     /// The Paizo Organized Play account for reporting sessions (R13), in Accounts: the Keychain in the app, memory
     /// in the demo, whose stand-in page takes any password.
-    @ObservationIgnored var paizoAccount = PaizoOrganizedPlayAccount(store: InMemoryCredentialStore()) {
+    @ObservationIgnored var paizoAccount = PaizoOrganizedPlayAccount(store: InMemoryCredentialStore(),
+                                                                     calls: .immediate()) {
         DemoReportPage(asksToSignIn: true)
     }
+    /// How calls to paizo.com are paced and tried again (R13.15): the app's one queue; the demo's stand-in pages
+    /// reach nothing, so they wait for nothing.
+    @ObservationIgnored var paizoCalls = PaizoCalls.immediate()
+    /// The lookups of the numbers typed on a person's card and in Who's here? (R14.30): paizo.com in the app, with
+    /// the account kept in Accounts; in the demo a stand-in page that reaches nothing, so nothing is looked up.
+    @ObservationIgnored lazy var characterLookups = CharacterLookups(client: PaizoCharacterLookup(
+        credentials: paizoAccount.store, calls: .immediate()) { DemoReportPage() })
     /// Where the Paizo account is kept, which reports read and write.
     var paizoCredentials: any CredentialStore { paizoAccount.store }
     /// The page a report runs on: paizo.com in a web view in the app; in the demo a stand-in that reaches nothing.

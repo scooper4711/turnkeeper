@@ -616,13 +616,18 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   selected campaign's skin too (#336; People's pages that of the campaign selected before People), page by page
   starting with a person's page and My Card, with alerts and confirmation dialogs left as the system draws them; a
   page or sheet not painted yet is Flat. A scenario's page, a party's and a handout's are painted too, with the
-  scenario's cover and the handout's picture in their own colors in the skin's frame, and so are New Scenario, the event
-  sheet, Export (on iOS) and Add from Demiplane. An Org Play session's page is painted with its start as date and time
-  chips, its step and Me or Another GM as chips, and its buttons as plates; Who's here? and the iconic and Table Buddy
-  pickers it opens are painted alike, the iconics as the planner's rows. The encounter editor paints its difficulties as
-  chips, its budget as the skin's gauge with the threats as ticks, Run and the Add buttons on plates and its creatures'
-  art in the skin's portrait; so do the Bestiary, custom creature and event sheets it opens, the Bestiary's results on
-  row plates (on iOS; the Mac's Bestiary, a list, stays the system's).
+  scenario's cover and the handout's picture in their own colors in the skin's frame, and so are New Scenario, the
+  event sheet, Export (on iOS) and Add from Demiplane. An Org Play session's page is painted with its start as date
+  and time chips, its step and Me or Another GM as chips, and its buttons as plates; Who's here? and the iconic and
+  Table Buddy pickers it opens are painted alike, the iconics as the planner's rows. The encounter editor paints its
+  difficulties as chips, its budget as the skin's gauge with the threats as ticks, Run and the Add buttons on plates
+  and its creatures' art in the skin's portrait; so do the Bestiary, custom creature and event sheets it opens, the
+  Bestiary's results on row plates (on iOS; the Mac's Bestiary, a list, stays the system's). The subsystem editors
+  paint their choices as chips or accent menus, their switches and steppers in the accent and their targets as rows,
+  with Rules on a plate; so do the obstacle, topic and NPC sheets, a card's picture unpainted. The board's hit point
+  and initiative pads paint the number in a well and the keys on plates, Damage in red ink, and the conditions sheet
+  shows the current conditions as lit chips and the ones to add as chips (on the Mac it stays as the system draws it).
+  A subsystem's rules sheet lays its page on a section's face, from the planner and the board.
 - R11.8 With a painted skin, the app uses the dark appearance whatever the system's (#229): the window, its title bar,
   toolbar and sidebar, every column, sheets, popovers and alerts, and the player screen. A face of the skin sets its
   own ink on its paint. Flat follows the system.
@@ -737,12 +742,20 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
     afterward, so the line is what was reported, not who sits at the table now. Where paizo.com gave no name (a
     character it didn't know, a report finished by hand and kept with Mark as Reported, a report from before names
     were kept), the line has the GM's ID alone and the character's name in Turnkeeper when it was sent.
+  - R13.12.3 The report goes in under paizo.com's name for each character, as its form fills it in. Where that
+    isn't the character's name in Turnkeeper when the report was sent, the report shows an info line for that
+    player, on the reported session's page and under its line on the scenario: "<name>: paizo.com has this
+    character as “<paizo.com's name>”: remind the player to rename it on paizo.com." It is a reminder, not an
+    error: nothing is blocked, and nothing is renamed in Turnkeeper. Names compare ignoring case, accents and
+    extra spaces (#332).
   - R13.12.1 A table's line under Reported to Paizo can be removed, for a report that went wrong: a trash button on
     the Mac, a swipe or the row's menu on iPad and iPhone. It asks first, and says that Turnkeeper forgets it
     reported the table and that the session on paizo.com isn't deleted. Every report of that table for the scenario
     is then marked deleted, on every device, and the table can be reported again without being asked.
-- R13.13 Nothing is sent to paizo.com until the GM presses Report to Paizo in the sheet, and nothing but the report
-  and the sign-in. Save sends nothing. The privacy policy says so.
+- R13.13 No report is sent to paizo.com until the GM presses Report to Paizo in the sheet, and a report sends
+  nothing but the report and the sign-in. Save sends nothing. Apart from reports, paizo.com gets the sign-in
+  check of Accounts (R13.7.2) and the two numbers of a character being looked up (R14.30). The privacy policy
+  says so.
 - R13.14 (Superseded by R14.24 since Society events report from sessions, #258: a session keeps the sheet's edits
   on itself. The device-only store below is no longer used, and the file an earlier build kept it in, which
   can hold players' Org Play IDs, is deleted when the library opens.) The sheet remembers what was entered. When it
@@ -759,6 +772,24 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   - R13.14.4 Each table remembers its own. Choosing another table in the sheet shows what is kept for that table,
     or a fresh sheet when nothing is; nothing entered for one table is carried to another, so looking at a second
     table and coming back can't put its GM or date on the first.
+- R13.15 paizo.com's Organized Play pages run on old servers, so every call Turnkeeper makes to them is paced and,
+  where that is safe, tried again (#334, the suite's rule). It covers a report's page loads and the form's own
+  lookups, Accounts' sign-in check (R13.7.2) and a character lookup (R14.30).
+  - R13.15.1 One queue for the whole app: one call at a time, in the order asked for, each half a second after the
+    one before finished. A report and a lookup never call at once.
+  - R13.15.2 A step that fails in passing is tried again at most 5 times, after 1, 2, 3, 4 and 5 seconds: a dropped,
+    slow or missing connection, a load paizo.com doesn't answer in time, and a server error (5xx). A report tries
+    again only the sign-in and finding the event: paizo.com keeps a session once New Session has opened it (#339),
+    so a failure from there on, an error page where the reporting form should be too, stops the report and isn't
+    tried again. What paizo.com said in so many words is never tried again: an event the
+    account can't report, a scenario it doesn't list, a value the form didn't take.
+  - R13.15.3 A rejected password is never tried again, and a sign-in is never repeated to see whether it works
+    this time: a report types the password at most twice (once, and once more when the sign-in ran out or its
+    answer was lost), and Accounts' check once.
+  - R13.15.4 Nothing is tried again from Save This Session on (R13.11): a retry could report the session twice.
+    Only the sign-in and finding the event start again from the Coordinator page; the progress line says so
+    ("paizo.com didn't answer. Trying again (2 of 5)…"). After the last retry the report stops and says what
+    failed, as before.
 
 ## R14 Org Play sessions and People (#243)
 In a Society event the session is the unit of play: one run of a scenario on one day, with the people seated, the GM
@@ -1229,3 +1260,36 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     that is on nobody's row. From the seat the numbers go to the person and the character as typed ones do, when the
     session's page is left, and a number People has otherwise is kept and the GM told (R14.12.4). Nothing about
     the reading is stored: not what was read, and not that the form was read.
+- R14.30 A character is looked up on paizo.com by its two numbers when the GM types them (#332), so only the
+  characters in play are entered, spelled as paizo.com has them. It works as the reporting form's own lookup does
+  for a row, through the GM's paizo.com sign-in, and replaces pulling in a player's whole roster (#331).
+  - R14.30.1 Where: a character on a person's page (R14.13.6), a new player in Who's here? (R14.12.2), and the
+    numbers typed on a seat (R14.5). The lookup runs by itself once both numbers stand, an Org Play ID and a
+    character number of four digits, after a short pause in typing (0.8 s). There is no button. A small spinner
+    shows under the numbers while it runs. A pair of numbers is looked up once, whichever rows show it; one that
+    wasn't looked up is asked for again when it is typed again.
+  - R14.30.2 A hit fills in the character's name, as paizo.com spells it, and its faction (paizo.com's
+    abbreviation, one of the six of R14.3.3; a Starfinder character has none), but only where none is entered. A
+    name the GM typed stays as typed, and a faction picked stays: nothing is ever written over, and there is no
+    button to take paizo.com's name. Where paizo.com's name isn't the one in Turnkeeper, the row says
+    "paizo.com: <name>" in small print. A seat keeps its character's name; a hit gives that character its faction
+    where it has none. A new player's faction goes to the character they are seated with.
+  - R14.30.3 Warnings, in small print under the numbers, which block nothing: the GM seats and saves as before.
+    No hit: "paizo.com doesn't know character <number> for this Org Play ID". A first-edition character
+    ("PFS(1ed)", "SFS"), and one of another game than the session's, or on a person's page than the one its
+    number tells (R14.3.2): "paizo.com has character <number> as a Starfinder Society character, not Pathfinder
+    Society".
+  - R14.30.4 Offline first: the use is a con with poor or no network. Looking up never asks the GM anything, and
+    never shows a sign-in form: it signs in to paizo.com in the background with the account kept in Accounts
+    (R13.7.1), and with none kept it asks paizo.com nothing at all: Sign Out in Accounts ends the lookups, and the
+    page they ran on goes with its sign-in. A lookup that can't run leaves the numbers as
+    typed and says why in a quiet note under them: "Not looked up: offline", "Not looked up: paizo.com didn't
+    answer" (five seconds for an answer, ten for a page), "Not looked up: sign in to paizo.com in Accounts",
+    "Not looked up: paizo.com is having trouble". Seating, saving and Who's here? never wait for it.
+  - R14.30.5 Lookups wait in the app's one queue for paizo.com and are tried again by its rule (R13.15), in the
+    background: the note shows with the spinner while a lookup is tried again, and stays when the retries run
+    out. An account paizo.com doesn't take is typed once and never again until another is kept in Accounts, and a
+    sign-in whose answer was lost is typed twice at most (R13.15.3). A lookup keeps and forgets no password: a
+    refusal in the background never costs the GM the account kept for reporting.
+  - R14.30.6 Nothing of a lookup is stored: where it stands lasts as long as the app is open, and what it filled
+    in is the person's like anything typed. The page the lookups run on keeps paizo.com's cookies in memory only.

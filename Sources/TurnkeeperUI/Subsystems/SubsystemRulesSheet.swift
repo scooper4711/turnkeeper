@@ -16,7 +16,8 @@ struct SubsystemRulesButton: View {
     }
 }
 
-/// A subsystem's rules for the campaign's game, scrolling.
+/// A subsystem's rules for the campaign's game, scrolling. Painted, the page lies on a section's face in the
+/// campaign's skin (R11.7).
 struct SubsystemRulesSheet: View {
     let kind: SubsystemKind
     @Environment(AppModel.self) private var model
@@ -36,13 +37,18 @@ struct SubsystemRulesSheet: View {
                 .textSelection(.enabled)
                 .padding(24)
                 .frame(maxWidth: 720, alignment: .leading)
+                .paintedPanel()
                 .frame(maxWidth: .infinity)
             }
             .navigationTitle(kind.title)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
-            .toolbar { ToolbarItem(placement: .confirmationAction) { LastingDoneButton { dismiss() } } }
+            .toolbar {
+                PaintedBarItem(.confirmationAction) { LastingDoneButton { dismiss() }.paintedButton(.primary) }
+            }
+            // After the toolbar, so that Done is on the skin's plate.
+            .paintedSheet()
         }
         // The board's icon-only buttons would otherwise carry into the sheet.
         .labelStyle(.automatic)
@@ -59,7 +65,7 @@ private struct RulesList: View {
         Text(title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
         ForEach(Array(items.enumerated()), id: \.offset) { index, item in
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(marker(index + 1)).foregroundStyle(.secondary).frame(minWidth: 20, alignment: .trailing)
+                Text(marker(index + 1)).quiet().frame(minWidth: 20, alignment: .trailing)
                 Text(item)
             }
         }

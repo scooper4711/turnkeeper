@@ -20,12 +20,15 @@ public final class PaizoOrganizedPlayAccount: AccountProvider {
     /// A page signed in to nothing for each check: a web view of its own in the app, never a report's.
     @ObservationIgnored private let makePage: @MainActor () -> any ReportPage
     @ObservationIgnored private let patience: PaizoReporter.Patience
+    /// The app's queue for paizo.com, which a check waits in like any call (R13.15).
+    @ObservationIgnored private let calls: PaizoCalls
 
-    public init(store: any CredentialStore, patience: PaizoReporter.Patience = .standard,
+    public init(store: any CredentialStore, patience: PaizoReporter.Patience = .standard, calls: PaizoCalls = .shared,
                 makePage: @escaping @MainActor () -> any ReportPage) {
         self.store = store
         self.makePage = makePage
         self.patience = patience
+        self.calls = calls
         refresh()
     }
 
@@ -35,8 +38,8 @@ public final class PaizoOrganizedPlayAccount: AccountProvider {
     }
 
     public var footnote: String? {
-        "Turnkeeper signs in to paizo.com with this account when you report a session. The password is kept in "
-            + "your Keychain."
+        "Turnkeeper signs in to paizo.com with this account when you report a session, and to look up a "
+            + "character whose numbers you type. The password is kept in your Keychain."
     }
 
     public var signOutMessage: String {
@@ -48,7 +51,8 @@ public final class PaizoOrganizedPlayAccount: AccountProvider {
     /// and the form wasn't canceled meanwhile. A kept account stays as it is when the new one isn't accepted.
     public func signIn(_ credentials: Credentials) async throws {
         guard reportsSending == 0 else { throw PaizoSignInError(reason: Self.reportInProgress) }
-        let checker = PaizoReporter(page: makePage(), credentials: InMemoryCredentialStore(), patience: patience)
+        let checker = PaizoReporter(page: makePage(), credentials: InMemoryCredentialStore(), patience: patience,
+                                    calls: calls)
         try await checker.checkSignIn(credentials)
         try Task.checkCancellation()
         try store.save(credentials)

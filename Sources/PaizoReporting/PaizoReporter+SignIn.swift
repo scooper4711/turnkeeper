@@ -4,13 +4,14 @@ import OrganizedPlay
 /// Signing in to paizo.com: the one place the Paizo password is typed.
 extension PaizoReporter {
     func signIn(_ fresh: Credentials?) async throws {
-        try await page.load(Self.coordinatorPage)
+        try await open(Self.coordinatorPage)
         let state: PageState = try await page.call("page", NoInput())
         guard state.kind == .signIn else { return }
         try checkSignInPage(state)
         guard let account = fresh ?? credentials.load(), account.isComplete else {
             throw Halt(outcome: .needsCredentials(message: ""))
         }
+        try countPassword()
         let answer = try await attempt(account)
         guard answer.isAccepted else {
             try refuse(said: answer.said, isFresh: fresh != nil, captcha: answer.captcha)
@@ -23,7 +24,9 @@ extension PaizoReporter {
     /// `PaizoSignInError` with paizo.com's reason when it isn't accepted.
     public func checkSignIn(_ account: Credentials) async throws {
         do {
-            try await page.load(Self.coordinatorPage)
+            // Opening the page types nothing, so it is tried again when paizo.com stumbles; the sign-in itself
+            // never is.
+            try await retrying { try await self.open(Self.coordinatorPage) }
             let state: PageState = try await page.call("page", NoInput())
             guard state.kind == .signIn else {
                 throw Halt(.unexpectedPage("paizo.com didn't ask to sign in, so the password wasn't checked. "
@@ -38,6 +41,18 @@ extension PaizoReporter {
         } catch let halt as Halt {
             throw PaizoSignInError(reason: halt.lines.joined(separator: " "))
         }
+    }
+
+    /// Signs in for a character lookup, in the background (R14.30.4): with the kept account, when `mayType` allows
+    /// typing it once more, and without a word to the GM. It keeps and forgets nothing, unlike a report's sign-in:
+    /// a lookup never costs the GM a kept password.
+    func signInQuietly(mayType: (Credentials) -> Bool) async throws -> QuietSignIn {
+        try await open(Self.coordinatorPage)
+        let state: PageState = try await page.call("page", NoInput())
+        guard state.kind == .signIn else { return .signedIn }
+        try checkSignInPage(state)
+        guard let account = credentials.load(), account.isComplete, mayType(account) else { return .noAccount }
+        return try await attempt(account).isAccepted ? .signedIn : .refused
     }
 
     /// What a refused sign-in says when paizo.com puts it in no words of its own.
@@ -61,12 +76,12 @@ extension PaizoReporter {
         // Whatever the page says before the attempt isn't an answer to it.
         let before: SignInMessage? = try? await page.call("signInMessage", NoInput())
         let input = SignInInput(email: account.email, password: account.password)
-        let pressed: SignInPressed = try await page.call("signIn", input)
+        let pressed: SignInPressed = try await send("signIn", input)
         guard pressed.pressed else {
             throw Halt(.unexpectedPage("paizo.com's sign-in page has changed. Open the page and sign in there."))
         }
         let said = await signInAnswer(ignoring: before?.message ?? "")
-        try await page.load(Self.coordinatorPage)
+        try await open(Self.coordinatorPage)
         let state: PageState = try await page.call("page", NoInput())
         return SignInAnswer(isAccepted: state.kind != .signIn, said: said, captcha: state.captcha)
     }
@@ -116,6 +131,16 @@ extension PaizoReporter {
         }
         return ""
     }
+}
+
+/// How a lookup's sign-in in the background ended.
+enum QuietSignIn {
+    /// The page is signed in: it was already, or paizo.com took the kept account.
+    case signedIn
+    /// No account is kept, or it may not be typed again.
+    case noAccount
+    /// paizo.com didn't take the kept account.
+    case refused
 }
 
 /// paizo.com's answer to a sign-in.

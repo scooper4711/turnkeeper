@@ -100,6 +100,8 @@ public struct ReportedTable: Identifiable, Hashable, Sendable {
     public let gm: String
     /// "Valeros, Kyra, Merisiel": the characters reported, by paizo.com's names where it gave them.
     public let players: String
+    /// A reminder for each character paizo.com calls something else than Turnkeeper did (R13.12.3).
+    public let nameReminders: [String]
 
     public var id: UUID { partyID }
 }
@@ -142,7 +144,8 @@ public extension Library {
             let party = parties.first { $0.id == report.partyID && !$0.isDeleted }
             return ReportedTable(partyID: report.partyID, line: "\(party?.name ?? "A deleted table"), \(report.day)",
                                  gm: report.gmLine,
-                                 players: report.players.map(\.reportedName).joined(separator: ", "))
+                                 players: report.players.map(\.reportedName).joined(separator: ", "),
+                                 nameReminders: report.nameReminders)
         }
     }
 

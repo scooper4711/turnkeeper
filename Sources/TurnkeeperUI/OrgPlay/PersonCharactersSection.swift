@@ -21,7 +21,8 @@ struct PersonCharactersSection: View {
                 GameHeading(title: group.kind.title)
                 ForEach(group.characters) { character in
                     PersonCharacterRow(character: binding(to: character), kind: group.kind, focus: focus,
-                                       edits: edits(of: character))
+                                       edits: edits(of: character), numbers: numbers(of: character))
+                        .looksUpCharacter(numbers(of: character), row: character.id) { fill(character.id, from: $0) }
                 }
             }
             Button("Add Character", systemImage: "plus", action: add)
@@ -42,6 +43,19 @@ struct PersonCharactersSection: View {
         PersonCharacterRow.Edits(savedName: draft.savedName(of: character.id), save: save) {
             remove(character)
         }
+    }
+
+    /// The numbers paizo.com knows a character by, once both are typed: the person's Org Play ID and its own.
+    private func numbers(of character: CharacterDraft) -> CharacterNumbers? {
+        CharacterNumbers(societyID: draft.details.societyID, characterNumber: character.characterNumber)
+    }
+
+    /// Takes the name and faction paizo.com has for a character's numbers where none is entered (R14.30.2), and
+    /// saves them like a menu's pick: a new character is the person's once it has a name.
+    private func fill(_ characterID: UUID, from found: PaizoCharacter) {
+        guard let index = draft.details.characters.firstIndex(where: { $0.id == characterID }),
+              draft.details.characters[index].fill(from: found) else { return }
+        save()
     }
 
     /// The character in the draft, by ID: its place changes when another is added or removed.
@@ -106,17 +120,26 @@ private struct PersonCharacterRow: View {
     let kind: CharacterGroupKind
     var focus: FocusState<PersonField?>.Binding
     let edits: Edits
+    /// The numbers paizo.com knows the character by, once both are typed.
+    let numbers: CharacterNumbers?
     @PageSkin private var skin
 
     var body: some View {
-        layout
-            // Several controls in one row of a form: without this a tap anywhere on the row presses them all.
-            .buttonStyle(.borderless)
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel(character.summary(in: kind))
-            .contextMenu { Button(removeTitle, systemImage: "trash", role: .destructive, action: edits.remove) }
-            // No destructive role: SwiftUI takes such a swipe's row out at once, before the GM has confirmed.
-            .swipeActions { Button("Remove…", systemImage: "trash", action: edits.remove).tint(.red) }
+        // The lookup's line comes and goes under the fields, which stay where they are: a row that changed its
+        // layout while the GM types would take the keyboard away.
+        VStack(alignment: .leading, spacing: 4) {
+            layout
+            // Held against the game the number being typed tells (R14.30.3).
+            CharacterLookupLine(numbers: numbers, game: OrgPlayCharacter.game(ofNumber: character.characterNumber),
+                                name: character.name)
+        }
+        // Several controls in one row of a form: without this a tap anywhere on the row presses them all.
+        .buttonStyle(.borderless)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(character.summary(in: kind))
+        .contextMenu { Button(removeTitle, systemImage: "trash", role: .destructive, action: edits.remove) }
+        // No destructive role: SwiftUI takes such a swipe's row out at once, before the GM has confirmed.
+        .swipeActions { Button("Remove…", systemImage: "trash", action: edits.remove).tint(.red) }
     }
 
     private var layout: some View {
