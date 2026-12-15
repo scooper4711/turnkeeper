@@ -1203,11 +1203,69 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     session's form, on every device alike, and the next scan or removal clears the other.
   - R14.28.9 Exported `.turnkeeper` files hold no sessions and so no forms: a form names the players and their
     Org Play IDs, and stays in the GM's own library and iCloud.
+- R14.29 A kept form can be read for the Org Play IDs and character numbers its seats still lack (#246). It is a
+  hope, not a promise: handwriting will often defeat it, and everything before it works the same when it reads
+  nothing. Only empty fields are ever filled, every number read is shown to the GM first, nothing is sent or
+  saved by the reading itself, and a blank beats a guess: a number that might be wrong, or might be someone
+  else's, is not proposed. Names and levels are not read, since a seat has them from the start (R14.5).
+  - R14.29.1 A number on the form is an Org Play ID of one to eight digits (R14.5.1), a hyphen or a dash with up to two
+    spaces on each side, and a character number of three or four digits, as "123456-2003" or "123456 - 2003".
+    Inside such a number a letter that text recognition gives for a digit is put right: O and o are 0, I, l and |
+    are 1, S is 5 and B is 8. A part of which fewer than half were digits to begin with is a word, no part
+    starts with a zero, and a part that doesn't start and end with a digit is left out, since a bar or a letter
+    there may be the edge of the form's box. The number must stand by itself: one that touches a letter, a slash or another dash is
+    part of a word, a date or a longer number. Its character number must be of the session's game (R14.3: below
+    2701 Pathfinder Society's, 2701 to 2799 Starfinder Society's), else it is not read as a number.
+  - R14.29.2 A number belongs to a seat when its row names the seat: the row holds the seat's character name or
+    its player's name. A row is the number's line and the lines on the same page whose middles are within half a
+    line's height of its own, the taller of the two lines counting, since text recognition gives a row's columns
+    as lines of their own. A name is held when all of its words are there, whole and in their order, whatever
+    their case and diacritics; a word of five letters or more may be one letter off (changed, added or left
+    out), a shorter one may not. A name of one letter names no one. A Table Buddy's seat has no numbers.
+  - R14.29.3 A blank beats a guess. A seat gets a number only when the rows that name it hold one number, and
+    that number's rows name no other seat. A field the seat already has is never proposed and never changed,
+    so a seat with both numbers gets nothing. A seat whose Org Play ID or character number differs from the
+    form's number gets nothing for that row, neither field, and the number is not unassigned either: the form
+    was misread or the row is someone else's, and the GM types what is right. A line that text
+    recognition is less than half sure of (a confidence below 0.5) is left out, its number and its names alike.
+    A number in a row that says "GM" or "Game Master" is the GM's own and no player's.
+  - R14.29.4 A number that was read and given to no seat (no row names a seat, or the rows name two, or the seat
+    has two numbers) is unassigned: the GM can give it to a seat. It is left out when a seat already has exactly
+    that number, and when no seat has an empty field.
+  - R14.29.5 The form's text is recognized on the device, by the system's text recognition: no page and no number
+    leaves it. Every page of the kept PDF is read, drawn upright at about twice its size and no longer than 2400
+    pixels, in English and without language correction, which would turn digits into words. The reading doesn't
+    hold up the app, and stops when the GM cancels it.
+  - R14.29.6 Read Form… is in the kept form's menu on the session's page (R14.28.5), above Scan Form Again. It is
+    off when every seat has both its numbers (a Table Buddy has none, R14.27), and while the form's pages haven't
+    arrived on the device.
+  - R14.29.7 Read Form… opens a sheet, painted as the session's page is (R11.7), with Cancel and Fill In in its
+    bar. While the form is read it says "Reading the form…"; Cancel stops the reading and changes nothing.
+    - R14.29.7.1 Each seat a number was read for has a row: the seat as "Kyra (A. Player)", what would be filled
+      in ("Org Play ID 123456, character 2003", or the one field the seat lacks), the text of the form's row it
+      was read from, small, and a switch that is on.
+    - R14.29.7.2 Each unassigned number (R14.29.4) has a row under them: the number, the text of its row, and a
+      menu of the seats that still have an empty field and whose filled field, if any, is this number's own
+      (an ID 111111 seat isn't offered 222222-2003), which starts at No one. A seat takes one number: a seat
+      whose own row is on, or that another number was given to, isn't offered, and turning a seat's row on takes
+      back a number given to it.
+    - R14.29.7.3 When nothing was read for a seat and nothing is unassigned, the sheet says "Nothing on the form
+      could be read with confidence. Type the numbers from the form." and offers Open Form, which shows the kept
+      form (R14.28.5) over the sheet. When the pages couldn't be read at all, it says why instead of the first
+      sentence.
+    - R14.29.7.4 Fill In is off while nothing is on: every row turned off and no number given a seat.
+  - R14.29.8 Fill In closes the sheet and writes each number that is on to its seat, as if the GM had typed it
+    there (R14.4.1): only into a field that is empty at that moment, so a number typed meanwhile, on this device
+    or another, is kept, and not at all to a seat whose filled field is now another number, so no pair is made
+    that is on nobody's row. From the seat the numbers go to the person and the character as typed ones do, when the
+    session's page is left, and a number People has otherwise is kept and the GM told (R14.12.4). Numbers
+    filled in are looked up on paizo.com as typed ones are (R14.30.1). Nothing about the reading is stored: not what
+    was read, and not that the form was read.
 - R14.30 A character is looked up on paizo.com by its two numbers when the GM types them (#332), so only the
   characters in play are entered, spelled as paizo.com has them. It works as the reporting form's own lookup does
   for a row, through the GM's paizo.com sign-in, and replaces pulling in a player's whole roster (#331).
   - R14.30.1 Where: a character on a person's page (R14.13.6), a new player in Who's here? (R14.12.2), and the
-    numbers typed on a seat (R14.5). The lookup runs by itself once both numbers stand, an Org Play ID and a
+    numbers typed on a seat (R14.5), or filled in there from a read form (R14.29.8). The lookup runs by itself once both numbers stand, an Org Play ID and a
     character number of four digits, after a short pause in typing (0.8 s). There is no button. A small spinner
     shows under the numbers while it runs. A pair of numbers is looked up once, whichever rows show it; one that
     wasn't looked up is asked for again when it is typed again.

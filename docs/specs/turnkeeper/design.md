@@ -878,6 +878,38 @@ Ported from the pf2e system, with tests.
     (`ReportTarget.opensFullScreen`), decided when it opens so a form scanned in the sheet doesn't reopen it.
   - `--demo-form` adds Demo Form to Scan Form (`DemoForm`), a drawn page handed over as a scan is, for
     `KeptFormUITests`.
+- **Reading the kept form** (R14.29, #246). Nothing is stored: no field, no record kind and no `StoredFormat`
+  change, so an older build has nothing to lose. The logic is pure and in the kit
+  (`Sources/TurnkeeperKit/OrgPlay/Form*.swift`):
+  - `RecognizedLine` is one line of a page's text: its text, its page, a `LineBox` in parts of the page from the
+    top left, and the recognition's confidence. `Library.formReading(of:for:)` turns the lines and a session into
+    a `FormReading`: a `FormFinding` for each seat a number was read for (which of its two fields it fills, the
+    line, and the row's text for the GM to check), and the `UnassignedNumber`s.
+  - `FormNumber.numbers(in:of:)` finds the numbers in a line (R14.29.1) by hand, from each dash outward, so that
+    what stands next to a number decides whether it is one. `FormWords` folds a name or a row to words and matches
+    them (R14.29.2). `FormReader` puts each number with its row and the seats the row names, then gives a seat its
+    number only when both sides are unambiguous and what the seat has filled is the number's own
+    (`Seat.agrees(with:)`, R14.29.3); `FormReading.leastConfidence` is the threshold.
+  - `FormFillChoices` is what the GM chose: the findings turned off and the seat each unassigned number was given
+    to, with the rule that a seat takes one number. `OrgPlaySession.fillEmptyNumbers(_:)` writes the choices to
+    the seats' fields that are empty at that moment.
+  - `FormRecognizer` (R14.29.5), in the kit behind `#if canImport(Vision)` so the tests reach it: `lines(inPDF:)`
+    draws each page with Core Graphics (`image(of:)`; the context scales, since a PDF's drawing transform never
+    enlarges) and runs `VNRecognizeTextRequest` (accurate, no language correction, en-US) on it, off the main
+    actor. Vision counts a line's box from the bottom left, `LineBox` from the top left. A canceled task stops
+    between pages and cancels the request under way. Vision blocks its thread while it reads, so the tests that
+    read a picture are one serialized suite, and that suite runs only where a probe reads a drawn number: on some
+    hosted CI virtual machines Vision finds nothing.
+  - `ReadFormSheet` (R14.29.7) is presented by the session's page (`readsKeptForm(of:isPresented:)`), which holds
+    what the form's row asks for in `KeptFormPrompts`. Its `.task` calls `AppModel.readForm(of:)`, so closing the
+    sheet cancels the reading; the rows are `FormFindingsSection` and `UnassignedNumbersSection`
+    (`ReadFormRows.swift`), thin over `FormFillChoices`. Open Form presents the kept form from the sheet itself:
+    a sheet closed and another opened at once loses the second on an iPad.
+  - `AppModel.fillIn(_:of:)` (R14.29.8) changes the session as a seat's number field does, so the page's
+    `savesSeatNumbers` takes the numbers to People when the page is left, and reports what People keeps.
+  - `--demo-form` also puts the demo form's first player, A. Player on Kyra, into People without numbers
+    (`DemoForm.addPlayer(to:)`): `ReadFormUITests` seats them with a tap, keeps the demo form and reads it. The
+    test skips where a probe in its own process shows that Vision reads nothing.
 
 - **Looking a character up (R14.30, #332).** Pure parts in `TurnkeeperKit/Paizo/`: `CharacterNumbers` (nil until
   both numbers are complete; `formBody` is what the reporting form posts for a row: `playerID`, `characterID`,
