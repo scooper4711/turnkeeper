@@ -34,3 +34,12 @@ public extension SessionReport {
     /// The reminders for the characters whose names differ on paizo.com, in the order reported.
     var nameReminders: [String] { players.compactMap(\.nameReminder) }
 }
+
+public extension Library {
+    /// The reminders of a session's report, for its page (R13.12.3): none until it is reported, and none once the
+    /// report is forgotten.
+    func nameReminders(of session: OrgPlaySession) -> [String] {
+        guard let reportID = session.reportID else { return [] }
+        return reports.first { $0.id == reportID && !$0.isDeleted }?.nameReminders ?? []
+    }
+}

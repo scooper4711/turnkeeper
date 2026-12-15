@@ -54,6 +54,7 @@ private struct ReportedTableRow: View {
                     Group {
                         Text(table.gm)
                         Text(table.players)
+                        NameReminders(reminders: table.nameReminders)
                     }
                     .font(.footnote)
                     .quiet()

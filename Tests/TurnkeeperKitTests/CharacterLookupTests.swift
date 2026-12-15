@@ -250,4 +250,17 @@ struct NameReminderTests {
         #expect(table.nameReminders == report.nameReminders)
         #expect(table.nameReminders.first?.hasPrefix("Kyra: paizo.com has this character as “PF Coop 359”") == true)
     }
+
+    @Test("A reported session's page has its report's reminders; none before the report, or once it is forgotten")
+    func sessionReminders() throws {
+        var fixture = SessionFlowFixture()
+        #expect(fixture.library.nameReminders(of: fixture.stored).isEmpty)
+        var report = try #require(fixture.library.reportDraft(for: fixture.stored)).report()
+        report.keepNames(gm: "Jane Doe", players: report.players.map { _ in "PF Coop 359" })
+        fixture.library.markReported(orgPlaySession: fixture.session.id, with: report)
+        #expect(fixture.library.nameReminders(of: fixture.stored) == report.nameReminders)
+        #expect(!report.nameReminders.isEmpty)
+        fixture.library.forgetReports(scenarioID: report.scenarioID, partyID: report.partyID)
+        #expect(fixture.library.nameReminders(of: fixture.stored).isEmpty)
+    }
 }
