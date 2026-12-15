@@ -36,14 +36,30 @@ struct FormReader {
     private func sightings(in lines: [RecognizedLine]) -> [Sighting] {
         let names = seats.map { (id: $0.id, names: [FormWords($0.characterName), FormWords($0.playerName)]) }
         return lines.sorted(by: Self.isBefore).flatMap { line -> [Sighting] in
-            let numbers = FormNumber.numbers(in: line.text, of: game)
-            guard !numbers.isEmpty else { return [] }
-            let row = Self.row(of: line, in: lines)
-            let words = FormWords(row.map(\.text).joined(separator: " "))
-            guard !Self.isTheGMs(words) else { return [] }
-            let seatIDs = Set(names.filter { $0.names.contains(where: words.holds) }.map(\.id))
-            return numbers.map { Sighting(number: $0, line: line, row: row, seatIDs: seatIDs) }
+            // The row's pieces side by side: on the printed form the Org Play ID and the character number after
+            // the dash are boxes of their own, which text recognition gives as pieces of their own (#360).
+            var row = Self.row(of: line, in: lines)
+            let text = row.map(\.text).joined(separator: " ")
+            let numbers = FormNumber.numbers(in: text, of: game)
+            guard !numbers.isEmpty, !Self.isTheGMs(FormWords(text)) else { return [] }
+            var seatIDs = seatIDs(named: text, in: names)
+            if seatIDs.isEmpty {
+                // The printed form has the character's name in the row above its numbers, after its label.
+                let above = Self.rowAbove(row, in: lines)
+                let aboveText = above.map(\.text).joined(separator: " ")
+                if FormWords(aboveText).holds(Self.nameLabel) {
+                    seatIDs = self.seatIDs(named: aboveText, in: names)
+                    if !seatIDs.isEmpty { row = above + row }
+                }
+            }
+            return numbers.map { Sighting(number: $0, line: Self.line(of: $0, in: row) ?? line, row: row,
+                                          seatIDs: seatIDs) }
         }
+    }
+
+    private func seatIDs(named text: String, in names: [(id: UUID, names: [FormWords])]) -> Set<UUID> {
+        let words = FormWords(text)
+        return Set(names.filter { $0.names.contains(where: words.holds) }.map(\.id))
     }
 
     /// What a number fills in on the seat its row names: its empty fields, when what the seat has filled is the
@@ -79,6 +95,26 @@ struct FormReader {
                 && abs(other.box.middle - line.box.middle) <= max(other.box.height, line.box.height) / 2
         }
         .sorted { $0.box.left < $1.box.left }
+    }
+
+    /// The printed form's label of a character's name; a row above a number counts as its name row only with it.
+    private static let nameLabel = FormWords("Character Name")
+
+    /// How far above a row its name row may be, in parts of the page's height: the printed form's name and number
+    /// rows are about a thirtieth apart, and the next player's rows a good deal further.
+    private static let nameRowReach = 0.05
+
+    /// The row just above a row, when it is within `nameRowReach`; none otherwise.
+    private static func rowAbove(_ row: [RecognizedLine], in lines: [RecognizedLine]) -> [RecognizedLine] {
+        guard let top = row.map(\.box.middle).min(), let page = row.first?.page else { return [] }
+        let above = lines.filter { $0.page == page && $0.box.middle < top && top - $0.box.middle <= nameRowReach }
+        guard let nearest = above.max(by: { $0.box.middle < $1.box.middle }) else { return [] }
+        return Self.row(of: nearest, in: lines)
+    }
+
+    /// The piece of a row that holds a number's Org Play ID, which is where the number is on the page.
+    private static func line(of number: FormNumber, in row: [RecognizedLine]) -> RecognizedLine? {
+        row.first { $0.text.contains(number.societyID) }
     }
 
     /// Whether a row is the GM's: it says "GM" or "Game Master" as words of their own.
