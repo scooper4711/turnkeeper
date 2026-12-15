@@ -1,5 +1,6 @@
 import BattleCards
 import Bestiary
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -41,10 +42,13 @@ struct ConditionEditor: View {
             List {
                 PaintedSection("On \(title)") { current }
                 PaintedSection("Add") {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 120))], spacing: 8) {
-                        ForEach(available) { definition in
-                            Button { add(definition) } label: { ConditionButtonLabel(definition: definition) }
-                                .paintedChipButton { $0.buttonStyle(.bordered) }
+                    PageSkinReader { skin in
+                        // Painted, a chip needs room for a whole name, such as Unconscious, beside its icon.
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: skin == nil ? 120 : 150))], spacing: 8) {
+                            ForEach(available) { definition in
+                                Button { add(definition) } label: { ConditionButtonLabel(definition: definition) }
+                                    .paintedChipButton { $0.buttonStyle(.bordered) }
+                            }
                         }
                     }
                 }
@@ -152,14 +156,18 @@ struct ConditionEditor: View {
     }
 }
 
-/// A condition's icon, from game-icons.net, with its name.
+/// A condition's icon, from game-icons.net, with its name. Painted, the name is in the chip's condensed type, whole.
 private struct ConditionButtonLabel: View {
     let definition: ConditionDefinition
+    @PageSkin private var skin
 
     var body: some View {
         HStack(spacing: 6) {
             ArtImage(path: "Conditions/\(definition.slug).png", size: 22, contentMode: .fit)
-            Text(definition.name).font(.callout).lineLimit(1)
+            Text(definition.name)
+                .font(skin == nil ? .callout : nil)
+                .lineLimit(1)
+                .minimumScaleFactor(skin == nil ? 1 : 0.8)
             Spacer(minLength: 0)
         }
     }
