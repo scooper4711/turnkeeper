@@ -1,3 +1,4 @@
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -6,38 +7,57 @@ import SwiftUI
 struct InfiltrationTargetSection: View {
     @Binding var target: SubsystemTarget
     let objectives: [Objective]
+    @PageSkin private var skin
 
     private var role: InfiltrationDetails.Role { target.infiltrationRole }
 
     var body: some View {
-        Section {
+        PaintedSection {
             Picker("Kind", selection: roleBinding) {
                 Text("Obstacle").tag(InfiltrationDetails.Role.obstacle)
                 Text("Complication").tag(InfiltrationDetails.Role.complication)
                 Text("Opportunity").tag(InfiltrationDetails.Role.opportunity)
             }
             .pickerStyle(.segmented)
+            .paintedLabeledChoice("Kind", roleBinding, options: Self.roles)
             if role == .obstacle {
                 Picker("Objective", selection: binding(\.objectiveID)) {
                     Text("None").tag(UUID?.none)
                     ForEach(objectives) { Text($0.name).tag(Optional($0.id)) }
                 }
+                .paintedMenuPicker("Objective", selection: binding(\.objectiveID), options: objectiveOptions)
             } else {
                 TextField("Trigger", text: binding(\.trigger),
-                          prompt: Text("The PCs reach 5 Awareness Points for the first time"), axis: .vertical)
+                          prompt: Text("The PCs reach 5 Awareness Points for the first time").paintedPrompt(on: skin),
+                          axis: .vertical)
+                    .paintedField()
             }
             if role == .opportunity {
-                Toggle("Can be taken more than once", isOn: binding(\.isRepeatable))
+                PaintedToggle("Can be taken more than once", isOn: binding(\.isRepeatable))
             } else {
                 Picker("Overcome", selection: binding(\.scope)) {
                     Text("By each player").tag(InfiltrationDetails.Scope.individual)
                     Text("By the group").tag(InfiltrationDetails.Scope.group)
                 }
                 .pickerStyle(.segmented)
+                .paintedLabeledChoice("Overcome", binding(\.scope), options: Self.scopes)
             }
         } footer: {
             Text(footer)
         }
+    }
+
+    private static let roles = [InfiltrationDetails.Role.obstacle, .complication, .opportunity].map {
+        PaintedOption(value: $0, title: $0.title)
+    }
+
+    private static let scopes = [
+        PaintedOption(value: InfiltrationDetails.Scope.individual, title: "By each player"),
+        PaintedOption(value: InfiltrationDetails.Scope.group, title: "By the group")
+    ]
+
+    private var objectiveOptions: [PaintedOption<UUID?>] {
+        [PaintedOption(value: nil, title: "None")] + objectives.map { PaintedOption(value: $0.id, title: $0.name) }
     }
 
     private var footer: String {

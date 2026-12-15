@@ -1,3 +1,4 @@
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -8,7 +9,7 @@ struct RulesPageView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             RulesBlocks(blocks: page.blocks)
-            Text(page.source).font(.footnote).foregroundStyle(.secondary).padding(.top, 8)
+            Text(page.source).font(.footnote).quiet().padding(.top, 8)
         }
     }
 }

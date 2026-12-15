@@ -1,3 +1,4 @@
+import PaintedSkins
 import SwiftUI
 
 /// A text field of a plan. Each keystroke is saved, unless saving asks first whether to end a run: then what is typed
@@ -10,9 +11,11 @@ struct PlanTextField: View {
     @Binding var text: String
     @State private var draft = ""
     @FocusState private var isFocused: Bool
+    @PageSkin private var skin
 
     var body: some View {
-        TextField(title, text: asksFirst ? $draft : $text, prompt: Text(prompt), axis: axis)
+        TextField(title, text: asksFirst ? $draft : $text, prompt: Text(prompt).paintedPrompt(on: skin),
+                  axis: axis)
             .focused($isFocused)
             .onChange(of: text, initial: true) { draft = text }
             .onChange(of: isFocused) { if !isFocused { finish() } }
