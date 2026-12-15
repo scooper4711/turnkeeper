@@ -1,5 +1,6 @@
 import BattleCards
 import Bestiary
+import PaintedSkins
 import TurnkeeperKit
 import SwiftUI
 
@@ -22,7 +23,8 @@ struct ConditionPalette: View {
 
 /// The condition magnets: tap to add, tap again to raise a valued one; current conditions can be lowered
 /// or removed. Persistent damage and custom reminders ask for their details. Used on the board and for a
-/// planned creature's starting conditions.
+/// planned creature's starting conditions. Painted on an iPad and an iPhone in the campaign's skin, with the
+/// current conditions as lit chips and the ones to add as chips (R11.7); the Mac's list keeps the system's look.
 struct ConditionEditor: View {
     let title: String
     let conditions: [AppliedCondition]
@@ -38,12 +40,15 @@ struct ConditionEditor: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("On \(title)") { current }
-                Section("Add") {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 120))], spacing: 8) {
-                        ForEach(available) { definition in
-                            Button { add(definition) } label: { ConditionButtonLabel(definition: definition) }
-                                .buttonStyle(.bordered)
+                PaintedSection("On \(title)") { current }
+                PaintedSection("Add") {
+                    PageSkinReader { skin in
+                        // Painted, a chip needs room for a whole name, such as Unconscious, beside its icon.
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: skin == nil ? 120 : 150))], spacing: 8) {
+                            ForEach(available) { definition in
+                                Button { add(definition) } label: { ConditionButtonLabel(definition: definition) }
+                                    .paintedChipButton { $0.buttonStyle(.bordered) }
+                            }
                         }
                     }
                 }
@@ -51,7 +56,13 @@ struct ConditionEditor: View {
                 reminderSection
             }
             .navigationTitle("Conditions")
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar {
+                PaintedBarItem(.confirmationAction) { Button("Done") { dismiss() }.paintedButton(.primary) }
+            }
+            #if os(iOS)
+            // After the toolbar, so that Done is on the skin's plate. A Mac's list has no faces for its sections.
+            .paintedSheet()
+            #endif
         }
         .sheetFrame(minWidth: 520, minHeight: 620)
     }
@@ -60,51 +71,67 @@ struct ConditionEditor: View {
     private var current: some View {
         ForEach(conditions) { condition in
             HStack {
-                Text(ConditionLabel.short(condition))
+                Text(ConditionLabel.short(condition)).paintedChip(selected: true)
                 Spacer()
                 if let value = condition.value {
                     Stepper("Value", value: Binding(get: { value }, set: { newValue in
                         change { $0.setValue(newValue, of: condition.id) }
                     }), in: 0...10)
                     .labelsHidden()
+                    .paintedAccent(font: .system)
                 }
                 Button("Remove", systemImage: "xmark.circle.fill", role: .destructive) {
                     change { $0.removeAll { $0.id == condition.id } }
                 }
                 .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)
+                .paintedDanger()
             }
         }
-        if conditions.isEmpty { Text("None").foregroundStyle(.secondary) }
+        if conditions.isEmpty { Text("None").quiet() }
     }
 
     private var persistentSection: some View {
-        Section("Persistent damage") {
-            HStack {
-                TextField("Formula", text: $persistentFormula)
-                TextField("Type", text: $persistentType)
-                Button("Add") {
-                    let damage = DamagePart(formula: persistentFormula, type: persistentType, isPersistent: true)
-                    change { $0.add(.persistent(damage)) }
+        PaintedSection("Persistent damage") {
+            PageSkinReader { skin in
+                HStack {
+                    TextField("Formula", text: $persistentFormula,
+                              prompt: skin.map { Text("Formula").paintedPrompt(on: $0) })
+                        .paintedField()
+                    TextField("Type", text: $persistentType, prompt: skin.map { Text("Type").paintedPrompt(on: $0) })
+                        .paintedField()
+                    Button("Add") {
+                        let damage = DamagePart(formula: persistentFormula, type: persistentType, isPersistent: true)
+                        change { $0.add(.persistent(damage)) }
+                    }
+                    .paintedButton(.plain) { $0.buttonStyle(.borderless) }
                 }
-                .buttonStyle(.borderless)
             }
         }
     }
 
     private var reminderSection: some View {
-        Section("Reminder") {
-            TextField("Sustain wall of fire", text: $reminderText)
+        PaintedSection("Reminder") {
+            PageSkinReader { skin in
+                TextField("Sustain wall of fire", text: $reminderText,
+                          prompt: skin.map { Text("Sustain wall of fire").paintedPrompt(on: $0) })
+                    .paintedField()
+            }
             Picker("When", selection: $reminderMoment) {
                 Text("Start of turn").tag(TurnMoment.startOfTurn)
                 Text("End of turn").tag(TurnMoment.endOfTurn)
             }
             .pickerStyle(.segmented)
+            .paintedLabeledChoice("When", $reminderMoment, options: [
+                PaintedOption(value: TurnMoment.startOfTurn, title: "Start of turn"),
+                PaintedOption(value: TurnMoment.endOfTurn, title: "End of turn")
+            ])
             Button("Add Reminder") {
                 let reminder = AppliedCondition.reminder(reminderText, at: reminderMoment)
                 change { $0.add(reminder) }
                 reminderText = ""
             }
+            .paintedButton()
             .disabled(reminderText.isEmpty)
         }
     }
@@ -129,14 +156,18 @@ struct ConditionEditor: View {
     }
 }
 
-/// A condition's icon, from game-icons.net, with its name.
+/// A condition's icon, from game-icons.net, with its name. Painted, the name is in the chip's condensed type, whole.
 private struct ConditionButtonLabel: View {
     let definition: ConditionDefinition
+    @PageSkin private var skin
 
     var body: some View {
         HStack(spacing: 6) {
             ArtImage(path: "Conditions/\(definition.slug).png", size: 22, contentMode: .fit)
-            Text(definition.name).font(.callout).lineLimit(1)
+            Text(definition.name)
+                .font(skin == nil ? .callout : nil)
+                .lineLimit(1)
+                .minimumScaleFactor(skin == nil ? 1 : 0.8)
             Spacer(minLength: 0)
         }
     }

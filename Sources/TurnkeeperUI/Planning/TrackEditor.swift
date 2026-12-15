@@ -26,10 +26,16 @@ struct LabeledTextField: View {
     @Binding var text: String
 
     var body: some View {
-        LabeledContent(title) {
+        LabeledContent {
             PlanTextField(title: title, prompt: prompt, axis: .horizontal, asksFirst: asksFirst, text: $text)
                 .labelsHidden()
                 .multilineTextAlignment(.trailing)
+                // A field with a prompt is named by its prompt, and a row with a view for its label doesn't hand
+                // the field its text as `LabeledContent(title)` does: so the name is given here, in both skins.
+                .accessibilityLabel(title)
+                .paintedField()
+        } label: {
+            Text(title).paintedLabel()
         }
     }
 }
@@ -61,6 +67,7 @@ struct ThresholdRows: View {
         Button("Add Threshold", systemImage: "plus") {
             editing.change { $0.editTrack(role) { $0.addThreshold() } }
         }
+        .paintedButton()
     }
 
     private func row(_ threshold: Threshold) -> some View {
@@ -72,11 +79,13 @@ struct ThresholdRows: View {
                 Button("Remove Threshold", systemImage: "minus.circle") { remove(threshold.id) }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.borderless)
+                    .paintedDanger()
             }
             PlanTextField(title: "What happens", prompt: "What happens", axis: .vertical,
                           asksFirst: editing.isBeingRun, text: field(threshold, \.note))
                 .labelsHidden()
                 .leadingMultiline()
+                .paintedField()
         }
         .deleteCommand { remove(threshold.id) }
     }
