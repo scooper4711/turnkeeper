@@ -17,10 +17,13 @@ enum DemoForm {
         model.library.save(player)
     }
 
-    private static let lines = [
-        "Event Reporting Form (demo)", "", "Event # 7654321     Scenario #7-99     GM # 123456-2001", "",
-        "A. Player     123456-2003     Kyra", "B. Player     200001-2002     Ezren"
+    /// The page's rows, each cell on its own, as a form's columns are: the system's text recognition then reads
+    /// them as separate pieces on a device as on a Mac, instead of one string that runs a number into a name.
+    private static let rows: [[String]] = [
+        ["Event Reporting Form (demo)"], [], ["Event # 7654321", "Scenario #7-99", "GM # 123456-2001"], [],
+        ["A. Player", "123456-2003", "Kyra"], ["B. Player", "200001-2002", "Ezren"]
     ]
+    private static let columns: [CGFloat] = [56, 220, 380]
 
     /// One letter-size page of made-up players, as a document; nil when it can't be drawn.
     static func document() -> CapturedDocument? {
@@ -31,11 +34,13 @@ enum DemoForm {
         guard let context = CGContext(file as CFURL, mediaBox: &box, nil) else { return nil }
         context.beginPDFPage(nil)
         let font = CTFontCreateWithName("Helvetica" as CFString, 16, nil)
-        for (index, text) in lines.enumerated() {
-            let attributes = [NSAttributedString.Key(kCTFontAttributeName as String): font]
-            let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: attributes))
-            context.textPosition = CGPoint(x: 56, y: 720 - CGFloat(index) * 28)
-            CTLineDraw(line, context)
+        for (index, cells) in rows.enumerated() {
+            for (column, text) in cells.enumerated() {
+                let attributes = [NSAttributedString.Key(kCTFontAttributeName as String): font]
+                let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: attributes))
+                context.textPosition = CGPoint(x: columns[column], y: 720 - CGFloat(index) * 28)
+                CTLineDraw(line, context)
+            }
         }
         context.endPDFPage()
         context.closePDF()
