@@ -876,6 +876,16 @@ Ported from the pf2e system, with tests.
     between pages and cancels the request under way. Vision blocks its thread while it reads, so the tests that
     read a picture are one serialized suite, and that suite runs only where a probe reads a drawn number: on some
     hosted CI virtual machines Vision finds nothing.
+  - `ReadFormSheet` (R14.29.7) is presented by the session's page (`readsKeptForm(of:isPresented:)`), which holds
+    what the form's row asks for in `KeptFormPrompts`. Its `.task` calls `AppModel.readForm(of:)`, so closing the
+    sheet cancels the reading; the rows are `FormFindingsSection` and `UnassignedNumbersSection`
+    (`ReadFormRows.swift`), thin over `FormFillChoices`. Open Form presents the kept form from the sheet itself:
+    a sheet closed and another opened at once loses the second on an iPad.
+  - `AppModel.fillIn(_:of:)` (R14.29.8) changes the session as a seat's number field does, so the page's
+    `savesSeatNumbers` takes the numbers to People when the page is left, and reports what People keeps.
+  - `--demo-form` also puts the demo form's first player, A. Player on Kyra, into People without numbers
+    (`DemoForm.addPlayer(to:)`): `ReadFormUITests` seats them with a tap, keeps the demo form and reads it. The
+    test skips where a probe in its own process shows that Vision reads nothing.
 
 ## Testing on devices
 - `scripts/run-ipad-uitests.sh` runs the UI tests on an iPad, or with `DEVICE_KIND=iPhone` on an iPhone

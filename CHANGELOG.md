@@ -42,6 +42,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to Paizo scans it with the camera or takes it from Photos or Files (Attach Form… on the Mac, or drop a PDF on
   the session). Report to Paizo shows the form beside its fields, so you can read the handwriting while you
   type, and the form opens full screen, shares as a PDF and syncs to your other devices
+- Read Form…, in a kept form's menu, fills in the Org Play # and character # it can read on the form for the seats
+  that lack them, for you to confirm: each number is shown with the form's own text before anything is filled in,
+  and a number it can't tie to one seat is yours to give to a seat. Handwriting will often defeat it; the form is
+  read on your device
 - Not Handed to HQ takes back a session marked Handed to HQ by mistake
 - A session records its start time, rounded to the nearest quarter hour and changeable, and is named by its day and
   time, so the same scenario run twice at a con keeps two sessions apart

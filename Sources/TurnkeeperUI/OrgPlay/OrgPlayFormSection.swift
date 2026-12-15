@@ -3,13 +3,20 @@ import PaintedSkins
 import SwiftUI
 import TurnkeeperKit
 
+/// What a kept form's row asks its page to show: the page presents them, since a sheet on a form's row closes when
+/// the row is made again.
+struct KeptFormPrompts {
+    var isShowingForm = false
+    var isRemovingForm = false
+    var isReadingForm = false
+}
+
 /// The session's paper reporting form on its page (R14.28): Scan Form at any step, and once a form is kept one row
-/// with how many pages since when, Open, and a menu of Scan Form Again and Remove. The page presents the form and
-/// the question before removing, since a sheet on a form's row closes when the row is made again.
+/// with how many pages since when, Open, and a menu of Read Form… (R14.29.6), Scan Form Again and Remove. The page
+/// presents what the row asks for (`KeptFormPrompts`).
 struct OrgPlayFormSection: View {
     let session: OrgPlaySession
-    @Binding var isShowingForm: Bool
-    @Binding var isRemovingForm: Bool
+    @Binding var prompts: KeptFormPrompts
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -32,15 +39,19 @@ struct OrgPlayFormSection: View {
             keptLabel(form)
             Spacer(minLength: 0)
             // Painted first, so that the plate is the button's own style and the bordered one is Flat's.
-            Button("Open") { isShowingForm = true }
+            Button("Open") { prompts.isShowingForm = true }
                 .paintedButton()
                 .buttonStyle(.bordered)
                 .disabled(model.pdf(of: form) == nil)
                 .accessibilityIdentifier("openForm")
             Menu {
+                // Off when no seat lacks a number, and while the pages aren't on this device.
+                Button("Read Form…", systemImage: "text.viewfinder") { prompts.isReadingForm = true }
+                    .disabled(session.seatsLackingNumbers.isEmpty || model.pdf(of: form) == nil)
+                    .accessibilityIdentifier("readForm")
                 // A section, not a submenu: one tap fewer, as Report to Paizo's Form menu.
                 Section("Scan Form Again") { ScanFormItems(sessionID: session.id) }
-                Button("Remove Form…", systemImage: "trash", role: .destructive) { isRemovingForm = true }
+                Button("Remove Form…", systemImage: "trash", role: .destructive) { prompts.isRemovingForm = true }
                     .accessibilityIdentifier("removeForm")
             } label: {
                 Label("More", systemImage: "ellipsis.circle").labelStyle(.iconOnly)

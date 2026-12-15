@@ -1,11 +1,21 @@
 import CoreText
 import DocumentCapture
 import Foundation
+import TurnkeeperKit
 
 /// `--demo-form`: Scan Form offers Demo Form, a drawn page that comes in as a scan would. The simulator has no
-/// camera, and the UI tests can't drive the system's pickers.
+/// camera, and the UI tests can't drive the system's pickers. People gets the form's first player, A. Player on
+/// Kyra, without numbers: seated, theirs is the seat Read Form… fills in from the form (R14.29).
 enum DemoForm {
     static var isWanted: Bool { ProcessInfo.processInfo.arguments.contains("--demo-form") }
+
+    /// Adds the form's first player to People, with neither an Org Play ID nor a character number.
+    @MainActor
+    static func addPlayer(to model: AppModel) {
+        var player = OrgPlayPlayer(name: "A. Player")
+        player.characters = [OrgPlayCharacter(name: "Kyra", level: 3)]
+        model.library.save(player)
+    }
 
     private static let lines = [
         "Event Reporting Form (demo)", "", "Event # 7654321     Scenario #7-99     GM # 123456-2001", "",

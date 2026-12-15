@@ -10,7 +10,7 @@ import Foundation
 /// art; `--demo-cover` gives the Pathfinder demo's scenario a drawn cover; `--demo-campaigns` adds campaigns of both
 /// games, to see the Campaigns column's two groups; `--demo-home` makes the Pathfinder demo's campaign a home game,
 /// which has a party where a Society event has sessions and People; `--demo-form` adds Demo Form to Scan Form
-/// (`DemoForm`).
+/// and its first player to People (`DemoForm`).
 enum DemoLibrary {
     static let starfinderPlannerMode = "starfinder-planner"
     private static let starfinderModes = ["starfinder", starfinderPlannerMode, DemoSubsystems.starfinderChaseMode,
@@ -26,6 +26,7 @@ enum DemoLibrary {
             model.library.save(OrgPlayPlayer.gm(societyID: "123456"))
             model.adoptOrgPlayRecords()
         }
+        if DemoForm.isWanted { DemoForm.addPlayer(to: model) }
         return model
     }
 
