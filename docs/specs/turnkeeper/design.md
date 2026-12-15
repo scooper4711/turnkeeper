@@ -636,6 +636,11 @@ Ported from the pf2e system, with tests.
   stored format: format 5 has only been in development builds, so no released build reads these reports. A
   development build from before the names does drop them when it saves the library, since `library.json` is
   rewritten whole without the keys a build doesn't know; the line then falls back to the ID and the names sent.
+- **A name paizo.com has differently (R13.12.3, #332).** Nothing new is stored: `ReportedPlayer.nameReminder`
+  holds the name sent (`name`) against paizo.com's (`paizoName`) with `PaizoNames.areSame` (case, accents and
+  runs of spaces folded). `SessionReport.nameReminders` feeds `ReportedTable.nameReminders` for the scenario's line
+  and `Library.nameReminders(of:)` for the session's page (`SessionNameReminders`). The demo's stand-in page names
+  every character "Demo PC n", so a demo report always shows the reminders.
 - **Event.** `Campaign.defaultGMID`, decoded with `decodeIfPresent` and encoded only when it isn't empty, so a
   campaign without one is written byte for byte as before and its sync digest doesn't change.
 - **Format.** `StoredFormat` 5 (`reporting`): asked of a `SessionReport` and of a campaign with a `defaultGMID`, which
@@ -871,6 +876,29 @@ Ported from the pf2e system, with tests.
     (`ReportTarget.opensFullScreen`), decided when it opens so a form scanned in the sheet doesn't reopen it.
   - `--demo-form` adds Demo Form to Scan Form (`DemoForm`), a drawn page handed over as a scan is, for
     `KeptFormUITests`.
+
+- **Looking a character up (R14.30, #332).** Pure parts in `TurnkeeperKit/Paizo/`: `CharacterNumbers` (nil until
+  both numbers are complete; `formBody` is what the reporting form posts for a row: `playerID`, `characterID`,
+  `playerNum`, `canReplay`), `CharacterLookupAnswer(json:)` (`{}` is `.unknown`; anything but a JSON object throws
+  `notAnAnswer`, as the sign-in page of a sign-in that ran out), `PaizoCharacter` (`faction` through
+  `SocietyFactions.name(ofAbbreviation:)`, `game` and `isFirstEdition` from `characterType`), and
+  `CharacterLookupState` with the note, the warning and `otherName(than:)` a row shows, and `fill(from:)` on
+  `CharacterDraft` and `NewPlayer` (`NewPlayer.faction` is new and transient; `Library.fillFaction(from:forSeat:)`
+  for a seat). The client is `PaizoCharacterLookup` (PaizoReporting): a `PaizoReporter` on a page of its own, kept
+  for the app's life (`WebReportPage(loadLimit: 10 s)`, cookies in memory), signed in by
+  `signInQuietly(mayType:)`, which keeps and forgets nothing; the script's `characterInfo` posts
+  `…/wa/PathfinderSociety/getCharacterInfo` with `fetch` from that page (same origin, the page's cookies, jQuery's
+  headers, an `AbortController` after 5 s) and returns status and text, only from an https paizo.com page. One
+  lookup has the page at a time (`turns`), each call waits in `PaizoCalls.queue`, and `calls.retry` tries again
+  what `LookupFailure` marks transient. With no complete account in the store, or one paizo.com refused, no page
+  is opened, and a page signed in for an account that is no longer the kept one is dropped
+  (`signedInAs`). `CharacterLookups` (`@Observable`, `AppModel.characterLookups`) holds a state per pair of numbers:
+  `typed(_:in:)` restarts a row's 800 ms pause, a lookup under way runs to its end, an answer is never asked for
+  again. Views: `looksUpCharacter(_:row:fill:)` and `CharacterLookupLine` (`PersonCharactersSection`,
+  `WhosHereNewPlayer`, `SeatRow`). The demo's client runs on `DemoReportPage`, whose `characterInfo` answers
+  "network", so a demo shows "Not looked up: sign in to paizo.com in Accounts" and, once signed in there, "Not
+  looked up: offline". Tests never reach paizo.com: the client's run on `ScriptedPage`, and `LookupScriptTests`
+  replace the page's `fetch` and stop if the stand-in isn't in place.
 
 ## Testing on devices
 - `scripts/run-ipad-uitests.sh` runs the UI tests on an iPad, or with `DEVICE_KIND=iPhone` on an iPhone
