@@ -1177,12 +1177,12 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   nothing. Only empty fields are ever filled, every number read is shown to the GM first, nothing is sent or
   saved by the reading itself, and a blank beats a guess: a number that might be wrong, or might be someone
   else's, is not proposed. Names and levels are not read, since a seat has them from the start (R14.5).
-  - R14.29.1 A number on the form is an Org Play ID of one to seven digits, a hyphen or a dash with up to two
+  - R14.29.1 A number on the form is an Org Play ID of one to eight digits (R14.5.1), a hyphen or a dash with up to two
     spaces on each side, and a character number of three or four digits, as "123456-2003" or "123456 - 2003".
     Inside such a number a letter that text recognition gives for a digit is put right: O and o are 0, I, l and |
     are 1, S is 5 and B is 8. A part of which fewer than half were digits to begin with is a word, no part
-    starts with a zero, and a part with a | at either end is left out, since the bar may be the edge of the
-    form's box. The number must stand by itself: one that touches a letter, a slash or another dash is
+    starts with a zero, and a part that doesn't start and end with a digit is left out, since a bar or a letter
+    there may be the edge of the form's box. The number must stand by itself: one that touches a letter, a slash or another dash is
     part of a word, a date or a longer number. Its character number must be of the session's game (R14.3: below
     2701 Pathfinder Society's, 2701 to 2799 Starfinder Society's), else it is not read as a number.
   - R14.29.2 A number belongs to a seat when its row names the seat: the row holds the seat's character name or
@@ -1214,7 +1214,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
       in ("Org Play ID 123456, character 2003", or the one field the seat lacks), the text of the form's row it
       was read from, small, and a switch that is on.
     - R14.29.7.2 Each unassigned number (R14.29.4) has a row under them: the number, the text of its row, and a
-      menu of the seats that still have an empty field, which starts at No one. A seat takes one number: a seat
+      menu of the seats that still have an empty field and whose filled field, if any, is this number's own
+      (an ID 111111 seat isn't offered 222222-2003), which starts at No one. A seat takes one number: a seat
       whose own row is on, or that another number was given to, isn't offered, and turning a seat's row on takes
       back a number given to it.
     - R14.29.7.3 When nothing was read for a seat and nothing is unassigned, the sheet says "Nothing on the form
@@ -1224,6 +1225,7 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     - R14.29.7.4 Fill In is off while nothing is on: every row turned off and no number given a seat.
   - R14.29.8 Fill In closes the sheet and writes each number that is on to its seat, as if the GM had typed it
     there (R14.4.1): only into a field that is empty at that moment, so a number typed meanwhile, on this device
-    or another, is kept. From the seat the numbers go to the person and the character as typed ones do, when the
+    or another, is kept, and not at all to a seat whose filled field is now another number, so no pair is made
+    that is on nobody's row. From the seat the numbers go to the person and the character as typed ones do, when the
     session's page is left, and a number People has otherwise is kept and the GM told (R14.12.4). Nothing about
     the reading is stored: not what was read, and not that the form was read.

@@ -37,12 +37,14 @@ public struct FormFillChoices: Sendable, Hashable {
         seatIDOfNumber[unassigned.number] = seatID
     }
 
-    /// The seats an unassigned number can go to: those of the session with an empty field that take no other
-    /// number, from a finding that is on or from the GM.
+    /// The seats an unassigned number can go to: those of the session with an empty field that the number agrees
+    /// with, and that take no other number, from a finding that is on or from the GM.
     public func seats(toGive unassigned: UnassignedNumber, in session: OrgPlaySession) -> [Seat] {
         let found = Set(reading.findings.filter(isOn).map(\.seatID))
         let given = Set(seatIDOfNumber.filter { $0.key != unassigned.number }.values)
-        return session.seatsLackingNumbers.filter { !found.contains($0.id) && !given.contains($0.id) }
+        return session.seatsLackingNumbers.filter {
+            $0.agrees(with: unassigned.number) && !found.contains($0.id) && !given.contains($0.id)
+        }
     }
 
     /// Whether Fill In has anything to fill in.
@@ -71,13 +73,15 @@ public struct SeatFilling: Sendable, Hashable {
 
 public extension OrgPlaySession {
     /// Fills in numbers read on the form, as if the GM typed them on the seats (R14.29.8): only the fields a seat
-    /// has empty now, so a number typed meanwhile, here or on another device, is never overwritten. A seat that
-    /// has left takes nothing. The numbers go to the people as typed ones do (R14.12.4).
+    /// has empty now, so a number typed meanwhile, here or on another device, is never overwritten, and a seat whose
+    /// filled field is another number's takes nothing, so no pair is made that is on nobody's row. A seat that has
+    /// left takes nothing. The numbers go to the people as typed ones do (R14.12.4).
     mutating func fillEmptyNumbers(_ fillings: [SeatFilling]) {
         for filling in fillings {
             guard let index = seats.firstIndex(where: { $0.id == filling.seatID && !$0.isTableBuddy }) else {
                 continue
             }
+            guard seats[index].agrees(with: filling.number) else { continue }
             if seats[index].lacksSocietyID { seats[index].societyID = filling.number.societyID }
             if seats[index].lacksCharacterNumber { seats[index].characterNumber = filling.number.characterNumber }
         }

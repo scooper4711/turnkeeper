@@ -19,10 +19,10 @@ public struct FormNumber: Sendable, Hashable {
 /// Finding the Org Play numbers in a line of a form's text (R14.29.1). A blank beats a guess, so what doesn't look
 /// like a number through and through is left out.
 extension FormNumber {
-    /// An Org Play ID has up to seven digits.
-    static let societyIDLength = 1...7
+    /// An Org Play ID has as many digits as one can be typed with.
+    static let societyIDLength = 1...SocietyNumber.organizedPlayIDLength
     /// A character number has three or four digits.
-    static let characterNumberLength = 3...4
+    static let characterNumberLength = 3...SocietyNumber.characterNumberLength
     /// How many spaces may stand on each side of the dash, as in "123456 - 2003". More is two columns.
     private static let spacesAroundDash = 2
     private static let dashes: Set<Character> = ["-", "–", "—"]
@@ -59,6 +59,10 @@ extension FormNumber {
         return FormNumber(societyID: societyID, characterNumber: characterNumber)
     }
 
+    private static func isRealDigit(_ character: Character) -> Bool {
+        character.isASCII && character.isNumber
+    }
+
     private static func isDigitLike(_ character: Character) -> Bool {
         (character.isASCII && character.isNumber) || digitOfLetter[character] != nil
     }
@@ -70,10 +74,11 @@ extension FormNumber {
 
     /// A run as digits, its misread letters put right: nil when it is too short or too long, when it starts with a
     /// zero, which no Org Play number does, or when fewer than half of it were digits to begin with, since such a
-    /// run is more likely a word ("SOLO") than a number. A bar at either end is as likely the edge of the form's
-    /// box as a 1, so such a run is no number either.
+    /// run is more likely a word ("SOLO") than a number. A letter or a bar is read as a digit only inside a run: at
+    /// either end it is as likely the edge of the form's box, so such a run is no number either.
     private static func digits(of run: [Character], length: ClosedRange<Int>) -> String? {
-        guard length.contains(run.count), run.first != "|", run.last != "|" else { return nil }
+        guard length.contains(run.count), let first = run.first, let last = run.last,
+              isRealDigit(first), isRealDigit(last) else { return nil }
         let digitCount = run.count { $0.isNumber }
         let digits = String(run.map { digitOfLetter[$0] ?? $0 })
         guard digitCount * 2 >= run.count, !digits.hasPrefix("0") else { return nil }

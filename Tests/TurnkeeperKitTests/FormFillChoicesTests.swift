@@ -96,12 +96,32 @@ struct FormFillChoicesTests {
     @Test("A number typed since the form was read is never overwritten")
     func neverOverwrites() {
         var fixture = ChoicesFixture()
-        fixture.session.seats[0].societyID = "200002"
-        fixture.fillIn()
-        #expect(fixture.kyra.societyID == "200002" && fixture.kyra.characterNumber == "2003")
         fixture.session.seats[0].characterNumber = "2009"
         fixture.fillIn()
-        #expect(fixture.kyra.characterNumber == "2009")
+        #expect(fixture.kyra.societyID.isEmpty && fixture.kyra.characterNumber == "2009",
+                "2009 isn't the read number's, so its ID would make a pair on nobody's row")
+        fixture.session.seats[0].characterNumber = "2003"
+        fixture.fillIn()
+        #expect(fixture.kyra.societyID == "123456" && fixture.kyra.characterNumber == "2003",
+                "a typed number that agrees still lets the empty one be filled")
+    }
+
+    @Test("A seat whose typed ID is another number's takes nothing, typed before or after the reading")
+    func disagreeingSeatTakesNothing() {
+        var fixture = ChoicesFixture()
+        fixture.session.seats[0].societyID = "200002"
+        fixture.fillIn()
+        #expect(fixture.kyra.societyID == "200002" && fixture.kyra.characterNumber.isEmpty)
+    }
+
+    @Test("A number is offered only to seats whose typed field is its own")
+    func givingOnlyWhereItAgrees() {
+        var fixture = ChoicesFixture()
+        fixture.choices.setIsOn(false, for: fixture.finding)
+        fixture.session.seats[0].societyID = "111111"
+        #expect(fixture.choices.seats(toGive: fixture.strangers, in: fixture.session).map(\.id) == [fixture.ezren.id])
+        fixture.session.seats[0].societyID = "200002"
+        #expect(fixture.choices.seats(toGive: fixture.strangers, in: fixture.session).count == 2)
     }
 
     @Test("A seat that left, or a Table Buddy's, takes nothing")

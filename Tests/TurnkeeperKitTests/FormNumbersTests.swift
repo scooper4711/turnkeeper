@@ -15,6 +15,7 @@ struct FormNumbersTests {
         ("123456 — 2003", ["123456-2003"]),
         ("7-2003", ["7-2003"]),
         ("1234567-200", ["1234567-200"]),
+        ("12345678-2003", ["12345678-2003"]), // as long as an Org Play ID can be typed
         ("#123456-2003, 200002-2004.", ["123456-2003", "200002-2004"])
     ])
     func wellFormed(text: String, expected: [String]) {
@@ -23,22 +24,23 @@ struct FormNumbersTests {
 
     @Test("What isn't a number through and through is left out", arguments: [
         "", "Kyra", "123456", "-", "- 2003", "123456 -",
-        "12345678-2003",           // an Org Play ID has seven digits at most
+        "123456789-2003",          // longer than an Org Play ID can be typed
         "123456-20", "123456-20031", // a character number has three or four
         "123456   -   2003",       // two columns, not one number
         "Scenario #7-99", "2026-12-15", "12-15-2026", "15/12-2026", "123456-2003-1",
         "ab123456-2003", "123456-2003rd",
         "012345-2003", "123456-0203", // no number starts with a zero
-        "|123456-2003", "123456|-2003", "123456-|200", "123456-2003|" // a bar at an end may be a box's edge
+        "|123456-2003", "123456|-2003", "123456-|200", "123456-2003|", // a bar at an end may be a box's edge
+        "l123456-2003", "I23456-2003", "12345O-2003", "123456-O203", "123456-200B" // and so may a letter
     ])
     func malformed(text: String) {
         #expect(numbers(in: text).isEmpty)
     }
 
     @Test("Letters read for digits inside a number are put right", arguments: [
-        ("I23456-2OO3", "123456-2003"),
-        ("l234S6-2oo3", "123456-2003"),
-        ("123456-20B", "123456-208"),
+        ("1O3456-2OO3", "103456-2003"),
+        ("1234S6-2oo3", "123456-2003"),
+        ("12l456-2B3", "121456-283"),
         ("123456-2|03", "123456-2103")
     ])
     func misreadLetters(text: String, expected: String) {
