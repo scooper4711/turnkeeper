@@ -1193,7 +1193,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     out), a shorter one may not. A name of one letter names no one. A Table Buddy's seat has no numbers.
   - R14.29.3 A blank beats a guess. A seat gets a number only when the rows that name it hold one number, and
     that number's rows name no other seat. A field the seat already has is never proposed and never changed,
-    whether the form agrees with it or not, so a seat with both numbers gets nothing. A line that text
+    so a seat with both numbers gets nothing. A seat whose Org Play ID or character number differs from the
+    form's number gets nothing for that row, neither field, and the number is not unassigned either: the form
+    was misread or the row is someone else's, and the GM types what is right. A line that text
     recognition is less than half sure of (a confidence below 0.5) is left out, its number and its names alike.
     A number in a row that says "GM" or "Game Master" is the GM's own and no player's.
   - R14.29.4 A number that was read and given to no seat (no row names a seat, or the rows name two, or the seat

@@ -46,10 +46,12 @@ struct FormReader {
         }
     }
 
-    /// What a number fills in on the seat its row names: its empty fields. A field the seat has filled is never
-    /// proposed, the same or not; nothing at all when it has both.
+    /// What a number fills in on the seat its row names: its empty fields, when what the seat has filled is the
+    /// number's own. A seat whose Org Play ID or character number differs from the number gets nothing, neither
+    /// field: either the form was misread or the row is someone else's, and a blank beats a guess. Nothing either
+    /// when the seat has both.
     private func finding(of sighting: Sighting, for seat: Seat) -> [FormFinding] {
-        guard seat.lacksANumber else { return [] }
+        guard seat.lacksANumber, seat.agrees(with: sighting.number) else { return [] }
         return [FormFinding(seatID: seat.id, number: sighting.number, fillsSocietyID: seat.lacksSocietyID,
                             fillsCharacterNumber: seat.lacksCharacterNumber, line: sighting.line,
                             readText: sighting.readText)]

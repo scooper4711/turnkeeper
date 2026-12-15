@@ -114,6 +114,12 @@ extension Seat {
     func holds(_ number: FormNumber) -> Bool {
         societyID == number.societyID && characterNumber == number.characterNumber
     }
+
+    /// Whether what the seat has filled is this number's own: an empty field agrees with any number.
+    func agrees(with number: FormNumber) -> Bool {
+        (lacksSocietyID || societyID == number.societyID)
+            && (lacksCharacterNumber || characterNumber == number.characterNumber)
+    }
 }
 
 public extension Seat {

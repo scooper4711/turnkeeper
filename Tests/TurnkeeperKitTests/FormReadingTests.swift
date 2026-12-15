@@ -80,17 +80,28 @@ struct FormReadingTests {
                 "handwriting taller than print is in the row its middle is in")
     }
 
-    @Test("A filled field is never proposed, the same or not; a seat with both gets nothing")
+    @Test("A field the seat has that agrees with the form is never proposed; a seat with both gets nothing")
     func filledFields() {
         let hasID = FormFixture.seat("A. Player", "Kyra", societyID: "123456")
         let idOnly = reading([kyrasLine], seats: [hasID]).findings
         #expect(idOnly.map(\.fillText) == ["Character 2003"] && idOnly.first?.fillsSocietyID == false)
-        let otherID = FormFixture.seat("A. Player", "Kyra", societyID: "200002")
-        #expect(reading([kyrasLine], seats: [otherID]).findings.map(\.fillText) == ["Character 2003"])
-        let hasNumber = FormFixture.seat("A. Player", "Kyra", characterNumber: "2009")
-        #expect(reading([kyrasLine], seats: [hasNumber]).findings.map(\.fillText) == ["Org Play ID 123456"])
+        let hasNumber = FormFixture.seat("A. Player", "Kyra", characterNumber: "2003")
+        let numberOnly = reading([kyrasLine], seats: [hasNumber]).findings
+        #expect(numberOnly.map(\.fillText) == ["Org Play ID 123456"])
+        #expect(numberOnly.first?.fillsCharacterNumber == false)
         let hasBoth = FormFixture.seat("A. Player", "Kyra", societyID: "200002", characterNumber: "2009")
         #expect(reading([kyrasLine], seats: [hasBoth, ezren]).isEmpty, "nor is its number anyone else's")
+    }
+
+    @Test("A seat whose filled number differs from the form's gets nothing for the row, and no one else does")
+    func differingField() {
+        let otherID = FormFixture.seat("A. Player", "Kyra", societyID: "200002")
+        #expect(reading([kyrasLine], seats: [otherID, ezren]).isEmpty, "the character number isn't proposed either")
+        let otherNumber = FormFixture.seat("A. Player", "Kyra", characterNumber: "2009")
+        #expect(reading([kyrasLine], seats: [otherNumber, ezren]).isEmpty, "nor is the Org Play ID")
+        let both = reading([kyrasLine, ezrensLine], seats: [otherID, ezren])
+        #expect(both.findings.map(\.seatID) == [ezren.id] && both.unassigned.isEmpty,
+                "the other seats are read as before")
     }
 
     @Test("A seat whose rows hold two different numbers gets neither: both are left to the GM")

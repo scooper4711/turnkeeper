@@ -865,7 +865,8 @@ Ported from the pf2e system, with tests.
   - `FormNumber.numbers(in:of:)` finds the numbers in a line (R14.29.1) by hand, from each dash outward, so that
     what stands next to a number decides whether it is one. `FormWords` folds a name or a row to words and matches
     them (R14.29.2). `FormReader` puts each number with its row and the seats the row names, then gives a seat its
-    number only when both sides are unambiguous (R14.29.3); `FormReading.leastConfidence` is the threshold.
+    number only when both sides are unambiguous and what the seat has filled is the number's own
+    (`Seat.agrees(with:)`, R14.29.3); `FormReading.leastConfidence` is the threshold.
   - `FormFillChoices` is what the GM chose: the findings turned off and the seat each unassigned number was given
     to, with the rule that a seat takes one number. `OrgPlaySession.fillEmptyNumbers(_:)` writes the choices to
     the seats' fields that are empty at that moment.
