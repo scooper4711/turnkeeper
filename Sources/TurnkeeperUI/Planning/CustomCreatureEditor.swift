@@ -46,8 +46,8 @@ struct CustomCreatureEditor: View {
             }
             .navigationTitle(draft.name.isEmpty ? "New Creature" : draft.name)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
-                ToolbarItem(placement: .confirmationAction) {
+                PaintedBarItem(.cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
+                PaintedBarItem(.confirmationAction) {
                     Button("Done") {
                         var edited = original
                         edited.creature = preview
