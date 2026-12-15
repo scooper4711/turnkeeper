@@ -869,6 +869,13 @@ Ported from the pf2e system, with tests.
   - `FormFillChoices` is what the GM chose: the findings turned off and the seat each unassigned number was given
     to, with the rule that a seat takes one number. `OrgPlaySession.fillEmptyNumbers(_:)` writes the choices to
     the seats' fields that are empty at that moment.
+  - `FormRecognizer` (R14.29.5), in the kit behind `#if canImport(Vision)` so the tests reach it: `lines(inPDF:)`
+    draws each page with Core Graphics (`image(of:)`; the context scales, since a PDF's drawing transform never
+    enlarges) and runs `VNRecognizeTextRequest` (accurate, no language correction, en-US) on it, off the main
+    actor. Vision counts a line's box from the bottom left, `LineBox` from the top left. A canceled task stops
+    between pages and cancels the request under way. Vision blocks its thread while it reads, so the tests that
+    read a picture are one serialized suite, and that suite runs only where a probe reads a drawn number: on some
+    hosted CI virtual machines Vision finds nothing.
 
 ## Testing on devices
 - `scripts/run-ipad-uitests.sh` runs the UI tests on an iPad, or with `DEVICE_KIND=iPhone` on an iPhone

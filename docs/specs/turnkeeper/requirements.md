@@ -1199,3 +1199,7 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   - R14.29.4 A number that was read and given to no seat (no row names a seat, or the rows name two, or the seat
     has two numbers) is unassigned: the GM can give it to a seat. It is left out when a seat already has exactly
     that number, and when no seat has an empty field.
+  - R14.29.5 The form's text is recognized on the device, by the system's text recognition: no page and no number
+    leaves it. Every page of the kept PDF is read, drawn upright at about twice its size and no longer than 2400
+    pixels, in English and without language correction, which would turn digits into words. The reading doesn't
+    hold up the app, and stops when the GM cancels it.
