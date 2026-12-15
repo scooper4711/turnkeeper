@@ -75,7 +75,7 @@ struct BestiaryBrowser: View {
             }
             .navigationTitle("Bestiary")
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { LastingDoneButton { dismiss() }.paintedButton(.primary) }
+                PaintedBarItem(.confirmationAction) { LastingDoneButton { dismiss() }.paintedButton(.primary) }
             }
             // After the toolbar, so Done is on the skin's plate, and before the card's sheet, which is the card's own.
             // iOS only: a Mac `List` has no section faces, so there the sheet stays the system's.
