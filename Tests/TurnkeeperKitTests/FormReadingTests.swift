@@ -184,3 +184,78 @@ struct FormReadingTests {
         #expect(FormFixture.seat("", "Kyra").nameWithPlayer == "Kyra")
     }
 }
+
+/// The printed Event Reporting Form: a character's name has a row, and the row below it holds the Org Play ID, with
+/// the character number after the dash as a piece of its own (#360).
+@Suite("Reading a form: the printed layout")
+struct PrintedFormReadingTests {
+    private let kyra = FormFixture.seat("A. Player", "Kyra")
+    private let ezren = FormFixture.seat("B. Player", "Ezren")
+
+    private func printed(_ name: String, id: String, number: String, row: Int) -> [RecognizedLine] {
+        [FormFixture.line("Character Name: \(name)", row: row),
+         FormFixture.line("Level #", row: row + 1, left: 0.1),
+         FormFixture.line("Org Play #: \(id)", row: row + 1, left: 0.3),
+         FormFixture.line("-\(number)", row: row + 1, left: 0.55),
+         FormFixture.line("Faction: Grand Archive", row: row + 1, left: 0.7)]
+    }
+
+    private func reading(_ lines: [RecognizedLine], seats: [Seat]) -> FormReading {
+        let (library, session) = FormFixture.session(seats)
+        return library.formReading(of: lines, for: session)
+    }
+
+    @Test("An ID and a character number in pieces of their own are one number, for the name in the row above")
+    func joinsThePieces() throws {
+        let lines = printed("Kyra", id: "123456", number: "2003", row: 2) + printed("Ezren", id: "200002",
+                                                                                     number: "2002", row: 5)
+        let reading = reading(lines, seats: [kyra, ezren])
+        #expect(reading.findings.map(\.number.text) == ["123456-2003", "200002-2002"])
+        #expect(reading.findings.map(\.seatID) == [kyra.id, ezren.id])
+        #expect(reading.findings[0].readText.contains("Character Name: Kyra"), "the GM sees the name's row too")
+        #expect(reading.unassigned.isEmpty)
+    }
+
+    @Test("A name row too far above, or none, leaves the number for the GM to give a seat")
+    func nameRowOutOfReach() {
+        let lines = [FormFixture.line("Character Name: Kyra", row: 2)]
+            + printed("", id: "123456", number: "2003", row: 5).dropFirst()
+        let reading = reading(Array(lines), seats: [kyra])
+        #expect(reading.findings.isEmpty)
+        #expect(reading.unassigned.map(\.number.text) == ["123456-2003"])
+    }
+
+    @Test("A row that names a seat itself is not given to the row above's seat")
+    func ownRowWins() {
+        let lines = [FormFixture.line("Character Name: Ezren", row: 2),
+                     FormFixture.line("A. Player     123456-2003     Kyra", row: 3)]
+        let reading = reading(lines, seats: [kyra, ezren])
+        #expect(reading.findings.map(\.seatID) == [kyra.id])
+    }
+
+    @Test("A name above a number counts only after the form's own label, however it is misread a little")
+    func labelNeeded() {
+        let plain = [FormFixture.line("Kyra", row: 2), FormFixture.line("Org Play #: 123456", row: 3, left: 0.3),
+                     FormFixture.line("-2003", row: 3, left: 0.55)]
+        #expect(reading(plain, seats: [kyra]).findings.isEmpty)
+        #expect(reading(plain, seats: [kyra]).unassigned.map(\.number.text) == ["123456-2003"])
+        let misread = [FormFixture.line("Charatter Name Kyra", row: 2), plain[1], plain[2]]
+        #expect(reading(misread, seats: [kyra]).findings.map(\.number.text) == ["123456-2003"])
+    }
+
+    @Test("A tall line with no digit across two rows doesn't join their pieces into a number")
+    func tallLineBetweenRows() {
+        var tall = FormFixture.line("scribble", row: 3, left: 0.8)
+        tall.box = LineBox(left: 0.8, top: 0.215, width: 0.2, height: 0.07)
+        let lines = [FormFixture.line("Character Name: Kyra", row: 2), FormFixture.line("Org Play #: 123456", row: 3),
+                     FormFixture.line("-2003", row: 4), tall]
+        #expect(reading(lines, seats: [kyra]).isEmpty)
+    }
+
+    @Test("Pieces on other rows never make a number")
+    func piecesOnOtherRows() {
+        let lines = [FormFixture.line("Character Name: Kyra", row: 2), FormFixture.line("Org Play #: 123456", row: 3),
+                     FormFixture.line("-2003", row: 4)]
+        #expect(reading(lines, seats: [kyra]).isEmpty)
+    }
+}
