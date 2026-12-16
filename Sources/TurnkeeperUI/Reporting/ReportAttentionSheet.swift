@@ -15,18 +15,34 @@ struct ReportAttentionSheet: View {
 
     var body: some View {
         NavigationStack {
-            content
-                .formStyle(.grouped)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dismiss() }.disabled(run.isWorking)
-                    }
-                }
+            // The sign-in is the system's, as in Accounts (R11.7): no ground, bar or plates of the skin. The other
+            // phases are a small sheet over the painted report, painted too. Opened from outside the report's
+            // painted scope, the sheet gets no skin but its own.
+            if isSignIn {
+                framed(content)
+            } else {
+                framed(content).paintedSheet()
+            }
         }
         .sheetFrame(minWidth: 440, minHeight: 360)
         // Work started from here keeps the sheet up until it ends: closing and opening it again between two steps
         // loses the second sheet on an iPad.
         .interactiveDismissDisabled(run.isWorking)
+    }
+
+    private var isSignIn: Bool {
+        if case .needsSignIn = run.phase { true } else { false }
+    }
+
+    /// The sheet's form style and Cancel, which read as Flat where no page skin is set.
+    private func framed(_ view: some View) -> some View {
+        view
+            .formStyle(.grouped)
+            .toolbar {
+                PaintedBarItem(.cancellationAction) {
+                    Button("Cancel") { dismiss() }.paintedButton().disabled(run.isWorking)
+                }
+            }
     }
 
     @ViewBuilder
@@ -36,29 +52,32 @@ struct ReportAttentionSheet: View {
             PaizoSignInForm(message: message, signIn: signIn).navigationTitle("Sign In to Paizo Organized Play")
         case .unknownCharacters(let names):
             Form {
-                Section {
-                    ForEach(names, id: \.self) { Label($0, systemImage: "person.crop.circle.badge.questionmark") }
+                PaintedSection {
+                    ForEach(names, id: \.self) {
+                        Label($0, systemImage: "person.crop.circle.badge.questionmark").paintedValue()
+                    }
                 } header: {
                     Text("paizo.com doesn't know these characters")
                 } footer: {
                     Text("That is normal for a new player whose card isn't claimed yet. Submit Anyway reports "
                          + "them with the names they have in Turnkeeper.")
                 }
-                Section {
-                    Button("Submit Anyway", action: sendAnyway)
+                PaintedSection {
+                    Button("Submit Anyway", action: sendAnyway).paintedButton(.primary)
                     openBrowser
                 }
             }
             .navigationTitle("Unknown Characters")
         case .stopped(let messages, let mayBeSaved):
             Form {
-                Section(mayBeSaved ? "The report may have been sent" : "The report wasn't sent") {
-                    ForEach(messages, id: \.self) { Text($0) }
+                PaintedSection(mayBeSaved ? "The report may have been sent" : "The report wasn't sent") {
+                    ForEach(messages, id: \.self) { Text($0).paintedValue() }
                 }
-                Section {
+                PaintedSection {
                     openBrowser
                     if mayBeSaved {
                         Button("Mark as Reported", action: markReported)
+                            .paintedButton()
                             .help("After checking on paizo.com that the session was saved")
                     }
                 }
@@ -75,7 +94,7 @@ struct ReportAttentionSheet: View {
     @ViewBuilder
     private var openBrowser: some View {
         if let page = run.webPage {
-            NavigationLink("Open Browser") {
+            NavigationLink {
                 PaizoWebView(webView: page.webView)
                     .ignoresSafeArea(edges: .bottom)
                     .navigationTitle("paizo.com")
@@ -85,6 +104,10 @@ struct ReportAttentionSheet: View {
                                 .help("After saving the session on this page yourself")
                         }
                     }
+                    // paizo.com's page, under the system's bar and buttons.
+                    .systemLook()
+            } label: {
+                Text("Open Browser").paintedValue()
             }
         }
     }
@@ -102,6 +125,7 @@ private struct PaizoSignInForm: View {
         Form {
             SignInFields(model: fields, message: message.isEmpty ? nil : message, footnote: Self.footnote,
                          onSubmit: send)
+            // The system's look, as the kit's fields above it: the sign-in is never painted.
             Section {
                 Button("Sign In and Submit", action: send).disabled(!fields.isComplete)
             }

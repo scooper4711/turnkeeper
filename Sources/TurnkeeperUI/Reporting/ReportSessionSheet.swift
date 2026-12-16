@@ -2,6 +2,7 @@
 import GameController
 #endif
 import OrganizedPlay
+import PaintedSkins
 import PaizoReporting
 import SwiftUI
 import TurnkeeperKit
@@ -65,20 +66,20 @@ struct ReportSessionSheet: View {
             .onSubmit(saveOnHardwareReturn)
             #endif
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }.disabled(run?.isWorking == true)
+                PaintedBarItem(.cancellationAction) {
+                    Button("Cancel") { dismiss() }.paintedButton().disabled(run?.isWorking == true)
                 }
-                ToolbarItem(placement: .primaryAction) {
+                PaintedBarItem(.primaryAction) {
                     ReportFormMenu(sessionID: target.orgPlaySessionID, showsForm: $showsForm)
                 }
                 #if os(macOS)
                 // Return saves: it keeps the sheet's edits and sends nothing. Reporting sends to paizo.com, so it
                 // is a deliberate click, never a key, and stays out of the confirmation placement, which would make
                 // it a default button too.
-                ToolbarItem(placement: .confirmationAction) {
-                    actions.saveButton.keyboardShortcut(.defaultAction)
+                PaintedBarItem(.confirmationAction) {
+                    actions.saveButton.paintedButton().keyboardShortcut(.defaultAction)
                 }
-                ToolbarItem(placement: .primaryAction) { actions.reportButton }
+                PaintedBarItem(.primaryAction) { actions.reportButton.paintedButton(.primary) }
                 #endif
             }
             #if os(iOS)
@@ -86,6 +87,9 @@ struct ReportSessionSheet: View {
                 if draft != nil { ReportActionBar(actions: actions) }
             }
             #endif
+            // After the bars, so the toolbar and the bottom bar are painted too; before the sheets and the dialog
+            // attached below, which stay the system's or paint themselves.
+            .paintedSheet(isFullScreen: target.opensFullScreen)
         }
         .formScanHost(formScan)
         .sheetFrame(minWidth: target.hasFormBeside ? 1000 : 480, minHeight: 600)
@@ -99,7 +103,10 @@ struct ReportSessionSheet: View {
             if run?.isWorking != true { startRun() }
         }
         .overlay {
-            if case .working(let doing) = run?.phase, run?.needsAttention == false { ReportProgress(doing: doing) }
+            if case .working(let doing) = run?.phase, run?.needsAttention == false {
+                // Over the painted sheet, but outside it: the board's skin, by the device's style.
+                ReportProgress(doing: doing).boardSkin(for: model.game)
+            }
         }
         .sheet(isPresented: needsAttention) {
             if let run {
@@ -263,7 +270,7 @@ struct ReportSessionSheet: View {
     }
 }
 
-/// What the report is doing, over the sheet while it runs.
+/// What the report is doing, over the sheet while it runs: on a panel of the skin of the page or sheet it covers.
 struct ReportProgress: View {
     let doing: String
 
@@ -275,7 +282,7 @@ struct ReportProgress: View {
                 Text(doing).font(.callout)
             }
             .padding(24)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+            .skinPanel { $0.background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12)) }
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("reportProgress")

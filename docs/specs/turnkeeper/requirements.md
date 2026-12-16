@@ -630,6 +630,9 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   A subsystem's rules sheet lays its page on a section's face, from the planner and the board. Add Person and Merge
   Two People are painted too, each choice of what to keep in a merge in the accent with its chevron, and so are Share
   with Players and Follow a Table, the code on a face.
+  Report to Paizo and the sheets over it are painted too, with its checkboxes as chips, Save and Report to Paizo on
+  the skin's bar, and the kept form, beside it and on its own page, in its own colors in a frame; its sign-in and
+  paizo.com's page stay as the system draws them.
 - R11.8 With a painted skin, the app uses the dark appearance whatever the system's (#229): the window, its title bar,
   toolbar and sidebar, every column, sheets, popovers and alerts, and the player screen. A face of the skin sets its
   own ink on its paint. Flat follows the system.

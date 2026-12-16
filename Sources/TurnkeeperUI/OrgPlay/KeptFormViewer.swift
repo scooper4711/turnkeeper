@@ -16,6 +16,9 @@ struct KeptFormViewer: View {
             Group {
                 if let pdf {
                     DocumentPageView(pdf: pdf)
+                        // Painted, the pages keep their colors in a frame, with room on the skin's ground around
+                        // it: the pages fill what they are given.
+                        .painted { $0.paintedFrame().padding(20) } flat: { $0 }
                         .ignoresSafeArea(edges: .bottom)
                         .accessibilityElement(children: .contain)
                         .accessibilityLabel("The kept reporting form")
@@ -27,6 +30,8 @@ struct KeptFormViewer: View {
             }
             .navigationTitle("Reporting form")
             .toolbar { toolbar }
+            // Before the question attached below, which stays the system's.
+            .paintedSheet(isFullScreen: Self.isFullScreen)
         }
         #if os(macOS)
         .frame(minWidth: 640, minHeight: 720)
@@ -37,13 +42,20 @@ struct KeptFormViewer: View {
         }
     }
 
+    /// Whether the viewer takes the whole screen (`showsKeptForm`): on an iPhone and an iPad, not on the Mac.
+    #if os(macOS)
+    private static let isFullScreen = false
+    #else
+    private static let isFullScreen = true
+    #endif
+
     private var pdf: Data? {
         model.orgPlayForm(of: session.id).flatMap(model.pdf(of:))
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            Button("Done") { dismiss() }
+        PaintedBarItem(.cancellationAction) {
+            Button("Done") { dismiss() }.paintedButton()
         }
         ToolbarItemGroup(placement: .primaryAction) {
             if let pdf {
@@ -54,6 +66,7 @@ struct KeptFormViewer: View {
                 .accessibilityIdentifier("shareForm")
             }
             Button("Remove Form…", systemImage: "trash", role: .destructive) { isRemoving = true }
+                .paintedDanger()
                 .accessibilityIdentifier("removeFormFromViewer")
         }
     }
