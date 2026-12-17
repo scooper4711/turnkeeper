@@ -120,8 +120,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On the Mac, an encounter's Add Creature, Add Custom and Add Event buttons no longer look grayed out
 - Add Creature's level and rarity filters also apply to custom creatures from Pawn Shop that have no stat
   block: they count as level 0, common creatures
-- In the painted style on iPhone and iPad, tapping a session's or a report's date opens the whole calendar; before, it showed
-  one day of the week only
+- In the painted style on iPhone and iPad, tapping a session's or a report's date opens the whole calendar; before,
+  it showed one day of the week only
 - Society scenarios show the covers Paizo keeps at Amazon, which were left out before. The privacy policy now says
   covers come from Paizo's servers and the places Paizo keeps its pictures, not from Warhorn, which keeps none
 
