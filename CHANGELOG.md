@@ -108,6 +108,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   appearance, so nothing draws dark text on the dark paint in light mode. Flat follows the system as before
 
 ### Fixed
+- On the Mac, the app no longer starts with only the Players window, and the Window menu's Turnkeeper opens the main
+  window again after you closed it
 - A "Beat the clock" chase no longer offers "The other side: N rounds" on its obstacles, since it has no pursuer; a value you set earlier is kept if you switch the chase type back
 - Multi-line text in the planner's editors, such as What happens, an encounter's Notes, What the players are told and GM notes, reads from the left across the whole row instead of right-aligned, with its title above it on the Mac too
 - Text fields in the edit sheets, such as Event ID, keep their label on iPhone and iPad once they have a value.
@@ -120,6 +122,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On the Mac, an encounter's Add Creature, Add Custom and Add Event buttons no longer look grayed out
 - Add Creature's level and rarity filters also apply to custom creatures from Pawn Shop that have no stat
   block: they count as level 0, common creatures
+- In the painted style on iPhone and iPad, tapping a session's or a report's date opens the whole calendar; before,
+  it showed one day of the week only
+- In the painted style on iOS 27, the Form menu in Report to Paizo shows its icon and name again instead of an empty
+  button
 - Society scenarios show the covers Paizo keeps at Amazon, which were left out before. The privacy policy now says
   covers come from Paizo's servers and the places Paizo keeps its pictures, not from Warhorn, which keeps none
 
