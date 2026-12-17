@@ -7,11 +7,25 @@ import SwiftUI
 enum MainWindow {
     nonisolated static let id = "main"
 
-    /// The main window that is on screen or in the Dock, if any. SwiftUI names a group's windows after its id, such
-    /// as "main-AppWindow-1", and may keep a closed one around.
-    static func opened(among windows: [NSWindow]) -> NSWindow? {
-        windows.first { window in
-            window.identifier?.rawValue.hasPrefix(id + "-") == true && (window.isVisible || window.isMiniaturized)
+    /// The main windows made so far, as they report themselves: SwiftUI's own names for its windows aren't documented.
+    fileprivate static let windows = NSHashTable<NSWindow>.weakObjects()
+
+    /// The main window that is on screen or in the Dock, if any. A closed one may still be around.
+    static var opened: NSWindow? {
+        windows.allObjects.first { $0.isVisible || $0.isMiniaturized }
+    }
+}
+
+/// Behind the main window's content: tells `MainWindow` which window that is.
+struct MainWindowReporter: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView { ReportingView() }
+
+    func updateNSView(_ view: NSView, context: Context) {}
+
+    private final class ReportingView: NSView {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            if let window { MainWindow.windows.add(window) }
         }
     }
 }
@@ -24,7 +38,7 @@ struct MainWindowCommands: Commands {
     var body: some Commands {
         CommandGroup(before: .windowList) {
             Button("Turnkeeper") {
-                if let window = MainWindow.opened(among: NSApp.windows) {
+                if let window = MainWindow.opened {
                     window.makeKeyAndOrderFront(nil)
                 } else {
                     openWindow(id: MainWindow.id)
@@ -47,9 +61,10 @@ private struct MainWindowRestorer: ViewModifier {
 
     func body(content: Content) -> some View {
         content.task {
-            // A main window that macOS is opening again as well comes up in this time.
+            // A main window that macOS is opening again as well comes up in this time. On a slower Mac the GM gets a
+            // second one at that launch, to close. Hidden, an app's open windows don't count as visible.
             try? await Task.sleep(for: .seconds(1))
-            guard !Task.isCancelled, MainWindow.opened(among: NSApp.windows) == nil else { return }
+            guard !Task.isCancelled, !NSApp.isHidden, MainWindow.opened == nil else { return }
             openWindow(id: MainWindow.id)
         }
     }
