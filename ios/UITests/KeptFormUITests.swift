@@ -78,7 +78,12 @@ final class KeptFormUITests: XCTestCase {
         XCTAssertLessThanOrEqual(pages.frame.maxX, gm.frame.minX, "The form isn't beside the fields")
         attachScreenshot("The form beside the report")
 
-        tap(app.buttons["reportFormMenu"])
+        let menu = app.buttons["reportFormMenu"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 5), "No Form menu: \(app.debugDescription)")
+        let cancel = app.navigationBars["Report to Paizo"].buttons["Cancel"]
+        // Without its icon and title the plate shrinks to less than Cancel's (#366).
+        XCTAssertGreaterThan(menu.frame.width, cancel.frame.width, "The Form menu's plate is empty")
+        tap(menu)
         tap(app.buttons["Hide Form"])
         XCTAssertTrue(waitUntil { !pages.exists }, "Hide Form left the form showing: \(app.debugDescription)")
         tap(app.buttons["reportFormMenu"])
