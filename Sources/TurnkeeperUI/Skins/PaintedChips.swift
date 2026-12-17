@@ -76,6 +76,11 @@ struct ChipDatePicker: View {
         Group {
             if part == .date {
                 DatePicker(title, selection: $selection, displayedComponents: .date).datePickerStyle(.graphical)
+                    #if os(iOS)
+                    // A popover proposes no width, and the calendar then shrinks to one weekday's column. The Mac's has
+                    // a fixed size.
+                    .frame(minWidth: 320)
+                    #endif
             } else {
                 DatePicker(title, selection: $selection, displayedComponents: .hourAndMinute)
                     #if os(iOS)

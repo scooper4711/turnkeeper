@@ -56,11 +56,15 @@ struct ReportFormMenu: View {
                 ScanFormItems(sessionID: sessionID)
             }
         } label: {
-            // A toolbar shows a label as its icon alone, which leaves a painted plate empty: on the plate, both.
+            // A painted plate in a toolbar stays empty with a `Label`: iOS 27 draws neither its icon nor its title
+            // there, whatever its style (#366).
             if skin == nil {
                 Label("Form", systemImage: "doc.viewfinder")
             } else {
-                Label("Form", systemImage: "doc.viewfinder").labelStyle(.titleAndIcon)
+                HStack(spacing: 6) {
+                    Image(systemName: "doc.viewfinder").accessibilityHidden(true)
+                    Text("Form")
+                }
             }
         }
         // A plate in the painted bar, as Cancel is; Flat, the toolbar's own menu.
