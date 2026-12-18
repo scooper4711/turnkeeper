@@ -108,6 +108,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   appearance, so nothing draws dark text on the dark paint in light mode. Flat follows the system as before
 
 ### Fixed
+- Scenario covers are shown whole, with square corners, as Paizo's Community Use Policy asks
 - On the Mac, the app no longer starts with only the Players window, and the Window menu's Turnkeeper opens the main
   window again after you closed it
 - A "Beat the clock" chase no longer offers "The other side: N rounds" on its obstacles, since it has no pursuer; a value you set earlier is kept if you switch the chase type back

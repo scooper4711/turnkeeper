@@ -659,7 +659,7 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
     under the Name. Where it is narrow, the cover is above them. The page's width decides, not the kind of device,
     and it follows the window as it is resized. A scenario without a cover has the plain rows.
 - R12.5 Covers come only from Paizo's and Warhorn's image servers (tabletop-kit's `CoverHost`). Covers are Paizo art,
-  shown under Paizo's Community Use Policy.
+  shown under Paizo's Community Use Policy: whole and with square corners, never cropped or rounded.
 - R12.6 Home campaigns, and their adventures, never search Warhorn.
 - R12.7 Only the text typed is sent to Warhorn, and only while a Society scenario's name is being typed: opening a
   scenario sends nothing. The demo never searches. The privacy policy says so.
