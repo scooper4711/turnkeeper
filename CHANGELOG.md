@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-19
+
 ### Added
 - Society events run in sessions: Start Session on a scenario (or New Session in the event's list) starts one
   today, and Who's here? builds the table on one screen: the seats so far, with what they come to, beside your
@@ -129,6 +131,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   button
 - Society scenarios show the covers Paizo keeps at Amazon, which were left out before. The privacy policy now says
   covers come from Paizo's servers and the places Paizo keeps its pictures, not from Warhorn, which keeps none
+
+[2.5.0]: https://github.com/scooper4711/turnkeeper/releases/tag/v2.5.0
 
 ## [2.4.0] - 2026-12-08
 
