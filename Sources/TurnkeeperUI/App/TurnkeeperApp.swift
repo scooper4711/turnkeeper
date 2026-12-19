@@ -22,39 +22,25 @@ public struct TurnkeeperApp: App {
     }
 
     public var body: some Scene {
-        WindowGroup {
-            RootView()
-                .environment(model)
-                .onOpenURL { url in model.importLibraryFile(url) }
+        mainWindow
+            .defaultSize(width: 1280, height: 860)
+            .commands {
+                AboutCommands(info: .turnkeeper)
                 #if os(macOS)
-                // At launch and each time the app comes forward, so installing Pawn Shop shows its menu item (R3.9).
-                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-                    model.lookForPawnShop()
-                }
+                PrivacyCommands()
+                MainWindowCommands()
+                // Style in the View menu; the iPad has it in the Campaigns ⋯ menu and the board's.
+                SkinStyleCommands(AppSkins.style, isOffered: model.offersStyle)
                 #endif
-                .onChange(of: scenePhase) { old, phase in
-                    if phase != .active { model.saveAndCloseSharedLibrary() }
-                    if phase == .active { model.resumeCloudSync() }
-                    // iOS closes the listener in the background; the followers come back on their own.
-                    if phase == .active, old == .background { Task { await TableSharing.shared.resume() } }
-                }
-        }
-        .defaultSize(width: 1280, height: 860)
-        .commands {
-            AboutCommands(info: .turnkeeper)
-            #if os(macOS)
-            PrivacyCommands()
-            // Style in the View menu; the iPad has it in the Campaigns ⋯ menu and the board's.
-            SkinStyleCommands(AppSkins.style, isOffered: model.offersStyle)
-            #endif
-            LibraryCommands(model: model)
-        }
+                LibraryCommands(model: model)
+            }
         #if os(iOS)
         AboutWindow(info: .turnkeeper)
         #endif
         #if os(macOS)
         Window("Players", id: PlayerWindow.id) {
             PlayerScreen()
+                .bringsBackMainWindow()
                 // The window is the player screen: open is on, closed is off.
                 .onAppear {
                     PlayerDisplay.shared.hasSecondScreen = true
@@ -68,6 +54,33 @@ public struct TurnkeeperApp: App {
         .defaultSize(width: 1280, height: 720)
         Settings { TurnkeeperSettings(model: model) }
         #endif
+    }
+
+    private var mainWindow: some Scene {
+        #if os(macOS)
+        WindowGroup(id: MainWindow.id) { mainContent }
+        #else
+        WindowGroup { mainContent }
+        #endif
+    }
+
+    private var mainContent: some View {
+        RootView()
+            .environment(model)
+            .onOpenURL { url in model.importLibraryFile(url) }
+            #if os(macOS)
+            .background(MainWindowReporter())
+            // At launch and each time the app comes forward, so installing Pawn Shop shows its menu item (R3.9).
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                model.lookForPawnShop()
+            }
+            #endif
+            .onChange(of: scenePhase) { old, phase in
+                if phase != .active { model.saveAndCloseSharedLibrary() }
+                if phase == .active { model.resumeCloudSync() }
+                // iOS closes the listener in the background; the followers come back on their own.
+                if phase == .active, old == .background { Task { await TableSharing.shared.resume() } }
+            }
     }
 }
 

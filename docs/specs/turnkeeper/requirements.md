@@ -315,7 +315,8 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   R1.1a).
 - R4.13 A Player Screen toggle on the board's top bar shows the fight to the players: on the iPad on an
   external display or AirPlay screen when one is connected, else covering the iPad's screen until tapped;
-  on the Mac in the Players window, which the toggle opens and closes. Battle cards have no Show Players
+  on the Mac in the Players window, which the toggle opens and closes. At launch that window never
+  comes back without the main window, and the Window menu's Turnkeeper opens a closed main window. Battle cards have no Show Players
   button; a card turned over and shown full screen (R3.5f) is the way to hold one creature's art up.
   The players' own devices can follow the fight too (R9).
 - R4.14 The player screen shows the initiative order on one half: the acting strip outlined, delaying strips
@@ -658,7 +659,7 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
     under the Name. Where it is narrow, the cover is above them. The page's width decides, not the kind of device,
     and it follows the window as it is resized. A scenario without a cover has the plain rows.
 - R12.5 Covers come only from Paizo's and Warhorn's image servers (tabletop-kit's `CoverHost`). Covers are Paizo art,
-  shown under Paizo's Community Use Policy.
+  shown under Paizo's Community Use Policy: whole and with square corners, never cropped or rounded.
 - R12.6 Home campaigns, and their adventures, never search Warhorn.
 - R12.7 Only the text typed is sent to Warhorn, and only while a Society scenario's name is being typed: opening a
   scenario sends nothing. The demo never searches. The privacy policy says so.

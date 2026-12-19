@@ -19,7 +19,7 @@ struct CoverImage: View {
                 Image(decorative: image, scale: displayScale)
                     .resizable()
                     .scaledToFit()
-                    .clipShape(RoundedRectangle(cornerRadius: 3))
+                    // Whole and square: Paizo's Community Use Policy forbids cropping, rounded corners included.
                     // On a painted page the cover keeps its colors, in the skin's frame (R11.7).
                     .paintedFrame()
                     .frame(height: height)
