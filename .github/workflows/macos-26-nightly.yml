@@ -7,9 +7,6 @@ on:
   schedule:
     - cron: '41 3 * * *'
   workflow_dispatch:
-  # A change to this file runs it once in its own pull request.
-  pull_request:
-    paths: [.github/workflows/macos-26-nightly.yml]
 
 permissions:
   contents: read
