@@ -21,6 +21,9 @@ struct SubsystemTargetsSection: View {
             .onMove { source, destination in
                 editing.change { $0.targets.move(fromOffsets: source, toOffset: destination) }
             }
+            // A swipe or drag can't wait for the reset alert (#378).
+            .deleteDisabled(editing.isBeingRun)
+            .moveDisabled(editing.isBeingRun)
             Button("Add \(kind.targetTitle)…", systemImage: "plus") { editedTarget = editing.plan.newTarget }
                 .paintedButton()
                 .paintedRow(targets.count, of: count, in: "targets")

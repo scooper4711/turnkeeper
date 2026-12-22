@@ -47,6 +47,8 @@ struct EventsSection: View {
                 let ids = Set(offsets.map { encounter.variant(label).events[$0].id })
                 removeEvents { ids.contains($0.id) }
             }
+            // A swipe can't wait for the reset alert (#378); the context menu still removes an event.
+            .deleteDisabled(model.isFightInProgress(encounterID: encounter.id, variantLabel: label))
             if offersAdding {
                 Button("Add Event…", systemImage: "bell.badge") {
                     editingEvent = EncounterEvent(label: "", trigger: .startOfRound)

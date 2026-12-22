@@ -45,6 +45,12 @@ extension AppModel {
         }
     }
 
+    /// Whether a change to an encounter difficulty would have to wait for the GM to agree to reset its fight. A list
+    /// row's swipe or drag can't wait: SwiftUI takes the row away at once, so those are turned off meanwhile (#378).
+    func isFightInProgress(encounterID: UUID, variantLabel: String) -> Bool {
+        inProgressSession(encounterID: encounterID, variantLabel: variantLabel) != nil
+    }
+
     func resumeCombat(_ id: UUID) {
         guard let session = library.sessions.first(where: { $0.id == id }) else { return }
         open(session, party: party(session.partyID))

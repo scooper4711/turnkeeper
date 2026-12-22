@@ -91,8 +91,8 @@ private struct SubsystemForm: View {
 
     private func editing(_ current: Encounter) -> PlanEditing {
         let label = selection.label
-        let run = model.inProgressSession(encounterID: current.id, variantLabel: label)
-        return PlanEditing(plan: current.variant(label).plan(of: kind), isBeingRun: run != nil) { [model] edit in
+        let isBeingRun = model.isFightInProgress(encounterID: current.id, variantLabel: label)
+        return PlanEditing(plan: current.variant(label).plan(of: kind), isBeingRun: isBeingRun) { [model] edit in
             model.editPlan(encounterID: current.id, variantLabel: label, edit: edit)
         }
     }

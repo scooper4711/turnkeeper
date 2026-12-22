@@ -40,6 +40,9 @@ struct InfiltrationSections: View {
             .onMove { source, destination in
                 editing.change { $0.objectives.move(fromOffsets: source, toOffset: destination) }
             }
+            // A swipe or drag can't wait for the reset alert (#378).
+            .deleteDisabled(editing.isBeingRun)
+            .moveDisabled(editing.isBeingRun)
             Button("Add Objective", systemImage: "plus") { editing.change { $0.addObjective() } }
                 .paintedButton()
                 .paintedRow(objectives.count, of: count, in: "objectives")
