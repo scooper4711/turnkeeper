@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Swiping away a creature or event of an encounter whose fight is in progress no longer crashes the planner. During
+  a fight, remove it with a long press instead, which asks before it resets the fight.
+
 ## [2.5.0] - 2026-12-19
 
 ### Added

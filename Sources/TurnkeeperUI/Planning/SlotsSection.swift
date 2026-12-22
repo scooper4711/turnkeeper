@@ -21,11 +21,22 @@ struct SlotsSection: View {
                         remove: { updateVariant { $0.slots.removeAll { $0.id == slot.id } } })
                     .paintedRow(index, of: slots.count, in: "creatures")
             }
-            .onDelete { offsets in updateVariant { $0.slots.remove(atOffsets: offsets) } }
+            .onDelete { offsets in
+                let ids = Set(offsets.map { slots[$0].id })
+                updateVariant { $0.slots.removeAll { ids.contains($0.id) } }
+            }
             .onMove { source, target in updateVariant { $0.slots.move(fromOffsets: source, toOffset: target) } }
+            // During a fight the change waits for the reset alert, but a swipe takes the row away at once (#378).
+            // The context menu and the Mac's trash button still remove a creature, asking first.
+            .deleteDisabled(isFightInProgress)
+            .moveDisabled(isFightInProgress)
         } header: {
             Text("Creatures").paintedSectionHeader()
         }
+    }
+
+    private var isFightInProgress: Bool {
+        model.isFightInProgress(encounterID: encounter.id, variantLabel: label)
     }
 
     /// Changes the difficulty's creatures, asking first if that would reset a fight in progress.
