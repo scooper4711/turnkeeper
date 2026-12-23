@@ -24,23 +24,16 @@ struct InfiltrationSections: View {
         let count = objectives.count + 1 + warnings.count
         return Section {
             ForEach(Array(objectives.enumerated()), id: \.element.id) { index, objective in
-                VStack(alignment: .leading) {
-                    TextField("Objective", text: objectiveBinding(objective.id, \.name),
-                              prompt: Text("Into the vault").paintedPrompt(on: skin))
-                        .paintedField()
-                    AdjacentStepper(label: "Needs \(objective.obstaclesNeeded) of its obstacles",
-                                    value: objectiveBinding(objective.id, \.obstaclesNeeded), range: 1...20)
-                }
-                .paintedRow(index, of: count, in: "objectives")
+                row(objective)
+                    .paintedRow(index, of: count, in: "objectives")
             }
             .onDelete { offsets in
-                let ids = Set(offsets.map { editing.plan.objectives[$0].id })
-                editing.change { $0.removeObjectives(ids) }
+                remove(Set(offsets.map { editing.plan.objectives[$0].id }))
             }
             .onMove { source, destination in
                 editing.change { $0.objectives.move(fromOffsets: source, toOffset: destination) }
             }
-            // A swipe or drag can't wait for the reset alert (#378).
+            // A swipe or drag can't wait for the reset alert (#378); the context menu still removes an objective.
             .deleteDisabled(editing.isBeingRun)
             .moveDisabled(editing.isBeingRun)
             Button("Add Objective", systemImage: "plus") { editing.change { $0.addObjective() } }
@@ -59,6 +52,25 @@ struct InfiltrationSections: View {
                 + "obstacles it needs; offer more obstacles than that, so they can choose.")
                 .paintedSectionFooter()
         }
+    }
+
+    private func row(_ objective: Objective) -> some View {
+        VStack(alignment: .leading) {
+            TextField("Objective", text: objectiveBinding(objective.id, \.name),
+                      prompt: Text("Into the vault").paintedPrompt(on: skin))
+                .paintedField()
+            AdjacentStepper(label: "Needs \(objective.obstaclesNeeded) of its obstacles",
+                            value: objectiveBinding(objective.id, \.obstaclesNeeded), range: 1...20)
+        }
+        .contentShape(Rectangle())
+        .contextMenu {
+            Button("Remove Objective", systemImage: "trash", role: .destructive) { remove([objective.id]) }
+        }
+    }
+
+    /// Removes objectives from the plan, asking first if that would reset a run in progress.
+    private func remove(_ ids: Set<UUID>) {
+        editing.change { $0.removeObjectives(ids) }
     }
 
     @ViewBuilder

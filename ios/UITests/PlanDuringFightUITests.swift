@@ -27,6 +27,30 @@ final class PlanDuringFightUITests: XCTestCase {
         XCTAssertTrue(row.waitForNonExistence(timeout: 5), "The creature is still there after Change and Reset")
     }
 
+    /// An infiltration's objective had only its swipe, which is off during a run (#380).
+    func testContextMenuRemovesAnObjectiveDuringARun() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--demo", "infiltration"]
+        app.launch()
+        let success = app.buttons["outcome.Locked Side Door.success"]
+        XCTAssertTrue(success.waitForExistence(timeout: 10))
+        success.tap()
+        closeBoard(of: "E: The Counting House", in: app)
+
+        // Only the first objective needs 2 of its obstacles.
+        let objective = app.staticTexts["Needs 2 of its obstacles"].firstMatch
+        app.scroll(to: objective)
+        XCTAssertTrue(objective.exists, "No objective row: \(app.debugDescription)")
+        objective.press(forDuration: 1.2)
+        let remove = app.buttons["Remove Objective"]
+        XCTAssertTrue(remove.waitForExistence(timeout: 5))
+        remove.tap()
+        let reset = app.buttons["Change and Reset"]
+        XCTAssertTrue(reset.waitForExistence(timeout: 5), "Removing an objective during a run doesn't ask first")
+        reset.tap()
+        XCTAssertTrue(objective.waitForNonExistence(timeout: 5), "The objective is still there after Change and Reset")
+    }
+
     /// The creature's row: its name is part of the button that opens its card.
     private func creatureRow(in app: XCUIApplication) -> XCUIElement {
         let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", creature)).firstMatch
@@ -44,14 +68,19 @@ final class PlanDuringFightUITests: XCTestCase {
         XCTAssertTrue(next.waitForExistence(timeout: 10))
         next.tap()
         if app.buttons["Got It"].waitForExistence(timeout: 3) { app.buttons["Got It"].tap() }
+        closeBoard(of: "A: Ambush on the Docks", in: app)
+        return app
+    }
+
+    /// Closes the board back to its encounter in the planner, which then offers Resume.
+    private func closeBoard(of encounter: String, in app: XCUIApplication) {
         app.buttons["Close"].tap()
-        let encounter = app.buttons["A: Ambush on the Docks"].firstMatch
-        if encounter.waitForExistence(timeout: 5) {
-            encounter.tap()
+        let row = app.buttons[encounter].firstMatch
+        if row.waitForExistence(timeout: 5) {
+            row.tap()
         } else {
-            app.staticTexts["A: Ambush on the Docks"].firstMatch.tap()
+            app.staticTexts[encounter].firstMatch.tap()
         }
         XCTAssertTrue(app.buttons["Resume"].waitForExistence(timeout: 5))
-        return app
     }
 }
