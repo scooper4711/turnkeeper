@@ -519,6 +519,12 @@ Ported from the pf2e system, with tests.
 - **Sessions.** `Library.unfinishedSession` passes over a session that no longer `matches` its encounter's type, so
   Run starts a new one. Reset on an old one's board uses the encounter's plan, or the run's own type when the
   encounter has become a fight. `Encounter.canRun(with:)` keeps a subsystem from starting without players.
+- **A fight's plan changed in setup.** `AppModel.open` builds what the plan and party would give now and asks
+  `CombatSession.isFightOutdated`, which compares the two setups and their dates: the creatures and events with
+  the encounter's (`CombatState.hasSamePlan`), the characters with the party's (`hasSameCharacters`). Nothing
+  about it is saved: a flag for "changed on the board" that one edit forgot to set would lose a setup silently, while
+  a wrong comparison only asks once too often or opens the old fight. Keep This Fight stamps the session
+  (`Library.keepSetup`), so it is newer than the plan.
 - **Planner.** `AddEncounterMenu` adds a fight or one of `SubsystemKind.available`; a kind joins that list with its
   planner. `PlannerDetail` picks `SubsystemEditorView` for an encounter with a type. Both editors share
   `EncounterRunControls`: the details, the difficulty and party (`RunSelection`) and Run or Resume. Every plan edit

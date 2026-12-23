@@ -61,9 +61,65 @@ final class PlanDuringFightUITests: XCTestCase {
         XCTAssertFalse(reset.exists, "It asks a second time")
     }
 
+    /// A fight closed before any initiative asks at Run once its plan has changed. Keeping it opens the old setup,
+    /// and settles the question until the next change (#156).
+    func testKeepingAFightWhosePlanChanged() {
+        let app = planChangedDuringSetup()
+        app.buttons["Cancel"].tap()
+        app.buttons["Run"].tap()
+        let keep = app.buttons["Keep This Fight"]
+        XCTAssertTrue(keep.waitForExistence(timeout: 5), "Run doesn't ask again after Cancel")
+        keep.tap()
+        XCTAssertTrue(strip(in: app).waitForExistence(timeout: 10), "The kept fight lost its creature")
+        app.buttons["Close"].tap()
+        XCTAssertTrue(app.buttons["Run"].waitForExistence(timeout: 5))
+        app.buttons["Run"].tap()
+        XCTAssertTrue(strip(in: app).waitForExistence(timeout: 10), "Run asks again about a kept fight")
+    }
+
+    func testUsingTheNewPlanOfAFight() {
+        let app = planChangedDuringSetup()
+        app.buttons["Use New Plan"].tap()
+        XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 10), "The board didn't open")
+        XCTAssertFalse(strip(in: app).exists, "The new setup still has the removed creature")
+    }
+
+    /// The demo's fight run and closed in setup, its creature then removed from the plan, and Run pressed again.
+    private func planChangedDuringSetup() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["--demo", "planner"]
+        app.launch()
+        let run = app.buttons["Run"]
+        XCTAssertTrue(run.waitForExistence(timeout: 10))
+        run.tap()
+        XCTAssertTrue(strip(in: app).waitForExistence(timeout: 10))
+        app.buttons["Close"].tap()
+        XCTAssertTrue(run.waitForExistence(timeout: 5))
+        let row = creatureRow(in: app)
+        // Not the long press's menu: on an iPad Pro 13-inch XCTest then waited two minutes for the app to idle.
+        row.swipeLeft()
+        let delete = app.buttons["Delete"]
+        XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        delete.tap()
+        XCTAssertTrue(row.waitForNonExistence(timeout: 5), "A fight in setup kept its plan from changing")
+        run.tap()
+        XCTAssertTrue(app.buttons["Use New Plan"].waitForExistence(timeout: 5), "Run opens the old plan")
+        let picture = XCTAttachment(screenshot: app.screenshot())
+        picture.name = "A fight's changed plan"
+        picture.lifetime = .keepAlways
+        add(picture)
+        return app
+    }
+
+    /// The creature on the board, however its strip is drawn.
+    private func strip(in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", creature)).firstMatch
+    }
+
     /// The creature's row: its name is part of the button that opens its card.
     private func creatureRow(in app: XCUIApplication) -> XCUIElement {
         let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", creature)).firstMatch
+        app.scrollOnPhone(to: row)
         XCTAssertTrue(row.waitForExistence(timeout: 10), "No \(creature) row: \(app.debugDescription)")
         sleep(1)
         return row

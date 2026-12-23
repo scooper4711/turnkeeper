@@ -8,11 +8,18 @@ struct PendingPlanChange: Identifiable {
     let apply: () -> Void
 }
 
+/// A fight in setup whose plan or party has changed since, waiting for the GM to choose which setup to use.
+struct OutdatedFight {
+    let sessionID: UUID
+    /// The party the fight was asked for, which a rebuilt one takes.
+    let party: Party?
+}
+
 /// Starting, resuming, resetting and ending fights.
 extension AppModel {
     /// Opens the fight for an encounter at a difficulty: the unfinished one if there is one, otherwise a new
     /// one in setup. Closing the board never loses a fight, because pressing Run again comes back to it. A subsystem
-    /// that was never begun, nor changed on its board, follows its plan and its party.
+    /// that was never begun, nor changed on its board, follows its plan and its party; for a fight the GM is asked.
     func startCombat(encounter: Encounter, variantLabel: String, party: Party?) {
         if let existing = library.unfinishedSession(encounterID: encounter.id, variantLabel: variantLabel) {
             open(existing, party: party)
@@ -91,18 +98,55 @@ extension AppModel {
                                   party: party(session.partyID))
     }
 
-    /// Shows a session's board, first building it again when its plan or party has changed since (see
-    /// `CombatSession.isOutdated`).
+    /// Shows a session's board. When its plan or party has changed since, a subsystem is built again first (see
+    /// `CombatSession.isOutdated`), and for a fight the GM is asked (`isFightOutdated`).
     private func open(_ session: CombatSession, party: Party?) {
+        if let encounter = encounter(session.encounterID), isFightOutdated(session, encounter, party) {
+            outdatedFight = OutdatedFight(sessionID: session.id, party: party)
+            return
+        }
         guard let encounter = encounter(session.encounterID), session.isOutdated(by: encounter, party: party),
               let scenario = scenario(encounter.scenarioID) else {
             activeSessionID = session.id
             return
         }
+        rebuild(session, of: encounter, in: scenario, party: party)
+    }
+
+    private func isFightOutdated(_ session: CombatSession, _ encounter: Encounter, _ party: Party?) -> Bool {
+        let fresh = CombatSetup.state(for: encounter.variant(session.variantLabel), party: party) { entry($0) }
+        return session.isFightOutdated(by: fresh, encounter: encounter, party: party)
+    }
+
+    /// The GM's answer about an outdated fight: build it again from its plan, dropping what was set up on its board.
+    /// One that has begun or ended meanwhile, on another device, opens as it is.
+    func useNewPlan(for fight: OutdatedFight) {
+        guard let session = library.sessions.first(where: { $0.id == fight.sessionID && !$0.isDeleted }) else { return }
+        guard !session.isInProgress, !session.isFinished, let encounter = encounter(session.encounterID),
+              let scenario = scenario(encounter.scenarioID) else {
+            activeSessionID = session.id
+            return
+        }
+        rebuild(session, of: encounter, in: scenario, party: fight.party)
+    }
+
+    /// The GM's other answer: open the fight as it was set up. It keeps its own party, whose characters are on its
+    /// board, so with another party chosen Run asks again until the fight starts.
+    func keepSetup(of fight: OutdatedFight) {
+        library.keepSetup(of: fight.sessionID)
+        activeSessionID = fight.sessionID
+    }
+
+    /// Builds a session again from its encounter's plan, for a party, and shows its board.
+    private func rebuild(_ session: CombatSession, of encounter: Encounter, in scenario: Scenario, party: Party?) {
         guard confirmPlayers(for: encounter, in: party) else { return }
         var rebuilt = session
         rebuilt.partyID = party.map { settleTableBuddies($0, in: scenario) }?.id
-        rebuilt.subsystem = freshRun(for: rebuilt)
+        if rebuilt.subsystem == nil {
+            rebuilt.state = freshState(for: rebuilt) ?? rebuilt.state
+        } else {
+            rebuilt.subsystem = freshRun(for: rebuilt)
+        }
         library.save(rebuilt)
         activeSessionID = rebuilt.id
     }

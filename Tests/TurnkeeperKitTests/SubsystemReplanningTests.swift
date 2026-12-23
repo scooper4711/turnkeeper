@@ -52,7 +52,7 @@ struct SubsystemReplanningTests {
         #expect(session.isOutdated(by: encounter, party: nil))
     }
 
-    @Test("A begun run, a finished one and a fight are never outdated")
+    @Test("A begun run and a finished one are never outdated, and a fight is never built again without asking")
     func kept() {
         var begun = session
         begun.subsystem?.round = 1

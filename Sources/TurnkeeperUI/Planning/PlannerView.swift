@@ -35,6 +35,18 @@ struct PlannerView: View {
         } message: { _ in
             Text(pendingMessage)
         }
+        .alert("The plan or party has changed since this fight was set up.", isPresented: outdatedBinding,
+               presenting: model.outdatedFight) { fight in
+            Button("Keep This Fight") { model.keepSetup(of: fight) }.keyboardShortcut(.defaultAction)
+            Button("Use New Plan", role: .destructive) { model.useNewPlan(for: fight) }
+            Button.cancel()
+        } message: { _ in
+            Text("Use New Plan starts over from the plan. Anything you changed on the board is lost.")
+        }
+    }
+
+    private var outdatedBinding: Binding<Bool> {
+        Binding(get: { model.outdatedFight != nil }, set: { if !$0 { model.outdatedFight = nil } })
     }
 
     private var isPendingRun: Bool {
