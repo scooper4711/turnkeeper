@@ -52,10 +52,13 @@ final class CopyUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Thursday Crew"].exists, "A campaign of the other game is offered")
         home.tap()
 
-        app.goBack()
         let campaign = app.cells.staticTexts["Saturday Home Game"].firstMatch
-        XCTAssertTrue(campaign.waitForExistence(timeout: 5))
+        app.reveal(campaign)
         campaign.tap()
+        // The original has an encounter of the same name, so its list has to be gone before the copy's counts.
+        let original = app.cells.staticTexts["#7-99: The Goblin Docks"]
+        XCTAssertTrue(waitUntil(timeout: 10) { !original.exists },
+                      "The other campaign didn't open: \(app.debugDescription)")
         XCTAssertTrue(app.cells.staticTexts["A: The Lamplighters' Guild"].firstMatch.waitForExistence(timeout: 5),
                       "The copy or its encounter isn't in the other campaign")
     }

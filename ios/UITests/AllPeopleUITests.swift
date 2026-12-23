@@ -19,13 +19,13 @@ final class AllPeopleUITests: XCTestCase {
     func testPeopleOpensFromAnEventAndFromTheSidebar() {
         app.openPeopleFromTheEvent()
         let event = sidebar.staticTexts["Demo: PFS Season 7"].firstMatch
-        reveal(event)
+        app.reveal(event)
         tap(event)
         XCTAssertTrue(app.eventList.waitForExistence(timeout: 5),
                       "The event didn't come back: \(app.debugDescription)")
         XCTAssertFalse(app.peopleSearch.exists, "People stayed over the event: \(app.debugDescription)")
         let people = app.descendants(matching: .any).matching(identifier: "sidebarPeople").firstMatch
-        reveal(people)
+        app.reveal(people)
         tap(people)
         XCTAssertTrue(app.peopleSearch.waitForExistence(timeout: 5), "The sidebar didn't open People")
         let kyra = app.person(containing: "200002 · Kyra")
@@ -56,7 +56,7 @@ final class AllPeopleUITests: XCTestCase {
                       "My Card doesn't show the Org Play ID: \(app.debugDescription)")
 
         let event = sidebar.staticTexts["Demo: PFS Season 7"].firstMatch
-        reveal(event)
+        app.reveal(event)
         tap(event)
         tap(pastTheSidebar(app.staticTexts["#7-99: The Goblin Docks"].firstMatch))
         tap(app.buttons["startSession"])
@@ -173,12 +173,6 @@ final class AllPeopleUITests: XCTestCase {
 
     private var sidebar: XCUIElement {
         app.collectionViews.containing(.any, identifier: "sidebarPeople").firstMatch
-    }
-
-    /// Goes back until a row of the sidebar can be tapped: the sidebar is behind the lists on an iPhone, and may
-    /// be hidden on an upright iPad.
-    private func reveal(_ row: XCUIElement) {
-        for _ in 0..<3 where !(row.exists && row.isHittable) { app.goBack() }
     }
 
     /// Opens a form's picker menu and picks an entry.

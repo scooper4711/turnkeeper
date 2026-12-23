@@ -55,6 +55,12 @@ extension XCUIApplication {
         button.tap()
     }
 
+    /// Goes back until a row of the sidebar can be tapped: the sidebar is behind the lists on an iPhone, and may
+    /// be hidden on an upright iPad.
+    func reveal(_ row: XCUIElement) {
+        for _ in 0..<3 where !(row.exists && row.isHittable) { goBack() }
+    }
+
     /// A choice among a few, such as the GM's Me or Another GM, whose buttons are named by their titles: a segmented
     /// control in Flat, a group of chips under the same identifier on a painted page (`paintedChoice`).
     func choice(_ identifier: String) -> XCUIElement {
