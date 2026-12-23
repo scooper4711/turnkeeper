@@ -155,7 +155,9 @@ Ported from the pf2e system, with tests.
   and travel in packages the same way. `PlayerDisplay` shows either a handout or, while the player screen is
   on, the fight. A copy (`Library.copyHandout(_:to:)`, R3.5f) is a new record that names the same image file: the
   sweep keeps a file while any live handout names it, a new image always gets a new file, and each record sends its
-  own copy to iCloud.
+  own copy to iCloud. `Library.copyScenario(_:to:)` (R3.5g) gathers what `exporting(_:)` would put in a file, saves
+  each record under a new ID, and points the subsystem cards' pictures at the copied handouts. Other IDs inside an
+  encounter stay, as they only have to be unique within it.
 - **System paste buttons.** Pasting uses SwiftUI's `PasteButton`, which reads the pasteboard without iOS's
   Allow Paste prompt. It always sits in the page, never in a toolbar: iOS ignores a paste button it can't see
   in full, and iOS 27 hands a toolbar's paste button the clipboard's types but refuses their contents

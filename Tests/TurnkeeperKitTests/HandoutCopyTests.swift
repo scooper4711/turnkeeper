@@ -111,7 +111,7 @@ struct HandoutCopyTests {
         #expect(copied == nil && library.handouts.count == 1)
     }
 
-    @Test("An export with both holds the image once, and an import brings both back with it")
+    @Test("An export with both holds the image once, and reading the file back gives both with it")
     func exportsOnce() throws {
         let shelf = shelf()
         var library = shelf.library
