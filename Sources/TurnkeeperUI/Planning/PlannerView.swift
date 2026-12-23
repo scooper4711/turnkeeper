@@ -41,7 +41,7 @@ struct PlannerView: View {
             Button("Use New Plan", role: .destructive) { model.useNewPlan(for: fight) }
             Button.cancel()
         } message: { _ in
-            Text("Use New Plan sets the fight up again and drops what was set up on its board.")
+            Text("Use New Plan starts over from the plan. Anything you changed on the board is lost.")
         }
     }
 

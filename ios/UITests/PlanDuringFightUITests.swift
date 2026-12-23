@@ -94,14 +94,20 @@ final class PlanDuringFightUITests: XCTestCase {
         run.tap()
         XCTAssertTrue(strip(in: app).waitForExistence(timeout: 10))
         app.buttons["Close"].tap()
+        XCTAssertTrue(run.waitForExistence(timeout: 5))
         let row = creatureRow(in: app)
-        row.press(forDuration: 1.2)
-        let remove = app.buttons["Remove from Encounter"]
-        XCTAssertTrue(remove.waitForExistence(timeout: 5))
-        remove.tap()
+        // Not the long press's menu: on an iPad Pro 13-inch XCTest then waited two minutes for the app to idle.
+        row.swipeLeft()
+        let delete = app.buttons["Delete"]
+        XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        delete.tap()
         XCTAssertTrue(row.waitForNonExistence(timeout: 5), "A fight in setup kept its plan from changing")
         run.tap()
         XCTAssertTrue(app.buttons["Use New Plan"].waitForExistence(timeout: 5), "Run opens the old plan")
+        let picture = XCTAttachment(screenshot: app.screenshot())
+        picture.name = "A fight's changed plan"
+        picture.lifetime = .keepAlways
+        add(picture)
         return app
     }
 
@@ -113,6 +119,7 @@ final class PlanDuringFightUITests: XCTestCase {
     /// The creature's row: its name is part of the button that opens its card.
     private func creatureRow(in app: XCUIApplication) -> XCUIElement {
         let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", creature)).firstMatch
+        app.scrollOnPhone(to: row)
         XCTAssertTrue(row.waitForExistence(timeout: 10), "No \(creature) row: \(app.debugDescription)")
         sleep(1)
         return row
