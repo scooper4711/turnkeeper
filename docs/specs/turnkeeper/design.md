@@ -798,6 +798,14 @@ Ported from the pf2e system, with tests.
   (`refetchFinished`). A failed refetch is tried again at the next start. A new install, or an older build saving
   the state again without `kinds`, costs one more fetch of the zone. The same covers `sessionReport` records made
   before a device had a build that knew that kind.
+- **Files that didn't arrive** (#275). A handout's image or a form's PDF comes with its record's one fetch; when that
+  download fails, nothing brings it again. So the same refetch is asked for at a start while a live handout or form
+  names a file this device lacks (`CampaignSync.missingFiles`). Of a record the state knows, `refetched` takes only
+  the file, and only when the record names exactly that file. A file the server doesn't have either would fetch the
+  zone at every start: its name goes into `filesServerLacks` in `campaign-sync-state.json`, only once a refetch has
+  finished and only when the record came without a file (a file that is there but didn't download isn't listed). A
+  name leaves the list when its file arrives or no live record names it. An older build drops the field when it
+  saves the state, which costs one more fetch.
 - **Format.** `StoredFormat` 6 (`orgPlay`) is asked of both new records, and so of any library that holds one: an
   older build on the same device refuses that `library.json` rather than saving it without them. A dev build from
   before this work therefore can't open the library once it has moved in.

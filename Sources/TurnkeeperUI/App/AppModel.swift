@@ -63,6 +63,8 @@ final class AppModel {
     /// True when a Pawn Shop that takes pawn sheet requests is installed (R3.9); only the Mac looks.
     var canOpenInPawnShop = false
 
+    /// Counts the times files arrived for records already here, so views that read a file draw again (#275).
+    var fileArrivals = 0
     /// Where handouts' images are kept, and pasted artwork until the app moves into the shared library.
     @ObservationIgnored let artStore: ArtStore?
     /// Where the PDFs of sessions' kept forms are (R14.28); nil when there's nowhere to keep them.

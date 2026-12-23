@@ -14,6 +14,8 @@ final class FakeSyncHost: CampaignSyncHost {
     var isCloudSyncPaused = false
     func pauseCloudSync() { isCloudSyncPaused = true }
     func finishCloudSyncWork() {}
+    private(set) var fileArrivals = 0
+    func filesArrived() { fileArrivals += 1 }
     /// The library as last written to disk, which is all a restarted app has.
     private(set) var savedLibrary = Library()
     func saveNow() { savedLibrary = library }

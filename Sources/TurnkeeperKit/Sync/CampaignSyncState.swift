@@ -32,6 +32,10 @@ struct CampaignSyncState: Codable, Equatable {
     /// didn't know a kind dropped its records while the engine's change token moved past them.
     var kinds: [String]?
 
+    /// The files live records name that the server doesn't have either, as the last finished refetch found: asking
+    /// for them again would fetch the whole zone at every start (#275). On this device only.
+    var filesServerLacks: Set<String>?
+
     /// Every kind this build syncs.
     static var currentKinds: [String] { CampaignRecordKind.allCases.map(\.rawValue) }
 

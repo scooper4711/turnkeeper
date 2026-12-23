@@ -28,6 +28,18 @@ extension CampaignSync {
         }
     }
 
+    /// The files live records name and this device lacks, by record: a download that failed.
+    var missingFiles: [CampaignRecordReference: String] {
+        guard let library = host?.library else { return [:] }
+        let records = Library.entries(library.handouts, .handout) + Library.entries(library.orgPlayForms, .orgPlayForm)
+        return records.reduce(into: [:]) { missing, entry in
+            let (reference, record) = entry
+            guard !record.isDeleted, let name = Self.fileName(of: record),
+                  let store = fileStore(for: reference.kind), !store.contains(name) else { return }
+            missing[reference] = name
+        }
+    }
+
     /// Where the file that goes with a record of this kind is kept.
     func fileStore(for kind: CampaignRecordKind) -> ArtStore? {
         kind == .orgPlayForm ? host?.formFiles : host?.handoutImages

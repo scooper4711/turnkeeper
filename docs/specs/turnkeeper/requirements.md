@@ -1188,7 +1188,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     was. A form added to stays kept from its first page; a replaced one is kept from the new scan. Adding needs the
     kept pages on the device: without them nothing is changed, and the GM is told.
   - R14.28.3 A session with a kept form shows a form mark on its row, and its page says how many pages are kept
-    and since when. While the pages haven't arrived on a device, its page says so, and Open is off.
+    and since when. While the pages haven't arrived on a device, its page says so, and Open is off. A
+    download that failed is tried again at the next start (#275), a handout's picture too.
   - R14.28.4 Report to Paizo shows the kept form with its fields, scrollable and zoomable by pinching: to the left
     of them where there is room for both (an iPad on its side, the Mac), else above them. Hide Form in the Form
     menu puts it away, and Show Form brings it back. Opened for a session with a kept form, the report takes the
