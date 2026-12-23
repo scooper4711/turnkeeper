@@ -10,8 +10,6 @@ struct RemoteCampaignRecord {
     /// A handout's image or a kept form's PDF: the name it is stored under and where CloudKit put the download.
     var imageName: String?
     var imageFile: URL?
-    /// Whether the server holds the file, also when its download failed.
-    var hasImage = false
 }
 
 /// What goes into a CloudKit record.
@@ -69,8 +67,7 @@ struct CampaignRecordCoder {
         return RemoteCampaignRecord(reference: reference, format: record["format"] as? Int64 ?? StoredFormat.current,
                                     payload: payload, systemFields: systemFields(of: record),
                                     imageName: record["imageName"] as? String,
-                                    imageFile: (record["image"] as? CKAsset)?.fileURL,
-                                    hasImage: record["image"] != nil)
+                                    imageFile: (record["image"] as? CKAsset)?.fileURL)
     }
 
     func removeOutgoingFile(of reference: CampaignRecordReference) {

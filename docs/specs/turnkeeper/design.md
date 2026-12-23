@@ -803,7 +803,9 @@ Ported from the pf2e system, with tests.
   names a file this device lacks (`CampaignSync.missingFiles`). Of a record the state knows, `refetched` takes only
   the file, and only when the record names exactly that file. A file the server doesn't have either would fetch the
   zone at every start: its name goes into `filesServerLacks` in `campaign-sync-state.json`, only once a refetch has
-  finished and only when the record came without a file (a file that is there but didn't download isn't listed). A
+  finished and only when it was missing at the start and no record came with it (a file that is there but didn't
+  download isn't listed). A live handout whose picture is missing isn't sent until it is on that list, so its record
+  can't take the picture off the server (#388); a form without its PDF is never sent. A
   name leaves the list when its file arrives or no live record names it. An older build drops the field when it
   saves the state, which costs one more fetch.
 - **Format.** `StoredFormat` 6 (`orgPlay`) is asked of both new records, and so of any library that holds one: an

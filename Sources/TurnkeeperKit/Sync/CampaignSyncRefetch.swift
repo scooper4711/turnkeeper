@@ -11,7 +11,7 @@ extension CampaignSync {
     /// state file that is missing altogether asks too: the engine's state lives with the shared library and can be
     /// older than this file, so a fresh install pays one extra fetch of the zone rather than guess.
     public func zonesToRefetch() -> [CKRecordZone.ID] {
-        filesRefetchLacked = []
+        filesNotFound = Set(missingFiles.values)
         guard let host, !host.isCloudSyncPaused, !state.knowsEveryKind || lacksFile else { return [] }
         return [CampaignRecordCoder.zone]
     }
@@ -21,6 +21,7 @@ extension CampaignSync {
     /// a file this device lacks is taken.
     public func refetched(_ changes: FetchedChanges) {
         defer { finish() }
+        noteFilesOnServer(changes.modifications)
         let records = changes.modifications.compactMap(CampaignRecordCoder.remote(from:))
         takeMissingFiles(of: records)
         let missing = records.filter { state.entries[$0.reference.recordName] == nil }
@@ -32,8 +33,8 @@ extension CampaignSync {
     public func refetchFinished(_ zoneID: CKRecordZone.ID) {
         guard zoneID == CampaignRecordCoder.zone else { return }
         state.kinds = CampaignSyncState.currentKinds
-        state.filesServerLacks = (state.filesServerLacks ?? []).union(filesRefetchLacked)
-        filesRefetchLacked = []
+        state.filesServerLacks = filesNotFound
+        filesNotFound = []
         saveState()
         moveInFetchedRecords()
     }
@@ -48,13 +49,20 @@ extension CampaignSync {
 
     private var lacksFile: Bool { !Set(missingFiles.values).isSubset(of: state.filesServerLacks ?? []) }
 
-    /// Stores the files this device lacks that came with records naming exactly those files, and notes the ones
-    /// whose record the server holds without a file. A file that is on the server but didn't download is neither.
+    /// Takes the missing files whose records have a file on the server off `filesNotFound`: what is left at the end
+    /// isn't there. A file counts whether or not it downloaded, or the rest of its record can be read.
+    private func noteFilesOnServer(_ records: [CKRecord]) {
+        let missing = missingFiles
+        let found = records.filter { $0["image"] != nil }.compactMap { CampaignRecordCoder.reference(of: $0.recordID) }
+        filesNotFound.subtract(found.compactMap { missing[$0] })
+    }
+
+    /// Stores the files this device lacks that came with records naming exactly those files.
     private func takeMissingFiles(of records: [RemoteCampaignRecord]) {
         let missing = missingFiles
         guard !missing.isEmpty else { return }
         for record in records where record.imageName != nil && record.imageName == missing[record.reference] {
-            if record.hasImage { storeImage(of: record) } else { filesRefetchLacked.insert(record.imageName ?? "") }
+            storeImage(of: record)
         }
         if missingFiles.count < missing.count { host?.filesArrived() }
     }

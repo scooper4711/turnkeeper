@@ -40,6 +40,14 @@ extension CampaignSync {
         }
     }
 
+    /// Whether a record stays as the server has it because its file `name` isn't on this device: sent without the
+    /// file, it would take the file off the server for every device. A form always waits. A handout goes without its
+    /// picture once a refetch found that the server lacks it too, and a deleted one goes at once (#388).
+    func mustWait(for name: String, of record: any LibraryRecord) -> Bool {
+        guard !record.isDeleted else { return false }
+        return record is OrgPlayForm || state.filesServerLacks?.contains(name) != true
+    }
+
     /// Where the file that goes with a record of this kind is kept.
     func fileStore(for kind: CampaignRecordKind) -> ArtStore? {
         kind == .orgPlayForm ? host?.formFiles : host?.handoutImages
