@@ -178,6 +178,11 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
 - R3.5f A handout can be copied to another scenario, in the same campaign or another of the same game, with
   Copy To in its menu (#42). The copy keeps the name (with a number when the scenario has one of that name) and
   the image, and is a handout of its own: changing or deleting one leaves the other as it is.
+- R3.5g A scenario can be copied to another campaign or event of the same game, with Copy To in its menu (#376).
+  What was prepared comes along: its details, notes and cover, its encounters at every difficulty, its handouts
+  and its creature notes (those of creatures in its encounters). What happened at a table stays with the original:
+  sessions, fights, reports and kept forms. A number follows the name when the campaign has a scenario of that
+  name. The two are independent; only custom creatures and pasted art, which every campaign shares, are the same.
 - R3.5e Notes come in two kinds, the same text in planning and on the board: creature notes, one per
   creature per scenario (on each encounter row, and under the card on that creature's turn), and the
   encounter's notes. On the board the card, creature notes and encounter notes are a split resized by

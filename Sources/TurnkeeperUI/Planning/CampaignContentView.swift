@@ -160,6 +160,7 @@ private struct ScenarioRows: View {
             PawnSheetItem(scenario: scenario, encounters: model.library.encounters(in: scenario.id),
                           title: scenario.name)
             ExportButton(item: .scenario(scenario.id), campaignID: scenario.campaignID)
+            CopyScenarioMenu(scenario: scenario)
             if model.isSociety(scenario.campaignID) {
                 Button("Start Session", systemImage: "play.circle") {
                     model.startOrgPlaySession(scenarioID: scenario.id)

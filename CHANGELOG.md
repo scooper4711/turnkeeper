@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Copy a handout to another scenario, in the same campaign or another of the same game: a long press or right-click on
   it offers Copy To.
+- Copy a scenario with everything you prepared for it to another campaign or event of the same game, with Copy To in
+  its menu. Sessions, fights and reports stay with the original.
 
 ### Fixed
 - Swiping away a creature or event of an encounter whose fight is in progress no longer crashes the planner. During

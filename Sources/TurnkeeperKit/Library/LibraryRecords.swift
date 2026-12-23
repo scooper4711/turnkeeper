@@ -4,7 +4,7 @@ import Foundation
 /// A record that can be shared between devices: it has a stable ID, the time it last changed, and a
 /// tombstone instead of being removed, so a deletion on one device reaches the other.
 public protocol LibraryRecord: Codable, Sendable, Identifiable, Equatable where ID == UUID {
-    var id: UUID { get }
+    var id: UUID { get set }
     var modifiedAt: Date { get set }
     var deletedAt: Date? { get set }
     /// The `modifiedAt` of the version last received from another device. Kept for libraries and devices

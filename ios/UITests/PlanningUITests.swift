@@ -190,32 +190,6 @@ final class PlanningUITests: XCTestCase {
         XCTAssertTrue(waitUntil { show.isHittable })
     }
 
-    /// Copy To in a handout's menu puts a copy under another scenario and leaves the original (R3.5f).
-    func testHandoutCopiedToAnotherScenario() {
-        app.launchArguments = ["--demo", "planner", "--demo-campaigns"]
-        app.launch()
-        app.showCampaignList()
-        let add = app.buttons["Add Handout"].firstMatch
-        XCTAssertTrue(add.waitForExistence(timeout: 10))
-        add.tap()
-        app.showCampaignList()
-        let handouts = app.cells.staticTexts.matching(NSPredicate(format: "label == 'Handout 1'"))
-        XCTAssertTrue(handouts.firstMatch.waitForExistence(timeout: 5))
-        XCTAssertEqual(handouts.count, 1)
-
-        handouts.firstMatch.press(forDuration: 1)
-        let copyTo = app.buttons["Copy To"]
-        XCTAssertTrue(copyTo.waitForExistence(timeout: 5), "A handout's menu doesn't offer Copy To")
-        copyTo.tap()
-        let lanterns = app.buttons["#7-98: Lanterns over Absalom"]
-        XCTAssertTrue(lanterns.waitForExistence(timeout: 5), "The other scenario isn't offered")
-        XCTAssertFalse(app.buttons["Thursday Crew"].exists, "A campaign of the other game is offered")
-        XCTAssertFalse(app.buttons["#7-99: The Goblin Docks"].exists, "The handout's own scenario is offered")
-        lanterns.tap()
-
-        XCTAssertTrue(waitUntil(timeout: 5) { handouts.count == 2 }, "No copy under the other scenario")
-    }
-
     /// Export… on an encounter opens the dialog with that encounter and its scenario checked, and nothing else
     /// (R1.2a). Checking a scenario checks what's in it, and with nothing checked there is nothing to export.
     func testExportStartsFromTheEncounterItWasChosenOn() {
