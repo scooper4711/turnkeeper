@@ -2,6 +2,19 @@ import Foundation
 
 /// The files that go with synced records: a handout's image and a kept form's PDF.
 extension CampaignSync {
+    /// The files of records held back here. The library doesn't name them yet, and the server doesn't send them
+    /// again, so a sweep must keep them until the records are released (#274).
+    public var heldFileNames: Set<String> { state.heldFileNames }
+
+    /// The same, read from the state kept in `folder`, for a sweep made before syncing runs.
+    public static func heldFileNames(in folder: URL) -> Set<String> {
+        CampaignSyncState.load(from: stateFile(in: folder)).heldFileNames
+    }
+
+    static func stateFile(in folder: URL) -> URL {
+        folder.appendingPathComponent("campaign-sync-state.json")
+    }
+
     /// Copies a handout's image or a kept form's PDF out of CloudKit's cache before the record that points to it
     /// is merged.
     func storeImage(of record: RemoteCampaignRecord) {

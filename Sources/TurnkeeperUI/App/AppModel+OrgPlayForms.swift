@@ -57,13 +57,25 @@ extension AppModel {
         changeOrgPlaySession(sessionID) { $0.fillEmptyNumbers(fillings) }
     }
 
+    /// Opens the folder of the kept forms' PDFs at a launch, without what an earlier run left there.
+    func openFormStore() {
+        formStore = try? ArtStore.forms()
+        sweepFormFiles()
+    }
+
     /// Deletes the PDFs no kept form points to anymore, once the kept forms have changed: a removed or replaced
-    /// form's pages, and those of a deleted session, here or on another device.
+    /// form's pages, and those of a deleted session, here or on another device. The pages of a form that syncing
+    /// holds back stay (#274).
     func sweepFormFiles() {
         let live = library.liveFormFileNames
         guard live != sweptFormFiles else { return }
         sweptFormFiles = live
-        formStore?.sweep(keeping: live)
+        formStore?.sweep(keeping: live.union(heldFileNames))
+    }
+
+    private var heldFileNames: Set<String> {
+        if let campaignSync { return campaignSync.heldFileNames }
+        return file.map { CampaignSync.heldFileNames(in: $0.url.deletingLastPathComponent()) } ?? []
     }
 
     /// What a shared copy of the session's form is called.

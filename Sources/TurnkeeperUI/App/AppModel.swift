@@ -68,7 +68,7 @@ final class AppModel {
     /// Where the PDFs of sessions' kept forms are (R14.28); nil when there's nowhere to keep them.
     @ObservationIgnored var formStore: ArtStore?
     /// The files the form store was last swept down to (see `sweepFormFiles`).
-    @ObservationIgnored var sweptFormFiles: Set<String> = []
+    @ObservationIgnored var sweptFormFiles: Set<String>?
     /// The kept form's PDF as last read, since views ask for it on every redraw.
     @ObservationIgnored let formPDFs = FormPDFCache()
     /// The shared creature library; nil when the app keeps custom creatures in its own library (R6.5).
@@ -183,14 +183,14 @@ final class AppModel {
             let library = try file.load()
             let artStore = try? ArtStore.standard()
             let opening = SharedLibraryOpening.open(moving: library, pastedArt: artStore)
+            let held = CampaignSync.heldFileNames(in: file.url.deletingLastPathComponent())
             // Once moved, the art folder holds only handouts; before that it still holds the pasted art too.
-            artStore?.sweep(keeping: opening.creatures == nil ? library.liveImageFileNames
-                                                              : library.liveHandoutFileNames)
+            let images = opening.creatures == nil ? library.liveImageFileNames : library.liveHandoutFileNames
+            artStore?.sweep(keeping: images.union(held))
             let model = AppModel(library: library, bestiary: bestiary ?? BestiaryStore(), file: file,
                                  artStore: artStore, creatureArt: opening.art, sharedCreatures: opening.creatures)
             model.errorMessage = opening.failure
-            model.formStore = try? ArtStore.forms()
-            model.formStore?.sweep(keeping: library.liveFormFileNames)
+            model.openFormStore()
             model.adoptOrgPlayRecords()
             model.useTheSystem(beside: file)
             model.startFollowingSharedLibrary()

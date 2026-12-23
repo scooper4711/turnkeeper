@@ -13,6 +13,13 @@ struct HeldCampaignRecord: Codable, Equatable {
     var format: Int64
     var payload: Data
     var systemFields: Data
+
+    /// The file the record names, read on its own: a payload in a later format may not decode as its record.
+    var fileName: String? { (try? JSONDecoder().decode(NamedFile.self, from: payload))?.fileName }
+
+    private struct NamedFile: Decodable {
+        var fileName: String?
+    }
 }
 
 /// Turnkeeper's side of syncing, kept beside `library.json`.
@@ -33,6 +40,9 @@ struct CampaignSyncState: Codable, Equatable {
 
     /// Whether a newer version of the app wrote any of the held records, so only an update can apply them.
     var holdsLaterFormat: Bool { held.values.contains { $0.format > StoredFormat.current } }
+
+    /// The files the held records name.
+    var heldFileNames: Set<String> { Set(held.values.compactMap(\.fileName)) }
 
     /// The saved state, or an empty one, which sends everything and merges what the server holds.
     static func load(from url: URL) -> CampaignSyncState {

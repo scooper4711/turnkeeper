@@ -1203,8 +1203,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     replacing or removing a form never changes the session's record. An older build skips the record and never
     deletes it, and one on the same device refuses the library (R14.10), which is why a kept form, removed or not,
     needs stored format 7. The PDFs are in a folder of their own, which older builds never sweep. Every change of
-    a form's pages is a new file under a new name, and files no kept form points to are swept at launch. A device
-    that doesn't have a form's PDF never sends that form, so it can't take the PDF off the server.
+    a form's pages is a new file under a new name, and files no kept form points to are swept, but
+    not those of a form that waits for this device's update (#274). A device that doesn't have a form's PDF never
+    sends that form, so it can't take the PDF off the server.
   - R14.28.8 Two devices can each keep a form for one session before they sync: the one changed last is the
     session's form, on every device alike, and the next scan or removal clears the other.
   - R14.28.9 Exported `.turnkeeper` files hold no sessions and so no forms: a form names the players and their
