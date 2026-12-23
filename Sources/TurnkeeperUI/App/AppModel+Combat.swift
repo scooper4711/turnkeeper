@@ -119,10 +119,10 @@ extension AppModel {
     }
 
     /// The GM's answer about an outdated fight: build it again from its plan, dropping what was set up on its board.
-    /// One that has begun meanwhile, on another device, opens as it is.
+    /// One that has begun or ended meanwhile, on another device, opens as it is.
     func useNewPlan(for fight: OutdatedFight) {
         guard let session = library.sessions.first(where: { $0.id == fight.sessionID && !$0.isDeleted }) else { return }
-        guard !session.isInProgress, let encounter = encounter(session.encounterID),
+        guard !session.isInProgress, !session.isFinished, let encounter = encounter(session.encounterID),
               let scenario = scenario(encounter.scenarioID) else {
             activeSessionID = session.id
             return

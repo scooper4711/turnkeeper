@@ -520,7 +520,8 @@ Ported from the pf2e system, with tests.
   Run starts a new one. Reset on an old one's board uses the encounter's plan, or the run's own type when the
   encounter has become a fight. `Encounter.canRun(with:)` keeps a subsystem from starting without players.
 - **A fight's plan changed in setup.** `AppModel.open` builds what the plan and party would give now and asks
-  `CombatSession.isFightOutdated`, which compares the two setups (`CombatState.hasSameSetup`) and their dates. Nothing
+  `CombatSession.isFightOutdated`, which compares the two setups and their dates: the creatures and events with
+  the encounter's (`CombatState.hasSamePlan`), the characters with the party's (`hasSameCharacters`). Nothing
   about it is saved: a flag for "changed on the board" that one edit forgot to set would lose a setup silently, while
   a wrong comparison only asks once too often or opens the old fight. Keep This Fight stamps the session
   (`Library.keepSetup`), so it is newer than the plan.

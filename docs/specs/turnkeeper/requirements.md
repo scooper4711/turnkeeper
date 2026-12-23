@@ -317,9 +317,12 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
 - R4.11a.1 A fight nobody has an initiative in yet is in setup, not in progress: the planner shows Run, and changing
   its plan doesn't ask. When its plan or party has changed since, or another party is chosen, and its creatures,
   characters or events would now be others, Run and Resume ask: Use New Plan, which drops what was set up on the
-  board, Keep This Fight, or Cancel. It is never rebuilt without that answer. A changed name or note doesn't ask, nor
-  does a fight changed only on its board. A kept fight keeps its party too, so with another party chosen Run asks
-  each time until the fight starts.
+  board, Keep This Fight, or Cancel. It is never rebuilt without that answer. A fight changed only on its board
+  doesn't ask, nor does a changed name or note while the board is as it was set up. Only the dates tell a change of
+  the plan from the GM's own on the board: the encounter's for creatures and events, the party's or session's for
+  characters. So once the GM has changed a creature or event on the board, any later save of the encounter asks, a
+  note included, and once the GM has benched, removed or renamed a character, any later save of the party or session.
+  A kept fight keeps its party too, so with another party chosen Run asks each time until the fight starts.
 - R4.11b Reset Combat returns the fight to setup from the current plan; it can be undone.
 - R4.11c When every enemy that joined the fight is dead or at 0 HP, the app offers to end combat. Benched enemies,
   hazards and allies don't count. Finished fights can be reopened.

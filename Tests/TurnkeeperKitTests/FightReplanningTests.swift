@@ -47,6 +47,12 @@ struct FightReplanningTests {
         library.save(encounter)
     }
 
+    private mutating func saveParty(_ edit: (inout Party) -> Void) {
+        var party = library.parties[0]
+        edit(&party)
+        library.save(party)
+    }
+
     private mutating func editBoard(_ edit: (inout CombatState) -> Void) {
         var session = session
         edit(&session.state)
@@ -66,7 +72,7 @@ struct FightReplanningTests {
     func builtTwice() {
         let (first, second) = (fresh(party: library.parties[0]), fresh(party: library.parties[0]))
         #expect(first != second)
-        #expect(first.hasSameSetup(as: second))
+        #expect(first.hasSamePlan(as: second) && first.hasSameCharacters(as: second))
     }
 
     @Test("A creature added to the plan asks")
@@ -101,7 +107,7 @@ struct FightReplanningTests {
         #expect(asks)
     }
 
-    @Test("What the board doesn't show doesn't ask: names, notes, a player, or the order of the plan")
+    @Test("On an unchanged board, what it doesn't show doesn't ask: names, notes, a player, or the order of the plan")
     mutating func unnoticedEdits() {
         var encounter = library.encounters[0]
         encounter.name = "Docks at Night"
@@ -120,6 +126,55 @@ struct FightReplanningTests {
         editPlan { $0.slots.append(EncounterSlot(creatureKey: "ogre")) }
         editBoard { $0.combatants[0].place = .bench }
         #expect(!asks)
+    }
+
+    @Test("After the GM changed a creature on the board even a note in the plan asks: only the dates tell them apart")
+    mutating func noteAfterBoardSetup() {
+        editBoard { $0.combatants[2].place = .bench }
+        var encounter = library.encounters[0]
+        encounter.notes = "Read the box text"
+        library.save(encounter)
+        #expect(asks)
+    }
+
+    @Test("A party saved again doesn't ask about what the GM did to creatures, or a character's condition")
+    mutating func partySavedAfterBoardSetup() {
+        editBoard { state in
+            state.addCreature(BestiaryIndexEntry(creature: Creature(key: "ogre", name: "Ogre", game: .pathfinder)))
+            state.combatants[0].conditions = [AppliedCondition(slug: "frightened", value: 1)]
+        }
+        saveParty { $0.name = "Sunday table" }
+        #expect(!asks)
+        saveParty { $0.members[1].isAway = true }
+        #expect(asks)
+    }
+
+    @Test("A character the GM benched: a plan saved again doesn't ask, but any save of the party does")
+    mutating func savedAfterBenching() {
+        editBoard { $0.combatants[0].place = .bench }
+        var encounter = library.encounters[0]
+        encounter.notes = "Read the box text"
+        library.save(encounter)
+        #expect(!asks)
+        saveParty { $0.name = "Sunday table" }
+        #expect(asks)
+    }
+
+    @Test("A session saved again, for its next fight or its report, doesn't ask about a creature added on the board")
+    mutating func orgPlaySessionSavedAgain() throws {
+        var played = OrgPlaySession.starting(campaignID: UUID(), scenarioID: library.encounters[0].scenarioID)
+        library.save(played)
+        var fight = session
+        fight.partyID = played.tableID
+        fight.state = fresh(party: library.table(for: played))
+        fight.state.addCreature(BestiaryIndexEntry(creature: Creature(key: "ogre", name: "Ogre", game: .pathfinder)))
+        library.save(fight)
+        played = try #require(library.orgPlaySessions.first)
+        played.fightIDs.append(UUID())
+        library.save(played)
+        let table = library.table(for: try #require(library.orgPlaySessions.first))
+        #expect(table.modifiedAt > session.modifiedAt)
+        #expect(!asks(party: table))
     }
 
     @Test("An edit after the GM set something up on the board asks")

@@ -22,6 +22,6 @@ public extension CombatSession {
     /// changed since, or which another party is to run. Nothing is lost by building it again from the plan.
     func isOutdated(by encounter: Encounter, party: Party?) -> Bool {
         guard let subsystem, !subsystem.isInProgress, !isFinished else { return false }
-        return isOlder(than: encounter, party: party)
+        return isOlder(than: encounter) || isOlder(than: party)
     }
 }
