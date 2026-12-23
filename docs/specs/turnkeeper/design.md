@@ -153,7 +153,9 @@ Ported from the pf2e system, with tests.
   the app's own library; moving would strand the creatures in a folder the signed app never reads.
 - **Handouts.** `Handout` records (scenario, name, image file) store their image in the same `ArtStore`
   and travel in packages the same way. `PlayerDisplay` shows either a handout or, while the player screen is
-  on, the fight.
+  on, the fight. A copy (`Library.copyHandout(_:to:)`, R3.5f) is a new record that names the same image file: the
+  sweep keeps a file while any live handout names it, a new image always gets a new file, and each record sends its
+  own copy to iCloud.
 - **System paste buttons.** Pasting uses SwiftUI's `PasteButton`, which reads the pasteboard without iOS's
   Allow Paste prompt. It always sits in the page, never in a toolbar: iOS ignores a paste button it can't see
   in full, and iOS 27 hands a toolbar's paste button the clipboard's types but refuses their contents

@@ -233,6 +233,7 @@ private struct HandoutRow: View {
     var body: some View {
         Label { PlannerName(handout.name) } icon: { Image(systemName: "doc.richtext") }
             .contextMenu {
+                CopyHandoutMenu(handout: handout)
                 Button("Delete Handout", systemImage: "trash", role: .destructive) {
                     let found = model.library.pictureUses(of: handout.id)
                     if found.isEmpty { model.library.deleteHandout(handout.id) } else { uses = found }

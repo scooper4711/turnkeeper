@@ -175,6 +175,9 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
 - R3.5d Each scenario can have handouts: a name and one image (pasted, chosen or dropped), listed under its
   encounters. Show Players shows the image full screen with its name as a caption, on the second screen
   when there is one.
+- R3.5f A handout can be copied to another scenario, in the same campaign or another of the same game, with
+  Copy To in its menu (#42). The copy keeps the name (with a number when the scenario has one of that name) and
+  the image, and is a handout of its own: changing or deleting one leaves the other as it is.
 - R3.5e Notes come in two kinds, the same text in planning and on the board: creature notes, one per
   creature per scenario (on each encounter row, and under the card on that creature's turn), and the
   encounter's notes. On the board the card, creature notes and encounter notes are a split resized by
