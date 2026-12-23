@@ -8,7 +8,6 @@ struct InfiltrationSections: View {
     let editing: PlanEditing
     /// The players GM Core's Awareness hint is worked out for.
     private let players = 4
-    @PageSkin private var skin
 
     var body: some View {
         objectivesSection
@@ -56,8 +55,8 @@ struct InfiltrationSections: View {
 
     private func row(_ objective: Objective) -> some View {
         VStack(alignment: .leading) {
-            TextField("Objective", text: objectiveBinding(objective.id, \.name),
-                      prompt: Text("Into the vault").paintedPrompt(on: skin))
+            PlanTextField(title: "Objective", prompt: "Into the vault", axis: .horizontal,
+                          asksFirst: editing.isBeingRun, text: objectiveBinding(objective.id, \.name))
                 .paintedField()
             AdjacentStepper(label: "Needs \(objective.obstaclesNeeded) of its obstacles",
                             value: objectiveBinding(objective.id, \.obstaclesNeeded), range: 1...20)
