@@ -50,7 +50,7 @@ public final class CampaignSync: SyncZoneHandler {
     public init(host: any CampaignSyncHost, folder: URL) {
         self.host = host
         coder = CampaignRecordCoder(outgoingFolder: folder.appendingPathComponent("Sync/Outgoing", isDirectory: true))
-        stateFile = folder.appendingPathComponent("campaign-sync-state.json")
+        stateFile = Self.stateFile(in: folder)
         state = CampaignSyncState.load(from: stateFile)
         coder.removeOutgoingFiles()
         releaseHeldRecords()

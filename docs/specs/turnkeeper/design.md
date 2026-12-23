@@ -865,10 +865,12 @@ Ported from the pf2e system, with tests.
   - A session has one form: `Library.orgPlayForm(of:)` is its live form changed last, so two devices that each kept
     one agree. `keepForm` (replace) and `addFormPages` point the same record at a new file; `FormFile.newFileName()`
     names each file anew, since the sync takes a file it has by name as the same pages. Files no live form names
-    are swept at launch.
+    are swept at launch and after a save. Both sweeps keep `CampaignSync.heldFileNames`, the files of records held
+    back (a later format, a failed merge), and so does the handouts' at launch: the server won't send them again.
   - `CampaignSync.cloudRecord` never sends a live form whose PDF isn't on the device.
   - `Library.markOrgPlaySessions(_:where:)` deletes sessions with their forms, and `retireOrphans` retires a form
-    under a deleted session at the session's time. A form kept on a moved-in twin goes with the twin.
+    under a deleted session at the session's time. A form kept on a moved-in twin moves to the
+    session that stands for it (R14.11.10).
   - Scanning is tabletop-kit's `DocumentCapture` (1.39.0). `FormScan` holds one place's capture and the scan that
     waits for Replace or Add Pages; `formScanHost(_:)` presents them and is applied twice, on the planner and
     inside the report sheet, since a picker comes up over the view that presents it. `ScanFormItems` are the menu

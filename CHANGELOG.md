@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Objective, which asks before it resets the run.
 - Renaming an infiltration's objective while its run is in progress asks once, when you're done typing, instead of
   at the first letter.
+- A form or handout from a device with a newer version of Turnkeeper keeps its pages or picture while it waits for
+  this device to be updated.
 
 ## [2.5.0] - 2026-12-19
 
