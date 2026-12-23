@@ -20,6 +20,7 @@ public final class CampaignSync: SyncZoneHandler {
     /// Whether records were merged since the last move-in, which waits for the fetch to finish (#298).
     var isMoveInDue = false
     /// The files that were missing when the refetch under way was asked for, less those it found on the server.
+    /// The app starts one engine for this handler, so two refetches never share it.
     var filesNotFound: Set<String> = []
     /// Where the engine's fetch stands; only a finished one leaves the library whole enough to move in.
     var fetch = FetchProgress.finished

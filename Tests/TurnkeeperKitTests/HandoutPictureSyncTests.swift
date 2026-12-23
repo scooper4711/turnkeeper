@@ -74,6 +74,17 @@ struct HandoutPictureSyncTests {
         #expect(restarted.pendingChanges().count == 1)
     }
 
+    @Test("The rename waits while the server has the picture, also when the rest of its record can't be read")
+    func waitsForAnUnreadableRecord() throws {
+        let (ipad, record) = try renamedWithoutPicture()
+        let unreadable = try #require(record.copy() as? CKRecord)
+        unreadable["payload"] = nil
+        #expect(CampaignRecordCoder.remote(from: unreadable)?.reference == nil)
+        refetch([unreadable], on: ipad.sync)
+        #expect(ipad.upload().isEmpty)
+        #expect(ipad.sync.zonesToRefetch() == [zone])
+    }
+
     @Test("The rename goes without a picture when the server lacks it too")
     func goesWhenTheServerLacksIt() throws {
         let (ipad, record) = try renamedWithoutPicture()
