@@ -54,6 +54,8 @@ final class AppModel {
     var exportSelection: ExportSelection?
     /// A planning edit that would reset a fight in progress, waiting for the GM to confirm.
     var pendingPlanChange: PendingPlanChange?
+    /// A fight Run or Resume was asked for whose plan or party has changed, waiting for the GM to choose.
+    var outdatedFight: OutdatedFight?
     /// What the last paste or drop of stat blocks added, shown until dismissed.
     var statBlockImport: StatBlockImport?
     /// What a Demiplane import is doing, while it runs.

@@ -314,6 +314,12 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
 - R4.11 Every turn advance can be undone.
 - R4.11a Closing the board never loses a fight: Run resumes the unfinished fight for that encounter and
   difficulty (shown as Resume, with Start Over behind a confirmation).
+- R4.11a.1 A fight nobody has an initiative in yet is in setup, not in progress: the planner shows Run, and changing
+  its plan doesn't ask. When its plan or party has changed since, or another party is chosen, and its creatures,
+  characters or events would now be others, Run and Resume ask: Use New Plan, which drops what was set up on the
+  board, Keep This Fight, or Cancel. It is never rebuilt without that answer. A changed name or note doesn't ask, nor
+  does a fight changed only on its board. A kept fight keeps its party too, so with another party chosen Run asks
+  each time until the fight starts.
 - R4.11b Reset Combat returns the fight to setup from the current plan; it can be undone.
 - R4.11c When every enemy that joined the fight is dead or at 0 HP, the app offers to end combat. Benched enemies,
   hazards and allies don't count. Finished fights can be reopened.

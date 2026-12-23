@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Turnkeeper starts.
 - Renaming a handout on a device where its picture hasn't arrived no longer takes the picture off iCloud. The new
   name reaches your other devices once the picture is here.
+- Run no longer opens a fight that hasn't started with its old plan. When its creatures, events or party have changed
+  since you set it up, it asks whether to use the new plan or keep the fight as it is.
 
 ## [2.5.0] - 2026-12-19
 
