@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   its menu. Sessions, fights and reports stay with the original.
 
 ### Fixed
+- A custom image from another device arrives even when the app was closed just as its change came in. Before, it never
+  came.
 - Swiping away a creature or event of an encounter whose fight is in progress no longer crashes the planner. During
   a fight, remove it with a long press instead, which asks before it resets the fight.
 - An infiltration's objective can be removed while its run is in progress: a long press on it offers Remove

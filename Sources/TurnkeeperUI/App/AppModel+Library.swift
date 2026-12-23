@@ -107,7 +107,7 @@ extension AppModel {
     /// What the app uses in place of the demo's stand-ins: Warhorn, the Keychain, paizo.com and the clipboard. The
     /// report sheets' old file beside the library, which can hold players' Org Play IDs, is deleted.
     func useTheSystem(beside file: LibraryFile) {
-        adventureSearch = WarhornCatalog()
+        adventureSearch = WarhornCatalog(http: OutsideRequests.client)
         paizoCalls = .shared
         paizoAccount = PaizoOrganizedPlayAccount(store: KeychainCredentialStore(), calls: paizoCalls) {
             WebReportPage()

@@ -68,7 +68,8 @@ extension AppModel {
         defer { demiplaneProgress = nil }
         errorSheetURL = nil
         do {
-            let importer = DemiplaneImporter(client: DemiplaneClient(transport: URLSession.shared), glossary: bestiary)
+            let client = DemiplaneClient(transport: OutsideRequests.session)
+            let importer = DemiplaneImporter(client: client, glossary: bestiary)
             try await work(importer)
             return true
         } catch {
@@ -82,7 +83,7 @@ extension AppModel {
 
     /// The Demiplane avatar becomes the PC's pasted art, for the card back the players see.
     private func storePortrait(from url: URL, for key: String) async {
-        guard let (data, response) = try? await URLSession.shared.data(from: url),
+        guard let (data, response) = try? await OutsideRequests.session.data(from: url),
               (response as? HTTPURLResponse)?.statusCode == 200 else { return }
         await setArtwork(data, for: key)
     }
