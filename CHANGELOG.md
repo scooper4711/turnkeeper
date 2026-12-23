@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   at the first letter.
 - A form or handout from a device with a newer version of Turnkeeper keeps its pages or picture while it waits for
   this device to be updated.
+- A kept form's pages or a handout's picture whose download from iCloud failed is downloaded again the next time
+  Turnkeeper starts.
 
 ## [2.5.0] - 2026-12-19
 

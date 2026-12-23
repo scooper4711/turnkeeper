@@ -89,7 +89,7 @@ extension Library {
         }
     }
 
-    private static func entries<Record: LibraryRecord>(
+    static func entries<Record: LibraryRecord>(
         _ records: [Record], _ kind: CampaignRecordKind
     ) -> [(reference: CampaignRecordReference, record: any LibraryRecord)] {
         records.map { (CampaignRecordReference(kind: kind, id: $0.id), $0) }

@@ -2,28 +2,6 @@ import CloudKit
 import Foundation
 import TablesideSync
 
-/// What syncing needs from the app.
-@MainActor
-public protocol CampaignSyncHost: AnyObject {
-    var library: Library { get set }
-    /// The fight on screen, which a change from another device must not replace mid-turn.
-    var activeSessionID: UUID? { get }
-    /// Where handout images are kept.
-    var handoutImages: ArtStore? { get }
-    /// Where the PDFs of sessions' kept forms are, a folder of their own: a build from before kept forms sweeps
-    /// the handouts' folder of every file it doesn't know.
-    var formFiles: ArtStore? { get }
-    /// Whether the user deleted the app's iCloud data; the shared library keeps this for all zones.
-    var isCloudSyncPaused: Bool { get }
-    func pauseCloudSync()
-    /// Syncing is done for now: on the iPad in the background, the shared library must be closed again.
-    func finishCloudSyncWork()
-    /// Writes the library to disk now: a suspended app wouldn't reach a save scheduled for later.
-    func saveNow()
-    /// Whether iCloud has changes from a newer version of the app, which wait here until this one is updated.
-    var needsUpdateToSync: Bool { get set }
-}
-
 /// Syncs campaigns, parties, scenarios, encounters, fights, handouts, creature notes, reports, and Society sessions,
 /// people and kept forms through the zone `Turnkeeper`
 /// of the suite's private CloudKit database: one of the owners of zones on the toolkit's engine, beside the shared
@@ -41,6 +19,8 @@ public final class CampaignSync: SyncZoneHandler {
     private var isStorageFull = false
     /// Whether records were merged since the last move-in, which waits for the fetch to finish (#298).
     var isMoveInDue = false
+    /// The missing files whose records the refetch under way brought without them.
+    var filesRefetchLacked: Set<String> = []
     /// Where the engine's fetch stands; only a finished one leaves the library whole enough to move in.
     var fetch = FetchProgress.finished
     /// Why the last save of the sync state or merge failed; nil when all is well.
@@ -284,6 +264,7 @@ public final class CampaignSync: SyncZoneHandler {
     }
 
     func saveState() {
+        forgetSettledFiles()
         do {
             try state.save(to: stateFile)
         } catch {

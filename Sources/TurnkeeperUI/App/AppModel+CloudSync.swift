@@ -19,6 +19,10 @@ extension AppModel: CampaignSyncHost {
         try? sharedCreatures?.shared.setSyncPaused(true)
     }
 
+    func filesArrived() {
+        fileArrivals += 1
+    }
+
     func finishCloudSyncWork() {
         if isInBackground { sharedCreatures?.shared.close() }
     }

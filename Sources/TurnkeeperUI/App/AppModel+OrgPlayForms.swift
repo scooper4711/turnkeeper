@@ -10,6 +10,7 @@ extension AppModel {
 
     /// The kept form's PDF; nil while its file hasn't arrived on this device.
     func pdf(of form: OrgPlayForm) -> Data? {
+        _ = fileArrivals
         guard let formStore else { return nil }
         return formPDFs.data(for: form.fileName, load: formStore.data(for:))
     }

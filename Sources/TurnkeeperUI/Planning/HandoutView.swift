@@ -140,7 +140,7 @@ struct HandoutImage: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .task(id: path) {
+        .task(id: "\(path) \(model.fileArrivals)") {
             guard let url = model.artURL(for: path) else { return }
             image = await ArtLoader.shared.image(at: url, maxPixels: 0)
         }
