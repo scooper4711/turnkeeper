@@ -11,7 +11,7 @@ extension CampaignSync {
     /// state file that is missing altogether asks too: the engine's state lives with the shared library and can be
     /// older than this file, so a fresh install pays one extra fetch of the zone rather than guess.
     public func zonesToRefetch() -> [CKRecordZone.ID] {
-        filesRefetchLacked = []
+        filesNotFound = Set(missingFiles.values)
         guard let host, !host.isCloudSyncPaused, !state.knowsEveryKind || lacksFile else { return [] }
         return [CampaignRecordCoder.zone]
     }
@@ -32,8 +32,8 @@ extension CampaignSync {
     public func refetchFinished(_ zoneID: CKRecordZone.ID) {
         guard zoneID == CampaignRecordCoder.zone else { return }
         state.kinds = CampaignSyncState.currentKinds
-        state.filesServerLacks = (state.filesServerLacks ?? []).union(filesRefetchLacked)
-        filesRefetchLacked = []
+        state.filesServerLacks = filesNotFound
+        filesNotFound = []
         saveState()
         moveInFetchedRecords()
     }
@@ -48,14 +48,15 @@ extension CampaignSync {
 
     private var lacksFile: Bool { !Set(missingFiles.values).isSubset(of: state.filesServerLacks ?? []) }
 
-    /// Stores the files this device lacks that came with records naming exactly those files, and notes the ones
-    /// whose record the server holds without a file. A file that is on the server but didn't download is neither.
+    /// Stores the files this device lacks that came with records naming exactly those files. A record that has a
+    /// file on the server, downloaded or not, takes its name off `filesNotFound`: what is left at the end isn't there.
     private func takeMissingFiles(of records: [RemoteCampaignRecord]) {
         let missing = missingFiles
         guard !missing.isEmpty else { return }
         for record in records where record.imageName != nil && record.imageName == missing[record.reference] {
-            if record.hasImage { storeImage(of: record) } else { filesRefetchLacked.insert(record.imageName ?? "") }
+            storeImage(of: record)
         }
+        filesNotFound.subtract(records.filter(\.hasImage).compactMap { missing[$0.reference] })
         if missingFiles.count < missing.count { host?.filesArrived() }
     }
 }

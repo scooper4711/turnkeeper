@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   this device to be updated.
 - A kept form's pages or a handout's picture whose download from iCloud failed is downloaded again the next time
   Turnkeeper starts.
+- Renaming a handout on a device where its picture hasn't arrived no longer takes the picture off iCloud. The new
+  name reaches your other devices once the picture is here.
 
 ## [2.5.0] - 2026-12-19
 

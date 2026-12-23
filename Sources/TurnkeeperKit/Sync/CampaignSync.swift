@@ -19,8 +19,8 @@ public final class CampaignSync: SyncZoneHandler {
     private var isStorageFull = false
     /// Whether records were merged since the last move-in, which waits for the fetch to finish (#298).
     var isMoveInDue = false
-    /// The missing files whose records the refetch under way brought without them.
-    var filesRefetchLacked: Set<String> = []
+    /// The files that were missing when the refetch under way was asked for, less those it found on the server.
+    var filesNotFound: Set<String> = []
     /// Where the engine's fetch stands; only a finished one leaves the library whole enough to move in.
     var fetch = FetchProgress.finished
     /// Why the last save of the sync state or merge failed; nil when all is well.
@@ -234,9 +234,7 @@ public final class CampaignSync: SyncZoneHandler {
         let imageFile = imageName.flatMap { name in
             fileStore(for: reference.kind).flatMap { $0.contains(name) ? $0.url(for: name) : nil }
         }
-        // A live form whose PDF isn't on this device stays as the server has it: sent without its file, the
-        // record would take the PDF off the server for every device.
-        if let form = record as? OrgPlayForm, !form.isDeleted, imageFile == nil { return nil }
+        if let imageName, imageFile == nil, mustWait(for: imageName, of: record) { return nil }
         let outgoing = OutgoingCampaignRecord(
             reference: reference, format: StoredFormat.required(for: record), payload: payload,
             systemFields: state.entries[reference.recordName]?.systemFields, imageName: imageName, imageFile: imageFile)
