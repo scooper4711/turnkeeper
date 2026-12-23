@@ -29,14 +29,7 @@ final class PlanDuringFightUITests: XCTestCase {
 
     /// An infiltration's objective had only its swipe, which is off during a run (#380).
     func testContextMenuRemovesAnObjectiveDuringARun() {
-        let app = XCUIApplication()
-        app.launchArguments = ["--demo", "infiltration"]
-        app.launch()
-        let success = app.buttons["outcome.Locked Side Door.success"]
-        XCTAssertTrue(success.waitForExistence(timeout: 10))
-        success.tap()
-        closeBoard(of: "E: The Counting House", in: app)
-
+        let app = planningDuringAnInfiltration()
         // Only the first objective needs 2 of its obstacles.
         let objective = app.staticTexts["Needs 2 of its obstacles"].firstMatch
         app.scroll(to: objective)
@@ -49,6 +42,23 @@ final class PlanDuringFightUITests: XCTestCase {
         XCTAssertTrue(reset.waitForExistence(timeout: 5), "Removing an objective during a run doesn't ask first")
         reset.tap()
         XCTAssertTrue(objective.waitForNonExistence(timeout: 5), "The objective is still there after Change and Reset")
+    }
+
+    /// Renaming an objective asks once, when the GM is done with its field, and keeps every letter (#385).
+    func testRenamingAnObjectiveDuringARunAsksOnce() {
+        let app = planningDuringAnInfiltration()
+        let field = app.textFields.matching(NSPredicate(format: "value == 'Into the vault'")).firstMatch
+        app.scroll(to: field)
+        field.tap()
+        field.typeText(" at night")
+        let reset = app.buttons["Change and Reset"]
+        XCTAssertFalse(reset.exists, "Typing an objective's name asks before the GM is done")
+        app.typeText("\n")
+        XCTAssertTrue(reset.waitForExistence(timeout: 5), "Renaming an objective during a run doesn't ask")
+        reset.tap()
+        let renamed = app.textFields.matching(NSPredicate(format: "value CONTAINS ' at night'")).firstMatch
+        XCTAssertTrue(renamed.waitForExistence(timeout: 5), "The new name is gone after Change and Reset")
+        XCTAssertFalse(reset.exists, "It asks a second time")
     }
 
     /// The creature's row: its name is part of the button that opens its card.
@@ -69,6 +79,18 @@ final class PlanDuringFightUITests: XCTestCase {
         next.tap()
         if app.buttons["Got It"].waitForExistence(timeout: 3) { app.buttons["Got It"].tap() }
         closeBoard(of: "A: Ambush on the Docks", in: app)
+        return app
+    }
+
+    /// The demo's infiltration, one check made, closed back to its encounter in the planner.
+    private func planningDuringAnInfiltration() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["--demo", "infiltration"]
+        app.launch()
+        let success = app.buttons["outcome.Locked Side Door.success"]
+        XCTAssertTrue(success.waitForExistence(timeout: 10))
+        success.tap()
+        closeBoard(of: "E: The Counting House", in: app)
         return app
     }
 
