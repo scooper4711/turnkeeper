@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Swiping away a creature or event of an encounter whose fight is in progress no longer crashes the planner. During
   a fight, remove it with a long press instead, which asks before it resets the fight.
+- An infiltration's objective can be removed while its run is in progress: a long press on it offers Remove
+  Objective, which asks before it resets the run.
 
 ## [2.5.0] - 2026-12-19
 
