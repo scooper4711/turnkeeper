@@ -1,10 +1,9 @@
-#if canImport(Vision)
 import CoreGraphics
 import CoreText
 import Foundation
 import PDFKit
+import PictureTextTestSupport
 import Testing
-import Vision
 @testable import TurnkeeperKit
 
 /// Pages drawn for the recognizer, as `--demo-form` draws its form: printed lines of made-up players.
@@ -50,19 +49,8 @@ private enum DrawnForm {
     }
 }
 
-/// Whether Vision reads text on this machine: on some hosted CI virtual machines it finds nothing in any picture.
-private let visionReadsText: Bool = {
-    guard let picture = DrawnForm.picture(of: "123456-2003") else { return false }
-    let request = VNRecognizeTextRequest()
-    request.recognitionLevel = .accurate
-    request.usesLanguageCorrection = false
-    guard (try? VNImageRequestHandler(cgImage: picture).perform([request])) != nil else { return false }
-    return (request.results ?? []).contains { $0.topCandidates(1).first?.string.contains("123456-2003") == true }
-}()
-
-/// One suite, one read at a time: each read holds a thread for as long as Vision takes.
-@Suite("Reading a form: text recognition", .serialized,
-       .enabled(if: visionReadsText, "Vision can't read text on this machine"))
+@Suite("Reading a form: text recognition",
+       .enabled("Text recognition doesn't work on this machine") { await canReadPictures() })
 struct FormRecognizerTests {
     @Test("The numbers printed on a page like the demo form's are read, each for its seat")
     func readsThePrintedForm() async throws {
@@ -135,4 +123,3 @@ struct FormPagePictureTests {
         CGDataProvider(data: pdf as CFData).flatMap { CGPDFDocument($0) }?.page(at: 1)
     }
 }
-#endif

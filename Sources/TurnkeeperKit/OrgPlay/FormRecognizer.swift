@@ -1,7 +1,6 @@
-#if canImport(Vision)
 import CoreGraphics
 import Foundation
-import Vision
+import PictureText
 
 /// What kept `FormRecognizer` from reading a form.
 public enum FormRecognitionError: Error, LocalizedError {
@@ -43,26 +42,16 @@ public enum FormRecognizer {
         return lines
     }
 
-    /// The lines of text in a picture of a page, top to bottom, as the page's lines. Digits are read as they
-    /// stand: language correction would turn a number into a word.
+    /// The lines of text in a picture of a page, top to bottom, as the page's lines.
     public static func lines(in image: CGImage, page: Int) async throws -> [RecognizedLine] {
-        // Vision's request isn't Sendable, and `cancel()` is made to be called from another thread.
-        nonisolated(unsafe) let request = VNRecognizeTextRequest()
-        request.recognitionLevel = .accurate
-        request.usesLanguageCorrection = false
-        request.recognitionLanguages = ["en-US"]
-        return try await withTaskCancellationHandler {
-            do {
-                try VNImageRequestHandler(cgImage: image).perform([request])
-            } catch {
-                try Task.checkCancellation()
-                throw FormRecognitionError.recognitionFailed(page: page, underlying: error)
-            }
-            try Task.checkCancellation()
-            return (request.results ?? []).compactMap { line(of: $0, page: page) }
+        do {
+            return try await TextReader(languages: [Locale.Language(identifier: "en-US")]).lines(in: image)
+                .map { line(of: $0, page: page) }
                 .sorted { ($0.box.top, $0.box.left) < ($1.box.top, $1.box.left) }
-        } onCancel: {
-            request.cancel()
+        } catch let error as CancellationError {
+            throw error
+        } catch {
+            throw FormRecognitionError.recognitionFailed(page: page, underlying: error)
         }
     }
 
@@ -88,13 +77,8 @@ public enum FormRecognizer {
         return context.makeImage()
     }
 
-    /// An observation as a line: its best reading, and its box from the page's top left, where Vision counts from
-    /// the bottom left.
-    private static func line(of observation: VNRecognizedTextObservation, page: Int) -> RecognizedLine? {
-        guard let text = observation.topCandidates(1).first else { return nil }
-        let bounds = observation.boundingBox
-        let box = LineBox(left: bounds.minX, top: 1 - bounds.maxY, width: bounds.width, height: bounds.height)
-        return RecognizedLine(text: text.string, page: page, box: box, confidence: Double(text.confidence))
+    private static func line(of line: TextLine, page: Int) -> RecognizedLine {
+        let box = LineBox(left: line.box.minX, top: line.box.minY, width: line.box.width, height: line.box.height)
+        return RecognizedLine(text: line.text, page: page, box: box, confidence: line.confidence)
     }
 }
-#endif

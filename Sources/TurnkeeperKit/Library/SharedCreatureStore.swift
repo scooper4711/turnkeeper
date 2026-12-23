@@ -95,8 +95,7 @@ public final class SharedCreatureStore {
         for art in library.customArt where !art.isDeleted {
             let row = try Self.row(art)
             guard knownArt[art.id] != row else { continue }
-            try shared.save(row)
-            try shared.setCreatureArt(.custom(art.id), for: art.subject)
+            try shared.save(row, chosenFor: art.subject)
             knownArt[art.id] = row
         }
         let choices = try shared.creatureArt()
