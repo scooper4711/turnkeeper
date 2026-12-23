@@ -12,7 +12,7 @@ public actor CoverCache {
     private var loading: [URL: Task<Download, Never>] = [:]
     private var failed: Set<URL> = []
 
-    public init(folder: URL, http: any HTTPClient = URLSessionHTTPClient()) {
+    public init(folder: URL, http: any HTTPClient) {
         self.folder = folder
         self.http = http
     }
@@ -20,7 +20,8 @@ public actor CoverCache {
     /// The cache in the app's Caches folder, which the system may empty when space runs short.
     public static func standard() -> CoverCache {
         let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-        return CoverCache(folder: caches.appendingPathComponent("Covers", isDirectory: true))
+        return CoverCache(folder: caches.appendingPathComponent("Covers", isDirectory: true),
+                          http: OutsideRequests.client)
     }
 
     /// The cover's bytes, from this device or downloaded; nil for an address outside `CoverHost`'s list or a cover

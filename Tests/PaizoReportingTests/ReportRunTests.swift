@@ -125,8 +125,8 @@ struct ReportRunTests {
 
     @Test("The report's web view names the app after the browser's own User-Agent")
     func namesTheApp() {
-        #expect(WebReportPage.appName(version: "2.5.0")
-                == "Turnkeeper/2.5.0 (Tableside Toolkit; +https://www.tablesidetoolkit.com)")
-        #expect(WebReportPage().webView.configuration.applicationNameForUserAgent?.hasPrefix("Turnkeeper/") == true)
+        let name = WebReportPage().webView.configuration.applicationNameForUserAgent
+        #expect(name?.hasPrefix("Turnkeeper/") == true)
+        #expect(name?.hasSuffix(" (Tableside Toolkit; +https://www.tablesidetoolkit.com)") == true)
     }
 }

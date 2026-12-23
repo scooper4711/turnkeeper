@@ -1,4 +1,5 @@
 import Foundation
+import TurnkeeperKit
 import WebKit
 
 /// paizo.com in a web view the app controls. A report runs here unseen; when it stops, the same view, as far as it
@@ -19,22 +20,12 @@ public final class WebReportPage: NSObject, ReportPage {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent()
         // The browser's own User-Agent with the app's part appended, so paizo.com still treats it as a browser.
-        configuration.applicationNameForUserAgent = Self.appName(version: Self.bundleVersion)
+        configuration.applicationNameForUserAgent = OutsideRequests.userAgent
         webView = WKWebView(frame: .zero, configuration: configuration)
         self.loadLimit = loadLimit
         super.init()
         webView.navigationDelegate = self
         webView.uiDelegate = self
-    }
-
-    /// What the app calls itself to a site, as every request of the suite does (`Turnkeeper/2.5.0 (Tableside
-    /// Toolkit; +https://www.tablesidetoolkit.com)`): its name, its marketing version and the website.
-    static func appName(version: String) -> String {
-        "Turnkeeper/\(version) (Tableside Toolkit; +https://www.tablesidetoolkit.com)"
-    }
-
-    private static var bundleVersion: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
     }
 
     public var url: URL? { webView.url }
