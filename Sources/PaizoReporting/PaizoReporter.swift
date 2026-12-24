@@ -23,8 +23,12 @@ public final class PaizoReporter {
     private var waiting: Waiting?
     /// What the Keychain said when it couldn't keep the Paizo account, to tell the GM.
     public internal(set) var keychainProblem: String?
-    /// How often this report typed the password into paizo.com's sign-in page (see `passwordLimit`).
+    /// How often this report typed a password into paizo.com's sign-in page (see `passwordLimit`).
     var passwordsTyped = 0
+    /// What became of the password the GM typed for this report.
+    var typedPassword = TypedPassword.unsent
+    /// How many retries this report has used, of the ones it gets in all.
+    var retriesUsed = 0
     /// Whether the kept password was typed on this page in the sign-in under way, not on another one.
     var isKeptPasswordTyped = false
 
@@ -46,6 +50,8 @@ public final class PaizoReporter {
     public func report(_ submission: ReportSubmission, signingInWith fresh: Credentials? = nil) async -> ReportOutcome {
         waiting = nil
         passwordsTyped = 0
+        typedPassword = .unsent
+        retriesUsed = 0
         await password.userAsked()
         return await outcome {
             let receipt: ReportReceipt

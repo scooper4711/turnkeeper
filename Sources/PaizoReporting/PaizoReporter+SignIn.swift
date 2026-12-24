@@ -6,13 +6,36 @@ import TablesideAccounts
 extension PaizoReporter {
     /// Signs a report in, if paizo.com asks: with the account the GM just typed, kept once paizo.com accepts it, or
     /// else with the kept one.
+    ///
+    /// The typed password goes out once, whatever is tried again. If its answer got lost, the page says next time
+    /// whether paizo.com took it: signed in, it is kept; asked to sign in again, the report stops.
     func signIn(_ fresh: Credentials?) async throws {
-        guard try await openSignIn() else { return }
-        guard let fresh else { return try await signInForReport() }
-        guard fresh.isComplete else { throw Halt(outcome: .needsCredentials(message: "")) }
+        let asksToSignIn = try await openSignIn()
+        guard let fresh else {
+            if asksToSignIn { try await signInForReport() }
+            return
+        }
+        switch typedPassword {
+        case .unsent:
+            guard asksToSignIn else { return }
+            try await sendTyped(fresh)
+        case .sent:
+            guard !asksToSignIn else { throw Halt(.unexpectedPage(Self.typedPasswordUnanswered)) }
+            await keepAccepted(fresh)
+        case .kept:
+            // The sign-in ran out since: the account is a kept one like any other.
+            if asksToSignIn { try await signInForReport() }
+        case .notKept:
+            if asksToSignIn { throw Halt(outcome: .needsCredentials(message: Self.signInRanOut)) }
+        }
+    }
+
+    private func sendTyped(_ account: Credentials) async throws {
+        guard account.isComplete else { throw Halt(outcome: .needsCredentials(message: "")) }
         try countPassword()
-        try await typeFresh(fresh)
-        await keepAccepted(fresh)
+        typedPassword = .sent
+        try await typeFresh(account)
+        await keepAccepted(account)
     }
 
     /// Checks an account for Accounts, on a page of its own that is signed in to nothing, so no earlier sign-in
@@ -107,6 +130,14 @@ extension PaizoReporter {
     /// What the report's sign-in form says when paizo.com refused the kept password earlier.
     static let refusedBefore = "paizo.com no longer accepts the password kept on this device. Sign in again."
 
+    /// What a report says when the answer to the password just typed was lost, and paizo.com asks for it again.
+    static let typedPasswordUnanswered = "paizo.com didn't answer the sign-in, and still asks for one. Turnkeeper "
+        + "sent the password you typed once and doesn't send it again by itself. Nothing was saved. Submit again to "
+        + "try once more."
+
+    /// What the sign-in form says when the sign-in ran out and the Keychain couldn't keep the password.
+    static let signInRanOut = "The sign-in to paizo.com ran out. Sign in again."
+
     private static let accountChanged = "The Paizo account was changed in Accounts while Turnkeeper signed in. "
         + "Nothing was saved. Submit again."
 
@@ -131,11 +162,15 @@ extension PaizoReporter {
         // Whatever the page says before the attempt isn't an answer to it.
         let before: SignInMessage? = try? await page.call("signInMessage", NoInput())
         let input = SignInInput(email: account.email, password: account.password)
-        let pressed: SignInPressed = try await send("signIn", input)
-        guard pressed.pressed else {
-            throw Halt(.unexpectedPage("paizo.com's sign-in page has changed. Open the page and sign in there."))
+        // One call, from the press to the answer: nothing else is asked of paizo.com while it signs in.
+        let said = try await calls.queue.run {
+            try Task.checkCancellation()
+            let pressed: SignInPressed = try await self.page.call("signIn", input)
+            guard pressed.pressed else {
+                throw Halt(.unexpectedPage("paizo.com's sign-in page has changed. Open the page and sign in there."))
+            }
+            return try await self.signInAnswer(ignoring: before?.message ?? "")
         }
-        let said = await signInAnswer(ignoring: before?.message ?? "")
         try await open(Self.coordinatorPage)
         let state: PageState = try await page.call("page", NoInput())
         return FormAnswer(isAccepted: state.kind != .signIn, said: said, captcha: state.captcha)
@@ -144,17 +179,20 @@ extension PaizoReporter {
     private func keepAccepted(_ account: Credentials) async {
         do {
             try await password.keep(account)
+            typedPassword = .kept
         } catch {
             // The report goes on: paizo.com took the sign-in. The GM is told the password wasn't kept.
             keychainProblem = error.localizedDescription
+            typedPassword = .notKept
         }
     }
 
     /// Waits for paizo.com's answer to the sign-in: the form going away, or a message beside it that wasn't there
     /// before. The page may be loading while this asks, so a question that fails is asked again.
-    private func signInAnswer(ignoring before: String) async -> String {
+    /// Throws only when the task is canceled.
+    private func signInAnswer(ignoring before: String) async throws -> String {
         for _ in 0..<patience.signInChecks {
-            try? await Task.sleep(for: patience.interval)
+            try await Task.sleep(for: patience.interval)
             guard let state: PageState = try? await page.call("page", NoInput()) else { continue }
             guard state.kind == .signIn else { return "" }
             if let said: SignInMessage = try? await page.call("signInMessage", NoInput()),
@@ -164,6 +202,17 @@ extension PaizoReporter {
         }
         return ""
     }
+}
+
+/// What became of the password the GM typed for a report, which goes to paizo.com once (R13.15.3).
+enum TypedPassword {
+    case unsent
+    /// Sent, and no answer has come yet.
+    case sent
+    /// Accepted, and in the Keychain.
+    case kept
+    /// Accepted, but the Keychain couldn't keep it.
+    case notKept
 }
 
 /// paizo.com's answer to a sign-in.

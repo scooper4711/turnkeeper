@@ -149,16 +149,17 @@ struct PaizoCharacterLookupTests {
         #expect(page.count(of: "signIn") == PaizoReporter.passwordLimit)
     }
 
-    @Test("A sign-in that ran out is made again, once, and the lookup asked again")
+    @Test("A sign-in that ran out is made again, once, as one of the retries")
     func signInRanOut() async throws {
         let page = LookupSite.signedIn()
         page.answers["characterInfo"] = [LookupSite.reply("<html><title>Sign In</title></html>"),
                                          LookupSite.reply(LookupSite.hit)]
-        #expect(try await outcome(on: page) == LookupSite.found)
-        #expect(page.loaded.count == 2)
+        #expect(await lookup(on: page, retrying: true).lookUp(try LookupSite.numbers()) { _ in } == LookupSite.found)
+        #expect(page.loaded.count == 2 && waits.backoffs == [.seconds(1)])
         let lost = LookupSite.signedIn()
         lost.answers["characterInfo"] = [LookupSite.reply("<html></html>")]
-        #expect(try await outcome(on: lost) == .notLookedUp(.siteTrouble))
+        #expect(await lookup(on: lost, retrying: true).lookUp(try LookupSite.numbers()) { _ in }
+                == .notLookedUp(.siteTrouble))
         #expect(lost.count(of: "characterInfo") == 2)
         let elsewhere = LookupSite.signedIn()
         elsewhere.answers["characterInfo"] = [LookupSite.reply(failure: "page")]

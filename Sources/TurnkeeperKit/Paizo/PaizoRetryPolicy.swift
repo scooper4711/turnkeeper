@@ -24,6 +24,11 @@ public struct PaizoRetryPolicy: Sendable {
         self.sleep = sleep
     }
 
+    /// The same policy with at most `retries` retries, as for what is left of them.
+    public func limited(to retries: Int) -> PaizoRetryPolicy {
+        PaizoRetryPolicy(retries: min(self.retries, retries), step: step, sleep: sleep)
+    }
+
     /// The wait before retry number `retry` (from 1).
     public func wait(before retry: Int) -> Duration {
         step * retry

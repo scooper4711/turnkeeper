@@ -48,11 +48,12 @@ public final class PaizoCharacterLookup: CharacterLookingUp {
 
     public func lookUp(_ numbers: CharacterNumbers,
                        onRetry: @escaping @MainActor (CharacterLookupProblem) -> Void) async -> CharacterLookupOutcome {
+        var hasSignedInAnew = false
         do {
             let answer = try await calls.retry.run(retrying: { LookupFailure($0).isTransient }, onRetry: { _, failure in
                 onRetry(LookupFailure(failure).problem)
             }, {
-                try await self.turns.run { try await self.ask(numbers) }
+                try await self.turns.run { try await self.ask(numbers, hasSignedInAnew: &hasSignedInAnew) }
             })
             return .answered(answer)
         } catch {
@@ -60,10 +61,14 @@ public final class PaizoCharacterLookup: CharacterLookingUp {
         }
     }
 
-    /// One try: signs in if the page isn't, and asks. An answer that isn't one means the sign-in ran out: the
-    /// page signs in anew and asks once more. Lookups are the kept account's: without one, paizo.com is asked
-    /// nothing, and a page signed in for an account no longer kept goes, with its sign-in.
-    private func ask(_ numbers: CharacterNumbers) async throws -> CharacterLookupAnswer {
+    /// One try: signs in if the page isn't, and asks. An answer that isn't one means the sign-in ran out: the next
+    /// try, which counts like any other, signs in anew. That is done once for each lookup. When it brings no answer
+    /// either, the sign-in wasn't the trouble, and this lookup and the ones after it send no more passwords.
+    /// Lookups are the kept account's: without one, paizo.com is asked nothing, and a page signed in for an account
+    /// no longer kept goes, with its sign-in.
+    private func ask(
+        _ numbers: CharacterNumbers, hasSignedInAnew: inout Bool
+    ) async throws -> CharacterLookupAnswer {
         guard let account = password.email else {
             forgetPage()
             throw LookupFailure(.notSignedIn, isTransient: false)
@@ -77,12 +82,12 @@ public final class PaizoCharacterLookup: CharacterLookingUp {
             return try await answer(for: numbers, on: site)
         } catch CharacterLookupError.notAnAnswer {
             signedInAs = nil
-            try await signIn(account, on: site)
-            do {
-                return try await answer(for: numbers, on: site)
-            } catch CharacterLookupError.notAnAnswer {
-                throw LookupFailure(.siteTrouble, isTransient: true)
+            guard !hasSignedInAnew else {
+                password.pauseInBackground()
+                throw LookupFailure(.siteTrouble, isTransient: false)
             }
+            hasSignedInAnew = true
+            throw LookupFailure(.siteTrouble, isTransient: true)
         }
     }
 
