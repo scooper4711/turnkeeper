@@ -957,14 +957,14 @@ Ported from the pf2e system, with tests.
   replace the page's `fetch` and stop if the stand-in isn't in place.
 
 ## Testing on devices
-- `scripts/run-ipad-uitests.sh` runs the UI tests on an iPad, or with `DEVICE_KIND=iPhone` on an iPhone
-  (`make iphone-uitest`). `TestDevice.isPhone` and the `XCUIApplication` helpers in `ios/UITests/DeviceSupport.swift`
+- `make ipad-uitest` runs the UI tests on an iPad and `make iphone-uitest` on an iPhone, with tabletop-kit's
+  `run-ipad-uitests.sh`. `TestDevice.isPhone` and the `XCUIApplication` helpers in `ios/UITests/DeviceSupport.swift`
   cover what differs: the card is opened from Card, and the planner's list is one page back. An iPhone Duo (iOS 27.1)
   has a vertical bar along one side, a safe-area inset, which holds the status bar and the navigation bar's buttons;
   the tests find Back by its identifier, since it isn't in the navigation bar there.
 - `ScreenshotTour` (`make screenshots`, `scripts/screenshot-tour.sh`) walks the demo library and saves a picture
   of each screen, upright and on its side, to `tmp/screenshots/<simulator>`; it is skipped unless
-  `SCREENSHOT_DIR` is set. `scripts/ios-simulator-id.sh` finds the simulator by name or kind.
+  `SCREENSHOT_DIR` is set. tabletop-kit's `simulator-choice.sh` finds the simulator by name or kind.
 
 ## Known limits
 - The iPad build uses a free personal team, so it must be reinstalled every 7 days.

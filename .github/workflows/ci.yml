@@ -92,10 +92,10 @@ jobs:
           REXARD_PACKS=Artwork/rexard scripts/import-bestiary.sh
           rm -rf "$(dirname "$DIR")" && mkdir -p "$(dirname "$DIR")" && cp -Rc Generated "$DIR"
 
-      # Builds the iPad app and runs its UI tests, in a Simulator the CI Mac keeps booted (see the script).
+      # Builds the iPad app and runs its UI tests, in a Simulator the CI Mac keeps booted (see tabletop-kit's run-ipad-uitests.sh).
       - name: Run the iPad UI tests
         if: ${{ !github.event.pull_request.head.repo.fork }}
-        run: scripts/run-ipad-uitests.sh
+        run: make ipad-uitest
 
       - name: Keep the UI test results
         if: failure()

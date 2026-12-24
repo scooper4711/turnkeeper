@@ -1,16 +1,22 @@
 #!/bin/sh
 # Saves a picture of each screen of the demo library, for checking layouts on a device size by eye.
 #
-# SIMULATOR  name of the simulator to use, such as "iPhone 17e" (default: an iPhone on the newest iOS installed)
+# SIMULATOR  name of the simulator to use, such as "iPhone 17e" (default: the iPhone the UI tests take)
 # OUT        folder for the pictures (default: tmp/screenshots/<simulator name>)
 # ONLY       tour tests to run, space-separated, such as "testBoard testSetup" (default: all)
 set -eu
 
 cd "$(dirname "$0")/.."
 
-DEVICE="$(DEVICE_KIND=iPhone IOS_SIMULATOR="${SIMULATOR:-}" scripts/ios-simulator-id.sh)"
-[ -n "$DEVICE" ] || { echo "The screenshot tour failed: no such simulator is installed." >&2; exit 1; }
-NAME="$(xcrun simctl list devices | sed -n "s/^ *\(.*\) ($DEVICE).*/\1/p" | head -n 1)"
+swift package resolve
+. .build/checkouts/tabletop-kit/scripts/simulator-choice.sh
+# "<identifier> <name> on iOS <version>"
+CHOSEN="$(FAMILY=iPhone IPAD_SIMULATOR="${SIMULATOR:-}" chosen_simulator)"
+[ -n "$CHOSEN" ] || { echo "The screenshot tour failed: no such simulator is installed." >&2; exit 1; }
+echo "The simulator chosen is ${CHOSEN#* }."
+DEVICE="${CHOSEN%% *}"
+NAME="${CHOSEN#* }"
+NAME="${NAME% on iOS *}"
 OUT="${OUT:-tmp/screenshots/$NAME}"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
