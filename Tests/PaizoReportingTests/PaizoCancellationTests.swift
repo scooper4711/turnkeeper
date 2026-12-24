@@ -49,7 +49,8 @@ struct PaizoCancellationTests {
     @Test("A report canceled while Save waits its turn was never sent, so it isn't said to be saved perhaps")
     func reportWaitingToSave() async {
         let page = ScriptedPage.cooperative()
-        let queue = PaizoQueue(sleep: { _ in
+        // The clock stands still, so a busy Mac can't use up that pause and let Save go out.
+        let queue = PaizoQueue(now: { [start = ContinuousClock.now] in start }, sleep: { _ in
             // The pause before Save is the last one: every row is filled in by then.
             guard await page.count(of: "fillPlayer") == 3 else { return }
             withUnsafeCurrentTask { $0?.cancel() }
