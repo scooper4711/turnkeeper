@@ -15,7 +15,7 @@ final class InfiltrationPlanningUITests: XCTestCase {
         app.showCampaignList()
         tap(app.buttons["Add Encounter"].firstMatch)
         tap(app.buttons["Infiltration"])
-        XCTAssertTrue(app.navigationBars["Infiltration B"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Infiltration B"].appears(within: 5))
         let addObjective = app.buttons["Add Objective"]
         app.scroll(to: addObjective)
         tap(addObjective)
@@ -27,7 +27,7 @@ final class InfiltrationPlanningUITests: XCTestCase {
         tap(app.buttons["Save"])
         tap(app.buttons["Run"])
         tap(app.buttons["Begin"])
-        XCTAssertTrue(app.buttons["outcome.Back Gate.success"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["outcome.Back Gate.success"].appears(within: 10))
     }
 
     /// Types into the field that shows a prompt while it is empty.
@@ -40,7 +40,7 @@ final class InfiltrationPlanningUITests: XCTestCase {
     }
 
     private func tap(_ element: XCUIElement) {
-        XCTAssertTrue(element.waitForExistence(timeout: 10), "Nothing to tap: \(element)")
+        XCTAssertTrue(element.appears(within: 10), "Nothing to tap: \(element)")
         element.tap()
     }
 }

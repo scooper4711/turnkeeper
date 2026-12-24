@@ -15,30 +15,30 @@ final class ChaseUITests: XCTestCase {
         launch("chase")
         tap(app.buttons["outcome.Crowded Pier.criticalSuccess"])
         tap(app.buttons["outcome.Crowded Pier.success"])
-        XCTAssertTrue(app.staticTexts["Crowded Pier overcome"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Crowded Pier overcome"].appears(within: 5))
         app.buttons["Got It"].tap()
 
         tap(app.buttons["outcome.Fish Market.criticalSuccess"])
         XCTAssertTrue(app.staticTexts["The smuggler: 1 ahead"].exists)
         app.buttons["Next Round"].tap()
-        XCTAssertTrue(app.buttons["Pass for Them (−1 each)"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Pass for Them (−1 each)"].appears(within: 5))
         XCTAssertTrue(app.buttons["Next Round Anyway"].exists)
         app.buttons["Go Back"].tap()
 
         tap(app.buttons["outcome.Fish Market.pass"])
-        XCTAssertTrue(app.buttons["Fish Market 1/3"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Fish Market 1/3"].appears(within: 5))
 
         // The smuggler moves on to Warehouse Maze, so moving the party doesn't catch him.
         tap(app.buttons["Move On"])
         tap(app.buttons["Move On"])
-        XCTAssertTrue(app.staticTexts["The smuggler: 3 ahead"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["The smuggler: 3 ahead"].appears(within: 5))
         tap(app.buttons["chase.menu.Rope Bridge"])
         tap(app.buttons["Move the Party Here"])
-        XCTAssertTrue(app.buttons["outcome.Rope Bridge.success"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["outcome.Rope Bridge.success"].appears(within: 5))
 
         // The other of two ways around: skipped, the party goes on to the next.
         tap(app.buttons["chase.skip.Rope Bridge"])
-        XCTAssertTrue(app.buttons["outcome.Tar Pots.success"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["outcome.Tar Pots.success"].appears(within: 5))
     }
 
     /// A chase planned from scratch: its rules, two obstacles, then Run and Begin put the party at the first.
@@ -47,19 +47,19 @@ final class ChaseUITests: XCTestCase {
         app.showCampaignList()
         tap(app.buttons["Add Encounter"].firstMatch)
         tap(app.buttons["Chase"])
-        XCTAssertTrue(app.navigationBars["Chase B"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Chase B"].appears(within: 5))
         tap(app.buttons["Rules"].firstMatch)
-        XCTAssertTrue(app.staticTexts["Shortcuts and Split Paths"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Shortcuts and Split Paths"].appears(within: 5))
         tap(app.buttons["Done"].firstMatch)
         addObstacle(named: "Locked Gate", overcome: "DC 15 Athletics to climb over, DC 17 Thievery")
         addObstacle(named: "Rooftops", overcome: "DC 15 Acrobatics to cross, DC 17 Thievery")
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'The quarry moves at'"))
-            .firstMatch.waitForExistence(timeout: 5))
+            .firstMatch.appears(within: 5))
         addObstacle(named: "Canal", overcome: "DC 15 Athletics to swim, DC 17 Thievery")
 
         tap(app.buttons["Run"])
         tap(app.buttons["Begin"])
-        XCTAssertTrue(app.staticTexts["Quarry: 2 ahead"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Quarry: 2 ahead"].appears(within: 5))
         XCTAssertTrue(app.buttons["outcome.Locked Gate.success"].isEnabled)
         XCTAssertFalse(app.buttons["Keep Going"].exists)
     }
@@ -75,10 +75,10 @@ final class ChaseUITests: XCTestCase {
         tap(add)
         type(name, into: "Crowded Pier")
         type(overcome, into: "DC 15 Athletics to climb over, DC 17 Society")
-        XCTAssertTrue(app.staticTexts["Thievery"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Thievery"].appears(within: 5))
         tap(app.buttons["Save"])
         app.scroll(to: add)
-        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        XCTAssertTrue(add.appears(within: 5))
     }
 
     /// Types into the field that shows a prompt while it is empty.
@@ -90,7 +90,7 @@ final class ChaseUITests: XCTestCase {
     }
 
     private func tap(_ element: XCUIElement) {
-        XCTAssertTrue(element.waitForExistence(timeout: 10), "Nothing to tap: \(element)")
+        XCTAssertTrue(element.appears(within: 10), "Nothing to tap: \(element)")
         element.tap()
     }
 }

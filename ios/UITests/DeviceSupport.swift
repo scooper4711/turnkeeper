@@ -20,7 +20,7 @@ extension XCUIApplication {
     func showBoardCard() {
         guard TestDevice.isPhone else { return }
         let card = buttons["Card"]
-        XCTAssertTrue(card.waitForExistence(timeout: 10))
+        XCTAssertTrue(card.appears(within: 10))
         card.tap()
     }
 
@@ -38,7 +38,7 @@ extension XCUIApplication {
 
     /// Swipes up until the element is on screen; a form makes its rows as they come into view.
     func scroll(to element: XCUIElement) {
-        for _ in 0..<8 where !(element.exists && element.isHittable) { swipeUp() }
+        element.bringIntoView { swipeUp() }
     }
 
     /// Back to the page before, or on an iPad to its hidden sidebar. The navigation bar's first button, except on an
@@ -58,7 +58,7 @@ extension XCUIApplication {
     /// Goes back until a row of the sidebar can be tapped: the sidebar is behind the lists on an iPhone, and may
     /// be hidden on an upright iPad.
     func reveal(_ row: XCUIElement) {
-        for _ in 0..<3 where !(row.exists && row.isHittable) { goBack() }
+        row.bringIntoView(tries: 3) { goBack() }
     }
 
     /// A choice among a few, such as the GM's Me or Another GM, whose buttons are named by their titles: a segmented
@@ -70,10 +70,10 @@ extension XCUIApplication {
     /// Picks a level from a level menu (`LevelMenu`): a button labeled "Level" whose value is the number, which
     /// shows the buttons "Level 1" to "Level 20" when tapped. Several on one screen are told apart by identifier.
     func pickLevel(_ level: Int, from menu: XCUIElement) {
-        XCTAssertTrue(menu.waitForExistence(timeout: 10), "No level menu: \(debugDescription)")
+        XCTAssertTrue(menu.appears(within: 10), "No level menu: \(debugDescription)")
         menu.tap()
         let choice = buttons["Level \(level)"].firstMatch
-        XCTAssertTrue(choice.waitForExistence(timeout: 5), "The level menu didn't open: \(debugDescription)")
+        XCTAssertTrue(choice.appears(within: 5), "The level menu didn't open: \(debugDescription)")
         choice.tap()
         XCTAssertTrue(holds(within: 5) { menu.value as? String == "\(level)" },
                       "The level isn't \(level): \(String(describing: menu.value))")
@@ -93,14 +93,14 @@ extension XCUIApplication {
     func scrollWhosHerePeople(to element: XCUIElement) {
         let low = coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.7))
         let high = coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.35))
-        for _ in 0..<8 where !(element.exists && element.isHittable) { low.press(forDuration: 0.05, thenDragTo: high) }
+        element.bringIntoView { low.press(forDuration: 0.05, thenDragTo: high) }
     }
 
     /// Seats a person from People with a tap on their row in Who's here?, which then says they are seated.
     func seatInWhosHere(_ name: String) {
         let person = whosHerePerson(name)
         scrollWhosHerePeople(to: person)
-        XCTAssertTrue(person.waitForExistence(timeout: 5), "People doesn't offer \(name): \(debugDescription)")
+        XCTAssertTrue(person.appears(within: 5), "People doesn't offer \(name): \(debugDescription)")
         XCTAssertFalse(person.label.hasSuffix("seated"), "\(name) is seated already: \(person.label)")
         person.tap()
         XCTAssertTrue(holds(within: 5) { person.exists && person.label.hasSuffix("seated") },
@@ -111,7 +111,7 @@ extension XCUIApplication {
     /// simulators have, the field's number pad is a popover and the first tap outside it only closes the popover.
     func closeWhosHere() {
         let done = navigationBars["Who's here?"].buttons["Done"]
-        XCTAssertTrue(done.waitForExistence(timeout: 5), "Who's here? isn't open: \(debugDescription)")
+        XCTAssertTrue(done.appears(within: 5), "Who's here? isn't open: \(debugDescription)")
         done.tap()
         if !holds(within: 2, { !done.exists }) && done.exists { done.tap() }
         XCTAssertTrue(holds(within: 5) { !done.exists }, "Who's here? stayed open: \(debugDescription)")
@@ -163,21 +163,21 @@ extension XCUIApplication {
     /// Opens People with All People… in the demo event's list.
     func openPeopleFromTheEvent() {
         showCampaignList()
-        XCTAssertTrue(eventList.waitForExistence(timeout: 10), "No People section: \(debugDescription)")
+        XCTAssertTrue(eventList.appears(within: 10), "No People section: \(debugDescription)")
         let allPeople = eventList.buttons["All People…"]
         scrollOnPhone(to: allPeople)
-        XCTAssertTrue(allPeople.waitForExistence(timeout: 5), "No All People…: \(debugDescription)")
+        XCTAssertTrue(allPeople.appears(within: 5), "No All People…: \(debugDescription)")
         allPeople.tap()
-        XCTAssertTrue(peopleSearch.waitForExistence(timeout: 5), "People didn't open: \(debugDescription)")
+        XCTAssertTrue(peopleSearch.appears(within: 5), "People didn't open: \(debugDescription)")
     }
 
     /// Shows a person's page with a tap on their row in People.
     func showPage(ofPersonContaining text: String) {
         let row = person(containing: text)
         scrollOnPhone(to: row)
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "No one with “\(text)” in People: \(debugDescription)")
+        XCTAssertTrue(row.appears(within: 5), "No one with “\(text)” in People: \(debugDescription)")
         row.tap()
-        XCTAssertTrue(textFields["personName"].firstMatch.waitForExistence(timeout: 5),
+        XCTAssertTrue(textFields["personName"].firstMatch.appears(within: 5),
                       "The person's page didn't show: \(debugDescription)")
     }
 
@@ -198,7 +198,7 @@ extension XCUIApplication {
     /// keyboard: after a number field, whose pad is a popover with a hardware keyboard, the first tap only
     /// closes the popover.
     func enter(_ text: String, into field: XCUIElement) {
-        XCTAssertTrue(field.waitForExistence(timeout: 10), "No \(field): \(debugDescription)")
+        XCTAssertTrue(field.appears(within: 10), "No \(field): \(debugDescription)")
         field.tap()
         if !holds(within: 2, { field.holdsKeyboard }) { field.tap() }
         field.typeText(text)
@@ -210,7 +210,7 @@ extension XCUIApplication {
     /// typed, and Add is tapped again while the form is still there, for the number pad's popover.
     func addPerson(_ person: NewTestPerson) {
         let open = buttons["Add Person"].firstMatch
-        XCTAssertTrue(open.waitForExistence(timeout: 10), "No Add Person: \(debugDescription)")
+        XCTAssertTrue(open.appears(within: 10), "No Add Person: \(debugDescription)")
         open.tap()
         enter(person.name, into: textFields["newPersonName"].firstMatch)
         if !person.character.isEmpty {
@@ -224,12 +224,29 @@ extension XCUIApplication {
         let add = navigationBars["Add Person"].buttons["Add"]
         add.tap()
         if !holds(within: 2, { !add.exists }), add.exists { add.tap() }
-        XCTAssertTrue(navigationBars[person.name].waitForExistence(timeout: 5),
+        XCTAssertTrue(navigationBars[person.name].appears(within: 5),
                       "\(person.name)'s page didn't show: \(debugDescription)")
     }
 }
 
+/// Waiting for an element. XCTest's `waitForExistence` sleeps a second before its first look, also for an element that
+/// is already there, which cost the suite 12 minutes a run (#235).
 extension XCUIElement {
+    /// Whether the element is there within the timeout: looks at once, then every 0.2 seconds. To prove that an element
+    /// does NOT appear, use `waitForExistence`: there the full wait is the test.
+    func appears(within timeout: TimeInterval) -> Bool {
+        holds(within: timeout) { exists }
+    }
+
+    /// Repeats a step, such as a swipe, until the element is on screen, and stops there. A `for … where` loop doesn't
+    /// stop: it looks again in every round that is left.
+    nonisolated func bringIntoView(tries: Int = 8, by step: () -> Void) {
+        for _ in 0..<tries {
+            if exists && isHittable { return }
+            step()
+        }
+    }
+
     /// Whether the keyboard types into this field, for a test that taps again when a first tap only closed the
     /// number pad's popover (a hardware keyboard, as on CI).
     var holdsKeyboard: Bool { (value(forKey: "hasKeyboardFocus") as? Bool) ?? false }

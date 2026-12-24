@@ -33,7 +33,7 @@ final class SessionTableBuddyUITests: XCTestCase {
         type("Ben", into: placeholder("Player name"))
         tap(app.buttons["newPlayerPlaysIconic"])
         let menu = app.buttons["iconicLevel"]
-        XCTAssertTrue(menu.waitForExistence(timeout: 5), "No level for the iconic: \(app.debugDescription)")
+        XCTAssertTrue(menu.appears(within: 5), "No level for the iconic: \(app.debugDescription)")
         let raised = (Int(menu.value as? String ?? "") ?? 0) + 1
         app.pickLevel(raised, from: menu)
         pickIconic("Amiri")
@@ -48,10 +48,10 @@ final class SessionTableBuddyUITests: XCTestCase {
         app.closeWhosHere()
 
         // On the page a seat's character is a menu, and its player the text under it.
-        XCTAssertTrue(sessionPage.staticTexts["Ben"].firstMatch.waitForExistence(timeout: 5),
+        XCTAssertTrue(sessionPage.staticTexts["Ben"].firstMatch.appears(within: 5),
                       "Ben isn't seated: \(app.debugDescription)")
         for name in ["Amiri", "Ezren"] {
-            XCTAssertTrue(app.seatCharacter(name).waitForExistence(timeout: 5),
+            XCTAssertTrue(app.seatCharacter(name).appears(within: 5),
                           "\(name) isn't seated: \(app.debugDescription)")
         }
         XCTAssertEqual(level(of: "Amiri"), "\(raised)", "Ben isn't at level \(raised)")
@@ -65,7 +65,7 @@ final class SessionTableBuddyUITests: XCTestCase {
         let report = app.buttons["sessionReportToPaizo"]
         scrollSession(to: report)
         tap(report)
-        XCTAssertTrue(app.buttons["reportSubmit"].waitForExistence(timeout: 5),
+        XCTAssertTrue(app.buttons["reportSubmit"].appears(within: 5),
                       "The report sheet didn't open: \(app.debugDescription)")
         // The GM's rows come first, and the sheet's form makes a row only once it scrolls into view.
         let amiriRow = app.textFields["reportSocietyID.Amiri"]
@@ -80,7 +80,7 @@ final class SessionTableBuddyUITests: XCTestCase {
     /// Taps an iconic in the Play an Iconic picker, whose list has the level menu, and waits for it to close.
     private func pickIconic(_ name: String) {
         let picker = app.collectionViews.containing(.button, identifier: "iconicLevel").firstMatch
-        XCTAssertTrue(picker.waitForExistence(timeout: 5), "The iconic picker isn't open: \(app.debugDescription)")
+        XCTAssertTrue(picker.appears(within: 5), "The iconic picker isn't open: \(app.debugDescription)")
         let row = picker.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
         tap(row)
         XCTAssertTrue(waitUntil { !picker.exists }, "The iconic picker stayed open: \(app.debugDescription)")
@@ -89,7 +89,7 @@ final class SessionTableBuddyUITests: XCTestCase {
     private func startSession() {
         tap(app.staticTexts["#7-99: The Goblin Docks"].firstMatch)
         tap(app.buttons["startSession"])
-        XCTAssertTrue(app.buttons["whosHere"].waitForExistence(timeout: 5),
+        XCTAssertTrue(app.buttons["whosHere"].appears(within: 5),
                       "Start Session didn't open the session: \(app.debugDescription)")
     }
 
@@ -101,7 +101,7 @@ final class SessionTableBuddyUITests: XCTestCase {
         let add = app.buttons["addTableBuddy"]
         app.scroll(to: add)
         let note = app.staticTexts["tableBuddyNote"].firstMatch
-        XCTAssertTrue(note.waitForExistence(timeout: 5) && note.label.contains("level 3 by the Guide"),
+        XCTAssertTrue(note.appears(within: 5) && note.label.contains("level 3 by the Guide"),
                       "The note doesn't give the chart's level 3: \(app.debugDescription)")
         tap(add)
         let amiri = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Amiri'")).firstMatch
@@ -111,7 +111,7 @@ final class SessionTableBuddyUITests: XCTestCase {
         assertSeatsDifficulty("12 CP (Amiri at level 3) · 10–12 CP · assumed levels 1–4", in: whosHereTable)
         app.closeWhosHere()
 
-        XCTAssertTrue(sessionPage.staticTexts["Amiri"].firstMatch.waitForExistence(timeout: 5),
+        XCTAssertTrue(sessionPage.staticTexts["Amiri"].firstMatch.appears(within: 5),
                       "Amiri isn't seated: \(app.debugDescription)")
         XCTAssertTrue(sessionPage.staticTexts["Table Buddy · not reported"].exists,
                       "Amiri's seat isn't marked a Table Buddy: \(app.debugDescription)")
@@ -127,10 +127,10 @@ final class SessionTableBuddyUITests: XCTestCase {
         type("Aria", into: placeholder("Character name"))
         tap(app.buttons["seatNewPlayer"])
         // Who's here? shows the offer in its table too, as the player sits down.
-        XCTAssertTrue(offer.waitForExistence(timeout: 5), "No level offered at Who's here?: \(app.debugDescription)")
+        XCTAssertTrue(offer.appears(within: 5), "No level offered at Who's here?: \(app.debugDescription)")
         app.closeWhosHere()
 
-        XCTAssertTrue(offer.waitForExistence(timeout: 5), "No level offered: \(app.debugDescription)")
+        XCTAssertTrue(offer.appears(within: 5), "No level offered: \(app.debugDescription)")
         XCTAssertEqual(offer.label, "Table Buddy Amiri should be level 1")
         tap(app.buttons["changeTableBuddyLevel"])
         XCTAssertTrue(waitUntil { !self.offer.exists }, "The offer stayed after Change: \(app.debugDescription)")
@@ -148,7 +148,7 @@ final class SessionTableBuddyUITests: XCTestCase {
         XCTAssertTrue(waitUntil { !self.app.seatCharacter("Aria").exists },
                       "Aria is still seated: \(app.debugDescription)")
 
-        XCTAssertTrue(offer.waitForExistence(timeout: 5), "No level offered: \(app.debugDescription)")
+        XCTAssertTrue(offer.appears(within: 5), "No level offered: \(app.debugDescription)")
         XCTAssertEqual(offer.label, "Table Buddy Amiri should be level 3")
         tap(app.buttons["keepTableBuddyLevel"])
         XCTAssertTrue(waitUntil { !self.offer.exists }, "The offer stayed after Keep: \(app.debugDescription)")
@@ -164,16 +164,16 @@ final class SessionTableBuddyUITests: XCTestCase {
         scrollSession(to: cell)
         tap(cell)
         let begin = app.buttons["Begin Combat"]
-        XCTAssertTrue(begin.waitForExistence(timeout: 15), "The fight didn't open: \(app.debugDescription)")
+        XCTAssertTrue(begin.appears(within: 15), "The fight didn't open: \(app.debugDescription)")
         begin.tap()
         let anyway = app.alerts.buttons["Begin Anyway"]
-        if anyway.waitForExistence(timeout: 5) { anyway.tap() }
-        if app.buttons["Got It"].waitForExistence(timeout: 3) { app.buttons["Got It"].tap() }
+        if anyway.appears(within: 5) { anyway.tap() }
+        if app.buttons["Got It"].appears(within: 3) { app.buttons["Got It"].tap() }
         tap(app.buttons["Fight"])
         tap(app.buttons["End Combat"])
         let notNow = app.alerts.buttons["Not Now"]
-        if notNow.waitForExistence(timeout: 3) { notNow.tap() }
-        XCTAssertTrue(app.buttons["whosHere"].waitForExistence(timeout: 10),
+        if notNow.appears(within: 3) { notNow.tap() }
+        XCTAssertTrue(app.buttons["whosHere"].appears(within: 10),
                       "End Combat didn't go back to the session: \(app.debugDescription)")
     }
 
@@ -182,7 +182,7 @@ final class SessionTableBuddyUITests: XCTestCase {
         let report = app.buttons["sessionReportToPaizo"]
         scrollSession(to: report)
         tap(report)
-        XCTAssertTrue(app.buttons["reportSubmit"].waitForExistence(timeout: 5),
+        XCTAssertTrue(app.buttons["reportSubmit"].appears(within: 5),
                       "The report sheet didn't open: \(app.debugDescription)")
         let kyra = app.textFields["reportSocietyID.Kyra"]
         app.scroll(to: kyra)
@@ -214,7 +214,7 @@ final class SessionTableBuddyUITests: XCTestCase {
 
     /// Swipes the session's page until the element is on screen.
     private func scrollSession(to element: XCUIElement) {
-        for _ in 0..<8 where !(element.exists && element.isHittable) { sessionPage.swipeUp() }
+        element.bringIntoView { sessionPage.swipeUp() }
     }
 
     /// A Form field with a title shows it only as its placeholder.
@@ -223,7 +223,7 @@ final class SessionTableBuddyUITests: XCTestCase {
     }
 
     private func tap(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(element.waitForExistence(timeout: 10), "No \(element): \(app.debugDescription)",
+        XCTAssertTrue(element.appears(within: 10), "No \(element): \(app.debugDescription)",
                       file: file, line: line)
         element.tap()
     }

@@ -19,10 +19,10 @@ final class PlanDuringFightUITests: XCTestCase {
         let row = creatureRow(in: app)
         row.press(forDuration: 1.2)
         let remove = app.buttons["Remove from Encounter"]
-        XCTAssertTrue(remove.waitForExistence(timeout: 5))
+        XCTAssertTrue(remove.appears(within: 5))
         remove.tap()
         let reset = app.buttons["Change and Reset"]
-        XCTAssertTrue(reset.waitForExistence(timeout: 5))
+        XCTAssertTrue(reset.appears(within: 5))
         reset.tap()
         XCTAssertTrue(row.waitForNonExistence(timeout: 5), "The creature is still there after Change and Reset")
     }
@@ -36,10 +36,10 @@ final class PlanDuringFightUITests: XCTestCase {
         XCTAssertTrue(objective.exists, "No objective row: \(app.debugDescription)")
         objective.press(forDuration: 1.2)
         let remove = app.buttons["Remove Objective"]
-        XCTAssertTrue(remove.waitForExistence(timeout: 5))
+        XCTAssertTrue(remove.appears(within: 5))
         remove.tap()
         let reset = app.buttons["Change and Reset"]
-        XCTAssertTrue(reset.waitForExistence(timeout: 5), "Removing an objective during a run doesn't ask first")
+        XCTAssertTrue(reset.appears(within: 5), "Removing an objective during a run doesn't ask first")
         reset.tap()
         XCTAssertTrue(objective.waitForNonExistence(timeout: 5), "The objective is still there after Change and Reset")
     }
@@ -54,10 +54,10 @@ final class PlanDuringFightUITests: XCTestCase {
         let reset = app.buttons["Change and Reset"]
         XCTAssertFalse(reset.exists, "Typing an objective's name asks before the GM is done")
         app.typeText("\n")
-        XCTAssertTrue(reset.waitForExistence(timeout: 5), "Renaming an objective during a run doesn't ask")
+        XCTAssertTrue(reset.appears(within: 5), "Renaming an objective during a run doesn't ask")
         reset.tap()
         let renamed = app.textFields.matching(NSPredicate(format: "value CONTAINS ' at night'")).firstMatch
-        XCTAssertTrue(renamed.waitForExistence(timeout: 5), "The new name is gone after Change and Reset")
+        XCTAssertTrue(renamed.appears(within: 5), "The new name is gone after Change and Reset")
         XCTAssertFalse(reset.exists, "It asks a second time")
     }
 
@@ -68,19 +68,19 @@ final class PlanDuringFightUITests: XCTestCase {
         app.buttons["Cancel"].tap()
         app.buttons["Run"].tap()
         let keep = app.buttons["Keep This Fight"]
-        XCTAssertTrue(keep.waitForExistence(timeout: 5), "Run doesn't ask again after Cancel")
+        XCTAssertTrue(keep.appears(within: 5), "Run doesn't ask again after Cancel")
         keep.tap()
-        XCTAssertTrue(strip(in: app).waitForExistence(timeout: 10), "The kept fight lost its creature")
+        XCTAssertTrue(strip(in: app).appears(within: 10), "The kept fight lost its creature")
         app.buttons["Close"].tap()
-        XCTAssertTrue(app.buttons["Run"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Run"].appears(within: 5))
         app.buttons["Run"].tap()
-        XCTAssertTrue(strip(in: app).waitForExistence(timeout: 10), "Run asks again about a kept fight")
+        XCTAssertTrue(strip(in: app).appears(within: 10), "Run asks again about a kept fight")
     }
 
     func testUsingTheNewPlanOfAFight() {
         let app = planChangedDuringSetup()
         app.buttons["Use New Plan"].tap()
-        XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 10), "The board didn't open")
+        XCTAssertTrue(app.buttons["Close"].appears(within: 10), "The board didn't open")
         XCTAssertFalse(strip(in: app).exists, "The new setup still has the removed creature")
     }
 
@@ -90,20 +90,20 @@ final class PlanDuringFightUITests: XCTestCase {
         app.launchArguments = ["--demo", "planner"]
         app.launch()
         let run = app.buttons["Run"]
-        XCTAssertTrue(run.waitForExistence(timeout: 10))
+        XCTAssertTrue(run.appears(within: 10))
         run.tap()
-        XCTAssertTrue(strip(in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(strip(in: app).appears(within: 10))
         app.buttons["Close"].tap()
-        XCTAssertTrue(run.waitForExistence(timeout: 5))
+        XCTAssertTrue(run.appears(within: 5))
         let row = creatureRow(in: app)
         // Not the long press's menu: on an iPad Pro 13-inch XCTest then waited two minutes for the app to idle.
         row.swipeLeft()
         let delete = app.buttons["Delete"]
-        XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        XCTAssertTrue(delete.appears(within: 5))
         delete.tap()
         XCTAssertTrue(row.waitForNonExistence(timeout: 5), "A fight in setup kept its plan from changing")
         run.tap()
-        XCTAssertTrue(app.buttons["Use New Plan"].waitForExistence(timeout: 5), "Run opens the old plan")
+        XCTAssertTrue(app.buttons["Use New Plan"].appears(within: 5), "Run opens the old plan")
         let picture = XCTAttachment(screenshot: app.screenshot())
         picture.name = "A fight's changed plan"
         picture.lifetime = .keepAlways
@@ -120,7 +120,7 @@ final class PlanDuringFightUITests: XCTestCase {
     private func creatureRow(in app: XCUIApplication) -> XCUIElement {
         let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", creature)).firstMatch
         app.scrollOnPhone(to: row)
-        XCTAssertTrue(row.waitForExistence(timeout: 10), "No \(creature) row: \(app.debugDescription)")
+        XCTAssertTrue(row.appears(within: 10), "No \(creature) row: \(app.debugDescription)")
         sleep(1)
         return row
     }
@@ -131,9 +131,9 @@ final class PlanDuringFightUITests: XCTestCase {
         app.launchArguments = ["--demo", "board"]
         app.launch()
         let next = app.buttons["Next"]
-        XCTAssertTrue(next.waitForExistence(timeout: 10))
+        XCTAssertTrue(next.appears(within: 10))
         next.tap()
-        if app.buttons["Got It"].waitForExistence(timeout: 3) { app.buttons["Got It"].tap() }
+        if app.buttons["Got It"].appears(within: 3) { app.buttons["Got It"].tap() }
         closeBoard(of: "A: Ambush on the Docks", in: app)
         return app
     }
@@ -144,7 +144,7 @@ final class PlanDuringFightUITests: XCTestCase {
         app.launchArguments = ["--demo", "infiltration"]
         app.launch()
         let success = app.buttons["outcome.Locked Side Door.success"]
-        XCTAssertTrue(success.waitForExistence(timeout: 10))
+        XCTAssertTrue(success.appears(within: 10))
         success.tap()
         closeBoard(of: "E: The Counting House", in: app)
         return app
@@ -154,11 +154,11 @@ final class PlanDuringFightUITests: XCTestCase {
     private func closeBoard(of encounter: String, in app: XCUIApplication) {
         app.buttons["Close"].tap()
         let row = app.buttons[encounter].firstMatch
-        if row.waitForExistence(timeout: 5) {
+        if row.appears(within: 5) {
             row.tap()
         } else {
             app.staticTexts[encounter].firstMatch.tap()
         }
-        XCTAssertTrue(app.buttons["Resume"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Resume"].appears(within: 5))
     }
 }

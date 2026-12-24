@@ -16,22 +16,22 @@ final class SubsystemUITests: XCTestCase {
         tap(app.buttons["Run"])
         tap(app.buttons["Begin"])
         tap(app.buttons["outcome.Locked Gate.success"])
-        XCTAssertTrue(app.buttons["Victory Points 1/6"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Victory Points 1/6"].appears(within: 5))
         changeThePlanDuringTheRun()
         changeWhatPlayersSeeDuringTheRun()
         tap(app.buttons["Resume"])
-        XCTAssertTrue(app.buttons["Victory Points 1/6"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Victory Points 1/6"].appears(within: 5))
     }
 
     /// A board closed before Begin is built again from the plan as it is by then.
     func testPlanChangedBeforeBegin() {
         planVictoryPoints()
         tap(app.buttons["Run"])
-        XCTAssertTrue(app.buttons["Victory Points 0/6"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Victory Points 0/6"].appears(within: 5))
         tap(app.buttons["Close"])
         raiseGoal(to: 7)
         tap(app.buttons["Run"])
-        XCTAssertTrue(app.buttons["Victory Points 0/7"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Victory Points 0/7"].appears(within: 5))
     }
 
     /// Points changed by hand before Begin are the GM's, so a plan edit asks first and Resume keeps them.
@@ -40,10 +40,10 @@ final class SubsystemUITests: XCTestCase {
         tap(app.buttons["Run"])
         tap(app.buttons["Victory Points 0/6"])
         tap(app.buttons["Add Point"])
-        XCTAssertTrue(app.buttons["Victory Points 1/6"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Victory Points 1/6"].appears(within: 5))
         changeThePlanDuringTheRun()
         tap(app.buttons["Resume"])
-        XCTAssertTrue(app.buttons["Victory Points 1/6"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Victory Points 1/6"].appears(within: 5))
     }
 
     /// While a run is in progress a field asks once the GM is done typing, not on the first key, and Cancel puts back
@@ -60,12 +60,12 @@ final class SubsystemUITests: XCTestCase {
         field.typeText("XYZ")
         XCTAssertFalse(alert.waitForExistence(timeout: 2))
         field.typeText("\n")
-        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        XCTAssertTrue(alert.appears(within: 5))
         alert.buttons["Cancel"].tap()
         XCTAssertTrue(alert.waitForNonExistence(timeout: 5))
         XCTAssertEqual(field.value as? String, "Victory Points")
         tap(app.buttons["Resume"])
-        XCTAssertTrue(app.buttons["Victory Points 0/6"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Victory Points 0/6"].appears(within: 5))
     }
 
     /// Confirming ends the run and keeps what was typed.
@@ -79,24 +79,24 @@ final class SubsystemUITests: XCTestCase {
         tap(field)
         field.typeText("XYZ\n")
         let alert = app.alerts["This encounter is being run."]
-        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        XCTAssertTrue(alert.appears(within: 5))
         alert.buttons.matching(NSPredicate(format: "label != %@", "Cancel")).firstMatch.tap()
-        XCTAssertTrue(app.buttons["Run"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Run"].appears(within: 5))
         XCTAssertTrue((field.value as? String)?.contains("XYZ") == true)
     }
 
     func testTurnsRoundsAndUndo() {
         launch("victory-points")
         succeed(times: 2)
-        XCTAssertTrue(app.buttons["Victory Points 2/5"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Victory Points 2/5"].appears(within: 5))
         XCTAssertEqual(participant("Valeros").value as? String, "Has acted")
         XCTAssertEqual(participant("Ezren").value as? String, "Has acted")
         XCTAssertEqual(participant("Kyra").value as? String, "Selected")
 
         endRoundEarly(expecting: "Kyra and Merisiel haven't acted yet.")
-        XCTAssertTrue(round(2).waitForExistence(timeout: 5))
+        XCTAssertTrue(round(2).appears(within: 5))
         app.buttons["Undo"].tap()
-        XCTAssertTrue(round(1).waitForExistence(timeout: 5))
+        XCTAssertTrue(round(1).appears(within: 5))
         XCTAssertEqual(participant("Ezren").value as? String, "Has acted")
     }
 
@@ -104,19 +104,19 @@ final class SubsystemUITests: XCTestCase {
         launch("victory-points")
         succeed(times: 2)
         endRoundEarly(expecting: "Kyra and Merisiel haven't acted yet.")
-        XCTAssertTrue(round(2).waitForExistence(timeout: 5))
+        XCTAssertTrue(round(2).appears(within: 5))
 
         succeed(times: 1)
-        XCTAssertTrue(app.staticTexts["Victory Points: 3"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Victory Points: 3"].appears(within: 5))
         app.buttons["Got It"].tap()
 
         succeed(times: 2)
-        XCTAssertTrue(app.staticTexts["The end point is reached"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["The end point is reached"].appears(within: 5))
         app.buttons["End"].tap()
         // The scenario's page, which names the encounter in a cell on one device and in the sidebar too on another.
         let encounter = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS 'Harbormaster Round'")).firstMatch
-        XCTAssertTrue(encounter.waitForExistence(timeout: 5))
+        XCTAssertTrue(encounter.appears(within: 5))
         XCTAssertTrue(app.buttons["Next Round"].waitForNonExistence(timeout: 5))
     }
 
@@ -125,7 +125,7 @@ final class SubsystemUITests: XCTestCase {
         succeed(times: 1)
         tap(app.switches["Player Screen"])
         let valeros = app.descendants(matching: .any)["playerScreen.player.Valeros"]
-        XCTAssertTrue(valeros.waitForExistence(timeout: 5))
+        XCTAssertTrue(valeros.appears(within: 5))
         XCTAssertEqual(valeros.value as? String, "Has acted")
         // A tap on the screen held up to the table puts it away.
         valeros.tap()
@@ -137,7 +137,7 @@ final class SubsystemUITests: XCTestCase {
         launch("victory-points")
         succeed(times: 1)
         openAndCloseRules()
-        XCTAssertTrue(app.buttons["Victory Points 1/5"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Victory Points 1/5"].appears(within: 5))
         XCTAssertTrue(round(1).exists)
         XCTAssertEqual(participant("Valeros").value as? String, "Has acted")
     }
@@ -145,13 +145,13 @@ final class SubsystemUITests: XCTestCase {
     func testRulesInThePlanner() {
         planVictoryPoints()
         openAndCloseRules()
-        XCTAssertTrue(app.navigationBars["Victory Points B"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Victory Points B"].appears(within: 5))
     }
 
     private func openAndCloseRules() {
         tap(app.buttons["Rules"].firstMatch)
         let title = app.staticTexts["How to run it"]
-        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertTrue(title.appears(within: 5))
         XCTAssertTrue(app.staticTexts["What Turnkeeper decides"].exists)
         XCTAssertTrue(app.staticTexts["Naming Your Victory Points"].exists)
         tap(app.buttons["Done"].firstMatch)
@@ -162,13 +162,13 @@ final class SubsystemUITests: XCTestCase {
     private func changeThePlanDuringTheRun() {
         tap(app.buttons["Close"])
         let goal = app.steppers["victoryPointGoal"]
-        XCTAssertTrue(app.navigationBars["Victory Points B"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Victory Points B"].appears(within: 5))
         scroll(to: goal)
         tap(goal.buttons.element(boundBy: 1))
         let alert = app.alerts["This encounter is being run."]
-        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        XCTAssertTrue(alert.appears(within: 5))
         alert.buttons["Cancel"].tap()
-        XCTAssertTrue(app.staticTexts["End point: 6"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["End point: 6"].appears(within: 5))
     }
 
     /// What the players see changes in the run too, without a question.
@@ -193,11 +193,11 @@ final class SubsystemUITests: XCTestCase {
     }
 
     private func raiseGoal(to points: Int) {
-        XCTAssertTrue(app.navigationBars["Victory Points B"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Victory Points B"].appears(within: 5))
         let goal = app.steppers["victoryPointGoal"]
         scroll(to: goal)
         tap(goal.buttons.element(boundBy: 1))
-        XCTAssertTrue(app.staticTexts["End point: \(points)"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["End point: \(points)"].appears(within: 5))
     }
 
     private func launch(_ demo: String) {
@@ -211,10 +211,10 @@ final class SubsystemUITests: XCTestCase {
         tap(add)
         type(name, into: "Crowded Pier")
         type(overcome, into: "DC 15 Athletics to climb over, DC 17 Society")
-        XCTAssertTrue(app.staticTexts["Thievery"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Thievery"].appears(within: 5))
         tap(app.buttons["Save"])
         scroll(to: add)
-        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        XCTAssertTrue(add.appears(within: 5))
     }
 
     /// Types into the field that shows a prompt while it is empty.
@@ -226,7 +226,7 @@ final class SubsystemUITests: XCTestCase {
     }
 
     private func tap(_ element: XCUIElement) {
-        XCTAssertTrue(element.waitForExistence(timeout: 10), "Nothing to tap: \(element)")
+        XCTAssertTrue(element.appears(within: 10), "Nothing to tap: \(element)")
         element.tap()
     }
 
@@ -237,13 +237,13 @@ final class SubsystemUITests: XCTestCase {
     /// Successes against the first obstacle, each by the next player.
     private func succeed(times: Int) {
         let success = app.buttons["outcome.The Missing Ledger Page.success"]
-        XCTAssertTrue(success.waitForExistence(timeout: 10))
+        XCTAssertTrue(success.appears(within: 10))
         for _ in 0..<times { success.tap() }
     }
 
     private func endRoundEarly(expecting warning: String) {
         app.buttons["Next Round"].tap()
-        XCTAssertTrue(app.staticTexts[warning].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts[warning].appears(within: 5))
         app.buttons["Next Round Anyway"].tap()
     }
 

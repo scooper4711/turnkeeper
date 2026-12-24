@@ -23,7 +23,7 @@ final class WhosHereUITests: XCTestCase {
     func testAPersonSitsDownInViewAndUndoTakesTheLastOneBack() {
         app.seatInWhosHere("Kyra")
         assertTheTableHolds(["Kyra"])
-        XCTAssertTrue(undo.waitForExistence(timeout: 5), "Kyra's seating has no Undo: \(app.debugDescription)")
+        XCTAssertTrue(undo.appears(within: 5), "Kyra's seating has no Undo: \(app.debugDescription)")
         app.whosHerePerson("Kyra").tap()
         app.seatInWhosHere("Valeros")
         assertTheTableHolds(["Kyra", "Valeros"])
@@ -39,7 +39,7 @@ final class WhosHereUITests: XCTestCase {
                       "Valeros is still marked seated: \(app.debugDescription)")
 
         app.closeWhosHere()
-        XCTAssertTrue(app.seatCharacter("Kyra").waitForExistence(timeout: 5),
+        XCTAssertTrue(app.seatCharacter("Kyra").appears(within: 5),
                       "Kyra isn't seated on the page: \(app.debugDescription)")
         XCTAssertFalse(app.seatCharacter("Valeros").exists, "Valeros is seated on the page")
     }
@@ -51,7 +51,7 @@ final class WhosHereUITests: XCTestCase {
         tap(table.seatCharacter("Kyra"))
         tap(app.buttons["New Character…"])
         let question = app.alerts["New Character"]
-        XCTAssertTrue(question.waitForExistence(timeout: 5), "No question for the name: \(app.debugDescription)")
+        XCTAssertTrue(question.appears(within: 5), "No question for the name: \(app.debugDescription)")
         type("Nova", into: question.textFields.firstMatch)
         question.buttons["Add"].tap()
         assertTheTableHolds(["Nova"])
@@ -80,8 +80,8 @@ final class WhosHereUITests: XCTestCase {
         assertSeatsDifficulty("12 CP · 10–12 CP · assumed levels 1–4", in: page)
         let fromPoints = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@",
                                                           "(from points)", "(from points)")).firstMatch
-        for _ in 0..<8 where !(fromPoints.exists && fromPoints.isHittable) { page.swipeUp() }
-        XCTAssertTrue(fromPoints.waitForExistence(timeout: 5),
+        fromPoints.bringIntoView { page.swipeUp() }
+        XCTAssertTrue(fromPoints.appears(within: 5),
                       "No difficulty is marked from points: \(app.debugDescription)")
         let shown = "\(fromPoints.label) \(fromPoints.value as? String ?? "")"
         XCTAssertTrue(shown.contains("10–12 CP (from points)"), "The points pick another difficulty: \(shown)")
@@ -99,9 +99,9 @@ final class WhosHereUITests: XCTestCase {
 
         let report = app.buttons["sessionReportToPaizo"]
         let page = app.collectionViews.containing(.button, identifier: "whosHere").firstMatch
-        for _ in 0..<8 where !(report.exists && report.isHittable) { page.swipeUp() }
+        report.bringIntoView { page.swipeUp() }
         tap(report)
-        XCTAssertTrue(app.buttons["reportSubmit"].waitForExistence(timeout: 5),
+        XCTAssertTrue(app.buttons["reportSubmit"].appears(within: 5),
                       "The report sheet didn't open: \(app.debugDescription)")
         let societyID = app.textFields["reportSocietyID.Amiri"]
         app.scroll(to: societyID)
@@ -126,7 +126,7 @@ final class WhosHereUITests: XCTestCase {
         XCTAssertTrue(waitUntil { title.exists && title.label.lowercased().hasPrefix(wanted) },
                       "The table's title isn't “\(wanted)”: \(app.debugDescription)", file: file, line: line)
         for character in characters {
-            XCTAssertTrue(table.seatCharacter(character).waitForExistence(timeout: 5),
+            XCTAssertTrue(table.seatCharacter(character).appears(within: 5),
                           "\(character) isn't in the table: \(app.debugDescription)", file: file, line: line)
         }
     }
@@ -137,7 +137,7 @@ final class WhosHereUITests: XCTestCase {
     }
 
     private func tap(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(element.waitForExistence(timeout: 10), "No \(element): \(app.debugDescription)",
+        XCTAssertTrue(element.appears(within: 10), "No \(element): \(app.debugDescription)",
                       file: file, line: line)
         element.tap()
     }

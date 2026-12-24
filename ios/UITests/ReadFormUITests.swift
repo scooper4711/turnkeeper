@@ -33,7 +33,7 @@ final class ReadFormUITests: XCTestCase {
         tap(app.buttons["whosHere"])
         app.seatInWhosHere("A. Player")
         app.closeWhosHere()
-        XCTAssertTrue(app.seatCharacter("Kyra").waitForExistence(timeout: 5),
+        XCTAssertTrue(app.seatCharacter("Kyra").appears(within: 5),
                       "Kyra isn't seated: \(app.debugDescription)")
     }
 
@@ -53,13 +53,13 @@ final class ReadFormUITests: XCTestCase {
         scrollSession(to: actions)
         tap(actions)
         let read = app.buttons["readForm"]
-        XCTAssertTrue(read.waitForExistence(timeout: 5), "The form's menu has no Read Form…: \(app.debugDescription)")
+        XCTAssertTrue(read.appears(within: 5), "The form's menu has no Read Form…: \(app.debugDescription)")
         XCTAssertTrue(read.isEnabled, "Read Form… is off though Kyra's seat has no numbers")
         read.tap()
         // Whether the row is one element with its switch or its texts are their own: the words are on screen.
         let proposal = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", "Org Play ID 123456, character 2003")).firstMatch
-        XCTAssertTrue(proposal.waitForExistence(timeout: 60),
+        XCTAssertTrue(proposal.appears(within: 60),
                       "The sheet doesn't propose 123456 and 2003 for Kyra: \(app.debugDescription)")
         let seat = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", "Kyra (A. Player)")).firstMatch
@@ -70,7 +70,7 @@ final class ReadFormUITests: XCTestCase {
     /// Fill In closes the sheet, and the seat has the numbers as if they were typed (R14.29.8).
     private func fillIn() {
         let fillIn = app.buttons["readFormFillIn"]
-        XCTAssertTrue(fillIn.waitForExistence(timeout: 5) && fillIn.isEnabled,
+        XCTAssertTrue(fillIn.appears(within: 5) && fillIn.isEnabled,
                       "Fill In is off with a number on: \(app.debugDescription)")
         fillIn.tap()
         XCTAssertTrue(waitUntil { !fillIn.exists }, "Fill In left the sheet open: \(app.debugDescription)")
@@ -106,7 +106,7 @@ final class ReadFormUITests: XCTestCase {
     /// Swipes the session's page, not the event's list beside it, until the element is on screen.
     private func scrollSession(to element: XCUIElement) {
         let page = app.collectionViews.containing(.button, identifier: "whosHere").firstMatch
-        for _ in 0..<8 where !(element.exists && element.isHittable) { page.swipeUp() }
+        element.bringIntoView { page.swipeUp() }
     }
 
     /// Kept with the run's result, to look at the layout after a run.
@@ -118,7 +118,7 @@ final class ReadFormUITests: XCTestCase {
     }
 
     private func tap(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(element.waitForExistence(timeout: 10), "No \(element): \(app.debugDescription)",
+        XCTAssertTrue(element.appears(within: 10), "No \(element): \(app.debugDescription)",
                       file: file, line: line)
         element.tap()
     }

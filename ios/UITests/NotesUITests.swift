@@ -14,7 +14,7 @@ final class NotesUITests: XCTestCase {
     func testNotesPanesCollapseAndKeepWhatIsTyped() throws {
         try XCTSkipIf(TestDevice.isPhone, "An iPhone shows the notes on a page of the card's sheet.")
         let encounterHeader = app.buttons["Encounter Notes"]
-        XCTAssertTrue(encounterHeader.waitForExistence(timeout: 10))
+        XCTAssertTrue(encounterHeader.appears(within: 10))
         let planned = app.textViews.matching(NSPredicate(format: "value CONTAINS 'trapdoor'")).firstMatch
         XCTAssertTrue(planned.exists)
         // Right after launch the board is still settling; a tap then can land before the header is ready.
@@ -25,13 +25,13 @@ final class NotesUITests: XCTestCase {
         // people don't tap that fast, but the test does.
         Thread.sleep(forTimeInterval: 1)
         encounterHeader.tap()
-        XCTAssertTrue(planned.waitForExistence(timeout: 3), describe(encounterHeader))
+        XCTAssertTrue(planned.appears(within: 3), describe(encounterHeader))
 
         let creatureNotes = app.textViews.element(boundBy: 0)
         creatureNotes.tap()
         creatureNotes.typeText("Flees at half HP")
         XCTAssertTrue(app.textViews.matching(NSPredicate(format: "value CONTAINS 'Flees at half HP'"))
-            .firstMatch.waitForExistence(timeout: 3))
+            .firstMatch.appears(within: 3))
     }
 
     /// On an iPhone the notes are a page of the card's sheet: the same text as planned, kept as it's typed.
@@ -39,9 +39,9 @@ final class NotesUITests: XCTestCase {
         try XCTSkipUnless(TestDevice.isPhone, "An iPad shows the notes in panes under the card.")
         app.showBoardCard()
         let notes = app.buttons["Notes"]
-        XCTAssertTrue(notes.waitForExistence(timeout: 5))
+        XCTAssertTrue(notes.appears(within: 5))
         notes.tap()
-        XCTAssertTrue(app.staticTexts["Encounter Notes"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Encounter Notes"].appears(within: 3))
         XCTAssertTrue(app.textViews.matching(NSPredicate(format: "value CONTAINS 'trapdoor'")).firstMatch.exists)
         let creatureNotes = app.textViews.element(boundBy: 0)
         creatureNotes.tap()
@@ -50,7 +50,7 @@ final class NotesUITests: XCTestCase {
         app.showBoardCard()
         app.buttons["Notes"].tap()
         XCTAssertTrue(app.textViews.matching(NSPredicate(format: "value CONTAINS 'Flees at half HP'"))
-            .firstMatch.waitForExistence(timeout: 3))
+            .firstMatch.appears(within: 3))
     }
 
     /// A tap on the card shows the flip icon, which shows the GM the art; the next turn turns the card back to
@@ -63,7 +63,7 @@ final class NotesUITests: XCTestCase {
         let flip = revealCardIcons(named: "Flip Card")
         flip.tap()
         let back = app.buttons["Show Stat Block"]
-        XCTAssertTrue(back.waitForExistence(timeout: 3))
+        XCTAssertTrue(back.appears(within: 3))
         XCTAssertFalse(perceptionLine.exists)
         app.closeBoardCard()
         app.buttons["Next"].tap()
@@ -96,10 +96,10 @@ final class NotesUITests: XCTestCase {
     @discardableResult
     private func revealCardIcons(named name: String) -> XCUIElement {
         app.showBoardCard()
-        XCTAssertTrue(perceptionLine.waitForExistence(timeout: 10))
+        XCTAssertTrue(perceptionLine.appears(within: 10))
         perceptionLine.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.5)).tap()
         let icon = app.buttons[name]
-        XCTAssertTrue(icon.waitForExistence(timeout: 3))
+        XCTAssertTrue(icon.appears(within: 3))
         return icon
     }
 

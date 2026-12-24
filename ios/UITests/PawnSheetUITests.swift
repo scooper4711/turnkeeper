@@ -14,7 +14,7 @@ final class PawnSheetUITests: XCTestCase {
     /// system's share sheet.
     func testAnEncounterSharesItsPawnSheet() {
         openTheShareSheet()
-        XCTAssertTrue(shareSheet.waitForExistence(timeout: 15), "the share sheet didn't open")
+        XCTAssertTrue(shareSheet.appears(within: 15), "the share sheet didn't open")
     }
 
     /// The whole way into Pawn Shop. Only where Pawn Shop is installed beside Turnkeeper, which CI's simulator
@@ -23,15 +23,15 @@ final class PawnSheetUITests: XCTestCase {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["PAWN_SHOP_HANDOFF"] == "1",
                           "needs Pawn Shop on the same simulator")
         openTheShareSheet()
-        XCTAssertTrue(shareSheet.waitForExistence(timeout: 15), "the share sheet didn't open")
+        XCTAssertTrue(shareSheet.appears(within: 15), "the share sheet didn't open")
         let target = shareSheet.descendants(matching: .any).matching(
             NSPredicate(format: "label CONTAINS[c] 'Pawn Shop'")).firstMatch
-        XCTAssertTrue(target.waitForExistence(timeout: 10), "the share sheet doesn't offer Pawn Shop")
+        XCTAssertTrue(target.appears(within: 10), "the share sheet doesn't offer Pawn Shop")
         target.tap()
         XCTAssertTrue(pawnShop.wait(for: .runningForeground, timeout: 20), "Pawn Shop didn't come forward")
         let title = pawnShop.descendants(matching: .any).matching(
             NSPredicate(format: "label CONTAINS 'Ambush on the Docks'")).firstMatch
-        XCTAssertTrue(title.waitForExistence(timeout: 20), "Pawn Shop shows no sheet named after the encounter")
+        XCTAssertTrue(title.appears(within: 20), "Pawn Shop shows no sheet named after the encounter")
     }
 
     private var shareSheet: XCUIElement { app.otherElements["ActivityListView"] }
@@ -48,19 +48,19 @@ final class PawnSheetUITests: XCTestCase {
     private func openTheShareSheet() {
         app.launchArguments = ["--demo", "planner"]
         app.launch()
-        XCTAssertTrue(app.navigationBars[encounterName].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars[encounterName].appears(within: 10))
         app.showCampaignList()
-        XCTAssertTrue(app.staticTexts[encounterName].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts[encounterName].firstMatch.appears(within: 10))
         let share = app.buttons["Share Pawn Sheet"]
         // A press that lands while the list is still settling opens no menu: press again.
         for _ in 0..<3 where !share.exists {
             listRow?.press(forDuration: 1.2)
-            _ = share.waitForExistence(timeout: 4)
+            _ = share.appears(within: 4)
         }
         XCTAssertTrue(share.exists, "the context menu has no Share Pawn Sheet")
         share.tap()
         let all = app.buttons["All Difficulties"]
-        XCTAssertTrue(all.waitForExistence(timeout: 5), "a Society scenario offers All Difficulties")
+        XCTAssertTrue(all.appears(within: 5), "a Society scenario offers All Difficulties")
         XCTAssertTrue(app.buttons["10–12 CP"].exists && app.buttons["16–18 CP"].exists)
         all.tap()
     }

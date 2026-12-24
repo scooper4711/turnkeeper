@@ -35,7 +35,7 @@ final class ReportSessionUITests: XCTestCase {
         let submit = openReportSheet(["unknown"])
         submit.tap()
         let anyway = app.buttons["Submit Anyway"]
-        XCTAssertTrue(anyway.waitForExistence(timeout: 10), "No warning about the character: \(app.debugDescription)")
+        XCTAssertTrue(anyway.appears(within: 10), "No warning about the character: \(app.debugDescription)")
         XCTAssertTrue(app.staticTexts["Valeros"].exists, "The unknown character isn't named")
         anyway.tap()
         assertReported(submit)
@@ -48,7 +48,7 @@ final class ReportSessionUITests: XCTestCase {
         let submit = openReportSheet(["signin"])
         submit.tap()
         let email = app.textFields.matching(NSPredicate(format: "placeholderValue == 'Email Address'")).firstMatch
-        XCTAssertTrue(email.waitForExistence(timeout: 10), "No sign-in sheet: \(app.debugDescription)")
+        XCTAssertTrue(email.appears(within: 10), "No sign-in sheet: \(app.debugDescription)")
         XCTAssertTrue(app.secureTextFields.firstMatch.exists, "No password field")
         let signIn = app.buttons["Sign In and Submit"]
         XCTAssertTrue(signIn.exists && !signIn.isEnabled, "Sign In is offered without an account")
@@ -102,7 +102,7 @@ final class ReportSessionUITests: XCTestCase {
         line.swipeLeft()
         app.buttons["Remove"].firstMatch.tap()
         let question = app.alerts["Remove this line?"]
-        XCTAssertTrue(question.waitForExistence(timeout: 5), "Removing didn't ask first: \(app.debugDescription)")
+        XCTAssertTrue(question.appears(within: 5), "Removing didn't ask first: \(app.debugDescription)")
         let says = question.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "paizo.com isn't deleted"))
         XCTAssertTrue(says.firstMatch.exists, "The question doesn't say what stays on paizo.com")
         question.buttons["Remove"].tap()
@@ -123,7 +123,9 @@ final class ReportSessionUITests: XCTestCase {
         app.launchArguments = ["--demo", "planner", "--demo-report"] + arguments
         app.launch()
         openScenario()
-        XCTAssertFalse(app.buttons["reportToPaizo"].waitForExistence(timeout: 2),
+        // Report to Paizo would come right under Run for, with it.
+        XCTAssertTrue(app.buttons["runFor"].appears(within: 5), "No Run for: \(app.debugDescription)")
+        XCTAssertFalse(app.buttons["reportToPaizo"].exists,
                        "A trial run offers Report to Paizo: \(app.debugDescription)")
         startSessionWithTheDemoTable()
         openScenario()
@@ -134,17 +136,17 @@ final class ReportSessionUITests: XCTestCase {
     private func openScenario() {
         let list = app.collectionViews.containing(NSPredicate(format: "label == 'All People…'")).firstMatch
         let scenario = list.staticTexts[Self.scenarioName].firstMatch
-        XCTAssertTrue(scenario.waitForExistence(timeout: 10), "No scenario in the list: \(app.debugDescription)")
+        XCTAssertTrue(scenario.appears(within: 10), "No scenario in the list: \(app.debugDescription)")
         scenario.tap()
     }
 
     /// Start Session on the scenario's page, then Who's here? seats the demo table's players from People.
     private func startSessionWithTheDemoTable() {
         let start = app.buttons["startSession"]
-        XCTAssertTrue(start.waitForExistence(timeout: 5), "No Start Session: \(app.debugDescription)")
+        XCTAssertTrue(start.appears(within: 5), "No Start Session: \(app.debugDescription)")
         start.tap()
         let whosHere = app.buttons["whosHere"]
-        XCTAssertTrue(whosHere.waitForExistence(timeout: 5), "Start Session didn't open the session")
+        XCTAssertTrue(whosHere.appears(within: 5), "Start Session didn't open the session")
         whosHere.tap()
         // Who's here? holds only the rows in view, and People come after New player and Table Buddy: each person
         // is scrolled to, and stays listed, marked seated.
@@ -157,10 +159,10 @@ final class ReportSessionUITests: XCTestCase {
     /// trial run's.
     private func runForTheSession() {
         let runFor = app.buttons["runFor"]
-        XCTAssertTrue(runFor.waitForExistence(timeout: 5), "No Run for: \(app.debugDescription)")
+        XCTAssertTrue(runFor.appears(within: 5), "No Run for: \(app.debugDescription)")
         runFor.tap()
         let session = app.buttons.matching(NSPredicate(format: "label CONTAINS ' · '")).firstMatch
-        XCTAssertTrue(session.waitForExistence(timeout: 5), "Run for doesn't offer the session")
+        XCTAssertTrue(session.appears(within: 5), "Run for doesn't offer the session")
         session.tap()
     }
 
@@ -180,25 +182,39 @@ final class ReportSessionUITests: XCTestCase {
         field.typeText(keys)
     }
 
-    /// Return in a field saves the sheet with a keyboard, as the CI simulators have (R14.7): the sheet closes, the
-    /// session is To report, and nothing went to paizo.com. With the screen's keyboard Return only leaves the field,
+    /// Return in a field saves the sheet with a hardware keyboard (R14.7): the sheet closes, the session is
+    /// To report, and nothing went to paizo.com. With the screen's keyboard Return only leaves the field,
     /// so the test needs the hardware keyboard and is skipped without it.
     func testReturnSavesWithAKeyboard() throws {
+        try skipWithTheScreensKeyboard()
         openReportSheet()
         let field = app.textFields["reportSocietyID.Kyra"]
         app.scroll(to: field)
         field.tap()
-        // With a hardware keyboard, as on CI, the number pad still shows, as a popover narrower than the screen;
-        // the screen's keyboard spans it.
-        let keyboard = app.keyboards.firstMatch
-        if keyboard.waitForExistence(timeout: 2), keyboard.frame.width > app.windows.firstMatch.frame.width * 0.8 {
-            throw XCTSkip("Return saves only with a hardware keyboard; this simulator shows the screen's keyboard")
-        }
         field.typeText("\n")
         XCTAssertTrue(waitUntil(timeout: 10) { !self.app.buttons["saveReport"].exists },
                       "Return didn't save and close the sheet: \(app.debugDescription)")
         XCTAssertTrue(waitUntil { self.app.staticTexts["sessionRowStep"].firstMatch.label == "To report" },
                       "The session isn't To report: \(app.debugDescription)")
+    }
+
+    /// Skips the test when a number field brings up the screen's keyboard, on My Card in People, before the long way
+    /// to the report sheet. With a hardware keyboard the number pad shows too, as a popover narrower than the screen.
+    private func skipWithTheScreensKeyboard() throws {
+        app.launchArguments = ["--demo", "planner"]
+        app.launch()
+        app.openPeopleFromTheEvent()
+        let myCard = app.descendants(matching: .any).matching(identifier: "myCard").firstMatch
+        XCTAssertTrue(myCard.appears(within: 5), "People has no My Card: \(app.debugDescription)")
+        myCard.tap()
+        let number = app.textFields["personSocietyID"].firstMatch
+        XCTAssertTrue(number.appears(within: 5), "My Card has no Org Play ID: \(app.debugDescription)")
+        number.tap()
+        let keyboard = app.keyboards.firstMatch
+        if keyboard.appears(within: 5), keyboard.frame.width > app.windows.firstMatch.frame.width * 0.8 {
+            throw XCTSkip("Return saves only with a hardware keyboard, and this simulator shows the screen's. "
+                          + "The CI Macs' do too, so CI doesn't prove that Return saves (#408).")
+        }
     }
 
     /// The longest Org Play ID (SocietyNumber.organizedPlayIDLength).
@@ -213,9 +229,9 @@ final class ReportSessionUITests: XCTestCase {
     /// Chooses Another GM in the sheet and waits for its Org Play ID field.
     private func chooseAnotherGM() {
         let another = gmChoice.buttons["Another GM"]
-        XCTAssertTrue(another.waitForExistence(timeout: 5), "No GM choice in the sheet: \(app.debugDescription)")
+        XCTAssertTrue(another.appears(within: 5), "No GM choice in the sheet: \(app.debugDescription)")
         another.tap()
-        XCTAssertTrue(gmField.waitForExistence(timeout: 5), "Another GM has no Org Play ID field")
+        XCTAssertTrue(gmField.appears(within: 5), "Another GM has no Org Play ID field")
     }
 
     /// The reported session's line under Reported to Paizo, found by its GM: its first line, the session's day and
@@ -228,13 +244,13 @@ final class ReportSessionUITests: XCTestCase {
     @discardableResult
     private func pressReport() -> XCUIElement {
         let report = app.buttons["reportToPaizo"]
-        XCTAssertTrue(report.waitForExistence(timeout: 5), "No Report to Paizo button: \(app.debugDescription)")
+        XCTAssertTrue(report.appears(within: 5), "No Report to Paizo button: \(app.debugDescription)")
         report.tap()
 
         let submit = app.buttons["reportSubmit"]
-        XCTAssertTrue(submit.waitForExistence(timeout: 5), "The report sheet didn't open: \(app.debugDescription)")
+        XCTAssertTrue(submit.appears(within: 5), "The report sheet didn't open: \(app.debugDescription)")
         // The players' rows are below the fold on an iPad, and a list only holds the rows in view.
-        XCTAssertTrue(app.staticTexts["Game Master"].waitForExistence(timeout: 5),
+        XCTAssertTrue(app.staticTexts["Game Master"].appears(within: 5),
                       "The form isn't shown: \(app.debugDescription)")
         XCTAssertTrue(waitUntil { submit.isEnabled }, "Submit is off: \(app.debugDescription)")
         return submit
@@ -242,7 +258,7 @@ final class ReportSessionUITests: XCTestCase {
 
     private func assertReported(_ submit: XCUIElement) {
         XCTAssertTrue(waitUntil(timeout: 10) { !submit.exists }, "The sheet stayed open: \(app.debugDescription)")
-        XCTAssertTrue(reportedLine.waitForExistence(timeout: 5),
+        XCTAssertTrue(reportedLine.appears(within: 5),
                       "The session isn't marked reported: \(app.debugDescription)")
     }
 }

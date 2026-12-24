@@ -15,19 +15,19 @@ final class CopyUITests: XCTestCase {
         app.launch()
         app.showCampaignList()
         let add = app.buttons["Add Handout"].firstMatch
-        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        XCTAssertTrue(add.appears(within: 10))
         add.tap()
         app.showCampaignList()
         let handouts = app.cells.staticTexts.matching(NSPredicate(format: "label == 'Handout 1'"))
-        XCTAssertTrue(handouts.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(handouts.firstMatch.appears(within: 5))
         XCTAssertEqual(handouts.count, 1)
 
         handouts.firstMatch.press(forDuration: 1)
         let copyTo = app.buttons["Copy To"]
-        XCTAssertTrue(copyTo.waitForExistence(timeout: 5), "A handout's menu doesn't offer Copy To")
+        XCTAssertTrue(copyTo.appears(within: 5), "A handout's menu doesn't offer Copy To")
         copyTo.tap()
         let lanterns = app.buttons["#7-98: Lanterns over Absalom"]
-        XCTAssertTrue(lanterns.waitForExistence(timeout: 5), "The other scenario isn't offered")
+        XCTAssertTrue(lanterns.appears(within: 5), "The other scenario isn't offered")
         XCTAssertFalse(app.buttons["Thursday Crew"].exists, "A campaign of the other game is offered")
         XCTAssertFalse(app.buttons["#7-99: The Goblin Docks"].exists, "The handout's own scenario is offered")
         lanterns.tap()
@@ -45,10 +45,10 @@ final class CopyUITests: XCTestCase {
         app.scroll(to: scenario)
         scenario.press(forDuration: 1)
         let copyTo = app.buttons["Copy To"]
-        XCTAssertTrue(copyTo.waitForExistence(timeout: 5), "A scenario's menu doesn't offer Copy To")
+        XCTAssertTrue(copyTo.appears(within: 5), "A scenario's menu doesn't offer Copy To")
         copyTo.tap()
         let home = app.buttons["Saturday Home Game"]
-        XCTAssertTrue(home.waitForExistence(timeout: 5), "The other campaign isn't offered")
+        XCTAssertTrue(home.appears(within: 5), "The other campaign isn't offered")
         XCTAssertFalse(app.buttons["Thursday Crew"].exists, "A campaign of the other game is offered")
         home.tap()
 
@@ -59,7 +59,7 @@ final class CopyUITests: XCTestCase {
         let original = app.cells.staticTexts["#7-99: The Goblin Docks"]
         XCTAssertTrue(waitUntil(timeout: 10) { !original.exists },
                       "The other campaign didn't open: \(app.debugDescription)")
-        XCTAssertTrue(app.cells.staticTexts["A: The Lamplighters' Guild"].firstMatch.waitForExistence(timeout: 5),
+        XCTAssertTrue(app.cells.staticTexts["A: The Lamplighters' Guild"].firstMatch.appears(within: 5),
                       "The copy or its encounter isn't in the other campaign")
     }
 }

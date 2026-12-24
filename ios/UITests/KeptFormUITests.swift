@@ -30,7 +30,7 @@ final class KeptFormUITests: XCTestCase {
     private func startSession() {
         tap(app.staticTexts["#7-99: The Goblin Docks"].firstMatch)
         tap(app.buttons["startSession"])
-        XCTAssertTrue(app.buttons["whosHere"].waitForExistence(timeout: 5),
+        XCTAssertTrue(app.buttons["whosHere"].appears(within: 5),
                       "Start Session didn't open the session: \(app.debugDescription)")
         XCTAssertFalse(rowMark.exists, "A session without a form has the form mark")
     }
@@ -40,7 +40,7 @@ final class KeptFormUITests: XCTestCase {
         scanTheDemoForm()
         XCTAssertTrue(waitUntil { self.keptPages.exists && self.keptPages.label.hasPrefix("1 page ·") },
                       "The page doesn't say one page is kept: \(app.debugDescription)")
-        XCTAssertTrue(rowMark.waitForExistence(timeout: 5), "The row has no form mark: \(app.debugDescription)")
+        XCTAssertTrue(rowMark.appears(within: 5), "The row has no form mark: \(app.debugDescription)")
     }
 
     /// A second scan, from the kept form's ⋯ menu, asks Replace or Add Pages; Add Pages puts the new page after
@@ -49,11 +49,11 @@ final class KeptFormUITests: XCTestCase {
         let actions = app.buttons["formActions"]
         scrollSession(to: actions)
         tap(actions)
-        XCTAssertTrue(app.buttons["removeForm"].waitForExistence(timeout: 5),
+        XCTAssertTrue(app.buttons["removeForm"].appears(within: 5),
                       "The form's menu has no Remove Form…: \(app.debugDescription)")
         tap(app.buttons["Demo Form"])
         let question = app.alerts["This session already has a form"]
-        XCTAssertTrue(question.waitForExistence(timeout: 5), "The second scan didn't ask: \(app.debugDescription)")
+        XCTAssertTrue(question.appears(within: 5), "The second scan didn't ask: \(app.debugDescription)")
         XCTAssertTrue(question.buttons["Replace"].exists, "The question doesn't offer Replace")
         attachScreenshot("Replace or Add Pages")
         question.buttons["Add Pages"].tap()
@@ -70,16 +70,16 @@ final class KeptFormUITests: XCTestCase {
         scrollSession(to: report)
         tap(report)
         let submit = app.buttons["reportSubmit"]
-        XCTAssertTrue(submit.waitForExistence(timeout: 5), "The report sheet didn't open: \(app.debugDescription)")
+        XCTAssertTrue(submit.appears(within: 5), "The report sheet didn't open: \(app.debugDescription)")
         let pages = app.descendants(matching: .any)["reportFormPages"]
-        XCTAssertTrue(pages.waitForExistence(timeout: 5), "The report doesn't show the form: \(app.debugDescription)")
+        XCTAssertTrue(pages.appears(within: 5), "The report doesn't show the form: \(app.debugDescription)")
         let gm = app.staticTexts["reportGMNote"]
         XCTAssertTrue(gm.exists, "The report's fields are gone: \(app.debugDescription)")
         XCTAssertLessThanOrEqual(pages.frame.maxX, gm.frame.minX, "The form isn't beside the fields")
         attachScreenshot("The form beside the report")
 
         let menu = app.buttons["reportFormMenu"]
-        XCTAssertTrue(menu.waitForExistence(timeout: 5), "No Form menu: \(app.debugDescription)")
+        XCTAssertTrue(menu.appears(within: 5), "No Form menu: \(app.debugDescription)")
         let cancel = app.navigationBars["Report to Paizo"].buttons["Cancel"]
         // Without its icon and title the plate shrinks to less than Cancel's (#366).
         XCTAssertGreaterThan(menu.frame.width, cancel.frame.width, "The Form menu's plate is empty")
@@ -88,7 +88,7 @@ final class KeptFormUITests: XCTestCase {
         XCTAssertTrue(waitUntil { !pages.exists }, "Hide Form left the form showing: \(app.debugDescription)")
         tap(app.buttons["reportFormMenu"])
         tap(app.buttons["Show Form"])
-        XCTAssertTrue(pages.waitForExistence(timeout: 5), "Show Form didn't bring the form back")
+        XCTAssertTrue(pages.appears(within: 5), "Show Form didn't bring the form back")
 
         app.navigationBars["Report to Paizo"].buttons["Cancel"].tap()
         XCTAssertTrue(waitUntil { !submit.exists }, "Cancel didn't close the report: \(app.debugDescription)")
@@ -102,12 +102,12 @@ final class KeptFormUITests: XCTestCase {
         scrollSession(to: open)
         tap(open)
         let pages = app.descendants(matching: .any)["keptFormPages"]
-        XCTAssertTrue(pages.waitForExistence(timeout: 5), "Open Form didn't show the form: \(app.debugDescription)")
+        XCTAssertTrue(pages.appears(within: 5), "Open Form didn't show the form: \(app.debugDescription)")
         XCTAssertTrue(app.buttons["shareForm"].exists, "The form can't be shared: \(app.debugDescription)")
         attachScreenshot("The form on the whole screen")
         tap(app.buttons["removeFormFromViewer"])
         let question = app.alerts["Remove this session's form?"]
-        XCTAssertTrue(question.waitForExistence(timeout: 5), "Removing didn't ask first: \(app.debugDescription)")
+        XCTAssertTrue(question.appears(within: 5), "Removing didn't ask first: \(app.debugDescription)")
         question.buttons["Remove Form"].tap()
 
         XCTAssertTrue(waitUntil { !pages.exists && !self.keptPages.exists },
@@ -137,7 +137,7 @@ final class KeptFormUITests: XCTestCase {
     /// Swipes the session's page, not the event's list beside it, until the element is on screen.
     private func scrollSession(to element: XCUIElement) {
         let page = app.collectionViews.containing(.button, identifier: "whosHere").firstMatch
-        for _ in 0..<8 where !(element.exists && element.isHittable) { page.swipeUp() }
+        element.bringIntoView { page.swipeUp() }
     }
 
     /// Kept with the run's result, to look at the layout after a run.
@@ -149,7 +149,7 @@ final class KeptFormUITests: XCTestCase {
     }
 
     private func tap(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(element.waitForExistence(timeout: 10), "No \(element): \(app.debugDescription)",
+        XCTAssertTrue(element.appears(within: 10), "No \(element): \(app.debugDescription)",
                       file: file, line: line)
         element.tap()
     }
