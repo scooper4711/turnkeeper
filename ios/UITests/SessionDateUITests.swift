@@ -23,7 +23,7 @@ final class SessionDateUITests: XCTestCase {
         let report = app.buttons["sessionReportToPaizo"]
         app.scroll(to: report)
         tap(report)
-        XCTAssertTrue(app.buttons["reportSubmit"].waitForExistence(timeout: 5),
+        XCTAssertTrue(app.buttons["reportSubmit"].appears(within: 5),
                       "The report sheet didn't open: \(app.debugDescription)")
         // The session page's chip, behind the sheet on an iPad, is a Date too.
         let isTheReports = NSPredicate(format: "label == 'Date' AND identifier != 'sessionStartsAt'")
@@ -36,7 +36,7 @@ final class SessionDateUITests: XCTestCase {
                                            file: StaticString = #filePath, line: UInt = #line) {
         tap(chip, file: file, line: line)
         let calendar = app.datePickers.firstMatch
-        XCTAssertTrue(calendar.waitForExistence(timeout: 5), "No calendar for the \(name)", file: file, line: line)
+        XCTAssertTrue(calendar.appears(within: 5), "No calendar for the \(name)", file: file, line: line)
         let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         picture.name = "calendar-\(name)"
         picture.lifetime = .keepAlways
@@ -48,7 +48,7 @@ final class SessionDateUITests: XCTestCase {
     }
 
     private func tap(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(element.waitForExistence(timeout: 10), "Not found: \(element)", file: file, line: line)
+        XCTAssertTrue(element.appears(within: 10), "Not found: \(element)", file: file, line: line)
         element.tap()
     }
 }

@@ -21,18 +21,18 @@ final class AllPeopleUITests: XCTestCase {
         let event = sidebar.staticTexts["Demo: PFS Season 7"].firstMatch
         app.reveal(event)
         tap(event)
-        XCTAssertTrue(app.eventList.waitForExistence(timeout: 5),
+        XCTAssertTrue(app.eventList.appears(within: 5),
                       "The event didn't come back: \(app.debugDescription)")
         XCTAssertFalse(app.peopleSearch.exists, "People stayed over the event: \(app.debugDescription)")
         let people = app.descendants(matching: .any).matching(identifier: "sidebarPeople").firstMatch
         app.reveal(people)
         tap(people)
-        XCTAssertTrue(app.peopleSearch.waitForExistence(timeout: 5), "The sidebar didn't open People")
+        XCTAssertTrue(app.peopleSearch.appears(within: 5), "The sidebar didn't open People")
         let kyra = app.person(containing: "200002 · Kyra")
-        XCTAssertTrue(kyra.waitForExistence(timeout: 5),
+        XCTAssertTrue(kyra.appears(within: 5),
                       "People doesn't list the unnamed player with Kyra: \(app.debugDescription)")
         // My Card, the demo's Me (123456), comes first and isn't listed again (R14.13.1).
-        XCTAssertTrue(myCard.waitForExistence(timeout: 5), "People has no My Card: \(app.debugDescription)")
+        XCTAssertTrue(myCard.appears(within: 5), "People has no My Card: \(app.debugDescription)")
         XCTAssertLessThan(myCard.frame.minY, kyra.frame.minY, "My Card isn't above everyone")
         XCTAssertFalse(app.person(containing: "Me as GM").exists, "Me is listed again under My Card")
     }
@@ -52,7 +52,7 @@ final class AllPeopleUITests: XCTestCase {
         name.tap()
         if !waitUntil(timeout: 2, { name.holdsKeyboard }) { name.tap() }
         app.showPeopleList()
-        XCTAssertTrue(app.peopleList.staticTexts["Me · 123456"].waitForExistence(timeout: 5),
+        XCTAssertTrue(app.peopleList.staticTexts["Me · 123456"].appears(within: 5),
                       "My Card doesn't show the Org Play ID: \(app.debugDescription)")
 
         let event = sidebar.staticTexts["Demo: PFS Season 7"].firstMatch
@@ -62,8 +62,8 @@ final class AllPeopleUITests: XCTestCase {
         tap(app.buttons["startSession"])
         let me = app.choice("sessionGMChoice").buttons["Me"]
         let page = app.collectionViews.containing(.button, identifier: "whosHere").firstMatch
-        XCTAssertTrue(page.waitForExistence(timeout: 5), "No session page: \(app.debugDescription)")
-        for _ in 0..<8 where !(me.exists && me.isHittable) { page.swipeUp() }
+        XCTAssertTrue(page.appears(within: 5), "No session page: \(app.debugDescription)")
+        me.bringIntoView { page.swipeUp() }
         XCTAssertTrue(me.exists && me.isSelected, "The session isn't Me's: \(app.debugDescription)")
         // The read-only ID is one element with its label: "Org Play ID, 123456".
         let shownID = page.staticTexts.matching(NSPredicate(format: "label == 'Org Play ID, 123456'")).firstMatch
@@ -81,13 +81,13 @@ final class AllPeopleUITests: XCTestCase {
     func testSearchFindsAPersonByCharacterAndOrgPlayID() {
         app.openPeopleFromTheEvent()
         app.enter("Merisiel", into: app.peopleSearch)
-        XCTAssertTrue(app.person(containing: "200003").waitForExistence(timeout: 5),
+        XCTAssertTrue(app.person(containing: "200003").appears(within: 5),
                       "Merisiel's player isn't found: \(app.debugDescription)")
         XCTAssertTrue(waitUntil { !app.person(containing: "200002").exists },
                       "The search left Kyra's player in: \(app.debugDescription)")
         tap(app.buttons["Clear Search"].firstMatch)
         app.enter("200002", into: app.peopleSearch)
-        XCTAssertTrue(app.person(containing: "Kyra").waitForExistence(timeout: 5),
+        XCTAssertTrue(app.person(containing: "Kyra").appears(within: 5),
                       "Kyra's player isn't found by ID: \(app.debugDescription)")
         XCTAssertTrue(waitUntil { !app.person(containing: "200003").exists },
                       "The search left Merisiel's player in: \(app.debugDescription)")
@@ -99,11 +99,11 @@ final class AllPeopleUITests: XCTestCase {
     /// confirmation (R14.13.3), which leaves the page.
     private func addAndDeleteAPerson() {
         app.addPerson(NewTestPerson(name: "B. Player", character: "Lini", characterNumber: "2005", level: 4))
-        XCTAssertTrue(app.textFields["personCharacterName.Lini"].firstMatch.waitForExistence(timeout: 5),
+        XCTAssertTrue(app.textFields["personCharacterName.Lini"].firstMatch.appears(within: 5),
                       "The page doesn't have the first character: \(app.debugDescription)")
         app.showPeopleList()
         let row = app.person(containing: "B. Player")
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "B. Player wasn't added: \(app.debugDescription)")
+        XCTAssertTrue(row.appears(within: 5), "B. Player wasn't added: \(app.debugDescription)")
         app.scrollOnPhone(to: row)
         row.swipeLeft()
         tap(app.buttons["Delete…"].firstMatch)
@@ -119,7 +119,7 @@ final class AllPeopleUITests: XCTestCase {
         app.addPerson(NewTestPerson(name: "A. Player", societyID: "200001"))
         app.showPeopleList()
         let suggestions = app.staticTexts["These look like the same person"].firstMatch
-        XCTAssertTrue(suggestions.waitForExistence(timeout: 5), "No suggested merge: \(app.debugDescription)")
+        XCTAssertTrue(suggestions.appears(within: 5), "No suggested merge: \(app.debugDescription)")
         tap(app.buttons["mergeSuggestion"].firstMatch)
         tap(app.buttons["Merge People"].firstMatch)
         XCTAssertTrue(waitUntil { !suggestions.exists }, "The suggestion stayed: \(app.debugDescription)")
@@ -137,13 +137,13 @@ final class AllPeopleUITests: XCTestCase {
         pick("Unnamed player · 200002 · Kyra", in: "Person")
         pick("Unnamed player · 200003 · Merisiel", in: "Same person as")
         let asks = app.staticTexts.matching(NSPredicate(format: "label ==[c] 'They differ: keep whose?'")).firstMatch
-        XCTAssertTrue(asks.waitForExistence(timeout: 5),
+        XCTAssertTrue(asks.appears(within: 5),
                       "The form doesn't ask about the IDs: \(app.debugDescription)")
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Name'")).firstMatch.exists,
                        "The form asks about names that don't conflict: \(app.debugDescription)")
         tap(app.buttons["Merge…"].firstMatch)
         let dropped = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'is dropped'")).firstMatch
-        XCTAssertTrue(dropped.waitForExistence(timeout: 5), "The dropped ID isn't named: \(app.debugDescription)")
+        XCTAssertTrue(dropped.appears(within: 5), "The dropped ID isn't named: \(app.debugDescription)")
         XCTAssertTrue(dropped.label.contains("200003"), "The second's number isn't the one dropped: \(dropped.label)")
         tap(app.buttons["Merge People"].firstMatch)
         XCTAssertTrue(waitUntil { !app.navigationBars["Merge Two People"].exists },
@@ -162,7 +162,7 @@ final class AllPeopleUITests: XCTestCase {
     /// A row of the list, once the sidebar doesn't lie over it. On an iPad in portrait, as on CI, the sidebar
     /// covers the list and stays after a row of it is picked: a GM closes it with a tap on the page beside it.
     private func pastTheSidebar(_ row: XCUIElement) -> XCUIElement {
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "No \(row): \(app.debugDescription)")
+        XCTAssertTrue(row.appears(within: 5), "No \(row): \(app.debugDescription)")
         let covers = { self.sidebar.exists && self.sidebar.frame.maxX > row.frame.minX }
         if covers() {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)).tap()
@@ -185,7 +185,7 @@ final class AllPeopleUITests: XCTestCase {
     }
 
     private func tap(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(element.waitForExistence(timeout: 10), "No \(element): \(app.debugDescription)",
+        XCTAssertTrue(element.appears(within: 10), "No \(element): \(app.debugDescription)",
                       file: file, line: line)
         element.tap()
     }

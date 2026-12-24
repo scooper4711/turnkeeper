@@ -16,14 +16,14 @@ final class PlanningUITests: XCTestCase {
     func testClosingTheBestiaryOpensNothingElse() {
         app.launchArguments = ["--demo", "planner"]
         app.launch()
-        XCTAssertTrue(app.navigationBars["A: Ambush on the Docks"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["A: Ambush on the Docks"].appears(within: 10))
         let addCreature = app.buttons["Add Creature…"]
-        for _ in 0..<8 where !addCreature.isHittable {
+        addCreature.bringIntoView {
             app.swipeUp()
         }
         XCTAssertTrue(addCreature.isHittable)
         addCreature.tap()
-        XCTAssertTrue(app.navigationBars["Bestiary"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Bestiary"].appears(within: 5))
         searchNarrowsTheResults()
         // Done stays in the bar however far the list is scrolled, on an iPhone Duo too.
         let done = app.buttons["Done"]
@@ -40,7 +40,7 @@ final class PlanningUITests: XCTestCase {
         app.launchArguments = ["--demo", "board"]
         app.launch()
         let toggle = app.switches["Player Screen"]
-        XCTAssertTrue(toggle.waitForExistence(timeout: 10))
+        XCTAssertTrue(toggle.appears(within: 10))
         toggle.tap()
         let next = app.buttons["Next"]
         XCTAssertTrue(waitUntil { !next.isHittable })
@@ -61,23 +61,24 @@ final class PlanningUITests: XCTestCase {
         """
         app.launchArguments = ["--demo", "planner"]
         app.launch()
-        XCTAssertTrue(app.navigationBars["A: Ambush on the Docks"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["A: Ambush on the Docks"].appears(within: 10))
         let paste = app.buttons["encounter.pasteStatBlocks"]
-        for _ in 0..<8 where !paste.isHittable {
+        paste.bringIntoView {
             app.swipeUp()
         }
         // iOS ignores a paste button tapped the moment it appears, so a tap can't be slipped in under the user.
         Thread.sleep(forTimeInterval: 1)
         paste.tap()
         // A centered alert, or one anchored by the button that pasted, as iPadOS draws it there.
-        XCTAssertTrue(app.staticTexts["Added Gwibble (Creature 3)."].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Added Gwibble (Creature 3)."].appears(within: 5))
         app.buttons["Review…"].tap()
-        XCTAssertTrue(app.navigationBars["Gwibble"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Gwibble"].appears(within: 5))
         app.buttons["Cancel"].tap()
         // Added at the end of the creatures, below Paste: scroll the planner, not the middle column.
         let gwibble = app.staticTexts["Gwibble"]
         let planner = app.collectionViews.containing(.button, identifier: "encounter.pasteStatBlocks").firstMatch
-        for _ in 0..<8 where !gwibble.waitForExistence(timeout: 1) {
+        for _ in 0..<8 {
+            if gwibble.appears(within: 1) { break }
             planner.swipeUp()
         }
         XCTAssertTrue(gwibble.exists)
@@ -92,29 +93,29 @@ final class PlanningUITests: XCTestCase {
         }
         app.launchArguments = ["--demo", "planner"]
         app.launch()
-        XCTAssertTrue(app.navigationBars["A: Ambush on the Docks"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["A: Ambush on the Docks"].appears(within: 10))
         let card = app.buttons["Card"].firstMatch
         app.scroll(to: card)
-        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        XCTAssertTrue(card.appears(within: 5))
         card.tap()
         // Paste is under the card: in the toolbar, iOS 27 refuses it the clipboard's contents.
         // The card's own Paste, not the planner's, which shows behind the sheet.
         let cardPaste = NSPredicate(format: "label == 'Paste' AND identifier != 'encounter.pasteStatBlocks'")
         let paste = app.buttons.matching(cardPaste).firstMatch
-        XCTAssertTrue(paste.waitForExistence(timeout: 5))
+        XCTAssertTrue(paste.appears(within: 5))
         Thread.sleep(forTimeInterval: 1)
         paste.tap()
         let artwork = app.buttons["Artwork"].firstMatch
         let remove = app.buttons["Remove Pasted Artwork"]
         XCTAssertTrue(waitUntil {
             artwork.tap()
-            if remove.waitForExistence(timeout: 1) { return true }
+            if remove.appears(within: 1) { return true }
             app.tap()
             return false
         })
         remove.tap()
         artwork.tap()
-        XCTAssertTrue(app.buttons["Choose Image…"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["Choose Image…"].appears(within: 3))
         XCTAssertFalse(remove.exists)
     }
 
@@ -177,15 +178,15 @@ final class PlanningUITests: XCTestCase {
         app.launch()
         app.showCampaignList()
         let add = app.buttons["Add Handout"].firstMatch
-        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        XCTAssertTrue(add.appears(within: 10))
         add.tap()
-        XCTAssertTrue(app.navigationBars["Handout 1"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Handout 1"].appears(within: 5))
         let show = app.buttons["Show Players"]
         XCTAssertFalse(show.isEnabled)
         app.buttons["Paste"].tap()
         XCTAssertTrue(waitUntil { show.isEnabled })
         show.tap()
-        XCTAssertTrue(app.staticTexts["Handout 1"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Handout 1"].appears(within: 5))
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(waitUntil { show.isHittable })
     }
@@ -198,14 +199,14 @@ final class PlanningUITests: XCTestCase {
         app.showCampaignList()
         // The row in the campaign's list, not the encounter's title beside it.
         let row = app.cells.staticTexts["A: Ambush on the Docks"].firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.appears(within: 10))
         row.press(forDuration: 1.2)
         let menuItem = app.buttons["Export…"]
-        XCTAssertTrue(menuItem.waitForExistence(timeout: 5), "The encounter's menu has no Export…")
+        XCTAssertTrue(menuItem.appears(within: 5), "The encounter's menu has no Export…")
         menuItem.tap()
 
         let export = app.navigationBars.buttons["Export…"]
-        XCTAssertTrue(export.waitForExistence(timeout: 5), "The export dialog didn't open")
+        XCTAssertTrue(export.appears(within: 5), "The export dialog didn't open")
         let encounter = app.buttons["A: Ambush on the Docks"]
         let scenario = app.buttons["#7-99: The Goblin Docks"]
         let party = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Friday table'")).firstMatch
@@ -224,13 +225,13 @@ final class PlanningUITests: XCTestCase {
         app.launchArguments = ["--demo", "planner"]
         app.launch()
         let warrior = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Goblin Warrior'")).firstMatch
-        XCTAssertTrue(app.navigationBars["A: Ambush on the Docks"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["A: Ambush on the Docks"].appears(within: 10))
         app.scroll(to: warrior)
-        XCTAssertTrue(warrior.waitForExistence(timeout: 10))
+        XCTAssertTrue(warrior.appears(within: 10))
         sleep(1)
         warrior.swipeLeft()
         let delete = app.buttons["Delete"]
-        XCTAssertTrue(delete.waitForExistence(timeout: 5), "Swiping the row offers no Delete")
+        XCTAssertTrue(delete.appears(within: 5), "Swiping the row offers no Delete")
         delete.tap()
         XCTAssertTrue(waitUntil { !warrior.exists }, "The Goblin Warrior row is still there after removing it")
     }
@@ -242,19 +243,19 @@ final class PlanningUITests: XCTestCase {
         app.launch()
         app.showCampaignList()
         let party = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Friday table'")).firstMatch
-        XCTAssertTrue(party.waitForExistence(timeout: 10))
+        XCTAssertTrue(party.appears(within: 10))
         party.tap()
         let add = app.buttons["Add from Demiplane…"]
         app.scroll(to: add)
-        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        XCTAssertTrue(add.appears(within: 5))
         add.tap()
-        XCTAssertTrue(app.navigationBars["Add from Demiplane"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Add from Demiplane"].appears(within: 5))
     }
 
     /// The search field sits below the filters, right above the results, and narrows them.
     private func searchNarrowsTheResults() {
         let search = app.textFields["Name or trait"]
-        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        XCTAssertTrue(search.appears(within: 5))
         let found = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'found'")).firstMatch
         let before = found.label
         XCTAssertGreaterThan(search.frame.minY, found.frame.minY, "The search field should follow the filters")

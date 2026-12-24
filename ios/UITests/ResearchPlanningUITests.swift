@@ -15,16 +15,16 @@ final class ResearchPlanningUITests: XCTestCase {
         app.showCampaignList()
         tap(app.buttons["Add Encounter"].firstMatch)
         tap(app.buttons["Research"])
-        XCTAssertTrue(app.navigationBars["Research B"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Research B"].appears(within: 5))
         let add = app.buttons["Add Topic…"]
         app.scroll(to: add)
         tap(add)
         type("Tide Tables", into: "Old Sea Charts")
         type("DC 15 Sailing Lore", into: "DC 17 Sailing Lore, DC 19 Society")
-        XCTAssertTrue(app.staticTexts["DC 15 Sailing Lore"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["DC 15 Sailing Lore"].appears(within: 5))
         tap(app.buttons["Save"])
         tap(app.buttons["Run"])
-        XCTAssertTrue(app.buttons["outcome.Tide Tables.success"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["outcome.Tide Tables.success"].appears(within: 10))
         XCTAssertFalse(app.buttons["Begin"].exists)
     }
 
@@ -38,7 +38,7 @@ final class ResearchPlanningUITests: XCTestCase {
     }
 
     private func tap(_ element: XCUIElement) {
-        XCTAssertTrue(element.waitForExistence(timeout: 10), "Nothing to tap: \(element)")
+        XCTAssertTrue(element.appears(within: 10), "Nothing to tap: \(element)")
         element.tap()
     }
 }

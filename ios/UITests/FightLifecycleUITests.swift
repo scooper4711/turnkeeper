@@ -7,22 +7,22 @@ final class FightLifecycleUITests: XCTestCase {
         app.launchArguments = ["--demo", "board"]
         app.launch()
         let next = app.buttons["Next"]
-        XCTAssertTrue(next.waitForExistence(timeout: 10))
+        XCTAssertTrue(next.appears(within: 10))
         next.tap()
-        if app.buttons["Got It"].waitForExistence(timeout: 3) { app.buttons["Got It"].tap() }
-        XCTAssertTrue(turnLabel("Kyra's turn", in: app).waitForExistence(timeout: 5))
+        if app.buttons["Got It"].appears(within: 3) { app.buttons["Got It"].tap() }
+        XCTAssertTrue(turnLabel("Kyra's turn", in: app).appears(within: 5))
 
         app.buttons["Close"].tap()
         let encounter = app.buttons["A: Ambush on the Docks"].firstMatch
-        if encounter.waitForExistence(timeout: 5) {
+        if encounter.appears(within: 5) {
             encounter.tap()
         } else {
             app.staticTexts["A: Ambush on the Docks"].firstMatch.tap()
         }
         let resume = app.buttons["Resume"]
-        XCTAssertTrue(resume.waitForExistence(timeout: 5))
+        XCTAssertTrue(resume.appears(within: 5))
         resume.tap()
-        XCTAssertTrue(turnLabel("Kyra's turn", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(turnLabel("Kyra's turn", in: app).appears(within: 5))
     }
 
     private func turnLabel(_ text: String, in app: XCUIApplication) -> XCUIElement {

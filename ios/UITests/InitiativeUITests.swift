@@ -8,12 +8,12 @@ final class InitiativeUITests: XCTestCase {
         app.launchArguments = ["--demo", "setup"]
         app.launch()
         let begin = app.buttons["Begin Combat"]
-        XCTAssertTrue(begin.waitForExistence(timeout: 10))
+        XCTAssertTrue(begin.appears(within: 10))
         begin.tap()
         let warning = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "no initiative yet"))
-        XCTAssertTrue(warning.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(warning.firstMatch.appears(within: 5))
         app.buttons["Go Back"].tap()
-        XCTAssertTrue(begin.waitForExistence(timeout: 5))
+        XCTAssertTrue(begin.appears(within: 5))
         XCTAssertFalse(app.buttons["Next"].exists)
     }
 
@@ -24,13 +24,13 @@ final class InitiativeUITests: XCTestCase {
         app.launchArguments = ["--demo", "setup", "--fake-voice", "nat 20,Merisiel,seventeen,twenty"]
         app.launch()
         let open = app.buttons["Voice Initiative"]
-        XCTAssertTrue(open.waitForExistence(timeout: 10))
+        XCTAssertTrue(open.appears(within: 10))
         open.tap()
         let start = app.buttons["Start Listening"]
-        XCTAssertTrue(start.waitForExistence(timeout: 5), "the help explains the screen before it listens")
+        XCTAssertTrue(start.appears(within: 5), "the help explains the screen before it listens")
         start.tap()
         let status = app.staticTexts["voiceStatus"]
-        XCTAssertTrue(status.waitForExistence(timeout: 5))
+        XCTAssertTrue(status.appears(within: 5))
         XCTAssertTrue(waitUntil(timeout: 10) { status.label == "Heard 20 for Ezren" }, "status is \(status.label)")
 
         // Valeros has a sheet, so his natural 20 has his best modifier added.
@@ -44,7 +44,7 @@ final class InitiativeUITests: XCTestCase {
         row("Valeros", in: app).tap()
         XCTAssertTrue(waitUntil { self.row("Valeros", in: app).isSelected })
         app.buttons["voiceDone"].tap()
-        XCTAssertTrue(open.waitForExistence(timeout: 5))
+        XCTAssertTrue(open.appears(within: 5))
         XCTAssertFalse(status.exists)
     }
 
@@ -55,22 +55,22 @@ final class InitiativeUITests: XCTestCase {
         app.launchArguments = ["--demo", "setup", "--fake-voice", "mumble"]
         app.launch()
         let open = app.buttons["Voice Initiative"]
-        XCTAssertTrue(open.waitForExistence(timeout: 10))
+        XCTAssertTrue(open.appears(within: 10))
         open.tap()
-        XCTAssertTrue(app.buttons["Start Listening"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Start Listening"].appears(within: 5))
         app.buttons["Start Listening"].tap()
         app.buttons["voiceDone"].tap()
 
         open.tap()
-        XCTAssertTrue(app.buttons["Don't Show Again"].waitForExistence(timeout: 5), "it shows again")
+        XCTAssertTrue(app.buttons["Don't Show Again"].appears(within: 5), "it shows again")
         app.buttons["Don't Show Again"].tap()
         app.buttons["voiceDone"].tap()
 
         open.tap()
-        XCTAssertTrue(app.buttons["voiceDone"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["voiceDone"].appears(within: 5))
         XCTAssertFalse(app.buttons["Start Listening"].exists, "Don't Show Again stops it opening by itself")
         app.buttons["How It Works"].tap()
-        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Done"].appears(within: 5))
         XCTAssertFalse(app.buttons["Start Listening"].exists)
         app.buttons["Done"].firstMatch.tap()
         // The prompt shows only while listening.
@@ -84,7 +84,7 @@ final class InitiativeUITests: XCTestCase {
 
     /// The number a row starts with, such as 17 from "17, Merisiel"; nil for "–".
     private func initiative(of row: XCUIElement) -> Double? {
-        guard row.waitForExistence(timeout: 3) else { return nil }
+        guard row.appears(within: 3) else { return nil }
         return Double(row.label.prefix { $0.isNumber || $0 == "." })
     }
 }

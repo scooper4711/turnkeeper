@@ -15,7 +15,7 @@ final class PlayerCharacterUITests: XCTestCase {
     func testLinkedPCShowsACardButAPlainStrip() {
         let strip = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS 'Valeros' AND NOT (label CONTAINS 'turn')")).firstMatch
-        XCTAssertTrue(strip.waitForExistence(timeout: 10))
+        XCTAssertTrue(strip.appears(within: 10))
         XCTAssertFalse(strip.label.contains("AC"), "the strip reads \(strip.label)")
         XCTAssertFalse(strip.label.contains("Perc"), "the strip reads \(strip.label)")
         // An iPhone's ladder is taller than its screen, and its last strip in view is half under the bench.
@@ -23,11 +23,11 @@ final class PlayerCharacterUITests: XCTestCase {
         strip.tap()
 
         // His card opens: no one else in the demo fight is human.
-        XCTAssertTrue(app.buttons["HUMAN"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["HUMAN"].appears(within: 5))
         let charge = app.links["Sudden Charge"].firstMatch
-        XCTAssertTrue(charge.waitForExistence(timeout: 5))
+        XCTAssertTrue(charge.appears(within: 5))
         charge.tap()
-        XCTAssertTrue(text(containing: "Stride twice").waitForExistence(timeout: 5))
+        XCTAssertTrue(text(containing: "Stride twice").appears(within: 5))
     }
 
     private func text(containing fragment: String) -> XCUIElement {

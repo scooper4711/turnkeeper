@@ -24,7 +24,7 @@ final class PersonPageUITests: XCTestCase {
         pickFaction("Radiant Oath", for: "Kyra")
 
         showAnotherPerson("200003 · Merisiel")
-        XCTAssertTrue(app.person(containing: "C. Player · 200002").waitForExistence(timeout: 5),
+        XCTAssertTrue(app.person(containing: "C. Player · 200002").appears(within: 5),
                       "The list doesn't show the typed name: \(app.debugDescription)")
         XCTAssertFalse(app.person(containing: "200002 · Kyra").exists,
                        "Kyra's player is still listed as unnamed: \(app.debugDescription)")
@@ -50,7 +50,7 @@ final class PersonPageUITests: XCTestCase {
         app.enter("345678", into: app.textFields["personSocietyID"].firstMatch)
         // Leaving the page, as an iPhone does to see the list, or the field, saves the ID.
         if TestDevice.isPhone { app.showPeopleList() } else { leaveTheNumberField() }
-        XCTAssertTrue(app.person(containing: "B. Player · 345678").waitForExistence(timeout: 5),
+        XCTAssertTrue(app.person(containing: "B. Player · 345678").appears(within: 5),
                       "The list doesn't show the typed Org Play ID: \(app.debugDescription)")
         if TestDevice.isPhone { app.showPage(ofPersonContaining: "B. Player · 345678") }
 
@@ -68,11 +68,11 @@ final class PersonPageUITests: XCTestCase {
         app.scrollOnPhone(to: add)
         tap(add)
         let field = characterName("")
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "No row for the new character: \(app.debugDescription)")
+        XCTAssertTrue(field.appears(within: 5), "No row for the new character: \(app.debugDescription)")
         app.scrollOnPhone(to: field)
         app.enter(name, into: field)
         tap(app.textFields["personName"].firstMatch)
-        XCTAssertTrue(characterName(name).waitForExistence(timeout: 5),
+        XCTAssertTrue(characterName(name).appears(within: 5),
                       "\(name) wasn't saved as a character: \(app.debugDescription)")
     }
 
@@ -90,7 +90,7 @@ final class PersonPageUITests: XCTestCase {
         tap(remove)
         // After a number field the first tap may only have closed its pad.
         let confirm = app.buttons["Remove \(name)"].firstMatch
-        if !confirm.waitForExistence(timeout: 2) { remove.tap() }
+        if !confirm.appears(within: 2) { remove.tap() }
         tap(confirm)
         XCTAssertTrue(waitUntil { !characterName(name).exists }, "\(name) wasn't removed: \(app.debugDescription)")
     }
@@ -138,7 +138,7 @@ final class PersonPageUITests: XCTestCase {
     }
 
     private func tap(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(element.waitForExistence(timeout: 10), "No \(element): \(app.debugDescription)",
+        XCTAssertTrue(element.appears(within: 10), "No \(element): \(app.debugDescription)",
                       file: file, line: line)
         element.tap()
     }

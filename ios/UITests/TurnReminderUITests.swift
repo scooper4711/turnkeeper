@@ -13,17 +13,17 @@ final class TurnReminderUITests: XCTestCase {
 
     func testSlowedRemindsAtTheStartOfTheTurnAndBlocksNext() {
         let next = app.buttons["Next"]
-        XCTAssertTrue(next.waitForExistence(timeout: 10))
+        XCTAssertTrue(next.appears(within: 10))
         next.tap()
-        XCTAssertTrue(app.staticTexts["Slowed 1"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Slowed 1"].appears(within: 5))
         XCTAssertTrue(app.staticTexts["1 action fewer this turn."].exists)
         app.buttons["Got It"].tap()
-        XCTAssertTrue(next.waitForExistence(timeout: 5))
+        XCTAssertTrue(next.appears(within: 5))
         XCTAssertTrue(next.isEnabled)
     }
 
     func testPersistentDamageAndFrightenedRemindAtTheEndOfTheTurn() {
-        XCTAssertTrue(app.buttons["Next"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Next"].appears(within: 10))
         var seen: Set<String> = []
         for _ in 0..<40 where !seen.contains("Persistent 1d6 bleed") {
             if app.buttons["Got It"].exists {
@@ -34,6 +34,7 @@ final class TurnReminderUITests: XCTestCase {
             } else {
                 app.buttons["Next"].tap()
             }
+            // The full second: a reminder that was just dismissed has to be gone before the next look.
             _ = app.buttons["Got It"].waitForExistence(timeout: 1)
         }
         XCTAssertTrue(seen.contains("Persistent 1d6 bleed"))
