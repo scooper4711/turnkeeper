@@ -8,7 +8,7 @@ import Testing
 @MainActor
 @Suite("A report sheet's run")
 struct ReportRunTests {
-    private var draft: ReportDraft {
+    var draft: ReportDraft {
         var campaign = Campaign(name: "Otari Game Day", game: .pathfinder)
         campaign.eventID = "7654321"
         campaign.defaultGMID = "123456"

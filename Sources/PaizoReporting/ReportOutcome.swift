@@ -33,6 +33,8 @@ public enum ReportOutcome: Sendable, Equatable {
     case unknownCharacters([Int])
     /// The report stopped. The page stays as it is, so the GM can open it.
     case stopped(ReportStop)
+    /// The report's task was canceled before Save was pressed, so nothing was saved and there is nothing to tell.
+    case canceled
 }
 
 /// What paizo.com's form showed of a report it took: who it didn't know, and what it called the rest.

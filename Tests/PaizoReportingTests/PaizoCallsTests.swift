@@ -18,12 +18,12 @@ final class RecordedWaits: @unchecked Sendable {
         lock.withLock { recorded.append(wait) }
     }
 
-    /// The app's pacing and retries, with waits that are only written down.
+    /// The app's pacing and retries, with waits that are only written down. The queue's clock stands still, so a
+    /// busy Mac can't use up a pause between two calls.
     @MainActor
     func calls() -> PaizoCalls {
-        let clock = PaizoClock(now: { ContinuousClock.now }, sleep: { self.record($0) })
-        return PaizoCalls(queue: PaizoCallQueue(clock: clock),
-                          retry: PaizoRetries(retries: 5, step: .seconds(1), sleep: clock.sleep))
+        PaizoCalls(queue: PaizoQueue(now: { [start = ContinuousClock.now] in start }, sleep: { self.record($0) }),
+                   retry: PaizoRetries(retries: 5, step: .seconds(1), sleep: { self.record($0) }))
     }
 }
 
@@ -47,7 +47,7 @@ struct PaizoCallsTests {
         #expect(await reporter(page).report(submission()) == .reported(ScriptedPage.knownReceipt))
         // Two page loads, the type and the scenario posting back, the GM, three players and Save.
         #expect(waits.pauses.count == 8)
-        #expect(waits.pauses.allSatisfy { $0 > .zero && $0 <= PaizoCallQueue.standardPause })
+        #expect(waits.pauses.allSatisfy { $0 > .zero && $0 <= PaizoQueue.standardPause })
         #expect(waits.backoffs.isEmpty)
     }
 

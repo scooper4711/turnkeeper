@@ -6,20 +6,20 @@ import TurnkeeperKit
 /// retries a step gets. The app has one, so a report, a sign-in check and a character lookup never call at once.
 @MainActor
 public struct PaizoCalls {
-    public let queue: PaizoCallQueue
+    public let queue: PaizoQueue
     public let retry: PaizoRetries
 
-    public init(queue: PaizoCallQueue, retry: PaizoRetries) {
+    public init(queue: PaizoQueue, retry: PaizoRetries) {
         self.queue = queue
         self.retry = retry
     }
 
     /// The app's: one call at a time, half a second apart, and at most five retries.
-    public static let shared = PaizoCalls(queue: PaizoCallQueue(), retry: .standard)
+    public static let shared = PaizoCalls(queue: PaizoQueue(), retry: .standard)
 
     /// No pause and no retry: for the demo's stand-in page, which reaches nothing, and for tests.
     public static func immediate() -> PaizoCalls {
-        PaizoCalls(queue: PaizoCallQueue(pause: .zero), retry: .none)
+        PaizoCalls(queue: PaizoQueue(pause: .zero), retry: .none)
     }
 }
 

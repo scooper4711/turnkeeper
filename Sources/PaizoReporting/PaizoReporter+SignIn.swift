@@ -166,7 +166,6 @@ extension PaizoReporter {
         let input = SignInInput(email: account.email, password: account.password)
         // One call, from the press to the answer: nothing else is asked of paizo.com while it signs in.
         let said = try await calls.queue.run {
-            try Task.checkCancellation()
             let pressed: SignInPressed = try await self.page.call("signIn", input)
             guard pressed.pressed else {
                 throw Halt(.unexpectedPage("paizo.com's sign-in page has changed. Open the page and sign in there."))
