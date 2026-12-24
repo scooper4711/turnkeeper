@@ -3,8 +3,9 @@ import Foundation
 /// The reporter's calls to paizo.com (R13.15, #334): each waits its turn in the app's one queue, and the steps
 /// that save nothing are tried again when the site stumbles.
 extension PaizoReporter {
-    /// A report types the password at most this often: once, and once more when the sign-in ran out or its answer
-    /// was lost on the way. A retry never becomes a row of sign-in attempts, which could lock the account.
+    /// A report types a password at most this often: once, and the kept one once more when the sign-in ran out or its
+    /// answer was lost on the way. A retry never becomes a row of sign-in attempts, which could lock the account.
+    /// One the GM just typed goes out once (see `TypedPassword`).
     static let passwordLimit = 2
 
     static let keepsAskingToSignIn = "paizo.com keeps asking to sign in. Open the page and sign in there."
@@ -23,13 +24,17 @@ extension PaizoReporter {
     }
 
     /// Runs steps that leave nothing behind on paizo.com, and again from their start after a failure that may pass:
-    /// at most five more times, a second longer each time. Never used from opening a New Session on, since paizo.com
-    /// keeps a session once it is opened (#339).
+    /// at most five more times, a second longer each time. The five are for the whole report: when it starts again
+    /// because the sign-in ran out, it goes on with the ones it has left. Never used from opening a New Session on,
+    /// since paizo.com keeps a session once it is opened (#339).
     func retrying<Value>(_ steps: @MainActor () async throws -> Value) async throws -> Value {
         let retries = calls.retry.retries
-        return try await calls.retry.run(retrying: PaizoFailure.isTransient, onRetry: { retry, _ in
-            self.onStep(.tryingAgain(retry, of: retries))
-        }, steps)
+        return try await calls.retry.limited(to: retries - retriesUsed).run(
+            retrying: PaizoFailure.isTransient,
+            onRetry: { _, _, _ in
+                self.retriesUsed += 1
+                self.onStep(.tryingAgain(self.retriesUsed, of: retries))
+            }, steps)
     }
 
     /// Counts a password about to be typed, and stops the report rather than type it a third time.

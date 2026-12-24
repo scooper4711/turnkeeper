@@ -16,28 +16,50 @@ public struct TablePeer: Identifiable, Hashable, Sendable {
     public var endpoint: NWEndpoint {
         .service(name: name, type: tableServiceType, domain: "local.", interface: nil)
     }
+
+    /// The tables among what Bonjour found, by name.
+    static func found(at endpoints: [NWEndpoint]) -> [TablePeer] {
+        endpoints.compactMap { endpoint in
+            guard case let .service(name, _, _, _) = endpoint else { return nil }
+            return TablePeer(name: name)
+        }
+        .sorted { $0.name < $1.name }
+    }
+}
+
+/// A search for tables; tests have one without a network.
+protocol TableSearch: Sendable {
+    func start(update: @escaping @Sendable ([TablePeer]) -> Void)
+    func stop()
 }
 
 /// Finds devices sharing their player screens.
-public final class TableBrowser: @unchecked Sendable {
+public final class TableBrowser: TableSearch, @unchecked Sendable {
     private let browser = NWBrowser(for: .bonjour(type: tableServiceType, domain: nil), using: .tcp)
     private let queue = DispatchQueue(label: "turnkeeper.table.browser")
 
-    public init() {}
+    private init() {}
 
-    /// Starts browsing; `update` is called with the current tables whenever they change.
-    public func start(update: @escaping @Sendable ([TablePeer]) -> Void) {
+    /// The current tables, whenever they change. Browsing goes on for as long as somebody reads this.
+    public static func tables() -> AsyncStream<[TablePeer]> {
+        tables(from: TableBrowser())
+    }
+
+    static func tables(from search: any TableSearch) -> AsyncStream<[TablePeer]> {
+        AsyncStream { continuation in
+            continuation.onTermination = { _ in search.stop() }
+            search.start { continuation.yield($0) }
+        }
+    }
+
+    func start(update: @escaping @Sendable ([TablePeer]) -> Void) {
         browser.browseResultsChangedHandler = { results, _ in
-            let peers = results.compactMap { result -> TablePeer? in
-                guard case let .service(name, _, _, _) = result.endpoint else { return nil }
-                return TablePeer(name: name)
-            }
-            update(peers.sorted { $0.name < $1.name })
+            update(TablePeer.found(at: results.map(\.endpoint)))
         }
         browser.start(queue: queue)
     }
 
-    public func stop() {
+    func stop() {
         browser.cancel()
     }
 }

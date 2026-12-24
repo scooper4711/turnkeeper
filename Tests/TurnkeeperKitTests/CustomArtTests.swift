@@ -1,3 +1,4 @@
+import Bestiary
 import CoreGraphics
 import Foundation
 import ImageIO
@@ -155,5 +156,15 @@ struct HandoutTests {
         #expect(package.library.handouts.count == 2)
         library.deleteScenario(scenario.id)
         #expect(library.handouts(in: scenario.id).isEmpty && library.liveImageFileNames.isEmpty)
+    }
+
+    @Test("A creature's picture is its portrait, else its token; a scanned card back alone is none", arguments: [
+        (ArtReference(portrait: "portrait", token: "token"), "portrait"),
+        (ArtReference(portrait: "", token: "token"), "token"),
+        (ArtReference(portrait: "", token: "", cardBack: "back"), ""),
+        (ArtReference.none, "")
+    ])
+    func pictureOfACreature(art: ArtReference, picture: String) {
+        #expect(art.picture == picture)
     }
 }

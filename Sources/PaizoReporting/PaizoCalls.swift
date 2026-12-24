@@ -1,4 +1,5 @@
 import Foundation
+import OrganizedPlay
 import TurnkeeperKit
 
 /// How the app's calls to paizo.com are paced and tried again (R13.15, #334): the queue they all wait in, and the
@@ -6,9 +7,9 @@ import TurnkeeperKit
 @MainActor
 public struct PaizoCalls {
     public let queue: PaizoCallQueue
-    public let retry: PaizoRetryPolicy
+    public let retry: PaizoRetries
 
-    public init(queue: PaizoCallQueue, retry: PaizoRetryPolicy) {
+    public init(queue: PaizoCallQueue, retry: PaizoRetries) {
         self.queue = queue
         self.retry = retry
     }

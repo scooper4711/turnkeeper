@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   it offers Copy To.
 - Copy a scenario with everything you prepared for it to another campaign or event of the same game, with Copy To in
   its menu. Sessions, fights and reports stay with the original.
+- About on the iPad and iPhone shows Turnkeeper's version and build. Press it to copy it, such as for a bug report.
 
 ### Changed
 - In Parchment, the selected person in People has a gold and red edge, so it stands out from the names around it.
@@ -19,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - A Paizo password that paizo.com refused isn't sent again, also after you restart Turnkeeper, until you sign in
   again. It also stays in your Keychain now instead of being deleted on all your devices.
+- A Paizo password you just typed for a report is sent once each time you submit, also when paizo.com's answer gets
+  lost, and it is kept when paizo.com turns out to have accepted it.
+- Looking characters up no longer signs in to paizo.com again and again while the site has trouble.
 - A custom image from another device arrives even when the app was closed just as its change came in. Before, it never
   came.
 - Swiping away a creature or event of an encounter whose fight is in progress no longer crashes the planner. During
@@ -35,6 +39,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   name reaches your other devices once the picture is here.
 - Run no longer opens a fight that hasn't started with its old plan. When its creatures, events or party have changed
   since you set it up, it asks whether to use the new plan or keep the fight as it is.
+- The card of a creature without art no longer has a flip icon that turned to an empty back.
+- Share with Players and Follow a Table say what to check when the devices don't find each other within ten seconds,
+  such as whether Turnkeeper may use the local network. Before, they just kept waiting.
 
 ## [2.5.0] - 2026-12-19
 

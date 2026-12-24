@@ -21,7 +21,7 @@ enum PlayerScreenPicture {
     static func png(of controller: BoardController, model: AppModel) async -> Data? {
         let fight = controller.playerScreen
         let entry = model.entry(fight.activeKey)
-        let path = entry.map { $0.art.portrait.isEmpty ? $0.art.token : $0.art.portrait } ?? ""
+        let path = entry?.art.picture ?? ""
         let art = path.isEmpty ? nil : await model.artPicture(for: path, maxPixels: 1200)
         // The order is drawn first at its own height, then fitted into the page whole: a long fight gets smaller
         // evenly, rather than being cut off or shrinking some names and not others.

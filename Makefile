@@ -43,9 +43,17 @@ install: app
 	-$(LSREGISTER) -u "build/Turnkeeper.app" 2>/dev/null  # Fails when it was never registered, which is fine.
 	rm -rf "build/Turnkeeper.app"
 
+# tabletop-kit's simulator scripts; their headers list the settings, such as IPAD_SIMULATOR and ONLY. The packages are
+# resolved first, so that after a kit update the scripts aren't the old version's. Without a container, the unsigned
+# app doesn't try to open iCloud.
+KIT_SCRIPTS = .build/checkouts/tabletop-kit/scripts
+IOS_APP = ios/Turnkeeper.xcodeproj Turnkeeper-iPad
+
 # Builds the iPad app and starts it in a simulator. IPAD_SIMULATOR names the simulator.
 ipad-simulator:
-	scripts/run-ipad-simulator.sh
+	mkdir -p Generated
+	swift package resolve
+	$(KIT_SCRIPTS)/run-ipad-simulator.sh $(IOS_APP) CODE_SIGNING_ALLOWED=NO TABLESIDE_SYNC_CONTAINER=
 
 # Builds the iPad app and installs it on a connected iPad. IPAD names the iPad.
 # A free developer team's signature lasts 7 days, so run this again each week.
@@ -54,7 +62,7 @@ ipad-install:
 
 # The same for the iPhone. IPAD_SIMULATOR and IPAD name the simulator and the iPhone.
 iphone-simulator:
-	DEVICE_KIND=iPhone scripts/run-ipad-simulator.sh
+	SIMULATOR_FAMILY=iPhone $(MAKE) ipad-simulator
 
 iphone-install:
 	DEVICE_KIND=iPhone scripts/install-ipad.sh
@@ -66,13 +74,16 @@ icon:
 	tmp/make-icon
 	rm tmp/make-icon
 
-# Runs the iPad UI tests in a simulator, against the demo fight. ONLY="DelayUITests ..." runs just those.
+# Runs the iPad UI tests in a simulator, against the demo fight. ONLY="DelayUITests ..." runs just those. They need no
+# saved library, only an imported bestiary in Generated/. The result bundle, with each test's screen recording, is
+# ios/build/UITests.xcresult.
 ipad-uitest:
-	scripts/run-ipad-uitests.sh
+	swift package resolve
+	$(KIT_SCRIPTS)/run-ipad-uitests.sh $(IOS_APP) TurnkeeperUITests -skipPackageUpdates TABLESIDE_SYNC_CONTAINER=
 
 # The same tests on an iPhone, where the board shows the ladder alone and cards open in a sheet.
 iphone-uitest:
-	DEVICE_KIND=iPhone scripts/run-ipad-uitests.sh
+	SIMULATOR_FAMILY=iPhone $(MAKE) ipad-uitest
 
 # Saves a picture of every screen of the demo library to tmp/screenshots, to check a device's layout by eye.
 # SIMULATOR names the simulator (default: an iPhone).

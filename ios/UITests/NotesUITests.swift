@@ -56,6 +56,10 @@ final class NotesUITests: XCTestCase {
     /// A tap on the card shows the flip icon, which shows the GM the art; the next turn turns the card back to
     /// its stat block.
     func testFlipCardShowsArtUntilTheTurnMoves() {
+        // A stand-in picture for each creature, since a card without art has no back to turn to.
+        app.terminate()
+        app.launchArguments.append("--demo-art")
+        app.launch()
         let flip = revealCardIcons(named: "Flip Card")
         flip.tap()
         let back = app.buttons["Show Stat Block"]
@@ -66,9 +70,11 @@ final class NotesUITests: XCTestCase {
         XCTAssertTrue(waitUntil { !back.exists })
     }
 
-    /// The full-screen icon shows the card over the board; a tap there shows its exit icon, which closes it.
+    /// The full-screen icon shows the card over the board; a tap there shows its exit icon, which closes it. The
+    /// demo's creatures have no art, so the card doesn't offer to flip.
     func testFullScreenCardCoversTheBoard() {
         let fullScreen = revealCardIcons(named: "Full Screen")
+        XCTAssertFalse(app.buttons["Flip Card"].exists)
         // What the full-screen card covers: the board's Next, or on an iPhone the card sheet's Done.
         let next = TestDevice.isPhone ? app.buttons["Done"].firstMatch : app.buttons["Next"]
         XCTAssertTrue(next.isHittable)

@@ -396,6 +396,12 @@ Ported from the pf2e system, with tests.
   (`returnedToForeground`) makes a new connection at once, which brings the current snapshot. Art is kept in
   memory by ID, asked for once however many views want it, and never written to disk; views key on
   `connections` so art that failed while reconnecting is asked for again.
+- **Not found (R9.9).** `NetworkWait` counts ten seconds, for the announcement in `TableSharing` (`AdvertisedName`
+  ends it) and for the first table in `FollowTableSheet`. The system has no way to ask for the local network
+  permission, and a listener whose announcement is held back is still ready without an error, so the time is the
+  only sign. On an iPhone or iPad it counts only while the app is active, since the system's own question may be in
+  front. `--no-local-network` announces no table and finds none,
+  for UI tests.
 - **Views.** `TableShareSheet` and `FollowTableSheet` are library sheets. `TableViewer` is an overlay on
   `RootView`, so nothing under it is closed. It draws `PlayerScreenLayout`, now generic over where its art
   comes from and able to report a tapped strip (`LocalPlayerScreen` is this device's own), with card backs
@@ -713,8 +719,8 @@ Ported from the pf2e system, with tests.
   error that the page is showing (the form keeps a red warning ready, hidden). Empty rows always read "Missing
   character number.", so only filled rows count. A saved session's heading has its number ("Session # 8"); a heading
   that still says "New Session" isn't taken for a save.
-- **Pacing and retries (R13.15, #334).** `PaizoCallQueue` and `PaizoRetryPolicy` (TurnkeeperKit, `Paizo/`) are the
-  policy, with an injected clock so tests wait for nothing; `PaizoCalls` (PaizoReporting) pairs one of each.
+- **Pacing and retries (R13.15, #334).** `PaizoCallQueue` (TurnkeeperKit, `Paizo/`) and the kit's
+  `PaizoRetries` (`OrganizedPlay`) are the policy, with an injected clock so tests wait for nothing; `PaizoCalls` (PaizoReporting) pairs one of each.
   `PaizoCalls.shared` is the app's (`AppModel.paizoCalls`, set in `useTheSystem`); the demo and tests use
   `.immediate()`, since their pages reach nothing. The reporter asks for a page with `open(_:)` and runs the
   script's functions that call paizo.com with `send(_:_:loads:)` (the sign-in button, a dropdown or Add Extra
@@ -727,7 +733,11 @@ Ported from the pf2e system, with tests.
   `URLError`s of the connection and a `ReportPageError` marked `isTransient` (`WebReportPage`'s load timeout, and a
   main-frame answer with status 5xx, noted in `decidePolicyFor navigationResponse`). `UnreadablePage`, which
   `waitForForm` throws when another page shows where the form should be, comes after New Session and stops the
-  report. A `Halt` never passes. `passwordsTyped` stops a report before it would type the password a third time.
+  report. A `Halt` never passes. `passwordsTyped` stops a report before it would type the password a third time,
+  and `TypedPassword` keeps one the GM typed from going out twice. `retriesUsed` counts a report's retries over both
+  its starts. `attempt` holds the queue from the Sign In button to the answer. A lookup's new sign-in is a retry
+  (`SignInRanOut`, not told to the row), unless the lookup had just signed in (`hasSignedIn`); when nonsense stays, `pauseInBackground` keeps the next characters of a table from
+  each sending the password once more.
   Only the sign-in running out after New Session opened still opens it again, and may leave an empty session
   behind on paizo.com (#339).
 - **Outcomes.** `ReportOutcome`: `.reported(unknownPlayers:)`, `.needsCredentials(message:)`, `.unknownCharacters`
@@ -748,7 +758,7 @@ Ported from the pf2e system, with tests.
   (`userAsked`). A refusal used to delete the password, on every device through iCloud Keychain. Now each device that
   still holds the old one sends it once and learns by its own refusal, so there are at most as many refused sign-ins as
   devices; in return, an old password sent just before the new one arrives can't delete the new one everywhere. A
-  lookup that meets a CAPTCHA, a wordless form or no answer pauses the lookups' sign-in until one works again or
+  lookup that meets a CAPTCHA, a wordless form, no answer, or nonsense after a new sign-in pauses the lookups' sign-in until one works again or
   the app is relaunched (`isPausedInBackground`): one typing for each launch against a CAPTCHA. Each page has
   cookies of its own, so a page that waited for another's sign-in takes its own turn, three at most
   (`signInWithKeptPassword`). Each report sheet has a `WebReportPage` of its own with a non-persistent `WKWebsiteDataStore`,
@@ -967,14 +977,14 @@ Ported from the pf2e system, with tests.
   replace the page's `fetch` and stop if the stand-in isn't in place.
 
 ## Testing on devices
-- `scripts/run-ipad-uitests.sh` runs the UI tests on an iPad, or with `DEVICE_KIND=iPhone` on an iPhone
-  (`make iphone-uitest`). `TestDevice.isPhone` and the `XCUIApplication` helpers in `ios/UITests/DeviceSupport.swift`
+- `make ipad-uitest` runs the UI tests on an iPad and `make iphone-uitest` on an iPhone, with tabletop-kit's
+  `run-ipad-uitests.sh`. `TestDevice.isPhone` and the `XCUIApplication` helpers in `ios/UITests/DeviceSupport.swift`
   cover what differs: the card is opened from Card, and the planner's list is one page back. An iPhone Duo (iOS 27.1)
   has a vertical bar along one side, a safe-area inset, which holds the status bar and the navigation bar's buttons;
   the tests find Back by its identifier, since it isn't in the navigation bar there.
 - `ScreenshotTour` (`make screenshots`, `scripts/screenshot-tour.sh`) walks the demo library and saves a picture
   of each screen, upright and on its side, to `tmp/screenshots/<simulator>`; it is skipped unless
-  `SCREENSHOT_DIR` is set. `scripts/ios-simulator-id.sh` finds the simulator by name or kind.
+  `SCREENSHOT_DIR` is set. tabletop-kit's `simulator-choice.sh` finds the simulator by name or kind.
 
 ## Known limits
 - The iPad build uses a free personal team, so it must be reinstalled every 7 days.

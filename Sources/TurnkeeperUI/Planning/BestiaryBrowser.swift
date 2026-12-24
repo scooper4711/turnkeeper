@@ -198,7 +198,7 @@ private struct BestiaryRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            ArtImage(path: (model.entry(entry.key) ?? entry).art.thumbnail, size: 48, shape: .circle, alignment: .top)
+            ArtImage(path: (model.entry(entry.key) ?? entry).art.picture, size: 48, shape: .circle, alignment: .top)
                 .paintedPortrait()
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.name).font(.headline)

@@ -192,7 +192,7 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   Guide). Tapping an empty part of the card shows its corner icons and a second tap hides them; with a
   pointer, each icon shows while the pointer is over its corner. Taps on linked words and trait or condition
   tags open their popovers instead. The top-right icon turns the card over to show the GM the creature's art
-  privately (only when it has a bestiary entry); on the board it turns back when the card changes to another
+  privately (only when it has art to show); on the board it turns back when the card changes to another
   combatant. The bottom-right icon, or a pinch out, shows the face that's showing full screen (filling the
   window on the Mac); the same icons work there, and the bottom-right one, a pinch in or Escape exits.
 - R3.6 The encounter budget shows the XP total and threat for the party's level and size.
@@ -481,6 +481,11 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   Coming back to Turnkeeper reconnects at once; otherwise it tries again after half a second, then less often,
   up to every five seconds, and says it is reconnecting over what it showed last.
 - R9.8 A following device stays awake, and leaves with the button in the corner.
+- R9.9 When the table isn't announced on the network within ten seconds, Share with Players says that other devices
+  can't find it yet and what to check; sharing stays on and the code stays. Follow a Table does the same when no
+  table turns up, and keeps looking. The words go away by themselves, and VoiceOver reads them once, as they appear.
+  On an iPhone or iPad a button opens Turnkeeper's page in Settings. The words never claim that Turnkeeper isn't
+  allowed to use the local network: the app can't tell that from having no network.
 
 ## R10 Victory Point subsystems
 GM Core's Victory Point subsystems (pp. 184–201): Victory Points, chases, influence, infiltration and research.
@@ -800,17 +805,23 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   where that is safe, tried again (#334, the suite's rule). It covers a report's page loads and the form's own
   lookups, Accounts' sign-in check (R13.7.2) and a character lookup (R14.30).
   - R13.15.1 One queue for the whole app: one call at a time, in the order asked for, each half a second after the
-    one before finished. A report and a lookup never call at once.
+    one before finished. A report and a lookup never call at once. A sign-in is one call, from the press of the
+    button until paizo.com's answer is in, the wait for it is over or the sign-in is canceled.
   - R13.15.2 A step that fails in passing is tried again at most 5 times, after 1, 2, 3, 4 and 5 seconds: a dropped,
     slow or missing connection, a load paizo.com doesn't answer in time, and a server error (5xx). A report tries
     again only the sign-in and finding the event: paizo.com keeps a session once New Session has opened it (#339),
     so a failure from there on, an error page where the reporting form should be too, stops the report and isn't
     tried again. What paizo.com said in so many words is never tried again: an event the
-    account can't report, a scenario it doesn't list, a value the form didn't take.
+    account can't report, a scenario it doesn't list, a value the form didn't take. The five are the total: a report
+    that starts again because the sign-in ran out goes on with the ones it has left, and a lookup's new sign-in is
+    one of them.
   - R13.15.3 A rejected password is never tried again, by a report or a lookup and also after a relaunch, until the
     GM signs in again (#395); and a sign-in is never repeated to see whether it works
-    this time: a report types the password at most twice (once, and once more when the sign-in ran out or its
-    answer was lost), and Accounts' check once.
+    this time: a report types the kept password at most twice (once, and once more when the sign-in ran out or its
+    answer was lost), and Accounts' check once. One the GM just typed into a report goes out once for each press of
+    the button, never by a retry: it is the one most likely to be mistyped, and pressing again is a person asking.
+    When its answer is lost, the next look at the page tells: signed in, the account is kept and the report goes on;
+    asked to sign in again, the report stops and says so.
   - R13.15.4 Nothing is tried again from Save This Session on (R13.11): a retry could report the session twice.
     Only the sign-in and finding the event start again from the Coordinator page; the progress line says so
     ("paizo.com didn't answer. Trying again (2 of 5)…"). After the last retry the report stops and says what
@@ -1322,7 +1333,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   - R14.30.5 Lookups wait in the app's one queue for paizo.com and are tried again by its rule (R13.15), in the
     background: the note shows with the spinner while a lookup is tried again, and stays when the retries run
     out. An account paizo.com refuses is typed once and never again until the GM signs in again, and a sign-in whose
-    answer was lost is typed twice at most (R13.15.3). After a CAPTCHA, or a form that comes back without a word, the
+    answer was lost is typed twice at most (R13.15.3). An answer that isn't one means the sign-in ran out, so the
+    lookup signs in anew, once and without a note, unless it had just signed in. When that brings no answer either, after a CAPTCHA, or after a form that comes back without a word, the
     lookups don't sign in again until a sign-in worked or the app is relaunched. A lookup keeps and forgets no password: a
     refusal in the background never costs the GM the account kept for reporting.
   - R14.30.6 Nothing of a lookup is stored: where it stands lasts as long as the app is open, and what it filled
