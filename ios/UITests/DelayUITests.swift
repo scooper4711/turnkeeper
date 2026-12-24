@@ -9,7 +9,8 @@ final class DelayUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["--demo", "board"]
+        // After a strip's context menu the test would wait two minutes for animations to end (#235).
+        app.launchArguments = ["--demo", "board", "-UITestNoAnimations"]
         app.launch()
     }
 

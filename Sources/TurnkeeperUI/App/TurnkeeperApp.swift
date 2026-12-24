@@ -14,6 +14,9 @@ public struct TurnkeeperApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     public init() {
+        #if DEBUG && os(iOS)
+        UITestAnimations.turnOffIfRequested()
+        #endif
         let model = AppModel.live()
         Fonts.register(from: BestiaryStore.locateGeneratedDirectory())
         PlayerDisplay.shared.model = model
