@@ -730,7 +730,7 @@ Ported from the pf2e system, with tests.
   report. A `Halt` never passes. `passwordsTyped` stops a report before it would type the password a third time,
   and `TypedPassword` keeps one the GM typed from going out twice. `retriesUsed` counts a report's retries over both
   its starts. `attempt` holds the queue from the Sign In button to the answer. A lookup's new sign-in is a retry
-  (`hasSignedInAnew`); when it brings nonsense again, `pauseInBackground` keeps the next characters of a table from
+  (`SignInRanOut`, not told to the row), unless the lookup had just signed in (`hasSignedIn`); when nonsense stays, `pauseInBackground` keeps the next characters of a table from
   each sending the password once more.
   Only the sign-in running out after New Session opened still opens it again, and may leave an empty session
   behind on paizo.com (#339).

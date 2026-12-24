@@ -60,9 +60,11 @@ extension PaizoReporter {
 
     /// Signs in for a character lookup, in the background (R14.30.4), with the kept password and without a word to the
     /// GM. Throws `KeptPasswordError` when that may not be sent or was refused.
-    func signInQuietly() async throws {
-        guard try await openSignIn() else { return }
+    /// Returns whether the password was sent, which a page that is signed in already doesn't ask for.
+    func signInQuietly() async throws -> Bool {
+        guard try await openSignIn() else { return false }
         try await signInWithKeptPassword()
+        return true
     }
 
     /// Opens the coordinator's page and says whether it asks to sign in, on a page the password may be typed on.

@@ -1329,7 +1329,7 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     background: the note shows with the spinner while a lookup is tried again, and stays when the retries run
     out. An account paizo.com refuses is typed once and never again until the GM signs in again, and a sign-in whose
     answer was lost is typed twice at most (R13.15.3). An answer that isn't one means the sign-in ran out, so the
-    lookup signs in anew, once. After that brings no answer either, after a CAPTCHA, or after a form that comes back without a word, the
+    lookup signs in anew, once and without a note, unless it had just signed in. When that brings no answer either, after a CAPTCHA, or after a form that comes back without a word, the
     lookups don't sign in again until a sign-in worked or the app is relaunched. A lookup keeps and forgets no password: a
     refusal in the background never costs the GM the account kept for reporting.
   - R14.30.6 Nothing of a lookup is stored: where it stands lasts as long as the app is open, and what it filled

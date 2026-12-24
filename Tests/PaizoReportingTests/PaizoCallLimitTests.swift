@@ -25,28 +25,40 @@ struct PaizoCallLimitTests {
         return page
     }
 
-    @Test("A lookup answered with nonsense signs in anew once, and the next lookups leave the sign-in to the GM")
-    func nonsenseAfterEachSignIn() async throws {
+    private func lookup(on page: ScriptedPage) -> PaizoCharacterLookup {
+        PaizoCharacterLookup(password: .inMemory(keeping: account), calls: waits.calls(), patience: .none) { page }
+    }
+
+    @Test("Nonsense right after a sign-in isn't met with another one, and the next lookups leave it to the GM")
+    func nonsenseAfterSigningIn() async throws {
         let page = alwaysAskingAndAccepting()
         page.answers["characterInfo"] = [nonsense]
-        let lookup = PaizoCharacterLookup(password: .inMemory(keeping: account), calls: waits.calls(),
-                                          patience: .none) { page }
+        let lookup = lookup(on: page)
         #expect(await lookup.lookUp(try LookupSite.numbers()) { _ in } == .notLookedUp(.siteTrouble))
-        #expect(page.count(of: "characterInfo") == 2)
-        #expect(page.count(of: "signIn") == 2)
+        #expect(page.count(of: "characterInfo") == 1 && page.count(of: "signIn") == 1)
         for number in ["2004", "2005", "2006"] {
             #expect(await lookup.lookUp(try LookupSite.numbers(number)) { _ in } == .notLookedUp(.notSignedIn))
         }
-        #expect(page.count(of: "characterInfo") == 2 && page.count(of: "signIn") == 2)
+        #expect(page.count(of: "characterInfo") == 1 && page.count(of: "signIn") == 1)
+    }
+
+    @Test("Nonsense in a later lookup is met with one new sign-in, unannounced; when it stays, the lookup ends")
+    func nonsenseLater() async throws {
+        let page = alwaysAskingAndAccepting()
+        page.answers["characterInfo"] = [LookupSite.reply(LookupSite.hit), nonsense]
+        let lookup = lookup(on: page)
+        var told: [CharacterLookupProblem] = []
+        #expect(await lookup.lookUp(try LookupSite.numbers()) { told.append($0) } == LookupSite.found)
+        #expect(await lookup.lookUp(try LookupSite.numbers("2004")) { told.append($0) } == .notLookedUp(.siteTrouble))
+        #expect(page.count(of: "characterInfo") == 3 && page.count(of: "signIn") == 2)
+        #expect(told.isEmpty && waits.backoffs == [.seconds(1)])
     }
 
     @Test("Asking again after a new sign-in counts among the five retries")
     func newSignInIsARetry() async throws {
         let page = LookupSite.signedIn()
         page.answers["characterInfo"] = [nonsense, LookupSite.offline]
-        let lookup = PaizoCharacterLookup(password: .inMemory(keeping: account), calls: waits.calls(),
-                                          patience: .none) { page }
-        #expect(await lookup.lookUp(try LookupSite.numbers()) { _ in } == .notLookedUp(.offline))
+        #expect(await lookup(on: page).lookUp(try LookupSite.numbers()) { _ in } == .notLookedUp(.offline))
         #expect(page.count(of: "characterInfo") == 6)
     }
 
