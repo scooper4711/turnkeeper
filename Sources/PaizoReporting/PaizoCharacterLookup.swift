@@ -48,22 +48,30 @@ public final class PaizoCharacterLookup: CharacterLookingUp {
 
     public func lookUp(_ numbers: CharacterNumbers,
                        onRetry: @escaping @MainActor (CharacterLookupProblem) -> Void) async -> CharacterLookupOutcome {
+        var hasSignedIn = false
         do {
-            let answer = try await calls.retry.run(retrying: { LookupFailure($0).isTransient }, onRetry: { _, failure in
-                onRetry(LookupFailure(failure).problem)
-            }, {
-                try await self.turns.run { try await self.ask(numbers) }
-            })
+            let answer = try await calls.retry.run(
+                retrying: { LookupFailure($0).isTransient },
+                onRetry: { _, _, failure in
+                    // Signing in anew is no trouble to tell: the spinner is enough.
+                    if !(failure is SignInRanOut) { onRetry(LookupFailure(failure).problem) }
+                }, {
+                    try await self.turns.run { try await self.ask(numbers, hasSignedIn: &hasSignedIn) }
+                })
             return .answered(answer)
         } catch {
             return .notLookedUp(LookupFailure(error).problem)
         }
     }
 
-    /// One try: signs in if the page isn't, and asks. An answer that isn't one means the sign-in ran out: the
-    /// page signs in anew and asks once more. Lookups are the kept account's: without one, paizo.com is asked
-    /// nothing, and a page signed in for an account no longer kept goes, with its sign-in.
-    private func ask(_ numbers: CharacterNumbers) async throws -> CharacterLookupAnswer {
+    /// One try: signs in if the page isn't, and asks. An answer that isn't one means the sign-in ran out: the next
+    /// try, which counts like any other, signs in anew. When this lookup has signed in already, the sign-in isn't the
+    /// trouble, and this lookup and the ones after it send no more passwords.
+    /// Lookups are the kept account's: without one, paizo.com is asked nothing, and a page signed in for an account
+    /// no longer kept goes, with its sign-in.
+    private func ask(
+        _ numbers: CharacterNumbers, hasSignedIn: inout Bool
+    ) async throws -> CharacterLookupAnswer {
         guard let account = password.email else {
             forgetPage()
             throw LookupFailure(.notSignedIn, isTransient: false)
@@ -72,17 +80,17 @@ public final class PaizoCharacterLookup: CharacterLookingUp {
         let site = self.site ?? PaizoReporter(page: makePage(), password: password, patience: patience,
                                               calls: calls)
         self.site = site
-        if signedInAs == nil { try await signIn(account, on: site) }
+        if signedInAs == nil, try await signIn(account, on: site) { hasSignedIn = true }
         do {
             return try await answer(for: numbers, on: site)
         } catch CharacterLookupError.notAnAnswer {
             signedInAs = nil
-            try await signIn(account, on: site)
-            do {
-                return try await answer(for: numbers, on: site)
-            } catch CharacterLookupError.notAnAnswer {
-                throw LookupFailure(.siteTrouble, isTransient: true)
+            guard !hasSignedIn else {
+                password.pauseInBackground()
+                throw LookupFailure(.siteTrouble, isTransient: false)
             }
+            hasSignedIn = true
+            throw SignInRanOut()
         }
     }
 
@@ -93,13 +101,15 @@ public final class PaizoCharacterLookup: CharacterLookingUp {
 
     /// Signs in with the kept password, unless paizo.com refused it, now or earlier: then its sign-in page isn't even
     /// opened. After an answer Turnkeeper can't act on, or none, the lookups leave the sign-in to the GM.
-    private func signIn(_ account: String, on site: PaizoReporter) async throws {
+    /// Returns whether the password was sent: a page that is signed in already doesn't ask for it.
+    private func signIn(_ account: String, on site: PaizoReporter) async throws -> Bool {
         guard !password.isRefused, !password.isPausedInBackground else {
             throw LookupFailure(.notSignedIn, isTransient: false)
         }
         do {
-            try await site.signInQuietly()
+            let isPasswordSent = try await site.signInQuietly()
             signedInAs = account
+            return isPasswordSent
         } catch let error as KeptPasswordError {
             if error == .unanswered { password.pauseInBackground() }
             throw LookupFailure(.notSignedIn, isTransient: false)
@@ -128,6 +138,9 @@ public final class PaizoCharacterLookup: CharacterLookingUp {
     }
 }
 
+/// paizo.com answered a lookup with something else, as when the sign-in ran out: the next try signs in anew.
+private struct SignInRanOut: Error {}
+
 /// Why a lookup failed, and whether a later try may not meet it.
 struct LookupFailure: Error, Equatable {
     let problem: CharacterLookupProblem
@@ -145,6 +158,8 @@ struct LookupFailure: Error, Equatable {
         switch error {
         case let failure as LookupFailure:
             self = failure
+        case is SignInRanOut:
+            self.init(.siteTrouble, isTransient: true)
         case let error as URLError where error.code == .timedOut:
             self.init(.noAnswer, isTransient: true)
         case let error as URLError where PaizoFailure.isTransient(error):

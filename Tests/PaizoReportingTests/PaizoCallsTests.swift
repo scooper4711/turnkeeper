@@ -23,7 +23,7 @@ final class RecordedWaits: @unchecked Sendable {
     func calls() -> PaizoCalls {
         let clock = PaizoClock(now: { ContinuousClock.now }, sleep: { self.record($0) })
         return PaizoCalls(queue: PaizoCallQueue(clock: clock),
-                          retry: PaizoRetryPolicy(retries: 5, step: .seconds(1), sleep: clock.sleep))
+                          retry: PaizoRetries(retries: 5, step: .seconds(1), sleep: clock.sleep))
     }
 }
 

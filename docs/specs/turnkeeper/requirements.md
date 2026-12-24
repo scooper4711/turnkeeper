@@ -805,17 +805,23 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   where that is safe, tried again (#334, the suite's rule). It covers a report's page loads and the form's own
   lookups, Accounts' sign-in check (R13.7.2) and a character lookup (R14.30).
   - R13.15.1 One queue for the whole app: one call at a time, in the order asked for, each half a second after the
-    one before finished. A report and a lookup never call at once.
+    one before finished. A report and a lookup never call at once. A sign-in is one call, from the press of the
+    button until paizo.com's answer is in, the wait for it is over or the sign-in is canceled.
   - R13.15.2 A step that fails in passing is tried again at most 5 times, after 1, 2, 3, 4 and 5 seconds: a dropped,
     slow or missing connection, a load paizo.com doesn't answer in time, and a server error (5xx). A report tries
     again only the sign-in and finding the event: paizo.com keeps a session once New Session has opened it (#339),
     so a failure from there on, an error page where the reporting form should be too, stops the report and isn't
     tried again. What paizo.com said in so many words is never tried again: an event the
-    account can't report, a scenario it doesn't list, a value the form didn't take.
+    account can't report, a scenario it doesn't list, a value the form didn't take. The five are the total: a report
+    that starts again because the sign-in ran out goes on with the ones it has left, and a lookup's new sign-in is
+    one of them.
   - R13.15.3 A rejected password is never tried again, by a report or a lookup and also after a relaunch, until the
     GM signs in again (#395); and a sign-in is never repeated to see whether it works
-    this time: a report types the password at most twice (once, and once more when the sign-in ran out or its
-    answer was lost), and Accounts' check once.
+    this time: a report types the kept password at most twice (once, and once more when the sign-in ran out or its
+    answer was lost), and Accounts' check once. One the GM just typed into a report goes out once for each press of
+    the button, never by a retry: it is the one most likely to be mistyped, and pressing again is a person asking.
+    When its answer is lost, the next look at the page tells: signed in, the account is kept and the report goes on;
+    asked to sign in again, the report stops and says so.
   - R13.15.4 Nothing is tried again from Save This Session on (R13.11): a retry could report the session twice.
     Only the sign-in and finding the event start again from the Coordinator page; the progress line says so
     ("paizo.com didn't answer. Trying again (2 of 5)…"). After the last retry the report stops and says what
@@ -1327,7 +1333,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   - R14.30.5 Lookups wait in the app's one queue for paizo.com and are tried again by its rule (R13.15), in the
     background: the note shows with the spinner while a lookup is tried again, and stays when the retries run
     out. An account paizo.com refuses is typed once and never again until the GM signs in again, and a sign-in whose
-    answer was lost is typed twice at most (R13.15.3). After a CAPTCHA, or a form that comes back without a word, the
+    answer was lost is typed twice at most (R13.15.3). An answer that isn't one means the sign-in ran out, so the
+    lookup signs in anew, once and without a note, unless it had just signed in. When that brings no answer either, after a CAPTCHA, or after a form that comes back without a word, the
     lookups don't sign in again until a sign-in worked or the app is relaunched. A lookup keeps and forgets no password: a
     refusal in the background never costs the GM the account kept for reporting.
   - R14.30.6 Nothing of a lookup is stored: where it stands lasts as long as the app is open, and what it filled
