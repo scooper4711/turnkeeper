@@ -11,21 +11,21 @@ import TablesideAccounts
 public final class PaizoOrganizedPlayAccount: AccountProvider {
     public let serviceName = "Paizo Organized Play"
     public private(set) var state: AccountState = .signedOut
-    /// How many times Sign Out forgot the account, so a report sheet drops its page's sign-in then, and not when a
-    /// report forgot a refused password itself (it is asking for a new one).
+    /// How many times Sign Out forgot the account, so a report sheet drops its page's sign-in then.
     public private(set) var signOuts = 0
     /// The reports sending now: paizo.com gets one call at a time, so a sign-in check waits for none.
     @ObservationIgnored private var reportsSending = 0
-    @ObservationIgnored public let store: any CredentialStore
+    /// The kept password, which reports and lookups send too.
+    @ObservationIgnored public let password: PaizoPassword
     /// A page signed in to nothing for each check: a web view of its own in the app, never a report's.
     @ObservationIgnored private let makePage: @MainActor () -> any ReportPage
     @ObservationIgnored private let patience: PaizoReporter.Patience
     /// The app's queue for paizo.com, which a check waits in like any call (R13.15).
     @ObservationIgnored private let calls: PaizoCalls
 
-    public init(store: any CredentialStore, patience: PaizoReporter.Patience = .standard, calls: PaizoCalls = .shared,
+    public init(password: PaizoPassword, patience: PaizoReporter.Patience = .standard, calls: PaizoCalls = .shared,
                 makePage: @escaping @MainActor () -> any ReportPage) {
-        self.store = store
+        self.password = password
         self.makePage = makePage
         self.patience = patience
         self.calls = calls
@@ -51,11 +51,11 @@ public final class PaizoOrganizedPlayAccount: AccountProvider {
     /// and the form wasn't canceled meanwhile. A kept account stays as it is when the new one isn't accepted.
     public func signIn(_ credentials: Credentials) async throws {
         guard reportsSending == 0 else { throw PaizoSignInError(reason: Self.reportInProgress) }
-        let checker = PaizoReporter(page: makePage(), credentials: InMemoryCredentialStore(), patience: patience,
+        let checker = PaizoReporter(page: makePage(), password: .inMemory(), patience: patience,
                                     calls: calls)
         try await checker.checkSignIn(credentials)
         try Task.checkCancellation()
-        try store.save(credentials)
+        try await password.keep(credentials)
         refresh()
     }
 
@@ -63,7 +63,7 @@ public final class PaizoOrganizedPlayAccount: AccountProvider {
     /// account stays shown, as it is still kept.
     public func signOut() async throws {
         defer { refresh() }
-        try store.delete()
+        try await password.forget()
         signOuts += 1
     }
 
@@ -77,10 +77,9 @@ public final class PaizoOrganizedPlayAccount: AccountProvider {
         await step()
     }
 
-    /// Reads the kept account again: Report to Paizo keeps or forgets it too, and another device may have.
+    /// Reads the kept account again: Report to Paizo keeps one too, and another device may have.
     public func refresh() {
-        let kept = store.load()
-        let new: AccountState = kept.map { .signedIn(email: $0.email) } ?? .signedOut
+        let new: AccountState = password.email.map { .signedIn(email: $0) } ?? .signedOut
         if new != state { state = new }
     }
 }

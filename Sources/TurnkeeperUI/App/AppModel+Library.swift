@@ -3,6 +3,7 @@ import PaizoReporting
 import Bestiary
 import TurnkeeperKit
 import Foundation
+import TablesideShared
 
 /// Planning changes: campaigns, parties, scenarios and encounters.
 extension AppModel {
@@ -109,13 +110,14 @@ extension AppModel {
     func useTheSystem(beside file: LibraryFile) {
         adventureSearch = WarhornCatalog(http: OutsideRequests.client)
         paizoCalls = .shared
-        paizoAccount = PaizoOrganizedPlayAccount(store: KeychainCredentialStore(), calls: paizoCalls) {
+        let password = PaizoPassword(store: KeychainCredentialStore(), settings: UserDefaultsStorage.standard)
+        paizoAccount = PaizoOrganizedPlayAccount(password: password, calls: paizoCalls) {
             WebReportPage()
         }
         makeReportPage = { WebReportPage() }
         // A lookup gives a page ten seconds: a dying con network mustn't hold the queue (R14.30.4).
         characterLookups = CharacterLookups(client: PaizoCharacterLookup(
-            credentials: paizoAccount.store, calls: paizoCalls) { WebReportPage(loadLimit: .seconds(10)) })
+            password: password, calls: paizoCalls) { WebReportPage(loadLimit: .seconds(10)) })
         pasteboard = SystemImagePasteboard()
         ReportDraftStore.deleteLeftover(beside: file)
     }

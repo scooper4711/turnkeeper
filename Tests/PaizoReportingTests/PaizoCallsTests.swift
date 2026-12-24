@@ -36,7 +36,7 @@ struct PaizoCallsTests {
                                           isTransient: true)
 
     private func reporter(_ page: ScriptedPage, keeping kept: Credentials? = nil) -> PaizoReporter {
-        PaizoReporter(page: page, credentials: InMemoryCredentialStore(kept), patience: .none, calls: waits.calls())
+        PaizoReporter(page: page, password: .inMemory(keeping: kept), patience: .none, calls: waits.calls())
     }
 
     private func submission() -> ReportSubmission { ReporterFixture.submission() }
@@ -185,7 +185,7 @@ struct PaizoCallsTests {
         #expect(PaizoCalls.shared.retry.retries == 5)
         let page = ScriptedPage.cooperative()
         page.stumbles = [URLError(.timedOut)]
-        let reporter = PaizoReporter(page: page, credentials: InMemoryCredentialStore(), patience: .none,
+        let reporter = PaizoReporter(page: page, password: .inMemory(), patience: .none,
                                      calls: calls)
         #expect(ReporterFixture.stop(await reporter.report(submission()))?.messages.first
                 == "paizo.com couldn't be reached.")

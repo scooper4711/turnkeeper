@@ -24,7 +24,8 @@ struct PaizoAccountTests {
     private func provider(keeping stored: Credentials?, pages: [ScriptedPage]) -> Subject {
         let store = InMemoryCredentialStore(stored)
         let queue = PageQueue(pages)
-        let account = PaizoOrganizedPlayAccount(store: store, patience: .none, calls: .immediate()) { queue.next() }
+        let account = PaizoOrganizedPlayAccount(password: .inMemory(in: store), patience: .none,
+                                                calls: .immediate()) { queue.next() }
         return Subject(account: account, store: store, pages: queue)
     }
 
@@ -136,14 +137,14 @@ struct PaizoAccountTests {
             func save(_ credentials: Credentials) throws { throw Refusal() }
             func delete() throws { throw Refusal() }
         }
-        let locked = PaizoOrganizedPlayAccount(store: Locked(kept: kept), calls: .immediate()) {
+        let locked = PaizoOrganizedPlayAccount(password: .inMemory(in: Locked(kept: kept)), calls: .immediate()) {
             ScriptedPage.cooperative()
         }
         await #expect(throws: Refusal.self) { try await locked.signOut() }
         #expect(locked.state == .signedIn(email: kept.email))
     }
 
-    @Test("A report that kept or forgot the account shows in Accounts after a refresh")
+    @Test("An account a report kept, or another device, shows in Accounts after a refresh")
     func refreshes() {
         let subject = provider(keeping: nil, pages: [])
         try? subject.store.save(kept)
@@ -151,7 +152,7 @@ struct PaizoAccountTests {
         #expect(subject.account.state == .signedIn(email: kept.email))
     }
 
-    @Test("Only Sign Out counts as a sign-out; a report forgetting a refused password doesn't")
+    @Test("Only Sign Out counts as a sign-out; an account another device removed doesn't")
     func countsSignOuts() async throws {
         let subject = provider(keeping: kept, pages: [])
         try subject.store.delete()

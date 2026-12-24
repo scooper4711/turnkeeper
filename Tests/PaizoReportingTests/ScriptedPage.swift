@@ -26,6 +26,8 @@ final class ScriptedPage: ReportPage {
     private(set) var loadsAsked = 0
     /// Functions that fail when run, as when a page never loads.
     var failing: [String: any Error] = [:]
+    /// Runs while a function is under way, as when the GM does something meanwhile.
+    var onRun: (String) async -> Void = { _ in }
 
     func load(_ url: URL) async throws {
         loadsAsked += 1
@@ -38,6 +40,7 @@ final class ScriptedPage: ReportPage {
 
     func run(_ function: String, input: Data, loads: Bool) async throws -> Data {
         calls.append(function)
+        await onRun(function)
         alerts += alertsDuring[function] ?? []
         if let failure = failing[function] { throw failure }
         inputs[function, default: []].append(String(bytes: input, encoding: .utf8) ?? "")
