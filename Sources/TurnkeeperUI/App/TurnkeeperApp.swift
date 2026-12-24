@@ -75,6 +75,7 @@ public struct TurnkeeperApp: App {
                 model.lookForPawnShop()
             }
             #endif
+            .pausesWhenCovered(TableSharing.shared.announcement)
             .onChange(of: scenePhase) { old, phase in
                 if phase != .active { model.saveAndCloseSharedLibrary() }
                 if phase == .active { model.resumeCloudSync() }

@@ -25,6 +25,8 @@ final class TableSharing {
     /// Why sharing couldn't start; empty when it did.
     private(set) var errorMessage = ""
     private(set) var isOn = false
+    /// Until Bonjour has announced the table; too long means that other devices can't find it.
+    let announcement = NetworkWait()
     @ObservationIgnored private var host: TableHost?
     /// Sharing from launch, for UI tests and screenshots.
     @ObservationIgnored private var starting: Task<Void, Never>?
@@ -47,7 +49,7 @@ final class TableSharing {
     func start() async {
         guard host == nil else { return }
         do {
-            let host = try TableHost(name: DeviceName.current, code: code, art: { id in
+            let host = try TableHost(name: Self.isNetworkOff ? nil : DeviceName.current, code: code, art: { id in
                 await TableSharing.shared.imageFile(for: id)
             }, followersChanged: { names in
                 Task { @MainActor in TableSharing.shared.followers = names }
@@ -56,11 +58,15 @@ final class TableSharing {
             self.host = host
             isOn = true
             errorMessage = ""
+            announcement.start { await host.advertisedName() != nil }
             refresh()
         } catch {
             errorMessage = "Sharing the player screen failed: \(error.localizedDescription)"
         }
     }
+
+    /// For UI tests: announces no table and finds none, as when Turnkeeper may not use the local network.
+    static var isNetworkOff: Bool { ProcessInfo.processInfo.arguments.contains("--no-local-network") }
 
     /// The name this device's table is advertised under, once sharing from launch has started and Bonjour has
     /// registered it; nil when this device doesn't share from launch.
@@ -70,6 +76,7 @@ final class TableSharing {
     }
 
     func stop() {
+        announcement.stop()
         host?.stop()
         host = nil
         isOn = false

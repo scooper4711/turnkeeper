@@ -13,6 +13,7 @@ struct TableShareSheet: View {
             }
             .formStyle(.grouped)
             .navigationTitle("Share with Players")
+            .announcesNetworkHint(NetworkHint.forSharing, when: TableSharing.shared.announcement.isTooLong)
             .toolbar {
                 PaintedBarItem(.confirmationAction) {
                     Button("Done") { dismiss() }.paintedButton(.primary)
@@ -40,6 +41,7 @@ private struct ShareSections: View {
         }
         if sharing.isOn {
             codeSection
+            if sharing.announcement.isTooLong { NetworkHint(text: NetworkHint.forSharing) }
             followersSection
         }
         if !sharing.errorMessage.isEmpty { PaintedSection { Text(sharing.errorMessage).paintedValue() } }
@@ -78,10 +80,11 @@ private struct ShareSections: View {
 /// Picks a device sharing its player screen, and joins it with its code.
 struct FollowTableSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var browser: TableBrowser?
     @State private var tables: [TablePeer] = []
     @State private var selected: TablePeer?
     @State private var code = ""
+    /// Until a table turns up.
+    @State private var wait = NetworkWait()
     @FocusState private var isTypingCode: Bool
 
     var body: some View {
@@ -102,6 +105,7 @@ struct FollowTableSheet: View {
                 } footer: {
                     Text("The GM chooses Share with Players in Turnkeeper, on the same Wi-Fi network.")
                 }
+                if wait.isTooLong { NetworkHint(text: NetworkHint.forFollowing) }
                 PaintedSection {
                     PageSkinReader { skin in
                         TextField("Code", text: $code, prompt: Text("Code").paintedPrompt(on: skin))
@@ -119,6 +123,8 @@ struct FollowTableSheet: View {
             }
             .formStyle(.grouped)
             .navigationTitle("Follow a Table")
+            .announcesNetworkHint(NetworkHint.forFollowing, when: wait.isTooLong)
+            .pausesWhenCovered(wait)
             .toolbar {
                 PaintedBarItem(.cancellationAction) { Button("Cancel") { dismiss() }.paintedButton() }
                 PaintedBarItem(.confirmationAction) {
@@ -129,20 +135,22 @@ struct FollowTableSheet: View {
             }
             // After the toolbar, for its plates (R11.7).
             .paintedSheet()
-            .task { browse() }
-            .onDisappear { browser?.stop() }
+            .task { await browse() }
         }
         .sheetFrame(minWidth: 460, minHeight: 420)
     }
 
-    private func browse() {
-        let browser = TableBrowser()
-        browser.start { found in Task { @MainActor in show(found) } }
-        self.browser = browser
+    /// Looks for tables until the sheet goes. An iPad can put the sheet up twice and take the first away, so each
+    /// time ends only its own search, and leaves the wait alone: it belongs to both.
+    private func browse() async {
+        wait.start()
+        guard !TableSharing.isNetworkOff else { return }
+        for await found in TableBrowser.tables() { show(found) }
     }
 
     /// Chooses the table followed last, with its code, or the only one there is.
     private func show(_ found: [TablePeer]) {
+        if !found.isEmpty { wait.stop() } else if !tables.isEmpty { wait.start() }
         tables = found
         if let selected, found.contains(selected) { return }
         if let remembered = TableFollowing.shared.remembered, found.contains(remembered.table) {
