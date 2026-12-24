@@ -179,10 +179,11 @@ struct PlannerRow: ViewModifier {
         .custom(FontName.condensedBold, size: indent > 0 ? TerminalRow.bodySize : 15, relativeTo: .body)
     }
 
+    /// An indented row's face. A banner is the same one whether it's selected or not: the kit's selected banner has
+    /// gold and red edges of its own, which would make three lines with `SelectedStripEdge`.
     private var slot: SkinSlot {
         switch (look, isSelected) {
-        case (.banner, true): .bannerRowSelected
-        case (.banner, false): .bannerRow
+        case (.banner, _): .bannerRow
         case (_, true): .rowSelected
         case (_, false): .row
         }
