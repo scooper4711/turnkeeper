@@ -35,7 +35,7 @@ public final class PaizoCharacterLookup: CharacterLookingUp {
     /// The email of the account the page is signed in with; nil while it isn't signed in.
     private var signedInAs: String?
     /// One lookup at a time has the page: a sign-in and an answer belong together.
-    private let turns = PaizoCallQueue(pause: .zero)
+    private let turns = PaizoQueue(pause: .zero)
 
     public init(password: PaizoPassword, calls: PaizoCalls = .shared,
                 patience: PaizoReporter.Patience = PaizoCharacterLookup.patience,
@@ -59,6 +59,8 @@ public final class PaizoCharacterLookup: CharacterLookingUp {
                     try await self.turns.run { try await self.ask(numbers, hasSignedIn: &hasSignedIn) }
                 })
             return .answered(answer)
+        } catch is CancellationError where Task.isCancelled {
+            return .canceled
         } catch {
             return .notLookedUp(LookupFailure(error).problem)
         }

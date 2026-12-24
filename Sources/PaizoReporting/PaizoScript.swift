@@ -29,7 +29,7 @@ enum PaizoScript {
 
       // paizo.com looks names up with jQuery; jQuery.active counts the lookups still running. A change starts its
       // lookup at once; one that starts late gets 150 ms to show. The pause between calls isn't made here: every
-      // function that calls paizo.com waits its turn in the app's one queue (PaizoCallQueue).
+      // function that calls paizo.com waits its turn in the app's one queue (PaizoQueue).
       const looking = () => !!window.jQuery && window.jQuery.active > 0;
       const idle = async () => {
         for (let waited = 0; waited < 150 && !looking(); waited += 10) await sleep(10);

@@ -27,6 +27,8 @@ public enum CharacterLookupProblem: Hashable, Sendable {
 public enum CharacterLookupOutcome: Hashable, Sendable {
     case answered(CharacterLookupAnswer)
     case notLookedUp(CharacterLookupProblem)
+    /// Its task was canceled before paizo.com answered: nothing went wrong, and nothing is known.
+    case canceled
 }
 
 /// Where the lookup of a pair of numbers stands, for the row that shows them (R14.30).
@@ -39,10 +41,12 @@ public enum CharacterLookupState: Hashable, Sendable {
     /// It couldn't run, or the retries ran out.
     case notLookedUp(CharacterLookupProblem)
 
-    public init(_ outcome: CharacterLookupOutcome) {
+    /// Nil for a canceled lookup, which leaves the numbers as if they were never asked for.
+    public init?(_ outcome: CharacterLookupOutcome) {
         switch outcome {
         case .answered(let answer): self = .answered(answer)
         case .notLookedUp(let problem): self = .notLookedUp(problem)
+        case .canceled: return nil
         }
     }
 

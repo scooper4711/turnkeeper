@@ -107,6 +107,9 @@ public final class ReportRun {
             phase = .unknownCharacters(players(rows).map(\.name))
         case .stopped(let stop):
             phase = .stopped(stop.messages, mayBeSaved: stop.mayBeSaved)
+        case .canceled:
+            startedFromAttention = false
+            phase = .editing
         }
     }
 }

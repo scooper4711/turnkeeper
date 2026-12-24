@@ -821,6 +821,10 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
     Only the sign-in and finding the event start again from the Coordinator page; the progress line says so
     ("paizo.com didn't answer. Trying again (2 of 5)…"). After the last retry the report stops and says what
     failed, as before.
+  - R13.15.5 A call canceled before its turn never goes out, and is no error: a report canceled before Save This
+    Session was pressed goes back to the sheet without a word, a canceled lookup leaves no note, and a canceled
+    sign-in check keeps nothing and says nothing. Once Save was pressed, a canceled report is told as one that may
+    have been saved (R13.11).
 
 ## R14 Org Play sessions and People (#243)
 In a Society event the session is the unit of play: one run of a scenario on one day, with the people seated, the GM

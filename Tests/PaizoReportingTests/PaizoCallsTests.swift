@@ -21,9 +21,8 @@ final class RecordedWaits: @unchecked Sendable {
     /// The app's pacing and retries, with waits that are only written down.
     @MainActor
     func calls() -> PaizoCalls {
-        let clock = PaizoClock(now: { ContinuousClock.now }, sleep: { self.record($0) })
-        return PaizoCalls(queue: PaizoCallQueue(clock: clock),
-                          retry: PaizoRetries(retries: 5, step: .seconds(1), sleep: clock.sleep))
+        PaizoCalls(queue: PaizoQueue(sleep: { self.record($0) }),
+                   retry: PaizoRetries(retries: 5, step: .seconds(1), sleep: { self.record($0) }))
     }
 }
 
@@ -47,7 +46,7 @@ struct PaizoCallsTests {
         #expect(await reporter(page).report(submission()) == .reported(ScriptedPage.knownReceipt))
         // Two page loads, the type and the scenario posting back, the GM, three players and Save.
         #expect(waits.pauses.count == 8)
-        #expect(waits.pauses.allSatisfy { $0 > .zero && $0 <= PaizoCallQueue.standardPause })
+        #expect(waits.pauses.allSatisfy { $0 > .zero && $0 <= PaizoQueue.standardPause })
         #expect(waits.backoffs.isEmpty)
     }
 
