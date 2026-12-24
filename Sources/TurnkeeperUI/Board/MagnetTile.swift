@@ -103,7 +103,7 @@ struct MagnetTile: View {
 
     /// PC strips stay plain, even when a linked sheet has a portrait.
     private var tileArt: String {
-        combatant.kind == .playerCharacter ? "" : controller.entry(for: combatant)?.art.thumbnail ?? ""
+        combatant.kind == .playerCharacter ? "" : controller.entry(for: combatant)?.art.picture ?? ""
     }
 
     /// Outlined after Begin Combat's "Go Back", or while a creature that joined mid-fight still needs one.

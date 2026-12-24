@@ -192,7 +192,7 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   Guide). Tapping an empty part of the card shows its corner icons and a second tap hides them; with a
   pointer, each icon shows while the pointer is over its corner. Taps on linked words and trait or condition
   tags open their popovers instead. The top-right icon turns the card over to show the GM the creature's art
-  privately (only when it has a bestiary entry); on the board it turns back when the card changes to another
+  privately (only when it has art to show); on the board it turns back when the card changes to another
   combatant. The bottom-right icon, or a pinch out, shows the face that's showing full screen (filling the
   window on the Mac); the same icons work there, and the bottom-right one, a pinch in or Escape exits.
 - R3.6 The encounter budget shows the XP total and threat for the party's level and size.
@@ -481,6 +481,11 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   Coming back to Turnkeeper reconnects at once; otherwise it tries again after half a second, then less often,
   up to every five seconds, and says it is reconnecting over what it showed last.
 - R9.8 A following device stays awake, and leaves with the button in the corner.
+- R9.9 When the table isn't announced on the network within ten seconds, Share with Players says that other devices
+  can't find it yet and what to check; sharing stays on and the code stays. Follow a Table does the same when no
+  table turns up, and keeps looking. The words go away by themselves, and VoiceOver reads them once, as they appear.
+  On an iPhone or iPad a button opens Turnkeeper's page in Settings. The words never claim that Turnkeeper isn't
+  allowed to use the local network: the app can't tell that from having no network.
 
 ## R10 Victory Point subsystems
 GM Core's Victory Point subsystems (pp. 184–201): Victory Points, chases, influence, infiltration and research.

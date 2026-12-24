@@ -108,7 +108,12 @@ public extension Library {
 }
 
 public extension ArtReference {
-    /// The same art references with pasted art taking the place of the portrait, token and thumbnail. The card
+    /// The path of the picture that stands for the creature, on a card's back and in a small circle: the portrait,
+    /// since Foundry's ring tokens have wide margins, else the token. Empty without either: then there is nothing
+    /// to draw, and a card has no back to turn to (#62).
+    var picture: String { portrait.isEmpty ? token : portrait }
+
+    /// The same art references with pasted art taking the place of the portrait and token. The card
     /// back is cleared, so the player view frames the pasted art in a drawn card back.
     func replacing(with art: CustomArt) -> ArtReference {
         var replaced = self

@@ -162,7 +162,7 @@ private struct SlotRow: View {
     private func identity(_ entry: BestiaryIndexEntry?) -> some View {
         Button { isShowingCard = true } label: {
             HStack(spacing: 12) {
-                ArtImage(path: entry?.art.thumbnail ?? "", size: 44, shape: .circle, alignment: .top)
+                ArtImage(path: entry?.art.picture ?? "", size: 44, shape: .circle, alignment: .top)
                     .paintedPortrait()
                 VStack(alignment: .leading) {
                     Text(entry?.name ?? "Unknown creature").font(.headline)
