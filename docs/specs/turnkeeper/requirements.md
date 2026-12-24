@@ -722,8 +722,9 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   (R14.7) needs none of it.
 - R13.7 Turnkeeper signs in to paizo.com for each report, since a sign-in there lasts about ten minutes. The first
   time it asks for the Paizo email and password in its own sheet, which Passwords AutoFill can fill, and keeps them in
-  the Keychain only when paizo.com accepts them. A password paizo.com says it no longer accepts is forgotten and asked
-  for again; one it merely didn't take, without saying why, is kept. Sign Out, in Accounts (R13.7.1), forgets it.
+  the Keychain only when paizo.com accepts them. A password paizo.com says it no longer accepts stays in
+  the Keychain but isn't sent again, also after a relaunch, and Turnkeeper asks for a new one (R13.15.3). One it merely
+  didn't take, without saying why, isn't refused. Sign Out, in Accounts (R13.7.1), forgets it.
   paizo.com's cookies are kept in memory only and end with the sheet. The password is typed into paizo.com's own
   sign-in page and nowhere else.
   - R13.7.1 Accounts holds the Paizo Organized Play account (tabletop-kit#190): Settings (⌘,) on the Mac, and
@@ -806,7 +807,8 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
     so a failure from there on, an error page where the reporting form should be too, stops the report and isn't
     tried again. What paizo.com said in so many words is never tried again: an event the
     account can't report, a scenario it doesn't list, a value the form didn't take.
-  - R13.15.3 A rejected password is never tried again, and a sign-in is never repeated to see whether it works
+  - R13.15.3 A rejected password is never tried again, by a report or a lookup and also after a relaunch, until the
+    GM signs in again (#395); and a sign-in is never repeated to see whether it works
     this time: a report types the password at most twice (once, and once more when the sign-in ran out or its
     answer was lost), and Accounts' check once.
   - R13.15.4 Nothing is tried again from Save This Session on (R13.11): a retry could report the session twice.
@@ -1319,8 +1321,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     "Not looked up: paizo.com is having trouble". Seating, saving and Who's here? never wait for it.
   - R14.30.5 Lookups wait in the app's one queue for paizo.com and are tried again by its rule (R13.15), in the
     background: the note shows with the spinner while a lookup is tried again, and stays when the retries run
-    out. An account paizo.com doesn't take is typed once and never again until another is kept in Accounts, and a
-    sign-in whose answer was lost is typed twice at most (R13.15.3). A lookup keeps and forgets no password: a
+    out. An account paizo.com refuses is typed once and never again until the GM signs in again, and a sign-in whose
+    answer was lost is typed twice at most (R13.15.3). After a CAPTCHA, or a form that comes back without a word, the
+    lookups don't sign in again until a sign-in worked or the app is relaunched. A lookup keeps and forgets no password: a
     refusal in the background never costs the GM the account kept for reporting.
   - R14.30.6 Nothing of a lookup is stored: where it stands lasts as long as the app is open, and what it filled
     in is the person's like anything typed. The page the lookups run on keeps paizo.com's cookies in memory only.

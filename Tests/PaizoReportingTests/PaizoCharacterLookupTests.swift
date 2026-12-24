@@ -30,6 +30,13 @@ enum LookupSite {
         return page
     }
 
+    /// A page that asks to sign in, and refuses the account in words.
+    static func refusing() -> ScriptedPage {
+        let page = askingToSignIn(accepts: false)
+        page.answers["signInMessage"] = [#"{"message":""}"#, #"{"message":"That password is not right."}"#]
+        return page
+    }
+
     /// A page that asks to sign in, and takes the account or doesn't.
     static func askingToSignIn(accepts: Bool) -> ScriptedPage {
         let page = signedIn()
@@ -49,8 +56,8 @@ struct PaizoCharacterLookupTests {
 
     private func lookup(on page: ScriptedPage, retrying: Bool = false,
                         keeping store: InMemoryCredentialStore? = nil) -> PaizoCharacterLookup {
-        PaizoCharacterLookup(credentials: store ?? self.store, calls: retrying ? waits.calls() : .immediate(),
-                             patience: .none) { page }
+        PaizoCharacterLookup(password: .inMemory(in: store ?? self.store),
+                             calls: retrying ? waits.calls() : .immediate(), patience: .none) { page }
     }
 
     private func outcome(on page: ScriptedPage) async throws -> CharacterLookupOutcome {
@@ -103,7 +110,7 @@ struct PaizoCharacterLookupTests {
     @Test("Signing out in Accounts ends the lookups, and another account gets a page of its own")
     func followsTheAccount() async throws {
         var pages: [ScriptedPage] = []
-        let lookup = PaizoCharacterLookup(credentials: store, calls: .immediate(), patience: .none) {
+        let lookup = PaizoCharacterLookup(password: .inMemory(in: store), calls: .immediate(), patience: .none) {
             pages.append(LookupSite.signedIn())
             return pages[pages.count - 1]
         }
@@ -120,14 +127,15 @@ struct PaizoCharacterLookupTests {
 
     @Test("An account paizo.com doesn't take is kept, never typed again, and typed anew once it is changed")
     func refused() async throws {
-        let page = LookupSite.askingToSignIn(accepts: false)
-        let lookup = lookup(on: page, retrying: true)
+        let page = LookupSite.refusing()
+        let password = PaizoPassword.inMemory(in: store)
+        let lookup = PaizoCharacterLookup(password: password, calls: waits.calls(), patience: .none) { page }
         #expect(await lookup.lookUp(try LookupSite.numbers()) { _ in } == .notLookedUp(.notSignedIn))
         #expect(await lookup.lookUp(try LookupSite.numbers("2004")) { _ in } == .notLookedUp(.notSignedIn))
         #expect(page.count(of: "signIn") == 1 && waits.backoffs.isEmpty)
         #expect(page.loadsAsked == 2, "the page isn't opened again for an account it didn't take")
         #expect(store.load() == LookupSite.account)
-        try store.save(Credentials(email: "player@example.com", password: "battery staple"))
+        try await password.keep(Credentials(email: "player@example.com", password: "battery staple"))
         _ = await lookup.lookUp(try LookupSite.numbers()) { _ in }
         #expect(page.count(of: "signIn") == 2)
     }
@@ -230,11 +238,11 @@ struct PaizoCharacterLookupTests {
 
     @Test("The demo's stand-in page reaches nothing, so the demo's lookups find no network")
     func demo() async throws {
-        let lookup = PaizoCharacterLookup(credentials: store, calls: .immediate(), patience: .none) {
+        let lookup = PaizoCharacterLookup(password: .inMemory(in: store), calls: .immediate(), patience: .none) {
             DemoReportPage()
         }
         #expect(await lookup.lookUp(try LookupSite.numbers()) { _ in } == .notLookedUp(.offline))
-        let signedOut = PaizoCharacterLookup(credentials: InMemoryCredentialStore(), calls: .immediate()) {
+        let signedOut = PaizoCharacterLookup(password: .inMemory(), calls: .immediate()) {
             DemoReportPage()
         }
         #expect(await signedOut.lookUp(try LookupSite.numbers()) { _ in } == .notLookedUp(.notSignedIn))

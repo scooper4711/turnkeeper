@@ -1,5 +1,6 @@
 import Foundation
 import OrganizedPlay
+import TablesideAccounts
 import TurnkeeperKit
 
 /// Something that looks characters up: paizo.com in the app, a stand-in in tests.
@@ -25,7 +26,7 @@ public final class PaizoCharacterLookup: CharacterLookingUp {
     /// Up to five seconds for a sign-in's answer, and two for a page to show its form.
     public static let patience = PaizoReporter.Patience(signInChecks: 10, formChecks: 4, interval: .milliseconds(500))
 
-    private let credentials: any CredentialStore
+    private let password: PaizoPassword
     private let calls: PaizoCalls
     private let patience: PaizoReporter.Patience
     private let makePage: @MainActor () -> any ReportPage
@@ -33,15 +34,13 @@ public final class PaizoCharacterLookup: CharacterLookingUp {
     private var site: PaizoReporter?
     /// The email of the account the page is signed in with; nil while it isn't signed in.
     private var signedInAs: String?
-    /// The kept account as last typed, and how often since paizo.com last took it.
-    private var typed: (account: Credentials, times: Int)?
     /// One lookup at a time has the page: a sign-in and an answer belong together.
     private let turns = PaizoCallQueue(pause: .zero)
 
-    public init(credentials: any CredentialStore, calls: PaizoCalls = .shared,
+    public init(password: PaizoPassword, calls: PaizoCalls = .shared,
                 patience: PaizoReporter.Patience = PaizoCharacterLookup.patience,
                 makePage: @escaping @MainActor () -> any ReportPage) {
-        self.credentials = credentials
+        self.password = password
         self.calls = calls
         self.patience = patience
         self.makePage = makePage
@@ -65,12 +64,12 @@ public final class PaizoCharacterLookup: CharacterLookingUp {
     /// page signs in anew and asks once more. Lookups are the kept account's: without one, paizo.com is asked
     /// nothing, and a page signed in for an account no longer kept goes, with its sign-in.
     private func ask(_ numbers: CharacterNumbers) async throws -> CharacterLookupAnswer {
-        guard let account = credentials.load(), account.isComplete else {
+        guard let account = password.email else {
             forgetPage()
             throw LookupFailure(.notSignedIn, isTransient: false)
         }
-        if let signedInAs, signedInAs != account.email { forgetPage() }
-        let site = self.site ?? PaizoReporter(page: makePage(), credentials: credentials, patience: patience,
+        if let signedInAs, signedInAs != account { forgetPage() }
+        let site = self.site ?? PaizoReporter(page: makePage(), password: password, patience: patience,
                                               calls: calls)
         self.site = site
         if signedInAs == nil { try await signIn(account, on: site) }
@@ -92,33 +91,25 @@ public final class PaizoCharacterLookup: CharacterLookingUp {
         signedInAs = nil
     }
 
-    private func signIn(_ account: Credentials, on site: PaizoReporter) async throws {
-        // An account paizo.com didn't take isn't tried again, and its sign-in page isn't even opened.
-        guard canType(account) else { throw LookupFailure(.notSignedIn, isTransient: false) }
-        switch try await site.signInQuietly(mayType: mayType) {
-        case .signedIn:
-            signedInAs = account.email
-            typed = nil
-        case .refused:
-            // Never again with this account: a row of refused sign-ins could lock it.
-            typed?.times = PaizoReporter.passwordLimit
-            throw LookupFailure(.notSignedIn, isTransient: false)
-        case .noAccount:
+    /// Signs in with the kept password, unless paizo.com refused it, now or earlier: then its sign-in page isn't even
+    /// opened. After an answer Turnkeeper can't act on, or none, the lookups leave the sign-in to the GM.
+    private func signIn(_ account: String, on site: PaizoReporter) async throws {
+        guard !password.isRefused, !password.isPausedInBackground else {
             throw LookupFailure(.notSignedIn, isTransient: false)
         }
-    }
-
-    /// Whether the kept account may be typed into paizo.com's sign-in page: at most twice without paizo.com
-    /// taking it, as in a report (R13.15.3), until another account is kept.
-    private func canType(_ account: Credentials) -> Bool {
-        typed?.account != account || (typed?.times ?? 0) < PaizoReporter.passwordLimit
-    }
-
-    /// Counts the account as typed once more, if it may be.
-    private func mayType(_ account: Credentials) -> Bool {
-        guard canType(account) else { return false }
-        typed = (account, typed?.account == account ? (typed?.times ?? 0) + 1 : 1)
-        return true
+        do {
+            try await site.signInQuietly()
+            signedInAs = account
+        } catch let error as KeptPasswordError {
+            if error == .unanswered { password.pauseInBackground() }
+            throw LookupFailure(.notSignedIn, isTransient: false)
+        } catch let halt as Halt {
+            password.pauseInBackground()
+            throw halt
+        } catch is CancellationError where !Task.isCancelled {
+            // The GM signed in or out meanwhile: the next try is the new account's.
+            throw LookupFailure(.noAnswer, isTransient: true)
+        }
     }
 
     private func answer(for numbers: CharacterNumbers, on site: PaizoReporter) async throws -> CharacterLookupAnswer {

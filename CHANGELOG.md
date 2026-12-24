@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In Parchment, the selected person in People has a gold and red edge, so it stands out from the names around it.
 
 ### Fixed
+- A Paizo password that paizo.com refused isn't sent again, also after you restart Turnkeeper, until you sign in
+  again. It also stays in your Keychain now instead of being deleted on all your devices.
 - A custom image from another device arrives even when the app was closed just as its change came in. Before, it never
   came.
 - Swiping away a creature or event of an encounter whose fight is in progress no longer crashes the planner. During

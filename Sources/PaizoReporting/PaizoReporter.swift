@@ -13,7 +13,7 @@ public final class PaizoReporter {
         "https://paizo.com/cgi-bin/WebObjects/Store.woa/wa/browse?path=organizedPlay/myAccount/coord")!
 
     let page: any ReportPage
-    let credentials: any CredentialStore
+    let password: PaizoPassword
     let patience: Patience
     /// The queue every call to paizo.com waits in, and the retries a step gets (R13.15).
     let calls: PaizoCalls
@@ -21,20 +21,22 @@ public final class PaizoReporter {
     public var onStep: (ReportStep) -> Void = { _ in }
     /// The report whose form is filled in and waits for `sendAnyway()`.
     private var waiting: Waiting?
-    /// What the Keychain said when it couldn't keep or forget the Paizo account, to tell the GM.
+    /// What the Keychain said when it couldn't keep the Paizo account, to tell the GM.
     public internal(set) var keychainProblem: String?
     /// How often this report typed the password into paizo.com's sign-in page (see `passwordLimit`).
     var passwordsTyped = 0
+    /// Whether the kept password was typed on this page in the sign-in under way, not on another one.
+    var isKeptPasswordTyped = false
 
     private struct Waiting {
         let submission: ReportSubmission
         let receipt: ReportReceipt
     }
 
-    public init(page: any ReportPage, credentials: any CredentialStore, patience: Patience = .standard,
+    public init(page: any ReportPage, password: PaizoPassword, patience: Patience = .standard,
                 calls: PaizoCalls = .shared) {
         self.page = page
-        self.credentials = credentials
+        self.password = password
         self.patience = patience
         self.calls = calls
     }
@@ -44,6 +46,7 @@ public final class PaizoReporter {
     public func report(_ submission: ReportSubmission, signingInWith fresh: Credentials? = nil) async -> ReportOutcome {
         waiting = nil
         passwordsTyped = 0
+        await password.userAsked()
         return await outcome {
             let receipt: ReportReceipt
             do {
