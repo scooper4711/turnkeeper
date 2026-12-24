@@ -192,7 +192,7 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   Guide). Tapping an empty part of the card shows its corner icons and a second tap hides them; with a
   pointer, each icon shows while the pointer is over its corner. Taps on linked words and trait or condition
   tags open their popovers instead. The top-right icon turns the card over to show the GM the creature's art
-  privately (only when it has a bestiary entry); on the board it turns back when the card changes to another
+  privately (only when it has art to show); on the board it turns back when the card changes to another
   combatant. The bottom-right icon, or a pinch out, shows the face that's showing full screen (filling the
   window on the Mac); the same icons work there, and the bottom-right one, a pinch in or Escape exits.
 - R3.6 The encounter budget shows the XP total and threat for the party's level and size.

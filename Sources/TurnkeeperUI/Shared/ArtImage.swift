@@ -77,8 +77,3 @@ actor ArtLoader {
         return image
     }
 }
-
-extension ArtReference {
-    /// The best picture for a small circle: the portrait, since Foundry ring tokens have wide margins.
-    var thumbnail: String { portrait.isEmpty ? token : portrait }
-}

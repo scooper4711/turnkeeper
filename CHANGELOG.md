@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   name reaches your other devices once the picture is here.
 - Run no longer opens a fight that hasn't started with its old plan. When its creatures, events or party have changed
   since you set it up, it asks whether to use the new plan or keep the fight as it is.
+- The card of a creature without art no longer has a flip icon that turned to an empty back.
 
 ## [2.5.0] - 2026-12-19
 

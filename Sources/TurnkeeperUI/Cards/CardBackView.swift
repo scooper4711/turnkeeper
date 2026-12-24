@@ -22,8 +22,7 @@ struct CreatureCardBack: View {
 
     var body: some View {
         CardBack(name: entry.name, game: entry.game, traits: entry.traits.traits) {
-            let path = entry.art.portrait.isEmpty ? entry.art.token : entry.art.portrait
-            if !path.isEmpty { ArtPicture(path: path) }
+            if !entry.art.picture.isEmpty { ArtPicture(path: entry.art.picture) }
         }
     }
 }
