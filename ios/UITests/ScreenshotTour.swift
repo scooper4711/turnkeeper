@@ -225,8 +225,9 @@ final class ScreenshotTour: XCTestCase {
         app.goBack()
     }
 
+    /// Taps near the left edge: on an iPhone the Fight menu covers the middle of the screen.
     private func dismissMenu() {
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)).tap()
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.6)).tap()
     }
 
     /// Closes a sheet by its Done, Cancel or Close button, else by swiping it down.
