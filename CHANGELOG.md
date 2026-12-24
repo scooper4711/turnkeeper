@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Copy a scenario with everything you prepared for it to another campaign or event of the same game, with Copy To in
   its menu. Sessions, fights and reports stay with the original.
 
+### Changed
+- In Parchment, the selected person in People has a gold and red edge, so it stands out from the names around it.
+
 ### Fixed
 - A custom image from another device arrives even when the app was closed just as its change came in. Before, it never
   came.
