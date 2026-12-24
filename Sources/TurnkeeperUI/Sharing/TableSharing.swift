@@ -108,7 +108,7 @@ final class TableSharing {
     private func card(for key: String) -> TableCard? {
         guard let entry = model?.entry(key) else { return nil }
         return TableCard(name: entry.name, game: entry.game, traits: entry.traits.traits,
-                         artID: entry.art.portrait.isEmpty ? entry.art.token : entry.art.portrait)
+                         artID: entry.art.picture)
     }
 
     /// The image file for an art path: the file itself for pasted art and handouts, else the picture drawn
