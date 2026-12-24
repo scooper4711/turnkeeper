@@ -8,6 +8,7 @@ import Testing
 @Suite("Reporting a session: the Paizo sign-in")
 struct PaizoSignInTests {
     private let account = ReporterFixture.account
+    private let other = Credentials(email: "gm@example.com", password: "battery staple")
 
     private func submission(players: Int = 3) -> ReportSubmission { ReporterFixture.submission(players: players) }
 
@@ -41,7 +42,7 @@ struct PaizoSignInTests {
         #expect(page.loaded.prefix(2).allSatisfy { $0 == PaizoReporter.coordinatorPage })
     }
 
-    @Test("A kept password paizo.com refuses in words is forgotten; a new one that is refused was never kept")
+    @Test("A kept password paizo.com refuses in words stays kept, isn't sent again, and a new one is asked for")
     func refused() async {
         let page = ScriptedPage.cooperative()
         page.answers["page"] = [ScriptedPage.signInForm]
@@ -49,12 +50,14 @@ struct PaizoSignInTests {
         page.answers["signInMessage"] = [#"{"message":""}"#, #"{"message":"That password is not right."}"#]
         let (reporter, store) = reporter(page, keeping: account)
         #expect(await reporter.report(submission()) == .needsCredentials(message: "That password is not right."))
-        #expect(store.load() == nil && reporter.keychainProblem == nil)
+        #expect(store.load() == account && reporter.keychainProblem == nil)
+        #expect(await reporter.report(submission()) == .needsCredentials(message: PaizoReporter.refusedBefore))
+        #expect(page.count(of: "signIn") == 1)
         // A new one that is refused without a word gets words of its own.
         page.answers["signInMessage"] = [#"{"message":""}"#]
-        let again = await reporter.report(submission(), signingInWith: account)
+        let again = await reporter.report(submission(), signingInWith: other)
         #expect(again == .needsCredentials(message: "paizo.com didn't accept the email and password."))
-        #expect(store.load() == nil)
+        #expect(store.load() == account)
     }
 
     @Test("A notice the sign-in page shows before the attempt isn't taken for a refusal")
@@ -71,7 +74,7 @@ struct PaizoSignInTests {
         page.answers["signInMessage"] = [#"{"message":"Scheduled maintenance tonight."}"#,
                                          #"{"message":"That password is not right."}"#]
         #expect(await reporter.report(submission()) == .needsCredentials(message: "That password is not right."))
-        #expect(kept.load() == nil)
+        #expect(kept.load() == account)
     }
 
     @Test("A kept password isn't forgotten when paizo.com is slow, silent, or answers with a CAPTCHA")
@@ -96,14 +99,13 @@ struct PaizoSignInTests {
         #expect(alsoKept.load() == account)
     }
 
-    @Test("A Keychain that won't keep or forget the account is told, and the report goes on")
-    func keychainProblems() async {
+    @Test("A Keychain that won't keep the account is told, and the report goes on")
+    func keychainProblem() async {
         struct Refusal: LocalizedError {
             let errorDescription: String?
         }
         struct Locked: CredentialStore {
-            let kept: Credentials?
-            func load() -> Credentials? { kept }
+            func load() -> Credentials? { nil }
             func save(_ credentials: Credentials) throws { throw Refusal(errorDescription: "Saving failed") }
             func delete() throws { throw Refusal(errorDescription: "Removing failed") }
         }
@@ -111,17 +113,9 @@ struct PaizoSignInTests {
         page.answers["page"] = [ScriptedPage.signInForm, ScriptedPage.signInForm, ScriptedPage.signedIn]
         page.answers["signIn"] = [#"{"pressed":true}"#]
         page.answers["signInMessage"] = [#"{"message":""}"#]
-        let saving = PaizoReporter(page: page, credentials: Locked(kept: nil), patience: .none, calls: .immediate())
+        let saving = PaizoReporter(page: page, password: .inMemory(in: Locked()), patience: .none, calls: .immediate())
         #expect(await saving.report(submission(), signingInWith: account) == .reported(ScriptedPage.knownReceipt))
         #expect(saving.keychainProblem?.contains("Saving") == true)
-        let refusing = ScriptedPage.cooperative()
-        refusing.answers["page"] = [ScriptedPage.signInForm]
-        refusing.answers["signIn"] = [#"{"pressed":true}"#]
-        refusing.answers["signInMessage"] = [#"{"message":""}"#, #"{"message":"That password is not right."}"#]
-        let deleting = PaizoReporter(page: refusing, credentials: Locked(kept: account), patience: .none,
-                                     calls: .immediate())
-        #expect(await deleting.report(submission()) == .needsCredentials(message: "That password is not right."))
-        #expect(deleting.keychainProblem?.contains("Removing") == true)
     }
 
     @Test("The password is typed only on paizo.com's own https page, and never past a CAPTCHA")

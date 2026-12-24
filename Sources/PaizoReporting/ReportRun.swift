@@ -37,17 +37,17 @@ public final class ReportRun {
     /// Whether the work under way was started from the sheet that asked for the GM.
     private var startedFromAttention = false
 
-    public init(page: any ReportPage, credentials: any CredentialStore, patience: PaizoReporter.Patience = .standard,
+    public init(page: any ReportPage, password: PaizoPassword, patience: PaizoReporter.Patience = .standard,
                 calls: PaizoCalls = .shared) {
         self.page = page
-        reporter = PaizoReporter(page: page, credentials: credentials, patience: patience, calls: calls)
+        reporter = PaizoReporter(page: page, password: password, patience: patience, calls: calls)
         reporter.onStep = { [weak self] step in self?.phase = .working(step.title) }
     }
 
     /// The page as a web view, for Open Browser; nil for a stand-in page, which has nothing to show.
     public var webPage: WebReportPage? { page as? WebReportPage }
 
-    /// What the Keychain said when it couldn't keep or forget the Paizo account.
+    /// What the Keychain said when it couldn't keep the Paizo account.
     public var keychainProblem: String? { reporter.keychainProblem }
 
     public var isWorking: Bool {

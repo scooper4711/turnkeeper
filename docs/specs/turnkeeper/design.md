@@ -691,10 +691,11 @@ Ported from the pf2e system, with tests.
 - **The steps.** (1) Load the Coordinator page; if it shows the sign-in form (`input[name=zzz]`), fill it in, press
   Sign In and load it again. The email and password are filled in only on an https page whose host is paizo.com (or
   ends in .paizo.com), checked on the page that is showing, after any redirect; a sign-in form anywhere else is
-  `unexpectedPage`. After that: a form still there means the sign-in wasn't taken. A kept password is forgotten only
-  when paizo.com said so in words that weren't on the page before the attempt, since the Keychain item syncs to the
-  GM's other devices: a CAPTCHA in answer, or a form still there with no message (a slow or troubled site), stops the
-  report and keeps the account, and says to use Update Password… in Accounts if the password has changed. A new password that isn't taken is
+  `unexpectedPage`. After that: a form still there means the sign-in wasn't taken. A kept password counts
+  as refused only when paizo.com said so in words that weren't on the page before the attempt: a CAPTCHA in answer, or
+  a form still there with no message (a slow or troubled site), stops the report, and it says to use Update
+  Password… in Accounts if the password has changed. Refused, it stays in the Keychain and isn't sent again (see
+  Credentials). A new password that isn't taken is
   asked for again. The script checks the page's address itself, too, before it types. (2) Find the `tr` whose "#
   7,654,321", commas removed, is the Event ID, and follow its `reportEvent` link. (3) Wait for
   `form[name=editObject]`, set the session type, and let the page post back. (4) Choose the one scenario option that
@@ -739,16 +740,25 @@ Ported from the pf2e system, with tests.
 - **Alerts.** `WebReportPage` is the web view's `WKUIDelegate`: a JavaScript alert is recorded and dismissed, a
   confirm is refused, so the page never waits on a dialog no one can see. A recorded alert while filling stops the
   report with its text.
-- **Credentials.** The kit's `CredentialStore`: `KeychainCredentialStore` in the app, `InMemoryCredentialStore` in
-  tests and the demo. Each report sheet has a `WebReportPage` of its own with a non-persistent `WKWebsiteDataStore`,
+- **Credentials (R13.15.3, #395).** One `PaizoPassword` for the whole app, over the kit's `KeptPassword`
+  (`KeychainCredentialStore` in the app, memory in tests and the demo). Reports, lookups and Accounts share it, and
+  nothing else reads the store. The kit's rule: a refusal is remembered in `UserDefaults` under `paizoRefusedSignIn`
+  (a date or `true`, never the password or anything made from it), so also after a relaunch only the GM's own sign-in
+  sends a password; without an answer it goes out at most twice in one run, and once more for each Submit
+  (`userAsked`). A refusal used to delete the password, on every device through iCloud Keychain. Now each device that
+  still holds the old one sends it once and learns by its own refusal, so there are at most as many refused sign-ins as
+  devices; in return, an old password sent just before the new one arrives can't delete the new one everywhere. A
+  lookup that meets a CAPTCHA, a wordless form or no answer pauses the lookups' sign-in until one works again or
+  the app is relaunched (`isPausedInBackground`): one typing for each launch against a CAPTCHA. Each page has
+  cookies of its own, so a page that waited for another's sign-in takes its own turn, three at most
+  (`signInWithKeptPassword`). Each report sheet has a `WebReportPage` of its own with a non-persistent `WKWebsiteDataStore`,
   so paizo.com's cookies never reach the disk and end with the sheet; signing out in Accounts gives the sheet a new
-  page (it watches the account's `signOuts`, which only Sign Out raises, not a report forgetting a refused password),
-  so a sign-in already made on the old one goes too. A Keychain that won't keep or forget the account is told to the GM
+  page (it watches the account's `signOuts`),
+  so a sign-in already made on the old one goes too. A Keychain that won't keep the account is told to the GM
   (`PaizoReporter.keychainProblem`), not passed over. The Mac mini has no login Keychain (see the CI rule): no test
   touches the real one.
 - **Accounts (R13.7.1, R13.7.2).** `PaizoOrganizedPlayAccount` (PaizoReporting) is the kit's `AccountProvider`
-  (`TablesideAccounts`) over the same `CredentialStore` the reports use (`AppModel.paizoAccount`; `paizoCredentials`
-  is its store), so the Keychain item for paizo.com is unchanged. Its `signIn` makes a `PaizoReporter` on a page from
+  (`TablesideAccounts`) over the same `PaizoPassword` the reports use (`AppModel.paizoAccount.password`), so the Keychain item for paizo.com is unchanged. Its `signIn` makes a `PaizoReporter` on a page from
   its own factory (a new `WebReportPage`, whose non-persistent data store is its own) with an in-memory store, and
   calls `checkSignIn`: the Coordinator page must show the sign-in form (a page already signed in fails, so no
   session can pass the check), the same guards and typing as a report's step 1, and a form still there is a
@@ -756,7 +766,7 @@ Ported from the pf2e system, with tests.
   step inside `sendingReport`, and a check while one runs is refused at once (one paizo.com call at a time). The
   password is typed once: only opening the sign-in page is tried again when paizo.com stumbles (R13.15.3), and a
   refused password never is. `state` is read from the store by `refresh()`, after a sign-in or out, when
-  Accounts or the report sheet appears, and after each report step (a report keeps or forgets the account too). The
+  Accounts or the report sheet appears, and after each report step (a report keeps a new account too). The
   Mac shows `AccountsSettingsTab` in a `Settings` scene; the iPad shows `AccountsSheet` as `LibrarySheet.accounts`.
   The report's sign-in step shows the kit's `SignInFields` for the shared look, but keeps its own button and its
   run: the fields are gone, replaced by the progress, as soon as the run works.
@@ -942,11 +952,11 @@ Ported from the pf2e system, with tests.
   `CharacterDraft` and `NewPlayer` (`NewPlayer.faction` is new and transient; `Library.fillFaction(from:forSeat:)`
   for a seat). The client is `PaizoCharacterLookup` (PaizoReporting): a `PaizoReporter` on a page of its own, kept
   for the app's life (`WebReportPage(loadLimit: 10 s)`, cookies in memory), signed in by
-  `signInQuietly(mayType:)`, which keeps and forgets nothing; the script's `characterInfo` posts
+  `signInQuietly()`, which keeps and forgets nothing; the script's `characterInfo` posts
   `…/wa/PathfinderSociety/getCharacterInfo` with `fetch` from that page (same origin, the page's cookies, jQuery's
   headers, an `AbortController` after 5 s) and returns status and text, only from an https paizo.com page. One
   lookup has the page at a time (`turns`), each call waits in `PaizoCalls.queue`, and `calls.retry` tries again
-  what `LookupFailure` marks transient. With no complete account in the store, or one paizo.com refused, no page
+  what `LookupFailure` marks transient. With no account in the store, or one paizo.com refused, no page
   is opened, and a page signed in for an account that is no longer the kept one is dropped
   (`signedInAs`). `CharacterLookups` (`@Observable`, `AppModel.characterLookups`) holds a state per pair of numbers:
   `typed(_:in:)` restarts a row's 800 ms pause, a lookup under way runs to its end, an answer is never asked for

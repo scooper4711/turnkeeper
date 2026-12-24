@@ -98,7 +98,7 @@ struct ReportSessionSheet: View {
         .onAppear(perform: open)
         .onDisappear(perform: close)
         // Signing out in Accounts (Settings on the Mac, which can be open beside the sheet) drops the page's own
-        // paizo.com sign-in with it. Only Sign Out: a run that forgot a refused password is asking for a new one.
+        // paizo.com sign-in with it.
         .onChange(of: model.paizoAccount.signOuts) {
             if run?.isWorking != true { startRun() }
         }
@@ -180,7 +180,7 @@ struct ReportSessionSheet: View {
     /// A run on a page of its own. Signing out in Accounts starts a new one, so the old page's paizo.com sign-in goes
     /// with it.
     private func startRun() {
-        run = ReportRun(page: model.makeReportPage(), credentials: model.paizoCredentials, calls: model.paizoCalls)
+        run = ReportRun(page: model.makeReportPage(), password: model.paizoAccount.password, calls: model.paizoCalls)
     }
 
     private func submitOrAsk() {
@@ -205,9 +205,9 @@ struct ReportSessionSheet: View {
 
     private func finishIfReported() {
         guard let run else { return }
-        // The run may have kept a new account, or forgotten a refused one: Accounts shows what is kept.
+        // The run may have kept a new account: Accounts shows what is kept.
         model.paizoAccount.refresh()
-        // The report went on, but the GM should know the Keychain didn't keep, or forget, the account.
+        // The report went on, but the GM should know the Keychain didn't keep the account.
         if let problem = run.keychainProblem { model.errorMessage = "The Paizo account: \(problem)" }
         guard run.phase == .reported, let record = run.record else { return }
         keep(record)

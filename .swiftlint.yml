@@ -35,3 +35,17 @@ inclusive_language:
   override_allowed_terms:
     - remaster
     - remastered
+
+custom_rules:
+  # The kept password goes out only through PaizoPassword, which stops after a refusal (#395). So the Keychain's store is
+  # made in one place, where the app is wired. The compiler wouldn't notice a second one.
+  one_keychain_store:
+    name: "One Keychain store"
+    regex: 'KeychainCredentialStore'
+    included: "Sources/.*\\.swift|ios/App/.*\\.swift"
+    excluded: "Sources/TurnkeeperUI/App/AppModel\\+Library\\.swift"
+    match_kinds:
+      - identifier
+      - typeidentifier
+    message: "Use the app's PaizoPassword; only AppModel+Library.swift makes the Keychain's store."
+    severity: error

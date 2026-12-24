@@ -43,7 +43,7 @@ struct WholeReportTests {
     func reports() async throws {
         serve(signedOut: true)
         let store = InMemoryCredentialStore()
-        let reporter = PaizoReporter(page: site.page, credentials: store,
+        let reporter = PaizoReporter(page: site.page, password: .inMemory(in: store),
                                      patience: .init(signInChecks: 1, formChecks: 10, interval: .milliseconds(50)),
                                      calls: .immediate())
         let outcome = await reporter.report(submission(third: "200000"), signingInWith: account)
@@ -71,7 +71,7 @@ struct WholeReportTests {
     @Test("An event the account doesn't have stops before any form is opened")
     func notAuthorized() async {
         serve()
-        let reporter = PaizoReporter(page: site.page, credentials: InMemoryCredentialStore(), patience: .none,
+        let reporter = PaizoReporter(page: site.page, password: .inMemory(), patience: .none,
                                      calls: .immediate())
         var other = submission(third: "200001")
         other.eventID = "1111111"

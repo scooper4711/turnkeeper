@@ -132,7 +132,7 @@ final class AppModel {
     var reportEditsKept = ReportEditsKept()
     /// The Paizo Organized Play account for reporting sessions (R13), in Accounts: the Keychain in the app, memory
     /// in the demo, whose stand-in page takes any password.
-    @ObservationIgnored var paizoAccount = PaizoOrganizedPlayAccount(store: InMemoryCredentialStore(),
+    @ObservationIgnored var paizoAccount = PaizoOrganizedPlayAccount(password: .inMemory(),
                                                                      calls: .immediate()) {
         DemoReportPage(asksToSignIn: true)
     }
@@ -142,9 +142,7 @@ final class AppModel {
     /// The lookups of the numbers typed on a person's card and in Who's here? (R14.30): paizo.com in the app, with
     /// the account kept in Accounts; in the demo a stand-in page that reaches nothing, so nothing is looked up.
     @ObservationIgnored lazy var characterLookups = CharacterLookups(client: PaizoCharacterLookup(
-        credentials: paizoAccount.store, calls: .immediate()) { DemoReportPage() })
-    /// Where the Paizo account is kept, which reports read and write.
-    var paizoCredentials: any CredentialStore { paizoAccount.store }
+        password: paizoAccount.password, calls: .immediate()) { DemoReportPage() })
     /// The page a report runs on: paizo.com in a web view in the app; in the demo a stand-in that reaches nothing.
     @ObservationIgnored var makeReportPage: @MainActor () -> any ReportPage = {
         // After `--demo-report`: `signin` makes the stand-in ask to sign in, `unknown` not know the first player.

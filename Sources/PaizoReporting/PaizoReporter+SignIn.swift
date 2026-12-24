@@ -1,22 +1,18 @@
 import Foundation
 import OrganizedPlay
+import TablesideAccounts
 
 /// Signing in to paizo.com: the one place the Paizo password is typed.
 extension PaizoReporter {
+    /// Signs a report in, if paizo.com asks: with the account the GM just typed, kept once paizo.com accepts it, or
+    /// else with the kept one.
     func signIn(_ fresh: Credentials?) async throws {
-        try await open(Self.coordinatorPage)
-        let state: PageState = try await page.call("page", NoInput())
-        guard state.kind == .signIn else { return }
-        try checkSignInPage(state)
-        guard let account = fresh ?? credentials.load(), account.isComplete else {
-            throw Halt(outcome: .needsCredentials(message: ""))
-        }
+        guard try await openSignIn() else { return }
+        guard let fresh else { return try await signInForReport() }
+        guard fresh.isComplete else { throw Halt(outcome: .needsCredentials(message: "")) }
         try countPassword()
-        let answer = try await attempt(account)
-        guard answer.isAccepted else {
-            try refuse(said: answer.said, isFresh: fresh != nil, captcha: answer.captcha)
-        }
-        if let fresh { keepAccepted(fresh) }
+        try await typeFresh(fresh)
+        await keepAccepted(fresh)
     }
 
     /// Checks an account for Accounts, on a page of its own that is signed in to nothing, so no earlier sign-in
@@ -33,30 +29,89 @@ extension PaizoReporter {
                                            + "Try again in a moment."))
             }
             try checkSignInPage(state)
-            let answer = try await attempt(account)
-            guard answer.isAccepted else {
-                if answer.captcha { throw Self.captchaHalt }
-                throw Halt(outcome: .needsCredentials(message: answer.said.isEmpty ? Self.notAccepted : answer.said))
-            }
+            try await typeFresh(account)
         } catch let halt as Halt {
             throw PaizoSignInError(reason: halt.lines.joined(separator: " "))
         }
     }
 
-    /// Signs in for a character lookup, in the background (R14.30.4): with the kept account, when `mayType` allows
-    /// typing it once more, and without a word to the GM. It keeps and forgets nothing, unlike a report's sign-in:
-    /// a lookup never costs the GM a kept password.
-    func signInQuietly(mayType: (Credentials) -> Bool) async throws -> QuietSignIn {
+    /// Signs in for a character lookup, in the background (R14.30.4), with the kept password and without a word to the
+    /// GM. Throws `KeptPasswordError` when that may not be sent or was refused.
+    func signInQuietly() async throws {
+        guard try await openSignIn() else { return }
+        try await signInWithKeptPassword()
+    }
+
+    /// Opens the coordinator's page and says whether it asks to sign in, on a page the password may be typed on.
+    private func openSignIn() async throws -> Bool {
         try await open(Self.coordinatorPage)
         let state: PageState = try await page.call("page", NoInput())
-        guard state.kind == .signIn else { return .signedIn }
+        guard state.kind == .signIn else { return false }
         try checkSignInPage(state)
-        guard let account = credentials.load(), account.isComplete, mayType(account) else { return .noAccount }
-        return try await attempt(account).isAccepted ? .signedIn : .refused
+        return true
     }
+
+    private func signInForReport() async throws {
+        try countPassword()
+        do {
+            try await signInWithKeptPassword()
+        } catch KeptPasswordError.noAccount {
+            throw Halt(outcome: .needsCredentials(message: ""))
+        } catch KeptPasswordError.refused(let words) {
+            throw Halt(outcome: .needsCredentials(message: words.isEmpty ? Self.refusedBefore : words))
+        } catch KeptPasswordError.unanswered {
+            throw Halt(.unexpectedPage(Self.keepsAskingToSignIn))
+        } catch is CancellationError where !Task.isCancelled {
+            throw Halt(.unexpectedPage(Self.accountChanged))
+        }
+    }
+
+    /// Types the kept password on this page, when the kit's rule allows it. Each page has cookies of its own: a
+    /// sign-in paizo.com accepted on another page, which this one waited for, doesn't sign this one in. So it takes
+    /// its own turn then, a few times at most.
+    private func signInWithKeptPassword() async throws {
+        for _ in 0..<Self.signInTurns {
+            isKeptPasswordTyped = false
+            try await password.signIn { try await self.answer(to: $0) }
+            if isKeptPasswordTyped { return }
+        }
+        throw Halt(.unexpectedPage(Self.keepsAskingToSignIn))
+    }
+
+    /// Types the kept account and says what paizo.com answered. Only a refusal paizo.com put into words is one; after
+    /// a CAPTCHA, or the form come back without a word, nobody knows, so it throws.
+    private func answer(to account: Credentials) async throws -> SignInAnswer {
+        isKeptPasswordTyped = true
+        let answer = try await attempt(account)
+        if answer.isAccepted { return .accepted }
+        if answer.captcha { throw Self.captchaHalt }
+        guard !answer.said.isEmpty else { throw Halt(.unexpectedPage(Self.saidNothing)) }
+        return .refused(saying: answer.said)
+    }
+
+    /// Types an account the GM just entered, and throws unless paizo.com accepts it.
+    private func typeFresh(_ account: Credentials) async throws {
+        let answer = try await attempt(account)
+        guard !answer.isAccepted else { return }
+        if answer.captcha { throw Self.captchaHalt }
+        throw Halt(outcome: .needsCredentials(message: answer.said.isEmpty ? Self.notAccepted : answer.said))
+    }
+
+    /// How often a page waits for another page's sign-in before it gives up: there are the lookups' page and the
+    /// report's, and one to spare.
+    private static let signInTurns = 3
 
     /// What a refused sign-in says when paizo.com puts it in no words of its own.
     static let notAccepted = "paizo.com didn't accept the email and password."
+
+    /// What the report's sign-in form says when paizo.com refused the kept password earlier.
+    static let refusedBefore = "paizo.com no longer accepts the password kept on this device. Sign in again."
+
+    private static let accountChanged = "The Paizo account was changed in Accounts while Turnkeeper signed in. "
+        + "Nothing was saved. Submit again."
+
+    private static let saidNothing = "paizo.com didn't take the sign-in, and didn't say why. Try again in a moment. "
+        + "If your Paizo password has changed, choose Update Password… in Accounts and submit again."
 
     private static let captchaHalt = Halt(.unexpectedPage(
         "paizo.com asks for a CAPTCHA to sign in. Open the page and sign in there."))
@@ -72,7 +127,7 @@ extension PaizoReporter {
 
     /// Types the account into the sign-in form and reads paizo.com's answer: whether the form went away, what it
     /// said, and whether it came back with a CAPTCHA.
-    private func attempt(_ account: Credentials) async throws -> SignInAnswer {
+    private func attempt(_ account: Credentials) async throws -> FormAnswer {
         // Whatever the page says before the attempt isn't an answer to it.
         let before: SignInMessage? = try? await page.call("signInMessage", NoInput())
         let input = SignInInput(email: account.email, password: account.password)
@@ -83,34 +138,12 @@ extension PaizoReporter {
         let said = await signInAnswer(ignoring: before?.message ?? "")
         try await open(Self.coordinatorPage)
         let state: PageState = try await page.call("page", NoInput())
-        return SignInAnswer(isAccepted: state.kind != .signIn, said: said, captcha: state.captcha)
+        return FormAnswer(isAccepted: state.kind != .signIn, said: said, captcha: state.captcha)
     }
 
-    /// The sign-in form is still there after signing in. Only a refusal paizo.com put into words costs a kept
-    /// password: a CAPTCHA in answer, a slow or troubled site, or a message Turnkeeper can't find must not delete an
-    /// account that also syncs to the GM's other devices.
-    private func refuse(said: String, isFresh: Bool, captcha: Bool) throws -> Never {
-        if captcha { throw Self.captchaHalt }
-        if isFresh {
-            let message = said.isEmpty ? Self.notAccepted : said
-            throw Halt(outcome: .needsCredentials(message: message))
-        }
-        guard !said.isEmpty else {
-            throw Halt(.unexpectedPage(
-                "paizo.com didn't take the sign-in, and didn't say why. Try again in a moment. If your Paizo "
-                + "password has changed, choose Update Password… in Accounts and submit again."))
-        }
+    private func keepAccepted(_ account: Credentials) async {
         do {
-            try credentials.delete()
-        } catch {
-            keychainProblem = error.localizedDescription
-        }
-        throw Halt(outcome: .needsCredentials(message: said))
-    }
-
-    private func keepAccepted(_ account: Credentials) {
-        do {
-            try credentials.save(account)
+            try await password.keep(account)
         } catch {
             // The report goes on: paizo.com took the sign-in. The GM is told the password wasn't kept.
             keychainProblem = error.localizedDescription
@@ -133,18 +166,8 @@ extension PaizoReporter {
     }
 }
 
-/// How a lookup's sign-in in the background ended.
-enum QuietSignIn {
-    /// The page is signed in: it was already, or paizo.com took the kept account.
-    case signedIn
-    /// No account is kept, or it may not be typed again.
-    case noAccount
-    /// paizo.com didn't take the kept account.
-    case refused
-}
-
 /// paizo.com's answer to a sign-in.
-private struct SignInAnswer {
+private struct FormAnswer {
     let isAccepted: Bool
     let said: String
     let captcha: Bool
