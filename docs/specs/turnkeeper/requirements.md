@@ -830,6 +830,8 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
     Session was pressed goes back to the sheet without a word, a canceled lookup leaves no note, and a canceled
     sign-in check keeps nothing and says nothing. Once Save was pressed, a canceled report is told as one that may
     have been saved (R13.11).
+    Nothing cancels a report yet. A Cancel button would have to say more than that: once New Session is open,
+    paizo.com keeps that session (#339), and sending the report again opens another.
 
 ## R14 Org Play sessions and People (#243)
 In a Society event the session is the unit of play: one run of a scenario on one day, with the people seated, the GM
