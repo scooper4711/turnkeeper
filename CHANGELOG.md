@@ -39,6 +39,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   name reaches your other devices once the picture is here.
 - Run no longer opens a fight that hasn't started with its old plan. When its creatures, events or party have changed
   since you set it up, it asks whether to use the new plan or keep the fight as it is.
+- Share with Players and Follow a Table say what to check when the devices don't find each other within ten seconds,
+  such as whether Turnkeeper may use the local network. Before, they just kept waiting.
 
 ## [2.5.0] - 2026-12-19
 
