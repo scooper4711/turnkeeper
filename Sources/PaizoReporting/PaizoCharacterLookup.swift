@@ -50,11 +50,11 @@ public final class PaizoCharacterLookup: CharacterLookingUp {
                        onRetry: @escaping @MainActor (CharacterLookupProblem) -> Void) async -> CharacterLookupOutcome {
         var hasSignedInAnew = false
         do {
-            let answer = try await calls.retry.run(retrying: { LookupFailure($0).isTransient }, onRetry: { _, failure in
-                onRetry(LookupFailure(failure).problem)
-            }, {
-                try await self.turns.run { try await self.ask(numbers, hasSignedInAnew: &hasSignedInAnew) }
-            })
+            let answer = try await calls.retry.run(
+                retrying: { LookupFailure($0).isTransient },
+                onRetry: { _, _, failure in onRetry(LookupFailure(failure).problem) }, {
+                    try await self.turns.run { try await self.ask(numbers, hasSignedInAnew: &hasSignedInAnew) }
+                })
             return .answered(answer)
         } catch {
             return .notLookedUp(LookupFailure(error).problem)

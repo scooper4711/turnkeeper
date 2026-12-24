@@ -713,8 +713,8 @@ Ported from the pf2e system, with tests.
   error that the page is showing (the form keeps a red warning ready, hidden). Empty rows always read "Missing
   character number.", so only filled rows count. A saved session's heading has its number ("Session # 8"); a heading
   that still says "New Session" isn't taken for a save.
-- **Pacing and retries (R13.15, #334).** `PaizoCallQueue` and `PaizoRetryPolicy` (TurnkeeperKit, `Paizo/`) are the
-  policy, with an injected clock so tests wait for nothing; `PaizoCalls` (PaizoReporting) pairs one of each.
+- **Pacing and retries (R13.15, #334).** `PaizoCallQueue` (TurnkeeperKit, `Paizo/`) and the kit's
+  `PaizoRetries` (`OrganizedPlay`) are the policy, with an injected clock so tests wait for nothing; `PaizoCalls` (PaizoReporting) pairs one of each.
   `PaizoCalls.shared` is the app's (`AppModel.paizoCalls`, set in `useTheSystem`); the demo and tests use
   `.immediate()`, since their pages reach nothing. The reporter asks for a page with `open(_:)` and runs the
   script's functions that call paizo.com with `send(_:_:loads:)` (the sign-in button, a dropdown or Add Extra

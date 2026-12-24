@@ -31,7 +31,7 @@ extension PaizoReporter {
         let retries = calls.retry.retries
         return try await calls.retry.limited(to: retries - retriesUsed).run(
             retrying: PaizoFailure.isTransient,
-            onRetry: { _, _ in
+            onRetry: { _, _, _ in
                 self.retriesUsed += 1
                 self.onStep(.tryingAgain(self.retriesUsed, of: retries))
             }, steps)

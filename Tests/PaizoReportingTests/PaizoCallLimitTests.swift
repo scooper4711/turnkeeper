@@ -161,6 +161,22 @@ struct PaizoCallLimitTests {
         #expect(await calls.queue.run { true })
     }
 
+    @Test("The app's retries: five, after 1 to 5 seconds, and a task canceled during a wait stops there")
+    func theAppsRetries() async {
+        let rule = PaizoCalls.shared.retry
+        #expect(rule.retries == 5 && (1...5).map(rule.wait(before:)) == [1, 2, 3, 4, 5].map(Duration.seconds))
+        let canceling = PaizoRetries(retries: 5, step: .seconds(1)) { _ in withUnsafeCurrentTask { $0?.cancel() } }
+        var runs = 0
+        let task = Task { @MainActor in
+            try await canceling.run(retrying: PaizoFailure.isTransient, onRetry: { _, _, _ in }, {
+                runs += 1
+                throw URLError(.timedOut)
+            })
+        }
+        await #expect(throws: CancellationError.self) { try await task.value }
+        #expect(runs == 1)
+    }
+
     /// Signs in while another call waits its turn, asked for as Sign In is pressed. Returns, from the press on, each
     /// look at the page for an answer ("read") and the other call, in order.
     private func eventsDuringSignIn(on page: ScriptedPage) async throws -> [String] {
