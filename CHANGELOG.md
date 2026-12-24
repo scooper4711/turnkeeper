@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - A Paizo password that paizo.com refused isn't sent again, also after you restart Turnkeeper, until you sign in
   again. It also stays in your Keychain now instead of being deleted on all your devices.
+- A Paizo password you just typed for a report is sent once each time you submit, also when paizo.com's answer gets
+  lost, and it is kept when paizo.com turns out to have accepted it.
+- Looking characters up no longer signs in to paizo.com again and again while the site has trouble.
 - A custom image from another device arrives even when the app was closed just as its change came in. Before, it never
   came.
 - Swiping away a creature or event of an encounter whose fight is in progress no longer crashes the planner. During
