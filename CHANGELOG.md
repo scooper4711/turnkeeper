@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   it offers Copy To.
 - Copy a scenario with everything you prepared for it to another campaign or event of the same game, with Copy To in
   its menu. Sessions, fights and reports stay with the original.
+- About on the iPad and iPhone shows Turnkeeper's version and build. Press it to copy it, such as for a bug report.
 
 ### Changed
 - In Parchment, the selected person in People has a gold and red edge, so it stands out from the names around it.
