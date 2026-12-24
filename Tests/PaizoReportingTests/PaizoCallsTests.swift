@@ -18,10 +18,11 @@ final class RecordedWaits: @unchecked Sendable {
         lock.withLock { recorded.append(wait) }
     }
 
-    /// The app's pacing and retries, with waits that are only written down.
+    /// The app's pacing and retries, with waits that are only written down. The queue's clock stands still, so a
+    /// busy Mac can't use up a pause between two calls.
     @MainActor
     func calls() -> PaizoCalls {
-        PaizoCalls(queue: PaizoQueue(sleep: { self.record($0) }),
+        PaizoCalls(queue: PaizoQueue(now: { [start = ContinuousClock.now] in start }, sleep: { self.record($0) }),
                    retry: PaizoRetries(retries: 5, step: .seconds(1), sleep: { self.record($0) }))
     }
 }
