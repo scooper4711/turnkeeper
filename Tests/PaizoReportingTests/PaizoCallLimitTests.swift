@@ -170,7 +170,7 @@ struct PaizoCallLimitTests {
         signIn = Task { try await reporter.checkSignIn(self.account) }
         await #expect(throws: CancellationError.self) { try await signIn?.value }
         #expect(reads == 1 && page.loadsAsked == 1)
-        #expect(await calls.queue.run { true })
+        #expect(try await calls.queue.run { true })
     }
 
     @Test("The app's retries: five, after 1 to 5 seconds, and a task canceled during a wait stops there")
@@ -194,10 +194,10 @@ struct PaizoCallLimitTests {
     private func eventsDuringSignIn(on page: ScriptedPage) async throws -> [String] {
         let calls = waits.calls()
         var events: [String] = []
-        var other: Task<Void, Never>?
+        var other: Task<Void, any Error>?
         page.onRun = { function in
             if function == "signIn" {
-                other = Task { await calls.queue.run { events.append("other call") } }
+                other = Task { try await calls.queue.run { events.append("other call") } }
             } else if function == "page", other != nil {
                 // Room for the other call to run, if the queue lets it.
                 for _ in 0..<50 { await Task.yield() }
@@ -205,7 +205,7 @@ struct PaizoCallLimitTests {
             }
         }
         try? await reporter(page, calls: calls).checkSignIn(account)
-        await other?.value
+        try await other?.value
         return events
     }
 }

@@ -185,14 +185,19 @@ public final class PaizoReporter {
     }
 
     /// Presses Save This Session and reads what comes back. From the press on, the session may exist on paizo.com:
-    /// nothing is tried again, and whatever isn't a clean save is told as one that may have been saved.
+    /// nothing is tried again, and whatever isn't a clean save is told as one that may have been saved. A report
+    /// canceled while Save waited its turn was never sent, and isn't told as one.
     private func save(_ submission: ReportSubmission, receipt: ReportReceipt) async throws -> ReportOutcome {
         onStep(.saving)
         guard try await waitForForm().canSave else {
             throw Halt(.unexpectedPage("paizo.com's form has no Save This Session button. Nothing was saved."))
         }
+        var isSavePressed = false
         do {
-            let _: Done = try await send("save", NoInput(), loads: true)
+            let _: Done = try await calls.queue.run {
+                isSavePressed = true
+                return try await self.page.call("save", NoInput(), loads: true)
+            }
             _ = try await waitForForm()
             let result: SaveResult = try await page.call("result", RowsInput(rows: submission.players.count))
             let said = page.takeAlerts() + result.messages
@@ -202,6 +207,9 @@ public final class PaizoReporter {
                 return .stopped(.afterSave(["paizo.com showed no message, but gave the session no number either."]))
             }
             return .reported(receipt)
+        } catch let canceled as CancellationError {
+            guard isSavePressed else { throw canceled }
+            return .stopped(.afterSave(["The report was canceled before paizo.com's answer came."]))
         } catch is SignedOut {
             return .stopped(.afterSave(["paizo.com asked to sign in again right after the save."]))
         } catch let halt as Halt {
@@ -235,6 +243,8 @@ public final class PaizoReporter {
     private func outcome(_ steps: @MainActor () async throws -> ReportOutcome) async -> ReportOutcome {
         do {
             return try await steps()
+        } catch is CancellationError where Task.isCancelled {
+            return .canceled
         } catch let halt as Halt {
             return halt.outcome
         } catch is SignedOut {
@@ -269,7 +279,7 @@ struct Halt: Error {
         switch outcome {
         case .stopped(let stop): stop.messages
         case .needsCredentials(let message): [message]
-        case .reported, .unknownCharacters: []
+        case .reported, .unknownCharacters, .canceled: []
         }
     }
 

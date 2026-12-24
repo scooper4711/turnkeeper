@@ -719,7 +719,7 @@ Ported from the pf2e system, with tests.
   error that the page is showing (the form keeps a red warning ready, hidden). Empty rows always read "Missing
   character number.", so only filled rows count. A saved session's heading has its number ("Session # 8"); a heading
   that still says "New Session" isn't taken for a save.
-- **Pacing and retries (R13.15, #334).** `PaizoCallQueue` (TurnkeeperKit, `Paizo/`) and the kit's
+- **Pacing and retries (R13.15, #334).** The kit's `PaizoQueue` and
   `PaizoRetries` (`OrganizedPlay`) are the policy, with an injected clock so tests wait for nothing; `PaizoCalls` (PaizoReporting) pairs one of each.
   `PaizoCalls.shared` is the app's (`AppModel.paizoCalls`, set in `useTheSystem`); the demo and tests use
   `.immediate()`, since their pages reach nothing. The reporter asks for a page with `open(_:)` and runs the
@@ -738,6 +738,11 @@ Ported from the pf2e system, with tests.
   its starts. `attempt` holds the queue from the Sign In button to the answer. A lookup's new sign-in is a retry
   (`SignInRanOut`, not told to the row), unless the lookup had just signed in (`hasSignedIn`); when nonsense stays, `pauseInBackground` keeps the next characters of a table from
   each sending the password once more.
+  The queue throws `CancellationError` for a caller canceled before its call (R13.15.5). `outcome` turns it into
+  `.canceled`, which puts `ReportRun` back to `.editing`; `save` notes the press inside its turn (`isSavePressed`),
+  so only a press that went out is an `afterSave`; a lookup's `.canceled` has no `CharacterLookupState`; and the kit's
+  sign-in form is silent on it already. `KeptPassword` throws the same error when the account changed meanwhile, so
+  `outcome` and the lookup also ask `Task.isCancelled`.
   Only the sign-in running out after New Session opened still opens it again, and may leave an empty session
   behind on paizo.com (#339).
 - **Outcomes.** `ReportOutcome`: `.reported(unknownPlayers:)`, `.needsCredentials(message:)`, `.unknownCharacters`
