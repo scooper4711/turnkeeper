@@ -736,7 +736,7 @@ Ported from the pf2e system, with tests.
   `.canceled`, which puts `ReportRun` back to `.editing`; `save` notes the press inside its turn (`isSavePressed`),
   so only a press that went out is an `afterSave`; a lookup's `.canceled` has no `CharacterLookupState`; and the kit's
   sign-in form is silent on it already. `KeptPassword` throws the same error when the account changed meanwhile, so
-  each of these also asks `Task.isCancelled`.
+  `outcome` and the lookup also ask `Task.isCancelled`.
   Only the sign-in running out after New Session opened still opens it again, and may leave an empty session
   behind on paizo.com (#339).
 - **Outcomes.** `ReportOutcome`: `.reported(unknownPlayers:)`, `.needsCredentials(message:)`, `.unknownCharacters`
