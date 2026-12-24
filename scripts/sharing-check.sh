@@ -1,7 +1,7 @@
 #!/bin/sh
 # Checks sharing the player screen across two simulators: an iPad shares the demo fight and an iPhone follows
 # it, through a turn, and through a change made while the iPhone had another app in front. Saves pictures of
-# both for looking at; it asserts nothing itself.
+# both for looking at, and fails when the iPhone didn't join.
 #
 # HOST      name of the sharing simulator (default: the iPad the UI tests take)
 # FOLLOWER  name of the following simulator (default: the iPhone the UI tests take)
@@ -38,6 +38,7 @@ xcodebuild -project ios/Turnkeeper.xcodeproj -scheme Turnkeeper-iPad \
 xcrun simctl install "$PHONE" ios/build/Build/Products/Debug-iphonesimulator/Turnkeeper.app
 
 SIMULATOR="$HOST_NAME" OUT="$OUT" ONLY=testSharingHost scripts/screenshot-tour.sh > "$OUT/host.log" 2>&1 &
+TOUR=$!
 wait_for share-sheet.png
 
 xcrun simctl terminate "$PHONE" "$BUNDLE" 2>/dev/null || true
@@ -56,5 +57,7 @@ sleep 5
 xcrun simctl launch "$PHONE" "$BUNDLE" >/dev/null
 picture follower-3-back-from-another-app 5
 touch "$OUT/done"
-wait
+STATUS=0
+wait "$TOUR" || STATUS=$?
 cat "$OUT/host.log"
+exit "$STATUS"

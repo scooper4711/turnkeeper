@@ -158,6 +158,7 @@ final class ScreenshotTour: XCTestCase {
         save("share-sheet")
         wait(forSignal: "followed")
         save("share-sheet-followed")
+        XCTAssertFalse(app.staticTexts["No one yet"].exists, "The other device didn't join the table")
         tap(app.buttons["Done"])
         tap(app.buttons["Next"])
         tap(app.buttons["Got It"])
