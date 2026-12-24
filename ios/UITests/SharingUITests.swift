@@ -89,6 +89,29 @@ final class SharingUITests: XCTestCase {
         XCTAssertTrue(waitUntil { self.app.buttons["More"].isHittable })
     }
 
+    /// A table that isn't announced, as when Turnkeeper may not use the local network: after a while the GM's sheet
+    /// says what to check, and the code stays.
+    func testSharingSaysWhenNoDeviceCanFindTheTable() {
+        app.launchArguments = ["--demo", "planner", "--share-table", "4321", "--no-local-network"]
+        app.launch()
+        openMoreMenu()
+        app.buttons["Share with Players…"].tap()
+        XCTAssertTrue(app.staticTexts["networkHint"].waitForExistence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(app.buttons["Open Settings"].exists)
+        XCTAssertTrue(app.staticTexts["Code 4321"].exists, "The code went away: \(app.debugDescription)")
+    }
+
+    /// A player who sees no table is told the same after a while, and Turnkeeper keeps looking.
+    func testFollowingSaysWhenNoTableIsFound() {
+        app.launchArguments = ["--demo", "planner", "--no-local-network"]
+        app.launch()
+        openMoreMenu()
+        app.buttons["Follow a Table…"].tap()
+        XCTAssertTrue(app.staticTexts["networkHint"].waitForExistence(timeout: 20), app.debugDescription)
+        let looking = app.staticTexts["Looking for a GM sharing the player screen…"]
+        XCTAssertTrue(looking.exists, "It stopped looking: \(app.debugDescription)")
+    }
+
     /// A combatant's strip on the followed player screen, whose label starts with the name ("Kyra, Slowed 1"). The
     /// board's own strip is still there under the viewer and holds the name too, after its initiative
     /// ("22, Kyra"), so a search for the name alone can find that one first.
@@ -96,8 +119,8 @@ final class SharingUITests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
     }
 
-    /// Opens Follow a Table from the campaign list's More menu and joins the only table nearby, this device's.
-    private func follow(code: String) {
+    /// Opens the campaign list's More menu.
+    private func openMoreMenu() {
         let more = app.buttons["More"]
         // The campaign list is behind the encounter on an iPhone, and may be hidden on an upright iPad.
         for _ in 0..<3 where !(more.exists && more.isHittable) {
@@ -105,6 +128,11 @@ final class SharingUITests: XCTestCase {
         }
         XCTAssertTrue(more.waitForExistence(timeout: 5))
         more.tap()
+    }
+
+    /// Opens Follow a Table from the campaign list's More menu and joins the only table nearby, this device's.
+    private func follow(code: String) {
+        openMoreMenu()
         app.buttons["Follow a Table…"].tap()
         let field = app.textFields["Code"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))

@@ -396,6 +396,12 @@ Ported from the pf2e system, with tests.
   (`returnedToForeground`) makes a new connection at once, which brings the current snapshot. Art is kept in
   memory by ID, asked for once however many views want it, and never written to disk; views key on
   `connections` so art that failed while reconnecting is asked for again.
+- **Not found (R9.9).** `NetworkWait` counts ten seconds, for the announcement in `TableSharing` (`AdvertisedName`
+  ends it) and for the first table in `FollowTableSheet`. The system has no way to ask for the local network
+  permission, and a listener whose announcement is held back is still ready without an error, so the time is the
+  only sign. On an iPhone or iPad it counts only while the app is active, since the system's own question may be in
+  front. `--no-local-network` announces no table and finds none,
+  for UI tests.
 - **Views.** `TableShareSheet` and `FollowTableSheet` are library sheets. `TableViewer` is an overlay on
   `RootView`, so nothing under it is closed. It draws `PlayerScreenLayout`, now generic over where its art
   comes from and able to report a tapped strip (`LocalPlayerScreen` is this device's own), with card backs

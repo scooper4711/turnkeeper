@@ -23,10 +23,18 @@ public final class TableBrowser: @unchecked Sendable {
     private let browser = NWBrowser(for: .bonjour(type: tableServiceType, domain: nil), using: .tcp)
     private let queue = DispatchQueue(label: "turnkeeper.table.browser")
 
-    public init() {}
+    private init() {}
 
-    /// Starts browsing; `update` is called with the current tables whenever they change.
-    public func start(update: @escaping @Sendable ([TablePeer]) -> Void) {
+    /// The current tables, whenever they change. Browsing goes on for as long as somebody reads this.
+    public static func tables() -> AsyncStream<[TablePeer]> {
+        AsyncStream { continuation in
+            let browser = TableBrowser()
+            continuation.onTermination = { _ in browser.stop() }
+            browser.start { continuation.yield($0) }
+        }
+    }
+
+    private func start(update: @escaping @Sendable ([TablePeer]) -> Void) {
         browser.browseResultsChangedHandler = { results, _ in
             let peers = results.compactMap { result -> TablePeer? in
                 guard case let .service(name, _, _, _) = result.endpoint else { return nil }
@@ -37,7 +45,7 @@ public final class TableBrowser: @unchecked Sendable {
         browser.start(queue: queue)
     }
 
-    public func stop() {
+    private func stop() {
         browser.cancel()
     }
 }

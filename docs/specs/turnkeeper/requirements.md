@@ -481,6 +481,11 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   Coming back to Turnkeeper reconnects at once; otherwise it tries again after half a second, then less often,
   up to every five seconds, and says it is reconnecting over what it showed last.
 - R9.8 A following device stays awake, and leaves with the button in the corner.
+- R9.9 When the table isn't announced on the network within ten seconds, Share with Players says that other devices
+  can't find it yet and what to check; sharing stays on and the code stays. Follow a Table does the same when no
+  table turns up, and keeps looking. The words go away by themselves, and VoiceOver reads them once, as they appear.
+  On an iPhone or iPad a button opens Turnkeeper's page in Settings. The words never claim that Turnkeeper isn't
+  allowed to use the local network: the app can't tell that from having no network.
 
 ## R10 Victory Point subsystems
 GM Core's Victory Point subsystems (pp. 184–201): Victory Points, chases, influence, infiltration and research.
