@@ -1,4 +1,4 @@
-.PHONY: build test lint coverage bestiary update-pf2e dmg appstore cards icon app run install \
+.PHONY: build test lint lint-staged hooks coverage bestiary update-pf2e dmg appstore cards icon app run install \
 	ipad-simulator ipad-install ipad-uitest iphone-simulator iphone-install iphone-uitest screenshots clean
 
 build:
@@ -9,6 +9,14 @@ test:
 
 lint:
 	swiftlint --strict --quiet
+
+# Lints as CI does, and fails only for the staged files. The pre-commit hook runs it.
+lint-staged:
+	@scripts/lint-staged.sh
+
+# Turns on the pre-commit hook in .githooks for this clone and all its worktrees.
+hooks:
+	git config core.hooksPath .githooks
 
 # Runs the tests and fails when TurnkeeperKit's and CharacterImport's coverage is below 80%.
 coverage:
