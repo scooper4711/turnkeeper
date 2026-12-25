@@ -50,7 +50,7 @@ struct LocalPlayerScreen: View {
     var body: some View {
         PlayerScreenLayout(lines: fight.lines) {
             if let entry = model.entry(fight.activeKey) {
-                CreatureCardBack(entry: entry).id(fight.activeKey).transition(.opacity)
+                CreatureCardBack(entry: entry, name: fight.activeName).id(fight.activeKey).transition(.opacity)
             }
         }
     }

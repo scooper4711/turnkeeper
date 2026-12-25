@@ -118,10 +118,12 @@ public struct TableSnapshot: Codable, Sendable, Equatable {
 }
 
 public extension TableSnapshot.Content {
-    /// The fight as it is sent: each strip with the card back `card` gives for its creature key.
+    /// The fight as it is sent: each strip with the card back `card` gives for its key, under the strip's name.
     static func fight(_ fight: PlayerScreenFight, card: (String) -> TableCard?) -> Self {
         .fight(fight.lines.map { line in
-            TableLine(line, card: line.creatureKey.isEmpty ? nil : card(line.creatureKey))
+            var back = line.creatureKey.isEmpty ? nil : card(line.creatureKey)
+            back?.name = line.name
+            return TableLine(line, card: back)
         })
     }
 

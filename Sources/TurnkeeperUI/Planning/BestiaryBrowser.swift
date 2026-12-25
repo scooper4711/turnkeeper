@@ -10,8 +10,9 @@ import SwiftUI
 struct BestiaryBrowser: View {
     let game: Game
     let partyLevel: Int?
-    let add: (String) -> Void
-    /// On the board, the side the creatures added join on; the planner sets it on each creature instead.
+    let add: (String, CreatureTemplate) -> Void
+    /// On the board, the side the creatures added join on; the planner sets it on each creature instead, and offers
+    /// weak and elite ones.
     var joiningSide: Binding<Side>?
     /// The scenario being planned, whose custom creatures are listed first.
     var scenarioID: UUID?
@@ -36,7 +37,8 @@ struct BestiaryBrowser: View {
         return entry
     }
 
-    @State private var added: [String: Int] = [:]
+    @State private var template = CreatureTemplate.normal
+    @State private var added: [String: [CreatureTemplate: Int]] = [:]
     @State private var previewKey: String?
 
     var body: some View {
@@ -59,11 +61,13 @@ struct BestiaryBrowser: View {
                 PaintedSection { FilterControls(filter: $filter, partyLevel: partyLevel, sources: sources) }
                 // The results on plates, not on a face: a plain `Section`.
                 Section {
+                    if joiningSide == nil { TemplatePicker(template: $template) }
                     BestiarySearchField(text: $filter.text)
                     ForEach(results.prefix(400)) { entry in
-                        BestiaryRow(entry: entry, partyLevel: partyLevel, addedCount: added[entry.key] ?? 0) {
-                            add(entry.key)
-                            added[entry.key, default: 0] += 1
+                        BestiaryRow(entry: entry, partyLevel: partyLevel, template: template,
+                                    added: added[entry.key] ?? [:]) {
+                            add(entry.key, template)
+                            added[entry.key, default: [:]][template, default: 0] += 1
                         } preview: {
                             previewKey = entry.key
                         }
@@ -191,7 +195,9 @@ private struct LevelRangeRow: View {
 private struct BestiaryRow: View {
     let entry: BestiaryIndexEntry
     let partyLevel: Int?
-    let addedCount: Int
+    /// What Add adds; the level and XP shown are its.
+    let template: CreatureTemplate
+    let added: [CreatureTemplate: Int]
     let add: () -> Void
     let preview: () -> Void
     @Environment(AppModel.self) private var model
@@ -205,19 +211,30 @@ private struct BestiaryRow: View {
                 Text(subtitle).font(.caption).quiet().lineLimit(1)
             }
             Spacer()
-            if addedCount > 0 { Text("+\(addedCount)").font(.caption.bold()).foregroundStyle(.green) }
+            if !added.isEmpty { Text(addedText).font(.caption.bold()).foregroundStyle(.green) }
             Button("Card", systemImage: "rectangle.portrait", action: preview).labelStyle(.iconOnly)
-            Button("Add", systemImage: "plus.circle.fill", action: add).labelStyle(.iconOnly).font(.title2)
+            Button(template == .normal ? "Add" : "Add \(template.rawValue.capitalized)",
+                   systemImage: "plus.circle.fill", action: add)
+                .labelStyle(.iconOnly).font(.title2)
+                .accessibilityIdentifier("addCreature.\(entry.name)")
         }
         .buttonStyle(.borderless)
         .paintedAccent(font: .system)
     }
 
+    /// Such as "+2, +1 elite".
+    private var addedText: String {
+        [CreatureTemplate.normal, .weak, .elite].compactMap { template in
+            added[template].map { template == .normal ? "+\($0)" : "+\($0) \(template.rawValue)" }
+        }.joined(separator: ", ")
+    }
+
     private var subtitle: String {
-        var parts = ["\(entry.kind == .hazard ? "Hazard" : "Creature") \(entry.level)"]
+        let level = template.level(base: entry.level)
+        var parts = ["\(entry.kind == .hazard ? "Hazard" : "Creature") \(level)"]
         if let partyLevel {
             let budget = EncounterBudget(partyLevel: partyLevel, partySize: 4)
-            parts.append("\(budget.experience(forLevel: entry.level)) XP")
+            parts.append("\(budget.experience(forLevel: level)) XP")
         }
         parts.append(entry.traits.traits.prefix(3).joined(separator: ", "))
         parts.append(entry.source.title)

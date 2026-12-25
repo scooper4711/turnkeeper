@@ -15,8 +15,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Delete a fight you started by mistake, such as at the wrong difficulty: from the board's menu while it runs, or with
   the trash button beside Resume on the session's page.
 - About on the iPad and iPhone shows Turnkeeper's version and build. Press it to copy it, such as for a bug report.
+- Add weak or elite creatures to an encounter: choose Weak, Normal or Elite above the bestiary's results.
+- Give a creature in an encounter a name of its own, such as Grisk for a Bandit: tap Name… beside it. The board and the
+  player screen show the name, and the board says which stat block it uses above the battle card. On your other
+  devices, update Turnkeeper too: an older version doesn't get changes to an encounter with such a name, and can't open
+  a file that has one.
 
 ### Changed
+- The card the players see beside the initiative order has the name on the creature's strip, also after you rename it on
+  the board. Before, it still showed the name of the stat block.
 - As you type a Society scenario's name, the scenarios that match stand on plates of their own, so you can see they are
   there to pick.
 - In Parchment, the selected person in People has a gold and red edge, so it stands out from the names around it.
@@ -24,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   player who touches the screen doesn't uncover your board.
 - Persistent damage is quicker to handle: a fixed amount, such as 2 bleed, is taken with one tap, dice get the big
   number pad, and the flat check has a button for each result.
+- Adding the same creature to an encounter again raises its count, instead of adding another line for it.
 - An encounter's threat now switches halfway between two XP budgets, so it has the name of the nearest one: 81 XP for
   four players reads Moderate instead of Severe. The bar's color shades from one threat to the next around that point.
 

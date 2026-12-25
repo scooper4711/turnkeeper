@@ -116,5 +116,7 @@ struct PlayerScreenTests {
         var (state, ids) = fight()
         state[ids[0]]?.creatureKey = "goblin-warrior"
         #expect(state.playerScreen { _ in 0 }.activeKey == "goblin-warrior")
+        state.rename(ids[0], to: "Grisk")
+        #expect(state.playerScreen { _ in 0 }.activeName == "Grisk")
     }
 }
