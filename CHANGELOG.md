@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Delete a fight you started by mistake, such as at the wrong difficulty: from the board's menu while it runs, or with
   the trash button beside Resume on the session's page.
 - About on the iPad and iPhone shows Turnkeeper's version and build. Press it to copy it, such as for a bug report.
+- Add weak or elite creatures to an encounter: choose Weak, Normal or Elite above the bestiary's results.
 
 ### Changed
 - In Parchment, the selected person in People has a gold and red edge, so it stands out from the names around it.
@@ -22,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   player who touches the screen doesn't uncover your board.
 - Persistent damage is quicker to handle: a fixed amount, such as 2 bleed, is taken with one tap, dice get the big
   number pad, and the flat check has a button for each result.
+- Adding the same creature to an encounter again raises its count, instead of adding another line for it.
 
 ### Fixed
 - The ORC and OGL notices in About name every book the creatures, spells, feats and items come from.

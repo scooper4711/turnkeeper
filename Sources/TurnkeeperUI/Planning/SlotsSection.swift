@@ -51,6 +51,24 @@ struct SlotsSection: View {
     }
 }
 
+/// Weak, Normal or Elite, for a stack in the planner and for the creatures the bestiary adds.
+struct TemplatePicker: View {
+    @Binding var template: CreatureTemplate
+
+    var body: some View {
+        Picker("Template", selection: $template) {
+            ForEach(Self.options, id: \.value) { Text($0.title).tag($0.value) }
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .paintedChoice($template, options: Self.options)
+    }
+
+    private static let options = [CreatureTemplate.weak, .normal, .elite].map {
+        PaintedOption(value: $0, title: $0.rawValue.capitalized)
+    }
+}
+
 /// One slot: art, name, level and XP, with its settings.
 private struct SlotRow: View {
     let slot: EncounterSlot
@@ -80,15 +98,7 @@ private struct SlotRow: View {
                 }
             }
             HStack {
-                Picker("Template", selection: field(\.template)) {
-                    Text("Weak").tag(CreatureTemplate.weak)
-                    Text("Normal").tag(CreatureTemplate.normal)
-                    Text("Elite").tag(CreatureTemplate.elite)
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .paintedChoice(field(\.template), options: Self.templates)
-                .frame(maxWidth: 240)
+                TemplatePicker(template: field(\.template)).frame(maxWidth: 240)
                 Picker("Side", selection: field(\.side)) {
                     Text("Enemy").tag(Side.enemy)
                     Text("Ally").tag(Side.ally)
@@ -188,7 +198,7 @@ private struct SlotRow: View {
 
     @ViewBuilder
     private var countControls: some View {
-        AdjacentStepper(label: "× \(slot.count)", value: field(\.count), range: 1...20)
+        AdjacentStepper(label: "× \(slot.count)", value: field(\.count), range: EncounterSlot.counts)
         #if os(macOS)
         // The Mac has no swipe to delete.
         Button("Remove from Encounter", systemImage: "trash", action: remove)
@@ -256,12 +266,6 @@ private struct SlotRow: View {
         let place = count == 1 ? "this encounter" : "\(count) encounters"
         return "It's removed from \(place), and from the campaign's custom creatures."
     }
-
-    private static let templates = [
-        PaintedOption(value: CreatureTemplate.weak, title: "Weak"),
-        PaintedOption(value: CreatureTemplate.normal, title: "Normal"),
-        PaintedOption(value: CreatureTemplate.elite, title: "Elite")
-    ]
 
     private func field<Value>(_ path: WritableKeyPath<EncounterSlot, Value>) -> Binding<Value> {
         Binding(get: { slot[keyPath: path] }, set: { value in change { $0[keyPath: path] = value } })

@@ -33,7 +33,7 @@ private struct AddCreatureSheet: View {
 
     var body: some View {
         let partyLevel = model.party(controller.session?.partyID)?.level
-        BestiaryBrowser(game: model.game, partyLevel: partyLevel, add: { key in
+        BestiaryBrowser(game: model.game, partyLevel: partyLevel, add: { key, _ in
             controller.addCreature(key, side: side)
         }, joiningSide: $side)
     }

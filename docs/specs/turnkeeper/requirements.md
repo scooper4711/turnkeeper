@@ -144,8 +144,11 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   the bench, and the conditions and temporary HP its creatures start the fight with.
   Slots, events and party members are removed by swiping right to left, and on the Mac from the context
   menu (anywhere on the row) or with the Delete key. On the Mac a slot also has a trash button, since the
-  Mac has no swipe to delete. Each count stepper sits right beside its value. Swiping a party member left to right marks them away, or back. Adding a creature that is already in the encounter adds a new
-  slot, so one stack can be made weak or elite. Combatants of the same creature are numbered together across
+  Mac has no swipe to delete. Each count stepper sits right beside its value. Swiping a party member left to right marks them away, or back. The planner's bestiary adds
+  weak, normal or elite creatures, normal each time it opens, and shows their level and XP with that template. Adding a
+  creature raises the count of the first slot of the same creature and template that is otherwise as it was added: an
+  enemy, not on the bench, without conditions or temporary HP, named by no event, and with fewer than 20. Else it adds
+  a new slot. Combatants of the same creature are numbered together across
   slots (Wolf 1, Wolf 2, even when one is weak), and on the board weak and elite strips have a colored border,
   a different color for each.
 - R3.5a Custom creatures and complex hazards are kept in the library the Tableside apps share (Tabletop Kit's shared
