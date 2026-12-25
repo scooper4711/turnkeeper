@@ -675,7 +675,8 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 - R12.1 In a Society event, typing a scenario's name, in New Scenario and in the scenario's Name field, searches
   Warhorn's catalog of published adventures for the event's game: Pathfinder Society (2nd edition) or Starfinder
   Society (2nd edition). A number such as "6-04" or "#6-04" finds that scenario; text of 3 or more characters finds
-  titles that contain it. Matches show under the field, each with its cover, title and levels.
+  titles that contain it. Matches show under the field, each a button on a plate of its own with
+  its cover, title and levels.
 - R12.2 Picking a match sets the scenario's name to the title as paizo.com spells it ("#6-04: An Enkindled Carnival",
   "Bounty #10: Hillcross Roundup"), its levels when they are empty, and its cover. The name can be changed, or another
   match picked, as often as the GM likes: the scenario's code ("#6-04", "Bounty #10") isn't stored but read from the

@@ -42,7 +42,8 @@ struct ScenarioNameField: View {
                 } label: {
                     SuggestionRow(adventure: adventure)
                 }
-                    .buttonStyle(.plain)
+                    // A plate, so a match reads as a choice and not as a row of the form (#279).
+                    .skinButton(.plain) { $0.buttonStyle(.bordered) }
                     .accessibilityIdentifier("scenarioSuggestion")
             }
             if let note {
@@ -103,7 +104,8 @@ private struct SuggestionRow: View {
             }
             Spacer(minLength: 0)
         }
-        .contentShape(Rectangle())
+        // A painted plate has no room of its own at its ends.
+        .padding(.horizontal, 8)
     }
 
     private var details: String {
