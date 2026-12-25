@@ -56,6 +56,8 @@ final class AppModel {
     var pendingPlanChange: PendingPlanChange?
     /// A fight Run or Resume was asked for whose plan or party has changed, waiting for the GM to choose.
     var outdatedFight: OutdatedFight?
+    /// A fight the GM asked to delete, waiting for the GM to confirm.
+    var fightToDelete: CombatSession?
     /// What the last paste or drop of stat blocks added, shown until dismissed.
     var statBlockImport: StatBlockImport?
     /// What a Demiplane import is doing, while it runs.
