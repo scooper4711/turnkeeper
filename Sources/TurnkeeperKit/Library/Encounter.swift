@@ -91,6 +91,21 @@ public struct EncounterVariant: Codable, Sendable, Hashable {
     /// Whether anything is planned at this difficulty.
     public var isPlanned: Bool { !slots.isEmpty || !events.isEmpty || subsystem != nil }
 
+    /// Adds one creature from the bestiary: to a stack of the same creature and template that is otherwise as it was
+    /// added, or else as a stack of its own. A stack the GM made an ally, benched or gave conditions is left alone,
+    /// and so is one that an event names, which would then happen for the new creature too.
+    public mutating func addCreature(_ key: String, template: CreatureTemplate = .normal) {
+        var added = EncounterSlot(creatureKey: key)
+        added.template = template
+        if let index = slots.firstIndex(where: { slot in
+            slot.canTake(added) && !events.contains { $0.names(slot.id) }
+        }) {
+            slots[index].count += 1
+        } else {
+            slots.append(added)
+        }
+    }
+
     /// The plan of a kind: the one planned here, or a new one when there is none or it is of another kind, left
     /// from before the encounter changed its type.
     public func plan(of kind: SubsystemKind) -> SubsystemPlan {
@@ -104,6 +119,8 @@ public struct EncounterSlot: Codable, Sendable, Hashable, Identifiable {
     /// A bestiary key, or a custom creature's `custom.<id>` key.
     public var creatureKey: String
     public var count = 1
+    /// How many creatures one stack can have.
+    public static let counts = 1...20
     public var template = CreatureTemplate.normal
     public var side = Side.enemy
     public var startsOnBench = false
@@ -135,6 +152,13 @@ public struct EncounterSlot: Codable, Sendable, Hashable, Identifiable {
     }
 
     public var isCustom: Bool { CustomCreature.isCustomKey(creatureKey) }
+
+    /// Whether a newly added creature can join this stack: it has room, and differs only in its ID and its count.
+    fileprivate func canTake(_ added: EncounterSlot) -> Bool {
+        var same = added
+        (same.id, same.count) = (id, count)
+        return self == same && count < Self.counts.upperBound
+    }
 }
 
 /// A fight, saved so it can be continued later or on the other device.

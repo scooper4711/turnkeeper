@@ -35,7 +35,8 @@ struct EncounterEditorView: View {
         .navigationTitle(current.name)
         .sheet(isPresented: $isBrowsing) {
             BestiaryBrowser(game: model.game, partyLevel: model.party(selection.partyID)?.level,
-                            add: { key in addCreature(key) }, scenarioID: encounter.scenarioID)
+                            add: { key, template in updateVariant { $0.addCreature(key, template: template) } },
+                            scenarioID: encounter.scenarioID)
         }
         .sheet(isPresented: $isAddingCustom) {
             if let scenario {
@@ -62,11 +63,6 @@ struct EncounterEditorView: View {
     /// Changes the difficulty's creatures or events, asking first if that would reset a fight in progress.
     private func updateVariant(_ change: @escaping (inout EncounterVariant) -> Void) {
         model.editVariant(encounterID: encounter.id, variantLabel: label, edit: change)
-    }
-
-    private func addCreature(_ key: String) {
-        // Always a new stack, even of a creature already here, since it may become weak or elite.
-        updateVariant { $0.slots.append(EncounterSlot(creatureKey: key)) }
     }
 
     private func newCustomCreature(in scenario: Scenario) -> CustomCreature {

@@ -27,6 +27,23 @@ final class PlanDuringFightUITests: XCTestCase {
         XCTAssertTrue(row.waitForNonExistence(timeout: 5), "The creature is still there after Change and Reset")
     }
 
+    /// Add raises the count of a stack that is already there (#55), which changes the plan as a new stack does.
+    func testRaisingACountInTheBestiaryAsks() {
+        let app = planningDuringAFight()
+        app.addButtonInBestiary(for: creature).tap()
+        let picture = XCTAttachment(screenshot: app.screenshot())
+        picture.name = "Added during a fight"
+        picture.lifetime = .keepAlways
+        add(picture)
+        if app.buttons["Done"].isHittable { app.buttons["Done"].tap() }
+        let reset = app.buttons["Change and Reset"]
+        XCTAssertTrue(reset.appears(within: 5), "Adding to a stack during a fight doesn't ask")
+        reset.tap()
+        let raised = app.staticTexts["× 4"]
+        app.scrollOnPhone(to: raised)
+        XCTAssertTrue(raised.appears(within: 5), "The count is the same after Change and Reset")
+    }
+
     /// An infiltration's objective had only its swipe, which is off during a run (#380).
     func testContextMenuRemovesAnObjectiveDuringARun() {
         let app = planningDuringAnInfiltration()

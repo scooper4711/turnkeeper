@@ -54,6 +54,11 @@ public struct EncounterEvent: Codable, Sendable, Hashable, Identifiable {
     /// Whether the event fires once, when the fight ends, rather than in a round.
     public var isAtEndOfCombat: Bool { trigger == .endOfCombat }
 
+    /// Whether the event is about an encounter slot: it fires at its creatures' turns, or brings them in.
+    func names(_ slotID: UUID) -> Bool {
+        [.turnStart(slotID: slotID), .turnEnd(slotID: slotID)].contains(trigger) || bringsInSlotIDs.contains(slotID)
+    }
+
     /// Names other slots instead, by their old IDs. One that isn't among them stays as it is.
     mutating func replaceSlotIDs(_ newIDs: [UUID: UUID]) {
         bringsInSlotIDs = bringsInSlotIDs.map { newIDs[$0] ?? $0 }
