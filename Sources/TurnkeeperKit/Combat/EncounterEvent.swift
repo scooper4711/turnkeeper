@@ -54,6 +54,13 @@ public struct EncounterEvent: Codable, Sendable, Hashable, Identifiable {
     /// Whether the event fires once, when the fight ends, rather than in a round.
     public var isAtEndOfCombat: Bool { trigger == .endOfCombat }
 
+    /// Names other slots instead, by their old IDs. One that isn't among them stays as it is.
+    mutating func replaceSlotIDs(_ newIDs: [UUID: UUID]) {
+        bringsInSlotIDs = bringsInSlotIDs.map { newIDs[$0] ?? $0 }
+        if case let .turnStart(old) = trigger, let new = newIDs[old] { trigger = .turnStart(slotID: new) }
+        if case let .turnEnd(old) = trigger, let new = newIDs[old] { trigger = .turnEnd(slotID: new) }
+    }
+
     public var initiativeCount: Int? {
         if case let .initiative(count) = trigger { return count }
         return nil
