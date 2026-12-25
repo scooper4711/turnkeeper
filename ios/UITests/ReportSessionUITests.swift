@@ -8,7 +8,6 @@ import XCTest
 final class ReportSessionUITests: XCTestCase {
     private var app: XCUIApplication!
 
-    private static let scenarioName = "#7-99: The Goblin Docks"
     /// The demo table's players, Valeros first, whom the `unknown` stand-in doesn't know.
     private static let players = ["Valeros", "Ezren", "Kyra", "Merisiel"]
 
@@ -27,6 +26,7 @@ final class ReportSessionUITests: XCTestCase {
             let shown = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
             XCTAssertTrue(shown.exists, "The line doesn't say “\(words)”: \(app.debugDescription)")
         }
+        app.scrollOnPhone(to: app.buttons["runFor"])
         XCTAssertFalse(app.buttons["reportToPaizo"].exists, "A trial run offers Report to Paizo")
     }
 
@@ -122,32 +122,22 @@ final class ReportSessionUITests: XCTestCase {
     private func openReportSheet(_ arguments: [String] = []) -> XCUIElement {
         app.launchArguments = ["--demo", "planner", "--demo-report"] + arguments
         app.launch()
-        openScenario()
+        app.openDemoScenario()
+        app.scrollOnPhone(to: app.buttons["runFor"])
         // Report to Paizo would come right under Run for, with it.
         XCTAssertTrue(app.buttons["runFor"].appears(within: 5), "No Run for: \(app.debugDescription)")
         XCTAssertFalse(app.buttons["reportToPaizo"].exists,
                        "A trial run offers Report to Paizo: \(app.debugDescription)")
         startSessionWithTheDemoTable()
-        openScenario()
+        app.openDemoScenario()
         return pressReport()
-    }
-
-    /// Selects the scenario in the event's list, not the page beside it, which can name it too.
-    private func openScenario() {
-        let list = app.collectionViews.containing(NSPredicate(format: "label == 'All People…'")).firstMatch
-        let scenario = list.staticTexts[Self.scenarioName].firstMatch
-        XCTAssertTrue(scenario.appears(within: 10), "No scenario in the list: \(app.debugDescription)")
-        scenario.tap()
     }
 
     /// Start Session on the scenario's page, then Who's here? seats the demo table's players from People.
     private func startSessionWithTheDemoTable() {
-        let start = app.buttons["startSession"]
-        XCTAssertTrue(start.appears(within: 5), "No Start Session: \(app.debugDescription)")
-        start.tap()
-        let whosHere = app.buttons["whosHere"]
-        XCTAssertTrue(whosHere.appears(within: 5), "Start Session didn't open the session")
-        whosHere.tap()
+        if TestDevice.isPhone { app.buttons["startSession"].bringIntoView { app.swipeDown() } }
+        app.pressStartSession()
+        app.buttons["whosHere"].tap()
         // Who's here? holds only the rows in view, and People come after New player and Table Buddy: each person
         // is scrolled to, and stays listed, marked seated.
         for name in Self.players { app.seatInWhosHere(name) }
@@ -159,6 +149,7 @@ final class ReportSessionUITests: XCTestCase {
     /// trial run's.
     private func runForTheSession() {
         let runFor = app.buttons["runFor"]
+        app.scrollOnPhone(to: runFor)
         XCTAssertTrue(runFor.appears(within: 5), "No Run for: \(app.debugDescription)")
         runFor.tap()
         let session = app.buttons.matching(NSPredicate(format: "label CONTAINS ' · '")).firstMatch
@@ -194,6 +185,7 @@ final class ReportSessionUITests: XCTestCase {
         field.typeText("\n")
         XCTAssertTrue(waitUntil(timeout: 10) { !self.app.buttons["saveReport"].exists },
                       "Return didn't save and close the sheet: \(app.debugDescription)")
+        app.showCampaignList()
         XCTAssertTrue(waitUntil { self.app.staticTexts["sessionRowStep"].firstMatch.label == "To report" },
                       "The session isn't To report: \(app.debugDescription)")
     }
@@ -244,6 +236,7 @@ final class ReportSessionUITests: XCTestCase {
     @discardableResult
     private func pressReport() -> XCUIElement {
         let report = app.buttons["reportToPaizo"]
+        app.scrollOnPhone(to: report)
         XCTAssertTrue(report.appears(within: 5), "No Report to Paizo button: \(app.debugDescription)")
         report.tap()
 
@@ -258,6 +251,8 @@ final class ReportSessionUITests: XCTestCase {
 
     private func assertReported(_ submit: XCUIElement) {
         XCTAssertTrue(waitUntil(timeout: 10) { !submit.exists }, "The sheet stayed open: \(app.debugDescription)")
+        // Above Report to Paizo on the page.
+        if TestDevice.isPhone { reportedLine.bringIntoView { app.swipeDown() } }
         XCTAssertTrue(reportedLine.appears(within: 5),
                       "The session isn't marked reported: \(app.debugDescription)")
     }

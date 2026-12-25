@@ -30,9 +30,10 @@ extension XCUIApplication {
         buttons["Done"].firstMatch.tap()
     }
 
-    /// From the planner's detail page to the campaign's list: on an iPhone they are one behind the other.
+    /// From the planner's detail page to the campaign's list: on an iPhone they are one behind the other. Stays when
+    /// the event's list is on screen already.
     func showCampaignList() {
-        guard TestDevice.isPhone else { return }
+        guard TestDevice.isPhone, !eventList.exists else { return }
         goBack()
     }
 
@@ -77,52 +78,6 @@ extension XCUIApplication {
         choice.tap()
         XCTAssertTrue(holds(within: 5) { menu.value as? String == "\(level)" },
                       "The level isn't \(level): \(String(describing: menu.value))")
-    }
-}
-
-/// Who's here? (R14.12), where the table being built and the people to seat are on one screen.
-extension XCUIApplication {
-    /// A person's row in Who's here?, whether they are still to seat or seated.
-    func whosHerePerson(_ name: String) -> XCUIElement {
-        buttons["whosHerePerson.\(name)"].firstMatch
-    }
-
-    /// Swipes up where Who's here? has its people until the element is on screen: they are the trailing half on an
-    /// iPad, beside the table, and come under the table on an iPhone. A swipe on the app's middle, as `scroll(to:)`
-    /// makes, would land between the two halves.
-    func scrollWhosHerePeople(to element: XCUIElement) {
-        let low = coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.7))
-        let high = coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.35))
-        element.bringIntoView { low.press(forDuration: 0.05, thenDragTo: high) }
-    }
-
-    /// Seats a person from People with a tap on their row in Who's here?, which then says they are seated.
-    func seatInWhosHere(_ name: String) {
-        let person = whosHerePerson(name)
-        scrollWhosHerePeople(to: person)
-        XCTAssertTrue(person.appears(within: 5), "People doesn't offer \(name): \(debugDescription)")
-        XCTAssertFalse(person.label.hasSuffix("seated"), "\(name) is seated already: \(person.label)")
-        person.tap()
-        XCTAssertTrue(holds(within: 5) { person.exists && person.label.hasSuffix("seated") },
-                      "\(name)'s row doesn't say seated: \(debugDescription)")
-    }
-
-    /// Closes Who's here? with Done. After typing in a number field with a hardware keyboard, as the CI Macs'
-    /// simulators have, the field's number pad is a popover and the first tap outside it only closes the popover.
-    func closeWhosHere() {
-        let done = navigationBars["Who's here?"].buttons["Done"]
-        XCTAssertTrue(done.appears(within: 5), "Who's here? isn't open: \(debugDescription)")
-        done.tap()
-        if !holds(within: 2, { !done.exists }) && done.exists { done.tap() }
-        XCTAssertTrue(holds(within: 5) { !done.exists }, "Who's here? stayed open: \(debugDescription)")
-    }
-}
-
-extension XCUIElement {
-    /// A seat's character, which is a menu, among what this element holds. While Who's here? is open, its table
-    /// and the session's page under the sheet both have the seats: ask the table there, not the app.
-    func seatCharacter(_ name: String) -> XCUIElement {
-        buttons["seatCharacter.\(name)"].firstMatch
     }
 }
 
@@ -271,7 +226,7 @@ extension XCTestCase {
 }
 
 /// Whether the condition holds within the timeout, checked every 0.2 seconds.
-private func holds(within timeout: TimeInterval, _ condition: () -> Bool) -> Bool {
+func holds(within timeout: TimeInterval, _ condition: () -> Bool) -> Bool {
     let deadline = Date().addingTimeInterval(timeout)
     while Date() < deadline {
         if condition() { return true }
