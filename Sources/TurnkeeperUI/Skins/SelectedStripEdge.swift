@@ -16,6 +16,7 @@ struct SelectedStripEdge: View {
 }
 
 /// A strip's outline: a banner narrows toward its foot, as the kit's banner face is cut; a plate is a rectangle.
+/// The cut is a copy of the one in the kit's `SkinFaced.swift`: when that changes, so does this (tabletop-kit#188).
 private struct StripOutline: Shape {
     let isBanner: Bool
 
