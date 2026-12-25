@@ -18,6 +18,7 @@ public struct TurnkeeperApp: App {
         Fonts.register(from: BestiaryStore.locateGeneratedDirectory())
         PlayerDisplay.shared.model = model
         TableSharing.shared.model = model
+        model.saveWhenQuitting()
         _model = State(initialValue: model)
     }
 

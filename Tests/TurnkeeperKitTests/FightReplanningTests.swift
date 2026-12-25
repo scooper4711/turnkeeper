@@ -81,9 +81,10 @@ struct FightReplanningTests {
         #expect(asks)
     }
 
-    @Test("Another number, template, side or starting condition of a creature asks", arguments: [
+    @Test("Another number, template, side, name or starting condition of a creature asks", arguments: [
         { $0.count = 3 }, { $0.template = .elite }, { $0.side = .ally }, { $0.startsOnBench = true },
-        { $0.conditions = [] }, { $0.temporaryHitPoints = 5 }
+        { $0.conditions = [] }, { $0.temporaryHitPoints = 5 },
+        { $0.rename(to: "Grisk") }
     ] as [@Sendable (inout EncounterSlot) -> Void])
     mutating func changedCreature(edit: @Sendable (inout EncounterSlot) -> Void) {
         editPlan { edit(&$0.slots[0]) }

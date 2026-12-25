@@ -31,6 +31,9 @@ public struct Encounter: LibraryRecord, Hashable {
     /// Whether the encounter is a subsystem or holds a plan of one, which versions from before them can't keep.
     public var hasSubsystem: Bool { subsystemKind != nil || variants.contains { $0.subsystem != nil } }
 
+    /// Whether a creature has a name of its own here, which versions from before them can't keep.
+    var namesCreatures: Bool { variants.contains { $0.slots.contains { $0.ownName != nil } } }
+
     /// The subsystem planned for a label, or a new plan of the encounter's kind; nil for a fight.
     public func plan(_ label: String) -> SubsystemPlan? {
         subsystemKind.map { variant(label).plan(of: $0) }
@@ -91,6 +94,21 @@ public struct EncounterVariant: Codable, Sendable, Hashable {
     /// Whether anything is planned at this difficulty.
     public var isPlanned: Bool { !slots.isEmpty || !events.isEmpty || subsystem != nil }
 
+    /// Adds one creature from the bestiary: to a stack of the same creature and template that is otherwise as it was
+    /// added, or else as a stack of its own. A stack the GM made an ally, benched or gave conditions is left alone,
+    /// and so is one that an event names, which would then happen for the new creature too.
+    public mutating func addCreature(_ key: String, template: CreatureTemplate = .normal) {
+        var added = EncounterSlot(creatureKey: key)
+        added.template = template
+        if let index = slots.firstIndex(where: { slot in
+            slot.canTake(added) && !events.contains { $0.names(slot.id) }
+        }) {
+            slots[index].count += 1
+        } else {
+            slots.append(added)
+        }
+    }
+
     /// The plan of a kind: the one planned here, or a new one when there is none or it is of another kind, left
     /// from before the encounter changed its type.
     public func plan(of kind: SubsystemKind) -> SubsystemPlan {
@@ -103,7 +121,12 @@ public struct EncounterSlot: Codable, Sendable, Hashable, Identifiable {
     public var id = UUID()
     /// A bestiary key, or a custom creature's `custom.<id>` key.
     public var creatureKey: String
+    /// What the creature is called in this encounter, such as "Grisk" for a Bandit; nil for the stat block's name.
+    /// Optional rather than blank: nil isn't written, so an encounter without names is stored as it always was.
+    public private(set) var ownName: String?
     public var count = 1
+    /// How many creatures one stack can have.
+    public static let counts = 1...20
     public var template = CreatureTemplate.normal
     public var side = Side.enemy
     public var startsOnBench = false
@@ -117,7 +140,7 @@ public struct EncounterSlot: Codable, Sendable, Hashable, Identifiable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, creatureKey, count, template, side, startsOnBench
+        case id, creatureKey, ownName, count, template, side, startsOnBench
         case conditions, temporaryHitPoints
     }
 
@@ -126,6 +149,7 @@ public struct EncounterSlot: Codable, Sendable, Hashable, Identifiable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(UUID.self, forKey: .id)
         creatureKey = try container.decode(String.self, forKey: .creatureKey)
+        ownName = try container.decodeIfPresent(String.self, forKey: .ownName)
         count = try container.decodeIfPresent(Int.self, forKey: .count) ?? 1
         template = try container.decodeIfPresent(CreatureTemplate.self, forKey: .template) ?? .normal
         side = try container.decodeIfPresent(Side.self, forKey: .side) ?? .enemy
@@ -135,6 +159,19 @@ public struct EncounterSlot: Codable, Sendable, Hashable, Identifiable {
     }
 
     public var isCustom: Bool { CustomCreature.isCustomKey(creatureKey) }
+
+    /// Gives the creature a name of its own, trimmed; a blank one goes back to the stat block's name.
+    public mutating func rename(to name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        ownName = trimmed.isEmpty ? nil : trimmed
+    }
+
+    /// Whether a newly added creature can join this stack: it has room, and differs only in its ID and its count.
+    fileprivate func canTake(_ added: EncounterSlot) -> Bool {
+        var same = added
+        (same.id, same.count) = (id, count)
+        return self == same && count < Self.counts.upperBound
+    }
 }
 
 /// A fight, saved so it can be continued later or on the other device.

@@ -145,10 +145,19 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   the bench, and the conditions and temporary HP its creatures start the fight with.
   Slots, events and party members are removed by swiping right to left, and on the Mac from the context
   menu (anywhere on the row) or with the Delete key. On the Mac a slot also has a trash button, since the
-  Mac has no swipe to delete. Each count stepper sits right beside its value. Swiping a party member left to right marks them away, or back. Adding a creature that is already in the encounter adds a new
-  slot, so one stack can be made weak or elite. Combatants of the same creature are numbered together across
+  Mac has no swipe to delete. Each count stepper sits right beside its value. Swiping a party member left to right marks them away, or back. The planner's bestiary adds
+  weak, normal or elite creatures, normal each time it opens, and shows their level and XP with that template. Adding a
+  creature raises the count of the first slot of the same creature and template that is otherwise as it was added: an
+  enemy, not on the bench, without conditions or temporary HP, named by no event, and with fewer than 20. Else it adds
+  a new slot. Combatants of the same creature are numbered together across
   slots (Wolf 1, Wolf 2, even when one is weak), and on the board weak and elite strips have a colored border,
   a different color for each.
+- R3.5h A slot can have a name of its own (#73), such as Grisk for a Bandit: Name… on its row asks for it, and says that
+  the players see it. The stat block, level, HP, art and creature note stay the stat block's. The row says
+  "Grisk · Bandit". A fight started from the plan calls the creature Grisk, and numbers several from that name
+  (Grisk 1, Grisk 2). A blank name goes back to the stat block's. Copies of the difficulty or the scenario keep the
+  name, and adding the same creature again never joins a slot that has one. A version from before the names can't
+  open a file with one in it, and leaves such an encounter in iCloud alone until it is updated.
 - R3.5a Custom creatures and complex hazards are kept in the library the Tableside apps share (Tabletop Kit's shared
   libraries spec, R4), belong to no campaign, and work everywhere bestiary creatures do
   (cards, templates, conditions, budget, initiative). They are made or edited in a form with a live battle
@@ -311,6 +320,8 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   "Goblin 2") or fix a name. A blank name changes nothing. The new name shows wherever the strip does, the
   player screen included, for this fight only: the encounter's plan and the party keep theirs. Renaming can
   be undone.
+- R4.8d Above the battle card of a creature that isn't called what its stat block is, by its plan (R3.5h) or by
+  Rename…, the board says both names: "Grisk · Bandit".
 - R4.9 Durations and events count down and fire in rules order.
 - R4.10 Turn reminders are modal and must be dismissed: slowed, stunned, quickened and dying at the
   start of a turn; persistent damage and frightened at the end of a turn; custom notes at either. Next
@@ -326,7 +337,8 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   its plan doesn't ask. When its plan or party has changed since, or another party is chosen, and its creatures,
   characters or events would now be others, Run and Resume ask: Use New Plan, which drops what was set up on the
   board, Keep This Fight, or Cancel. It is never rebuilt without that answer. A fight changed only on its board
-  doesn't ask, nor does a changed name or note while the board is as it was set up. Only the dates tell a change of
+  doesn't ask, nor does a changed encounter or party name or a note while the board is as it was set up. A creature's
+  changed name (R3.5h) does ask. Only the dates tell a change of
   the plan from the GM's own on the board: the encounter's for creatures and events, the party's or session's for
   characters. So once the GM has changed a creature or event on the board, any later save of the encounter asks, a
   note included, and once the GM has benched, removed or renamed a character, any later save of the party or session.
@@ -354,7 +366,8 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   shifted right and dead strips grayed out as on the GM's ladder, benched combatants left out. Each enemy shows how hurt it looks:
   Unharmed (full HP), Healthy (over 75%), Injured (over 50%), Bloodied (over 25%), Near Death, or Down (0 HP,
   dying or dead). PCs and allies show no health. The other half shows the acting combatant's card back (R5.5)
-  around its portrait. It never shows a stat block or a number.
+  around its portrait, under the strip's name, so it never tells what a renamed creature is (#73). It never shows a
+  stat block or a number.
   - R4.16 For a table that plays by Discord (#211): the board's Fight menu has Copy Player Screen on every device,
     which puts a picture of the player screen on the clipboard and says so, and Share Player Screen… on iPad and
     iPhone, which hands the same picture to the share sheet (so to the Discord app). The picture is 1600 by 900
@@ -483,7 +496,7 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   is open on the sharing device's board, whether or not its own Player Screen is on; with neither and no handout
   they are told the GM hasn't started a fight. A follower from before the subsystems is told the same while one is
   open.
-- R9.5 Only that is sent: names, strip colors, health descriptions, and for a card back the creature's name, game,
+- R9.5 Only that is sent: names, strip colors, health descriptions, and for a card back the strip's name and the creature's game,
   traits (which pick its landscape) and art. Never a stat block, an HP number, an initiative count, a note or
   anything else of the GM's plan. Of a subsystem, only what its player screen shows is sent (R10.15): never a
   player's own name, a GM note, a threshold or anything the GM hasn't revealed. Art is sent when a follower asks for
@@ -1132,9 +1145,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     either game, as its footer says: a row to fill in, with the keyboard in its number. It is the person's
     once it has a name, and a character's name can't be emptied. A character is removed after the GM confirms (R14.13.3); one added and
     not named yet just goes. What is typed is saved when its field is left, on Return, when the page goes away
-    and when the app leaves the foreground, never with every key, since a value half typed or emptied in
-    passing would sync and could beat another device's (R14.12.4); a level or a faction is saved when it is
-    picked. Only what the GM edited is written, onto the person as stored then, so a change from another device
+    and when the app leaves the foreground or, on a Mac, quits, never with every key, since a value half typed or
+    emptied in passing would sync and could beat another device's (R14.12.4); a level or a faction is saved when it
+    is picked. Only what the GM edited is written, onto the person as stored then, so a change from another device
     to a field the GM didn't touch stays, and the page shows it. An emptied name makes the person unnamed
     (R14.13.5). Merge with… starts a merge from this person (R14.13.2) and Delete Person… deletes them
     (R14.13.3); Me as GM's page, titled "My Card", has no Delete Person…, and before there is a Me no Merge

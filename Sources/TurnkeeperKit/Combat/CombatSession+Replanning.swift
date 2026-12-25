@@ -59,13 +59,11 @@ extension CombatState {
 private extension Combatant {
     private static let anyID = UUID()
 
-    /// A creature without what the GM wouldn't miss: the IDs it was given, and its name, which follows from its key
-    /// and its number.
+    /// A creature without what the GM wouldn't miss: the IDs it was given.
     var asSetUp: Combatant {
         var copy = self
         copy.id = Self.anyID
         copy.slotID = nil
-        copy.name = ""
         for index in copy.conditions.indices { copy.conditions[index].id = Self.anyID }
         return copy
     }

@@ -104,8 +104,11 @@ struct BoardCard: View {
     private func card(for combatant: Combatant) -> some View {
         if let creature = controller.creature(for: combatant) {
             VStack(spacing: 6) {
+                if let names = controller.entry(for: combatant).flatMap({ combatant.namedStatBlock($0.name) }) {
+                    Text(names).font(.headline).foregroundStyle(.white)
+                }
                 // A new turn, or another strip tapped, shows the stat block again.
-                CreatureBattleCard(entry: controller.entry(for: combatant), front: BattleCard(
+                CreatureBattleCard(entry: controller.entry(for: combatant), name: combatant.name, front: BattleCard(
                     creature: creature, template: combatant.template, conditions: combatant.conditions))
                     .id(combatant.id)
                 MissingArtNote(key: combatant.creatureKey).foregroundStyle(.white.opacity(0.7))

@@ -567,6 +567,12 @@ Ported from the pf2e system, with tests.
   holds those records in iCloud and asks for an update; a build with `library.json`'s format refuses a later file
   without saving over it. `StoredFormatTests` lists the cases of every Codable enum in TurnkeeperKit and in the kit's
   Bestiary in exhaustive switches, so a new case, or a kit bump that adds one, doesn't compile until it is added there, as a reminder (#189).
+- **Creatures' own names.** `EncounterSlot.ownName` is a new field on an existing record, so `StoredFormat` 8
+  (`creatureNames`) is asked of an encounter that has one: an older build would otherwise save the encounter without
+  it. The cost is that such a build gets no later change to that encounter until it updates. The field is optional and
+  nil isn't written, so other encounters keep their bytes and digests. `rename(to:)` is the only way to set it, and
+  stores no blank. `CombatSetup` puts the name in `Combatant.name`, which every version reads, so a fight stays in
+  format 2.
 
 
 ## Painted boards (R11)
