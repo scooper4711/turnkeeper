@@ -123,6 +123,21 @@ struct TurnAdvancerTests {
         #expect(DamagePart(formula: formula, type: "bleed", isPersistent: true).fixedAmount == amount)
     }
 
+    @Test("A character, also a dying one, isn't asked for damage but still makes the flat check")
+    func persistentDamageOnADyingCharacter() throws {
+        let kyra = Combatant(kind: .playerCharacter, name: "Kyra")
+        var state = CombatState(combatants: [kyra])
+        state.setInitiative(10, for: kyra.id)
+        state.beginCombat()
+        state.addCondition(AppliedCondition(slug: "dying", value: 1), to: kyra.id)
+        state.addCondition(.persistent(DamagePart(formula: "2", type: "bleed", isPersistent: true)), to: kyra.id)
+        let advance = TurnAdvancer.next(state)
+        let bleed = try #require(state[kyra.id]?.condition("persistent-damage"))
+        let reminder = try #require(advance.reminders.first { $0.persistentDamage != nil })
+        #expect(reminder.actions == [.removeCondition(conditionID: bleed.id, combatantID: kyra.id)])
+        #expect(advance.state[kyra.id]?.isDead == false)
+    }
+
     @Test("Only persistent damage carries damage to take")
     func otherRemindersCarryNoDamage() {
         var (state, ids) = fight()
