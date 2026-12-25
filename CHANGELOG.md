@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - In Parchment, the selected person in People has a gold and red edge, so it stands out from the names around it.
+- The player screen that covers your iPad or iPhone closes with the X in its corner, no longer with a tap anywhere, so a
+  player who touches the screen doesn't uncover your board.
+- Persistent damage is quicker to handle: a fixed amount, such as 2 bleed, is taken with one tap, dice get the big
+  number pad, and the flat check has a button for each result.
 
 ### Fixed
 - The ORC and OGL notices in About name every book the creatures, spells, feats and items come from.

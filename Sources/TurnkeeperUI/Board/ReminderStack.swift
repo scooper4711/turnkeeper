@@ -4,7 +4,9 @@ import SwiftUI
 /// The turn reminders, one card at a time. Each must be dismissed before the fight can move on.
 struct ReminderStack: View {
     let controller: BoardController
-    @State private var damage = ""
+    /// What was done on each card of persistent damage, by the reminder's id. Kept out here: turning an iPhone builds
+    /// the sheet's content anew, and what was typed would be gone.
+    @State private var entries: [UUID: PersistentDamageEntry] = [:]
 
     var body: some View {
         if let reminder = controller.reminders.first {
@@ -21,14 +23,15 @@ struct ReminderStack: View {
                     Text("\(controller.reminders.count) to go").font(.caption).foregroundStyle(.secondary)
                 }
                 if !reminder.text.isEmpty { Text(reminder.text).font(.title3) }
-                actions(for: reminder)
-                Button {
-                    controller.dismissReminder()
-                } label: {
-                    Text("Got It").font(.headline).frame(maxWidth: .infinity, minHeight: 44)
+                if let damage = reminder.persistentDamage {
+                    PersistentDamageSteps(controller: controller, reminder: reminder, damage: damage,
+                                          entry: entry(for: reminder))
+                } else {
+                    actions(for: reminder)
+                    WideButton(title: "Got It") { controller.dismissReminder() }
+                        .buttonStyle(.borderedProminent)
+                        .keyboardShortcut(.defaultAction)
                 }
-                .buttonStyle(.borderedProminent)
-                .keyboardShortcut(.defaultAction)
             }
             .padding(28)
             .sheetFrame(minWidth: 460)
@@ -39,25 +42,16 @@ struct ReminderStack: View {
         }
     }
 
+    private func entry(for reminder: Reminder) -> Binding<PersistentDamageEntry> {
+        Binding { entries[reminder.id] ?? PersistentDamageEntry() } set: { entries[reminder.id] = $0 }
+    }
+
     @ViewBuilder
     private func actions(for reminder: Reminder) -> some View {
         ForEach(Array(reminder.actions.enumerated()), id: \.offset) { _, action in
             switch action {
-            case .takeDamage:
-                HStack {
-                    TextField("Damage rolled", text: $damage)
-                        .textFieldStyle(.roundedBorder)
-                        .frame(maxWidth: 160)
-                    Button("Take Damage") {
-                        controller.amend { $0.apply(action, amount: Int(damage) ?? 0) }
-                        damage = ""
-                    }
-                    .disabled(Int(damage) == nil)
-                }
-            case .removeCondition:
-                Button("Recovered (flat check succeeded)", systemImage: "checkmark.seal") {
-                    controller.dismissReminder(applying: action)
-                }
+            case .takeDamage, .removeCondition:
+                EmptyView()  // Persistent damage has steps of its own.
             case let .recoveryCheck(degree, _):
                 Button(label(for: degree)) { controller.dismissReminder(applying: action) }
             case .undoAutomaticChange:

@@ -9,13 +9,24 @@ public struct Reminder: Sendable, Hashable, Identifiable {
     public var title: String
     public var text: String
     public var actions: [ReminderAction]
+    /// The damage to take, on a reminder of persistent damage.
+    public var persistentDamage: DamagePart?
 
-    public init(combatantID: UUID?, title: String, text: String, actions: [ReminderAction] = []) {
+    public init(combatantID: UUID?, title: String, text: String, actions: [ReminderAction] = [],
+                persistentDamage: DamagePart? = nil) {
         id = UUID()
         self.combatantID = combatantID
         self.title = title
         self.text = text
         self.actions = actions
+        self.persistentDamage = persistentDamage
+    }
+}
+
+extension DamagePart {
+    /// The amount when there is nothing to roll, such as the 2 of "2 bleed"; nil for dice.
+    public var fixedAmount: Int? {
+        Int(formula.trimmingCharacters(in: .whitespaces)).flatMap { $0 >= 0 ? $0 : nil }
     }
 }
 

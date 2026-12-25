@@ -42,7 +42,7 @@ extension ScreenshotTour {
         tap(app.buttons["Done"].firstMatch)
         tap(app.switches["Player Screen"])
         save("victory-points-player-screen")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        tap(app.buttons["Close Player Screen"])
         let success = app.buttons["outcome.The Missing Ledger Page.success"]
         tap(success)
         tap(success)

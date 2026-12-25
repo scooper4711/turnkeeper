@@ -100,6 +100,8 @@ Ported from the pf2e system, with tests.
   queue. The order is end-of-turn, end-of-round, start-of-round, initiative-count events, expiring
   durations, then start-of-turn.
 - **`ReminderRules`.** Condition reminders by timing, with their actions.
+  `Reminder.persistentDamage` gives the card its damage, and `DamagePart.fixedAmount` says whether there is anything to
+  roll. `PersistentDamageSteps` draws the steps; `ReminderStack` keeps what was typed. Reminders aren't saved.
 - **Voice entry** (R4.3). `VoiceInitiativeScreen` opens from `VoiceInitiativeButton` or the I key as
   `BoardSheet.voiceInitiative`. `VoiceInitiative` keeps the audio engine running while the screen is open and
   splits speech into utterances: one ends when the transcript stays the same for 0.7 s or the recognizer calls

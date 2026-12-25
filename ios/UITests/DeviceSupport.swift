@@ -279,3 +279,13 @@ private func holds(within timeout: TimeInterval, _ condition: () -> Bool) -> Boo
     }
     return condition()
 }
+
+extension XCUIApplication {
+    /// Closes a card of persistent damage and changes nothing: no damage, and the flat check failed.
+    func keepPersistentDamage() {
+        buttons["No Damage"].tap()
+        let failed = buttons.matching(NSPredicate(format: "label BEGINSWITH 'Failed: Keep'")).firstMatch
+        XCTAssertTrue(failed.appears(within: 5), debugDescription)
+        failed.tap()
+    }
+}
