@@ -64,18 +64,19 @@ struct OrgPlayFightsSection: View {
     }
 
     private func runningFight(_ fight: CombatSession) -> some View {
-        LabeledContent {
-            // Well apart: at a dark table a finger aims for Resume.
-            HStack(spacing: 28) {
+        VStack(alignment: .leading) {
+            Text("\(fight.name) · round \(max(fight.round, 1))").paintedLabel()
+            // At opposite ends: at a dark table a finger aims for Resume.
+            HStack {
                 Button("Resume") { model.resumeCombat(fight.id) }.paintedButton()
+                Spacer()
                 Button("Delete Fight", systemImage: "trash", role: .destructive) { model.fightToDelete = fight }
                     .labelStyle(.iconOnly)
-                    // Its own tap: a row's plain buttons would all be pressed at once.
-                    .buttonStyle(.borderless)
                     .paintedDanger()
             }
-        } label: {
-            Text("\(fight.name) · round \(max(fight.round, 1))").paintedLabel()
+            // Flat, each its own tap: a row's plain buttons would all be pressed at once. Painted, the styles above
+            // win, being closer.
+            .buttonStyle(.borderless)
         }
     }
 }
