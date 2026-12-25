@@ -44,10 +44,13 @@ extension XCUIApplication {
     }
 
     /// Whether the session's page is back within the timeout, after a fight started from its grid. An iPhone shows
-    /// the page where it was left, at the grid.
+    /// only a part of the page: its top, with the step, or the grid where it was left.
     func showsTheSession(within timeout: TimeInterval) -> Bool {
         let cell = buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'runFight.'")).firstMatch
-        return holds(within: timeout) { buttons["whosHere"].exists || (TestDevice.isPhone && cell.exists) }
+        let step = otherElements["sessionStep"].firstMatch
+        return holds(within: timeout) {
+            buttons["whosHere"].exists || (TestDevice.isPhone && (step.exists || cell.exists))
+        }
     }
 
     /// Checks something in the event's list while a session's page is open. On an iPhone that means going back to
@@ -93,11 +96,11 @@ extension XCUIApplication {
     }
 
     /// Whether a row is above the search field that floats over the end of an iPhone's list. A row under it counts
-    /// as hittable, but the field takes the tap.
+    /// as hittable, but the field takes the tap, as does the glass around it.
     private func isClearOfTheSearch(_ element: XCUIElement) -> Bool {
         let search = searchFields["Player or character"].firstMatch
         guard TestDevice.isPhone, search.exists else { return true }
-        return element.frame.maxY < search.frame.minY - 12
+        return element.frame.maxY < search.frame.minY - 30
     }
 
     /// Seats a person from People with a tap on their row in Who's here?, which then says they are seated.
