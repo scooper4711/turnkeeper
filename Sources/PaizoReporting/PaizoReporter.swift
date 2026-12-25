@@ -145,7 +145,9 @@ public final class PaizoReporter {
         guard match.matches == 1 else { throw Halt(.scenarioNotListed(needle: needle, matches: match.matches)) }
         let _: Done = try await send("chooseScenario", ValueInput(value: match.value), loads: true)
         let form = try await waitForForm()
-        guard !form.scenario.isEmpty else { throw Halt(.unexpectedPage("paizo.com didn't take the scenario.")) }
+        guard !form.scenario.isEmpty else {
+            throw Halt(.unexpectedPage("paizo.com didn't take the scenario. " + Self.sessionKept))
+        }
     }
 
     /// The form starts with six rows; Add Extra Character posts back for each one more.
@@ -154,12 +156,14 @@ public final class PaizoReporter {
         while form.rows < players {
             let before = form.rows
             guard form.canAddRow else {
-                throw Halt(.unexpectedPage("paizo.com's form has room for \(before) players, not \(players)."))
+                throw Halt(.unexpectedPage(
+                    "paizo.com's form has room for \(before) players, not \(players). " + Self.sessionKept))
             }
             let _: Done = try await send("addRow", NoInput(), loads: true)
             form = try await waitForForm()
             guard form.rows > before else {
-                throw Halt(.unexpectedPage("paizo.com's form didn't add a row for player \(before + 1)."))
+                throw Halt(.unexpectedPage(
+                    "paizo.com's form didn't add a row for player \(before + 1). " + Self.sessionKept))
             }
         }
     }
