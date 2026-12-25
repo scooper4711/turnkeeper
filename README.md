@@ -46,13 +46,14 @@ total. See `docs/specs/turnkeeper/` for the requirements and design.
   build) from the pf2e release named in `pf2e.release`, which it downloads into `build/pf2e`; set `PF2E_REPO` to
   read your own pf2e checkout instead. Font conversion runs in a project venv (`.venv`, from `requirements.txt`),
   created on first use. `art-overrides.json` (optional) maps a creature name to the name its art has in a PDF.
-  Check `Generated/import-report.md` afterwards.
+  Check `Generated/import-report.md` afterwards. The import stops when Tabletop Kit's catalog doesn't know a source
+  book, since the license notices name every one: add the book there first.
 - `make run` builds and opens the Mac app; `make install` moves it to /Applications (the build copy is removed so Finder launches the installed one).
 - `make update-pf2e` switches to pf2e's newest release and re-imports. GitHub does this every Monday, and
   when the new release changes the bestiary and Turnkeeper has a release, it builds the next patch version into
   a draft release. Commit `pf2e.release` and `import.sha256` after a local import.
-- `make dmg` builds `build/Turnkeeper-<version>.dmg`. Pushing a `v*` tag builds the universal app on GitHub
-  from the same pf2e release and the `Artwork` submodule, and attaches its disk image to the release.
+- `make dmg` builds `build/Turnkeeper-<version>.dmg`. A `v*` tag builds nothing: it marks the build Apple accepted
+  for the App Store.
 - `make ipad-simulator` and `make iphone-simulator` run the app in an iPad or iPhone simulator.
 - `make ipad-install` and `make iphone-install` install on a connected iPad or iPhone. Put your team in
   `ios/Local.xcconfig` (`DEVELOPMENT_TEAM = …`). A free team's signature lasts 7 days, so reinstall weekly.

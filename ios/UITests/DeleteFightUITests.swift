@@ -1,6 +1,6 @@
 import XCTest
 
-/// Deletes a fight started by mistake (R4.11d): from the board's menu, and from its row on the session's page. Each
+/// Deletes a fight started by mistake (R4.11e): from the board's menu, and from its row on the session's page. Each
 /// asks first, and the encounter then starts again.
 final class DeleteFightUITests: XCTestCase {
     private var app: XCUIApplication!

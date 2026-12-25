@@ -326,12 +326,12 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
 - R4.11b Reset Combat returns the fight to setup from the current plan; it can be undone.
 - R4.11c When every enemy that joined the fight is dead or at 0 HP, the app offers to end combat. Benched enemies,
   hazards and allies don't count. Finished fights can be reopened.
-- R4.11d A fight can be deleted, also while it runs: from the board's menu, from its row on a session's page while it
+- R4.11d Changing an in-progress difficulty's creatures or events in the planner warns that the fight will
+  be reset, and ends it if the GM goes ahead.
+- R4.11e A fight can be deleted, also while it runs: from the board's menu, from its row on a session's page while it
   is in progress, and from the context menu of a campaign's fights. The app asks first, naming the fight and saying
   when it is still running, since it can't be undone. The board closes when it shows that fight. Run then starts a
   new one, as if the deleted one had never been, at whatever difficulty the GM picks.
-- R4.11d Changing an in-progress difficulty's creatures or events in the planner warns that the fight will
-  be reset, and ends it if the GM goes ahead.
 - R4.12 The battle card follows the current turn. Tapping a tile pins that card (on an iPhone, in its sheet:
   R1.1a).
 - R4.13 A Player Screen toggle on the board's top bar shows the fight to the players: on the iPad on an
@@ -445,8 +445,9 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   the notice Paizo's Community Use Policy requires, the Paizo Compatibility License's trademark line, credits for
   the creature text, the Rexard art, the action icon font and the condition icons, and a link for reaching the
   author. It also lists the full texts of the licenses the bundled content requires: the Open Game License and the
-  ORC License (the creature and rules text), the ORC notice for GM Core's subsystems, the Apache License for the
-  Roboto fonts, and the condition icons' credits. The README carries the same notices.
+  ORC License (the creature and rules text), each naming every source book the bundled text comes from, the ORC notice
+  for GM Core's subsystems, the Apache License for the Roboto fonts, and the condition icons' credits. The README names
+  the same licenses.
 
 ## R8 App Sandbox
 - R8.1 The Mac app runs in the App Sandbox. On its first sandboxed launch the library, the art and the settings
