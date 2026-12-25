@@ -4,13 +4,17 @@ import TurnkeeperKit
 
 /// Reports a session on paizo.com's reporting form: signs in, checks that the account may report the event, opens
 /// a new session, chooses the type and the scenario, fills in the GM and the players, and saves. It decides; the
-/// page (`ReportPage`) reads and writes. Nothing is saved on paizo.com before the last step, and a report that
-/// stops leaves the page as it is, for the GM to look at.
+/// page (`ReportPage`) reads and writes. The report is saved in the last step, but paizo.com keeps the session from
+/// the moment its form is started (#339): a report that stops leaves the page as it is, for the GM to finish or delete.
 @MainActor
 public final class PaizoReporter {
     // swiftlint:disable:next force_unwrapping
     static let coordinatorPage = URL(string:
         "https://paizo.com/cgi-bin/WebObjects/Store.woa/wa/browse?path=organizedPlay/myAccount/coord")!
+
+    /// What a report says when it stops with its form open: paizo.com's Cancel doesn't remove the session either.
+    static let sessionKept = "The report wasn't saved, but paizo.com keeps the session it opened. In Open Browser you "
+        + "can finish it, or press Delete this Session."
 
     let page: any ReportPage
     let password: PaizoPassword
@@ -80,7 +84,7 @@ public final class PaizoReporter {
                 let named: NameSet = try await self.page.call("setName", NameInput(index: index, name: name))
                 guard named.set else {
                     throw Halt(.unexpectedPage("paizo.com's form has no name field for player \(index + 1). "
-                                               + "Nothing was saved."))
+                                               + Self.sessionKept))
                 }
             }
             return try await self.save(waiting.submission, receipt: waiting.receipt)
@@ -162,19 +166,19 @@ public final class PaizoReporter {
 
     /// Fills in the form and returns what it showed: the GM's name and each character's as paizo.com filled them
     /// in, and the rows whose character it doesn't know. A value the form has no place for, or didn't keep, stops
-    /// the report here, before anything is saved.
+    /// the report here, before it is saved.
     private func fillForm(_ submission: ReportSubmission) async throws -> ReportReceipt {
         _ = page.takeAlerts()
         let header: HeaderFilled = try await send("fillHeader", HeaderInput(submission))
         guard header.filled else {
-            throw Halt(.unexpectedPage("paizo.com's form didn't take \(header.problem). Nothing was saved."))
+            throw Halt(.unexpectedPage("paizo.com's form didn't take \(header.problem). " + Self.sessionKept))
         }
         var receipt = ReportReceipt(gmName: header.gmName ?? "")
         for (index, player) in submission.players.enumerated() {
             let row: PlayerFilled = try await send("fillPlayer", PlayerInput(index: index, player: player))
             guard row.filled else {
                 throw Halt(.unexpectedPage(
-                    "paizo.com's form didn't take \(row.problem) for player \(index + 1). Nothing was saved."))
+                    "paizo.com's form didn't take \(row.problem) for player \(index + 1). " + Self.sessionKept))
             }
             receipt.playerNames.append(row.name)
             if row.name.isEmpty { receipt.unknownPlayers.append(index) }
@@ -190,7 +194,7 @@ public final class PaizoReporter {
     private func save(_ submission: ReportSubmission, receipt: ReportReceipt) async throws -> ReportOutcome {
         onStep(.saving)
         guard try await waitForForm().canSave else {
-            throw Halt(.unexpectedPage("paizo.com's form has no Save This Session button. Nothing was saved."))
+            throw Halt(.unexpectedPage("paizo.com's form has no Save This Session button. " + Self.sessionKept))
         }
         var isSavePressed = false
         do {

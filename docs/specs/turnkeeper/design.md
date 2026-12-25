@@ -709,7 +709,7 @@ Ported from the pf2e system, with tests.
   `form[name=editObject]`, set the session type, and let the page post back. (4) Choose the one scenario option that
   contains the needle, and post back; none or several is a `scenarioNotListed` stop. (5) Fill in the date, flags and
   GM, then the players one row at a time, failing closed: a field or box the report has a value for and the form
-  lacks, or a value the form didn't keep when read back, is named and stops the report before anything is saved (a
+  lacks, or a value the form didn't keep when read back, is named and stops the report before it is saved (a
   scenario that can be replayed has no Replay box, so a Replay checked for it stops there too). Each row is filled
   firing `change` on each ID and waiting until `jQuery.active` is 0: filling them all at once made paizo.com open an
   alert. More than six players press Add Extra Character first, a postback each. (6) Read each filled row: an empty

@@ -134,14 +134,14 @@ extension PaizoReporter {
 
     /// What a report says when the answer to the password just typed was lost, and paizo.com asks for it again.
     static let typedPasswordUnanswered = "paizo.com didn't answer the sign-in, and still asks for one. Turnkeeper "
-        + "sent the password you typed once and doesn't send it again by itself. Nothing was saved. Submit again to "
-        + "try once more."
+        + "sent the password you typed once and doesn't send it again by itself. The report wasn't saved. Submit "
+        + "again to try once more."
 
     /// What the sign-in form says when the sign-in ran out and the Keychain couldn't keep the password.
     static let signInRanOut = "The sign-in to paizo.com ran out. Sign in again."
 
     private static let accountChanged = "The Paizo account was changed in Accounts while Turnkeeper signed in. "
-        + "Nothing was saved. Submit again."
+        + "The report wasn't saved. Submit again."
 
     private static let saidNothing = "paizo.com didn't take the sign-in, and didn't say why. Try again in a moment. "
         + "If your Paizo password has changed, choose Update Password… in Accounts and submit again."
