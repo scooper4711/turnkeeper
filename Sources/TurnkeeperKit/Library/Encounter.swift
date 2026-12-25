@@ -54,18 +54,22 @@ public struct Encounter: LibraryRecord, Hashable {
         }
     }
 
-    /// Copies another variant's creatures and events into a variant, as a starting point.
+    /// Copies another variant's creatures and events into a variant, as a starting point. The copied events name the
+    /// copied creatures (#421).
     public mutating func copyVariant(from source: String, to target: String) {
         var copy = variant(source)
         copy.label = target
+        var newSlotIDs: [UUID: UUID] = [:]
         copy.slots = copy.slots.map { slot in
             var fresh = slot
             fresh.id = UUID()
+            newSlotIDs[slot.id] = fresh.id
             return fresh
         }
         copy.events = copy.events.map { event in
             var fresh = event
             fresh.id = UUID()
+            fresh.replaceSlotIDs(newSlotIDs)
             return fresh
         }
         setVariant(copy)

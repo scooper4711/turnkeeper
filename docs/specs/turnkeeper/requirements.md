@@ -138,7 +138,8 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   Challenge Points low tier (8–9 … 16–18 CP), high tier (16–18 … 33–42 CP), Easier/Base/Harder, or one
   version. Scenarios can be collapsed in the list; the choice is remembered on each device.
 - R3.4 Each encounter has one variant per scheme label. Each variant has its own creatures, bench and
-  events. A variant can be copied from another one. Add Creature, Add Custom, Paste (stat blocks from
+  events. A variant can be copied from another one; its events then name the
+  copied creatures. Add Creature, Add Custom, Paste (stat blocks from
   Pluck) and Add Event are one row under a fight's XP budget, wrapping to a second line where it is narrow.
 - R3.5 A slot has a creature, count, template (elite, normal or weak), side, whether it starts on
   the bench, and the conditions and temporary HP its creatures start the fight with.
@@ -678,7 +679,8 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
 - R12.1 In a Society event, typing a scenario's name, in New Scenario and in the scenario's Name field, searches
   Warhorn's catalog of published adventures for the event's game: Pathfinder Society (2nd edition) or Starfinder
   Society (2nd edition). A number such as "6-04" or "#6-04" finds that scenario; text of 3 or more characters finds
-  titles that contain it. Matches show under the field, each with its cover, title and levels.
+  titles that contain it. Matches show under the field, each a button on a plate of its own with
+  its cover, title and levels.
 - R12.2 Picking a match sets the scenario's name to the title as paizo.com spells it ("#6-04: An Enkindled Carnival",
   "Bounty #10: Hillcross Roundup"), its levels when they are empty, and its cover. The name can be changed, or another
   match picked, as often as the GM likes: the scenario's code ("#6-04", "Bounty #10") isn't stored but read from the
