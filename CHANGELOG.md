@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In Parchment, the selected person in People has a gold and red edge, so it stands out from the names around it.
 
 ### Fixed
+- The ORC and OGL notices in About name every book the creatures, spells, feats and items come from.
 - A Paizo password that paizo.com refused isn't sent again, also after you restart Turnkeeper, until you sign in
   again. It also stays in your Keychain now instead of being deleted on all your devices.
 - A Paizo password you just typed for a report is sent once each time you submit, also when paizo.com's answer gets

@@ -1,5 +1,6 @@
 import CreatureImport
 import Foundation
+import SourceAttribution
 
 /// `BestiaryImport [--pf2e DIR] [--out DIR] [--config DIR]`
 ///
@@ -27,6 +28,7 @@ let configuration = ImportConfiguration(
 )
 do {
     let report = try BestiaryImporter(configuration: configuration).run()
+    try SourceNotices(report: report, catalog: .bundled()).write(to: configuration.outputDirectory)
     print("Imported \(report.creatureCount) creatures and complex hazards. See Generated/import-report.md.")
 } catch {
     FileHandle.standardError.write(Data("Importing the bestiary failed: \(error)\n".utf8))
