@@ -100,7 +100,7 @@ public enum ReminderRules {
         actions.append(.removeCondition(conditionID: condition.id, combatantID: combatant.id))
         return Reminder(combatantID: combatant.id, title: "Persistent \(description)",
                         text: "Take \(description) damage, then a DC 15 flat check to end it (DC 10 with help).",
-                        actions: actions)
+                        actions: actions, persistentDamage: damage)
     }
 
     private static func noteReminders(_ combatant: Combatant, at moment: TurnMoment) -> [Reminder] {
