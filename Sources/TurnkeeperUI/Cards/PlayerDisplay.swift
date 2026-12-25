@@ -131,10 +131,7 @@ struct PlayerScreenToggle: View {
             .help("Show the players what is happening on this board, without what is only for the GM.")
             #if os(iOS)
             .fullScreenCover(isPresented: isCoveringThisScreen) {
-                PlayerScreen()
-                    .overlay(alignment: .topLeading) { closeButton }
-                    .statusBarHidden()
-                    .persistentSystemOverlays(.hidden)
+                CoveringPlayerScreen { display.isPlayerScreenOn = false }
             }
             #endif
     }
@@ -153,11 +150,31 @@ struct PlayerScreenToggle: View {
         Binding(get: { display.isPlayerScreenOn && !display.hasSecondScreen },
                 set: { if !$0 { display.isPlayerScreenOn = false } })
     }
+    #endif
+}
 
-    /// The only way to close it: a player who touches the screen would otherwise see the GM's board. In the corner of
-    /// the X that leaves a followed table, on a disc of its own, since the board under it is light or dark.
+#if os(iOS)
+/// The player screen over the GM's own, with an X in the corner of the one that leaves a followed table. Only the X
+/// closes it: a player who touches the screen would otherwise see the GM's board.
+private struct CoveringPlayerScreen: View {
+    let close: () -> Void
+    @Environment(\.horizontalSizeClass) private var width
+    @Environment(\.verticalSizeClass) private var height
+
+    var body: some View {
+        PlayerScreen()
+            // On an iPad the X fits in the margin. An iPhone has none, so the X would cover the first strip.
+            .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: hasMargin ? 0 : 28) }
+            .overlay(alignment: .topLeading) { closeButton.padding(hasMargin ? 4 : 0) }
+            .statusBarHidden()
+            .persistentSystemOverlays(.hidden)
+    }
+
+    private var hasMargin: Bool { width == .regular && height == .regular }
+
+    /// On a disc of its own, since the board under it is light or dark.
     private var closeButton: some View {
-        Button { display.isPlayerScreenOn = false } label: {
+        Button(action: close) {
             Image(systemName: "xmark")
                 .font(.footnote.weight(.bold))
                 .foregroundStyle(.white.opacity(0.85))
@@ -168,10 +185,9 @@ struct PlayerScreenToggle: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Close Player Screen")
-        .padding(4)
     }
-    #endif
 }
+#endif
 
 extension View {
     /// A handout takes the whole screen on the iPad, so it can be held up to the table. The Mac shows it as a
