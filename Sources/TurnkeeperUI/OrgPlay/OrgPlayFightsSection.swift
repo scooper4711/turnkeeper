@@ -3,7 +3,7 @@ import TurnkeeperKit
 import SwiftUI
 
 /// The session's encounters (R14.21, R14.22): the scenario's grid fed with the seated table, the session's
-/// difficulty highlighted and picked above it, and the fights it ran, those in progress with Resume.
+/// difficulty highlighted and picked above it, and the fights it ran, those in progress with Resume and Delete.
 struct OrgPlayFightsSection: View {
     let session: OrgPlaySession
     @Environment(AppModel.self) private var model
@@ -53,17 +53,30 @@ struct OrgPlayFightsSection: View {
         if !fights.isEmpty {
             PaintedSection("Fights") {
                 ForEach(fights.inProgress) { fight in
-                    LabeledContent {
-                        Button("Resume") { model.resumeCombat(fight.id) }.paintedButton()
-                    } label: {
-                        Text("\(fight.name) · round \(max(fight.round, 1))").paintedLabel()
-                    }
+                    runningFight(fight)
                 }
                 ForEach(fights.finished) { fight in
                     // One element, "A: … · 16–18 CP, over", in both styles.
                     PaintedLabeledValue(fight.name, value: "over")
                 }
             }
+        }
+    }
+
+    private func runningFight(_ fight: CombatSession) -> some View {
+        VStack(alignment: .leading) {
+            Text("\(fight.name) · round \(max(fight.round, 1))").paintedLabel()
+            // At opposite ends: at a dark table a finger aims for Resume.
+            HStack {
+                Button("Resume") { model.resumeCombat(fight.id) }.paintedButton()
+                Spacer()
+                Button("Delete Fight", systemImage: "trash", role: .destructive) { model.fightToDelete = fight }
+                    .labelStyle(.iconOnly)
+                    .paintedDanger()
+            }
+            // Flat, each its own tap: a row's plain buttons would all be pressed at once. Painted, the styles above
+            // win, being closer.
+            .buttonStyle(.borderless)
         }
     }
 }

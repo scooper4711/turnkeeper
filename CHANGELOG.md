@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   it offers Copy To.
 - Copy a scenario with everything you prepared for it to another campaign or event of the same game, with Copy To in
   its menu. Sessions, fights and reports stay with the original.
+- Delete a fight you started by mistake, such as at the wrong difficulty: from the board's menu while it runs, or with
+  the trash button beside Resume on the session's page.
 - About on the iPad and iPhone shows Turnkeeper's version and build. Press it to copy it, such as for a bug report.
 
 ### Changed
@@ -39,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Turnkeeper starts.
 - Renaming a handout on a device where its picture hasn't arrived no longer takes the picture off iCloud. The new
   name reaches your other devices once the picture is here.
+- Deleting a fight from a campaign's list asks first.
 - Run no longer opens a fight that hasn't started with its old plan. When its creatures, events or party have changed
   since you set it up, it asks whether to use the new plan or keep the fight as it is.
 - The card of a creature without art no longer has a flip icon that turned to an empty back.

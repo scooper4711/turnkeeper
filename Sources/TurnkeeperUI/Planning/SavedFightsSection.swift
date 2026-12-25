@@ -61,7 +61,7 @@ struct SavedFightsSection: View {
         }
         .plannerRow(selected: false)
         .contextMenu {
-            Button("Delete", systemImage: "trash", role: .destructive) { model.library.deleteSession(fight.id) }
+            Button("Delete…", systemImage: "trash", role: .destructive) { model.fightToDelete = fight }
         }
     }
 }

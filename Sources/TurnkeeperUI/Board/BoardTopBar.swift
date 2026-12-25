@@ -118,7 +118,7 @@ struct DurationArrows: View {
     }
 }
 
-/// Resetting or ending the whole fight, after any `additions` the bar has no room to show beside it.
+/// Resetting, ending or deleting the whole fight, after any `additions` the bar has no room to show beside it.
 struct FightMenu<Additions: View>: View {
     let controller: BoardController
     @ViewBuilder let additions: () -> Additions
@@ -135,6 +135,9 @@ struct FightMenu<Additions: View>: View {
             Divider()
             Button("Reset Combat…", systemImage: "arrow.counterclockwise") { isConfirmingReset = true }
             Button("End Combat", systemImage: "flag.checkered") { controller.endCombat() }
+            Button("Delete Fight…", systemImage: "trash", role: .destructive) {
+                model.fightToDelete = controller.session
+            }
         }
         .skinMenu(.plain) { $0 }
         .confirmationDialog("Reset this fight?", isPresented: $isConfirmingReset, titleVisibility: .visible) {
