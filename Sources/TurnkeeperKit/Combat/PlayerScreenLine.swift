@@ -34,12 +34,16 @@ public struct PlayerScreenFight: Hashable, Sendable {
     public var lines: [PlayerScreenLine]
     /// The acting combatant's creature key, for its art; empty when nobody is acting or it has no key.
     public var activeKey: String
+    /// What the acting combatant is called on its strip, for its card back too: its stat block's name would tell the
+    /// players what the GM renamed (#73).
+    public var activeName = ""
 }
 
 public extension CombatState {
     /// The fight for the player screen. `maxHitPoints` is a combatant's maximum HP, 0 when unknown.
     func playerScreen(maxHitPoints: (Combatant) -> Int) -> PlayerScreenFight {
-        PlayerScreenFight(lines: playerScreenLines(maxHitPoints: maxHitPoints), activeKey: current?.creatureKey ?? "")
+        PlayerScreenFight(lines: playerScreenLines(maxHitPoints: maxHitPoints), activeKey: current?.creatureKey ?? "",
+                          activeName: current?.name ?? "")
     }
 
     /// The ladder, top to bottom. Benched combatants aren't in the fight yet, so they're left out.

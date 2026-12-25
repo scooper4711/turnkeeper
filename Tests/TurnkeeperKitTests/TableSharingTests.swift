@@ -73,6 +73,17 @@ struct TableSharingTests {
         #expect(TableSnapshot.Content.waiting.activeLine == nil)
     }
 
+    @Test("A card back goes out under its strip's name, and the name the GM replaced isn't sent (#73)")
+    func namedCreature() throws {
+        let lines = [line("Grisk", key: "vampire", isActive: true)]
+        let content = TableSnapshot.Content.fight(PlayerScreenFight(lines: lines, activeKey: "vampire")) { _ in
+            TableCard(name: "Vampire Count", game: .pathfinder, traits: ["undead"], artID: "art:1")
+        }
+        #expect(content.activeLine?.card?.name == "Grisk")
+        let wire = String(bytes: try JSONEncoder().encode(TableSnapshot(content: content)), encoding: .utf8) ?? ""
+        #expect(wire.contains("Grisk") && !wire.contains("Vampire Count"))
+    }
+
     @Test("Reconnecting starts at once and backs off to five seconds", arguments: [
         (1, 0.5), (2, 1.0), (3, 2.0), (4, 4.0), (5, 5.0), (40, 5.0), (0, 0.5)
     ])

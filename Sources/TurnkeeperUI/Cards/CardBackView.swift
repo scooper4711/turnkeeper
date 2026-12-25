@@ -19,9 +19,11 @@ struct CardBackView: View {
 /// a battle card, and what the player screen shows.
 struct CreatureCardBack: View {
     let entry: BestiaryIndexEntry
+    /// What a strip calls the creature; nil for the stat block's name.
+    var name: String?
 
     var body: some View {
-        CardBack(name: entry.name, game: entry.game, traits: entry.traits.traits) {
+        CardBack(name: name ?? entry.name, game: entry.game, traits: entry.traits.traits) {
             if !entry.art.picture.isEmpty { ArtPicture(path: entry.art.picture) }
         }
     }

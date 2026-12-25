@@ -7,6 +7,8 @@ import SwiftUI
 /// bestiary entry, it doesn't turn over.
 struct CreatureBattleCard: View {
     let entry: BestiaryIndexEntry?
+    /// What a strip calls the creature; nil for the stat block's name.
+    var name: String?
     let front: BattleCard
 
     var body: some View {
@@ -14,7 +16,7 @@ struct CreatureBattleCard: View {
             InteractiveBattleCard(hasBack: !entry.art.picture.isEmpty) {
                 front
             } back: {
-                CreatureCardBack(entry: entry)
+                CreatureCardBack(entry: entry, name: name)
             }
         } else {
             InteractiveBattleCard { front }

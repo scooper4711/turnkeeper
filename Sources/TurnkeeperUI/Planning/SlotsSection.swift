@@ -79,6 +79,7 @@ private struct SlotRow: View {
     @Environment(AppModel.self) private var model
     @State private var isShowingCard = false
     @State private var isEditingConditions = false
+    @State private var isNaming = false
     @State private var isEditingCreature = false
     @State private var isConfirmingDelete = false
     @PageSkin private var skin
@@ -134,8 +135,13 @@ private struct SlotRow: View {
                 .systemLook()
         }
         .sheet(isPresented: $isEditingConditions) {
-            ConditionEditor(title: model.entry(slot.creatureKey)?.name ?? "",
+            ConditionEditor(title: slot.ownName ?? entry?.name ?? "",
                             conditions: slot.conditions) { edit in change { edit(&$0.conditions) } }
+                .systemLook()
+        }
+        .sheet(isPresented: $isNaming) {
+            NameSheet(title: "Creature Name", action: "Save", current: slot.ownName ?? "",
+                      statBlock: entry?.name ?? "Unknown creature") { name in change { $0.rename(to: name) } }
                 .systemLook()
         }
         .acceptsArtwork(for: slot.creatureKey, model: model)
@@ -175,7 +181,8 @@ private struct SlotRow: View {
                 ArtImage(path: entry?.art.picture ?? "", size: 44, shape: .circle, alignment: .top)
                     .paintedPortrait()
                 VStack(alignment: .leading) {
-                    Text(entry?.name ?? "Unknown creature").font(.headline)
+                    Text([slot.ownName, entry?.name ?? "Unknown creature"].compactMap(\.self).joined(separator: " · "))
+                        .font(.headline)
                     Text(details(entry)).font(.caption).quiet()
                 }
                 .multilineTextAlignment(.leading)
@@ -191,6 +198,10 @@ private struct SlotRow: View {
                 .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)
         }
+        Button("Name…", systemImage: "character.cursor.ibeam") { isNaming = true }
+            .labelStyle(.iconOnly)
+            .buttonStyle(.borderless)
+            .help("Name the creature")
         Button("Card", systemImage: "rectangle.portrait") { isShowingCard = true }
             .labelStyle(.iconOnly)
             .buttonStyle(.borderless)

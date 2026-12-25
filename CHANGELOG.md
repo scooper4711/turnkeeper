@@ -16,8 +16,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the trash button beside Resume on the session's page.
 - About on the iPad and iPhone shows Turnkeeper's version and build. Press it to copy it, such as for a bug report.
 - Add weak or elite creatures to an encounter: choose Weak, Normal or Elite above the bestiary's results.
+- Give a creature in an encounter a name of its own, such as Grisk for a Bandit: tap Name… beside it. The board and the
+  player screen show the name, and the board says which stat block it uses above the battle card. On your other
+  devices, update Turnkeeper too: an older version doesn't get changes to an encounter with such a name, and can't open
+  a file that has one.
 
 ### Changed
+- The card the players see beside the initiative order has the name on the creature's strip, also after you rename it on
+  the board. Before, it still showed the name of the stat block.
 - As you type a Society scenario's name, the scenarios that match stand on plates of their own, so you can see they are
   there to pick.
 - In Parchment, the selected person in People has a gold and red edge, so it stands out from the names around it.
