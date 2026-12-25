@@ -24,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   player who touches the screen doesn't uncover your board.
 - Persistent damage is quicker to handle: a fixed amount, such as 2 bleed, is taken with one tap, dice get the big
   number pad, and the flat check has a button for each result.
+- An encounter's threat now switches halfway between two XP budgets, so it has the name of the nearest one: 81 XP for
+  four players reads Moderate instead of Severe. The bar's color shades from one threat to the next around that point.
 
 ### Fixed
 - What you type on a person's page on an iPhone is kept when you go back. Before, it was lost unless you pressed Return

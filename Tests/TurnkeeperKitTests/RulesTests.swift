@@ -27,13 +27,38 @@ struct EncounterBudgetTests {
         #expect(EncounterBudget(partyLevel: partyLevel, partySize: 4).tableLevels == expected)
     }
 
-    @Test("Threat is the lowest tier that covers the XP; above severe is extreme")
-    func threat() {
+    @Test("Threat is the one with the nearest budget, and the higher one at exactly halfway", arguments: [
+        // The first XP of Low, Moderate, Severe and Extreme. For three characters, halfway is 37.5 and 52.5 first.
+        (3, [38, 53, 75, 105]), (4, [50, 70, 100, 140]), (5, [63, 88, 125, 175]), (6, [75, 105, 150, 210])
+    ])
+    func threat(size: Int, starts: [Int]) {
+        let budget = EncounterBudget(partyLevel: 3, partySize: size)
+        for (threat, start) in zip(ThreatLevel.allCases.dropFirst(), starts) {
+            #expect(budget.threat(forExperience: start) == threat)
+            #expect(budget.threat(forExperience: start - 1) < threat)
+            #expect(budget.threat(forExperience: budget.budget(for: threat)) == threat)
+        }
+        #expect(budget.threat(forExperience: 10) == .trivial)
+        #expect(budget.threat(forExperience: 1000) == .extreme)
+    }
+
+    @Test("The shade stays on a threat within a quarter of the gap from its budget, and rises evenly between",
+          arguments: [(0, 0), (20, 0), (40, 0), (60, 1), (75, 2), (80, 2), (90, 2), (95, 2.25), (100, 2.5), (105, 2.75),
+                      (110, 3), (120, 3), (130, 3), (140, 3.5), (150, 4), (160, 4), (500, 4)])
+    func shade(experience: Int, expected: Double) {
+        #expect(EncounterBudget(partyLevel: 3, partySize: 4).shade(forExperience: experience) == expected)
+    }
+
+    @Test("With no one present, no creatures are trivial and any creature is extreme")
+    func noOnePresent() {
+        let budget = EncounterBudget(partyLevel: 3, partySize: 0)
+        #expect(budget.threat(forExperience: 0) == .trivial)
+        #expect(budget.threat(forExperience: 10) == .extreme)
+    }
+
+    @Test("Only a total past the extreme budget is beyond extreme")
+    func beyondExtreme() {
         let budget = EncounterBudget(partyLevel: 3, partySize: 4)
-        #expect(budget.threat(forExperience: 40) == .trivial)
-        #expect(budget.threat(forExperience: 41) == .low)
-        #expect(budget.threat(forExperience: 80) == .moderate)
-        #expect(budget.threat(forExperience: 121) == .extreme)
         #expect(!budget.isBeyondExtreme(experience: 160))
         #expect(budget.isBeyondExtreme(experience: 161))
     }

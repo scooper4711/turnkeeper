@@ -77,7 +77,7 @@ struct TableBuddyTests {
         let party = table([4, 4], partyLevel: 1)
         let settled = party.settlingTableBuddies(levels: .challengePoints("1–4"), source: FakePregens())
         #expect(ezren(settled)?.level == 3 && ezren(settled)?.sheet?.defenses.armorClass == 3)
-        #expect(settled.challengePoints(levelRange: "1–4") == 16)
+        #expect(ChallengePoints.total(levels: settled.presentLevels, lowestAllowed: 1) == 16)
         let small = table([2, 2], partyLevel: 3)
             .settlingTableBuddies(levels: .challengePoints("1–4"), source: FakePregens())
         #expect(ezren(small)?.level == 1)

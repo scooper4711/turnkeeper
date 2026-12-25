@@ -41,8 +41,7 @@ struct BudgetBar: View {
 
     /// The tiers above Trivial as ticks, and the warning fill from Severe on.
     private var gaugeLook: SkinGaugeLook {
-        let threat = budget.threat(forExperience: experience)
-        let isAlarming = budget.isBeyondExtreme(experience: experience) || threat == .severe || threat == .extreme
+        let isAlarming = budget.threat(forExperience: experience) >= .severe
         let marks = ThreatLevel.allCases.dropFirst().map { Double(fraction(budget.budget(for: $0))) }
         return SkinGaugeLook(isAlarming: isAlarming, marks: marks)
     }
@@ -72,14 +71,14 @@ struct BudgetBar: View {
             ? "Beyond extreme" : budget.threat(forExperience: experience).rawValue.capitalized
     }
 
+    /// The threat's color near its budget, shading into the next one's around the halfway point between two.
     private var color: Color {
         if budget.isBeyondExtreme(experience: experience) { return .purple }
-        switch budget.threat(forExperience: experience) {
-        case .trivial: return .gray
-        case .low: return .green
-        case .moderate: return .yellow
-        case .severe: return .orange
-        case .extreme: return .red
-        }
+        let shade = budget.shade(forExperience: experience)
+        let lower = Self.colors[Int(shade)]
+        return lower.mix(with: Self.colors[Int(shade.rounded(.up))], by: shade - shade.rounded(.down))
     }
+
+    /// The colors of `ThreatLevel.allCases`, in their order.
+    private static let colors: [Color] = [.gray, .green, .yellow, .orange, .red]
 }
