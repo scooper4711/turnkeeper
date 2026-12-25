@@ -172,13 +172,14 @@ struct PaizoReporterTests {
         let noDate = ScriptedPage.cooperative()
         noDate.answers["fillHeader"] = [#"{"filled":false,"problem":"the date"}"#]
         let first = await reporter(noDate).reporter.report(submission())
-        #expect(stop(first)?.messages == ["paizo.com's form didn't take the date. Nothing was saved."])
+        #expect(stop(first)?.messages == ["paizo.com's form didn't take the date. " + PaizoReporter.sessionKept])
         #expect(noDate.count(of: "fillPlayer") == 0 && noDate.count(of: "save") == 0)
         let noDied = ScriptedPage.cooperative()
         noDied.answers["fillPlayer"] = [ScriptedPage.row(name: "Valeros"),
                                         #"{"filled":false,"problem":"Died","name":""}"#]
         let second = await reporter(noDied).reporter.report(submission())
-        #expect(stop(second)?.messages == ["paizo.com's form didn't take Died for player 2. Nothing was saved."])
+        let untaken = "paizo.com's form didn't take Died for player 2. "
+        #expect(stop(second)?.messages == [untaken + PaizoReporter.sessionKept])
         #expect(noDied.count(of: "save") == 0)
         let noName = ScriptedPage.cooperative()
         noName.answers["fillPlayer"] = [ScriptedPage.row(name: "")]

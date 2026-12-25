@@ -767,7 +767,9 @@ Reputation, which belongs to a campaign rather than an encounter, isn't among th
   Turnkeeper's name for the character), Open Browser and Cancel. Submit Anyway exists for this case only.
 - R13.11 A scenario paizo.com doesn't list, or lists more than once, any message paizo.com shows after saving, and
   anything Turnkeeper doesn't expect (a CAPTCHA, a terms page) stop the report and show what happened, with Open
-  Browser and Cancel. A value the form has no place for stops it before anything is saved. Once Save This Session is
+  Browser and Cancel. A value the form has no place for stops it before the report is saved; paizo.com keeps the
+  session it opened all the same, so the message says to finish it in Open Browser or to press Delete this Session
+  there (#339). Once Save This Session is
   pressed, Turnkeeper never tries again by itself: if what comes back isn't a clean save, it says the session may have
   been saved and to check paizo.com before reporting again. A report under way can't be closed. Open Browser shows the
   same page, filled in as far as it got, with paizo.com's own buttons, inside the app: Safari doesn't share the
