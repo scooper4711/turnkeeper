@@ -74,6 +74,8 @@ let package = Package(
             name: "CharacterImportTests",
             dependencies: ["CharacterImport"],
             resources: [.copy("Fixtures")]
-        )
+        ),
+        // Views hosted in a window, for what only shows once SwiftUI runs them.
+        .testTarget(name: "TurnkeeperViewTests", dependencies: ["TurnkeeperUI"])
     ]
 )
