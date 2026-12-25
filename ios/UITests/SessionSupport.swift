@@ -95,6 +95,14 @@ extension XCUIApplication {
         }
     }
 
+    /// On an iPhone Who's here? is one list with the table above the people: swipes back up to the table's title.
+    func showWhosHereTable() {
+        guard TestDevice.isPhone else { return }
+        let high = coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.25))
+        let low = coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.6))
+        staticTexts["whosHereTableTitle"].firstMatch.bringIntoView { high.press(forDuration: 0.05, thenDragTo: low) }
+    }
+
     /// Whether a row is above the search field that floats over the end of an iPhone's list. A row under it counts
     /// as hittable, but the field takes the tap, as does the glass around it.
     private func isClearOfTheSearch(_ element: XCUIElement) -> Bool {

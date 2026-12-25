@@ -83,7 +83,10 @@ final class SessionTableBuddyUITests: XCTestCase {
         XCTAssertTrue(picker.appears(within: 5), "The iconic picker isn't open: \(app.debugDescription)")
         let row = picker.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
         tap(row)
-        XCTAssertTrue(waitUntil { !picker.exists }, "The iconic picker stayed open: \(app.debugDescription)")
+        // Its level menu, not the picker: finding a list by what it holds is so slow that it holds up the app.
+        let level = app.buttons["iconicLevel"]
+        XCTAssertTrue(waitUntil(timeout: 10) { !level.exists },
+                      "The iconic picker stayed open: \(app.debugDescription)")
     }
 
     /// Kyra and Valeros at level 3, then Amiri from the pregens, seated at the chart's level 3 with no person. Who's
@@ -102,10 +105,12 @@ final class SessionTableBuddyUITests: XCTestCase {
         let amiri = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Amiri'")).firstMatch
         tap(amiri)
         XCTAssertTrue(waitUntil { !amiri.exists }, "The pregen picker stayed open: \(app.debugDescription)")
+        app.showWhosHereTable()
         // 4 + 4 + 4 CP from the assumed lowest level 1.
         assertSeatsDifficulty("12 CP (Amiri at level 3) · 10–12 CP · assumed levels 1–4", in: whosHereTable)
         app.closeWhosHere()
 
+        if TestDevice.isPhone { app.scrollSession(to: app.sessionPage.staticTexts["Table Buddy · not reported"]) }
         XCTAssertTrue(app.sessionPage.staticTexts["Amiri"].firstMatch.appears(within: 5),
                       "Amiri isn't seated: \(app.debugDescription)")
         XCTAssertTrue(app.sessionPage.staticTexts["Table Buddy · not reported"].exists,
@@ -120,11 +125,15 @@ final class SessionTableBuddyUITests: XCTestCase {
         tap(app.buttons["whosHere"])
         type("Anna", into: placeholder("Player name"))
         type("Aria", into: placeholder("Character name"))
-        tap(app.buttons["seatNewPlayer"])
+        let seat = app.buttons["seatNewPlayer"]
+        if TestDevice.isPhone { app.scrollWhosHerePeople(to: seat) }
+        tap(seat)
+        app.showWhosHereTable()
         // Who's here? shows the offer in its table too, as the player sits down.
         XCTAssertTrue(offer.appears(within: 5), "No level offered at Who's here?: \(app.debugDescription)")
         app.closeWhosHere()
 
+        if TestDevice.isPhone { app.scrollSession(to: offer) }
         XCTAssertTrue(offer.appears(within: 5), "No level offered: \(app.debugDescription)")
         XCTAssertEqual(offer.label, "Table Buddy Amiri should be level 1")
         tap(app.buttons["changeTableBuddyLevel"])
@@ -143,6 +152,7 @@ final class SessionTableBuddyUITests: XCTestCase {
         XCTAssertTrue(waitUntil { !self.app.seatCharacter("Aria").exists },
                       "Aria is still seated: \(app.debugDescription)")
 
+        if TestDevice.isPhone { app.scrollSession(to: offer) }
         XCTAssertTrue(offer.appears(within: 5), "No level offered: \(app.debugDescription)")
         XCTAssertEqual(offer.label, "Table Buddy Amiri should be level 3")
         tap(app.buttons["keepTableBuddyLevel"])
@@ -199,6 +209,7 @@ final class SessionTableBuddyUITests: XCTestCase {
     /// in view. The seats are told apart by `seatLevel.<character>`.
     private func level(of character: String) -> String? {
         let menu = app.sessionPage.buttons["seatLevel.\(character)"].firstMatch
+        if TestDevice.isPhone { app.scrollSession(to: menu) }
         return menu.exists ? menu.value as? String : nil
     }
 

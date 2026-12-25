@@ -23,6 +23,7 @@ final class WhosHereUITests: XCTestCase {
         app.seatInWhosHere("Kyra")
         assertTheTableHolds(["Kyra"])
         XCTAssertTrue(undo.appears(within: 5), "Kyra's seating has no Undo: \(app.debugDescription)")
+        app.scrollWhosHerePeople(to: app.whosHerePerson("Kyra"))
         app.whosHerePerson("Kyra").tap()
         app.seatInWhosHere("Valeros")
         assertTheTableHolds(["Kyra", "Valeros"])
@@ -47,6 +48,7 @@ final class WhosHereUITests: XCTestCase {
     /// first one is then a pick away.
     func testASeatTakesAnotherCharacterFromItsMenu() {
         app.seatInWhosHere("Kyra")
+        app.showWhosHereTable()
         tap(table.seatCharacter("Kyra"))
         tap(app.buttons["New Character…"])
         let question = app.alerts["New Character"]
@@ -55,9 +57,11 @@ final class WhosHereUITests: XCTestCase {
         question.buttons["Add"].tap()
         assertTheTableHolds(["Nova"])
         let kyra = app.whosHerePerson("Kyra")
+        app.scrollWhosHerePeople(to: kyra)
         XCTAssertTrue(waitUntil { kyra.exists && kyra.label.contains("Nova") && kyra.label.hasSuffix("seated") },
                       "Kyra's row doesn't name her new character: \(app.debugDescription)")
 
+        app.showWhosHereTable()
         tap(table.seatCharacter("Nova"))
         tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Kyra · level'")).firstMatch)
         assertTheTableHolds(["Kyra"])
@@ -69,6 +73,7 @@ final class WhosHereUITests: XCTestCase {
     func testTheSeatsShowWhatTheyComeTo() {
         app.seatInWhosHere("Kyra")
         app.seatInWhosHere("Valeros")
+        app.showWhosHereTable()
         assertSeatsDifficulty("8 CP · 10–12 CP (nearest) · assumed levels 1–4", in: table)
         app.seatInWhosHere("Merisiel")
         assertTheTableHolds(["Kyra", "Valeros", "Merisiel"])
@@ -76,6 +81,7 @@ final class WhosHereUITests: XCTestCase {
         app.closeWhosHere()
 
         let page = app.sessionPage
+        if TestDevice.isPhone { app.scrollSession(to: page.staticTexts["seatsDifficulty"].firstMatch) }
         assertSeatsDifficulty("12 CP · 10–12 CP · assumed levels 1–4", in: page)
         let fromPoints = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@",
                                                           "(from points)", "(from points)")).firstMatch
@@ -119,6 +125,7 @@ final class WhosHereUITests: XCTestCase {
 
     /// The table's title counts its seats, "At the table (2)", and each character seated is a seat's title.
     private func assertTheTableHolds(_ characters: [String], file: StaticString = #filePath, line: UInt = #line) {
+        app.showWhosHereTable()
         let title = app.staticTexts["whosHereTableTitle"].firstMatch
         let wanted = "at the table (\(characters.count))"
         XCTAssertTrue(waitUntil { title.exists && title.label.lowercased().hasPrefix(wanted) },
