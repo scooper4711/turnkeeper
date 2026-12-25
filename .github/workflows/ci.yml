@@ -97,8 +97,9 @@ jobs:
         if: ${{ !github.event.pull_request.head.repo.fork }}
         run: make ipad-uitest
 
+      # Also when the job is canceled at its time limit: the recording shows where the time went (#170).
       - name: Keep the UI test results
-        if: failure()
+        if: failure() || cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ui-test-results

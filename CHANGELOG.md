@@ -24,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   number pad, and the flat check has a button for each result.
 
 ### Fixed
+- The ORC and OGL notices in About name every book the creatures, spells, feats and items come from.
+- When a report to Paizo stops on the form, Turnkeeper no longer says that nothing was saved: paizo.com keeps the
+  session it opened, and the message says how to finish or delete it.
 - A Paizo password that paizo.com refused isn't sent again, also after you restart Turnkeeper, until you sign in
   again. It also stays in your Keychain now instead of being deleted on all your devices.
 - A Paizo password you just typed for a report is sent once each time you submit, also when paizo.com's answer gets

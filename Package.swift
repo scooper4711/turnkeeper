@@ -11,7 +11,7 @@ let package = Package(
         .executable(name: "BestiaryImport", targets: ["BestiaryImport"])
     ],
     dependencies: [
-        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.64.0")
+        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.65.0")
     ],
     targets: [
         .target(name: "TurnkeeperKit", dependencies: [
@@ -47,7 +47,8 @@ let package = Package(
         ]),
         .executableTarget(name: "Turnkeeper", dependencies: ["TurnkeeperUI"]),
         .executableTarget(name: "BestiaryImport", dependencies: [
-            .product(name: "CreatureImport", package: "tabletop-kit")
+            .product(name: "CreatureImport", package: "tabletop-kit"),
+            .product(name: "SourceAttribution", package: "tabletop-kit")
         ]),
         .executableTarget(name: "CardSnapshots", dependencies: ["TurnkeeperUI"]),
         .testTarget(
@@ -75,6 +76,10 @@ let package = Package(
             dependencies: ["CharacterImport"],
             resources: [.copy("Fixtures")]
         ),
+        .testTarget(name: "BestiaryImportTests", dependencies: [
+            "BestiaryImport", .product(name: "CreatureImport", package: "tabletop-kit"),
+            .product(name: "SourceAttribution", package: "tabletop-kit")
+        ]),
         // Views hosted in a window, for what only shows once SwiftUI runs them.
         .testTarget(name: "TurnkeeperViewTests", dependencies: ["TurnkeeperUI"])
     ]

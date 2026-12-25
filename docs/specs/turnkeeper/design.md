@@ -20,11 +20,16 @@ The creature model, stat-block presentation, conditions and the pf2e import live
 [Tabletop Kit](https://github.com/scooper4711/tabletop-kit) (`Bestiary` and `CreatureImport`), shared with Field
 Guide; its spec describes the import pipeline. `make bestiary` runs Turnkeeper's `BestiaryImport` executable on it.
 
+The import counts the books its creatures and glossary entries come from, and `BestiaryImport` writes the ORC and OGL
+notices that name each one into `Generated/Licenses`, with the kit's catalog of source books (`SourceAttribution`). It
+stops at a book the catalog doesn't know, so a pf2e release with a new book needs that book in the kit first; the weekly
+update then fails until a kit release has it. `scripts/build-app.sh` leaves the catalog out of the app.
+
 ## Release
 `pf2e.release` holds a pf2e commit and the system release tags on it. `make bestiary` fetches that one commit
 from `foundryvtt/pf2e` into `build/pf2e` (`scripts/fetch-pf2e.sh`) and imports it; `PF2E_REPO` reads another
 checkout for development. `scripts/latest-pf2e-release.sh` finds the newest `pf2e-*` or `sf2e-*` release.
-- **Release workflow** (on `v*` tags, or called): fetches the `Artwork` submodule with the `ARTWORK_SSH_KEY`
+- **Release workflow** (called, or run by hand): fetches the `Artwork` submodule with the `ARTWORK_SSH_KEY`
   deploy key, runs the import with `REXARD_PACKS=Artwork/rexard`, tests, builds the universal app and attaches
   `Turnkeeper-<version>.dmg` (`scripts/make-dmg.sh`) to the release, creating a draft if there is none.
 - **Signing.** `scripts/sign-app.sh` signs the app with the first Developer ID Application certificate in the
@@ -709,7 +714,7 @@ Ported from the pf2e system, with tests.
   `form[name=editObject]`, set the session type, and let the page post back. (4) Choose the one scenario option that
   contains the needle, and post back; none or several is a `scenarioNotListed` stop. (5) Fill in the date, flags and
   GM, then the players one row at a time, failing closed: a field or box the report has a value for and the form
-  lacks, or a value the form didn't keep when read back, is named and stops the report before anything is saved (a
+  lacks, or a value the form didn't keep when read back, is named and stops the report before it is saved (a
   scenario that can be replayed has no Replay box, so a Replay checked for it stops there too). Each row is filled
   firing `change` on each ID and waiting until `jQuery.active` is 0: filling them all at once made paizo.com open an
   alert. More than six players press Add Extra Character first, a postback each. (6) Read each filled row: an empty

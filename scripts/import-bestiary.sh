@@ -61,11 +61,11 @@ done
 
 echo "Copying the licenses the bundled content requires..."
 # The About screen lists every file here (Tabletop Kit's LicenseText.all(in:)), titled by its name.
-rm -rf Generated/Licenses
+# The ORC and OGL notices come from the bestiary import below, which names every book it used. The earlier ones stay
+# until then, so an import that fails doesn't leave the app without them.
 mkdir -p Generated/Licenses
+find Generated/Licenses -type f ! -name "ORC License.md" ! -name "Open Game License.md" -delete
 cp Resources/Licenses/* Generated/Licenses/
-cp "$PF2E_REPO/static/licenses/OpenGameLicense.md" "Generated/Licenses/Open Game License.md"
-cp "$PF2E_REPO/static/licenses/ORCLicense.md" "Generated/Licenses/ORC License.md"
 cp Resources/ConditionIcons/CREDITS.md "Generated/Licenses/Condition Icons.md"
 
 echo "Copying the Table Buddies' pregens..."

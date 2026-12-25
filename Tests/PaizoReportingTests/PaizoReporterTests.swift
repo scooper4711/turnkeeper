@@ -172,13 +172,14 @@ struct PaizoReporterTests {
         let noDate = ScriptedPage.cooperative()
         noDate.answers["fillHeader"] = [#"{"filled":false,"problem":"the date"}"#]
         let first = await reporter(noDate).reporter.report(submission())
-        #expect(stop(first)?.messages == ["paizo.com's form didn't take the date. Nothing was saved."])
+        #expect(stop(first)?.messages == ["paizo.com's form didn't take the date. " + PaizoReporter.sessionKept])
         #expect(noDate.count(of: "fillPlayer") == 0 && noDate.count(of: "save") == 0)
         let noDied = ScriptedPage.cooperative()
         noDied.answers["fillPlayer"] = [ScriptedPage.row(name: "Valeros"),
                                         #"{"filled":false,"problem":"Died","name":""}"#]
         let second = await reporter(noDied).reporter.report(submission())
-        #expect(stop(second)?.messages == ["paizo.com's form didn't take Died for player 2. Nothing was saved."])
+        let untaken = "paizo.com's form didn't take Died for player 2. "
+        #expect(stop(second)?.messages == [untaken + PaizoReporter.sessionKept])
         #expect(noDied.count(of: "save") == 0)
         let noName = ScriptedPage.cooperative()
         noName.answers["fillPlayer"] = [ScriptedPage.row(name: "")]
@@ -226,6 +227,33 @@ struct PaizoReporterTests {
         noGM.answers["fillHeader"] = [#"{"filled":false,"problem":"the GM"}"#]
         #expect(stop(await reporter(noGM).reporter.report(submission()))?.messages.first?
             .contains("didn't take the GM") == true)
+    }
+
+    /// A form that stops a report after its scenario was sent, and what the stop says first.
+    private struct LateStop {
+        let form: String
+        var players = 3
+        let problem: String
+    }
+
+    @Test("Once the scenario is sent, a stop says that paizo.com keeps the session")
+    func stopsThatLeaveASession() async {
+        let chosen = ScriptedPage.form(type: "4", scenario: "#6-04: An Enkindled Carnival")
+        let full = chosen.replacingOccurrences(of: #""canAddRow":true"#, with: #""canAddRow":false"#)
+        let unsavable = chosen.replacingOccurrences(of: #""canSave":true"#, with: #""canSave":false"#)
+        let stops = [
+            LateStop(form: ScriptedPage.form(type: "4"), problem: "paizo.com didn't take the scenario. "),
+            LateStop(form: full, players: 7, problem: "paizo.com's form has room for 6 players, not 7. "),
+            LateStop(form: chosen, players: 7, problem: "paizo.com's form didn't add a row for player 7. "),
+            LateStop(form: unsavable, problem: "paizo.com's form has no Save This Session button. ")
+        ]
+        for expected in stops {
+            let page = ScriptedPage.cooperative()
+            page.answers["formState"]?[3] = expected.form
+            let outcome = await reporter(page).reporter.report(submission(players: expected.players))
+            #expect(stop(outcome)?.messages == [expected.problem + PaizoReporter.sessionKept])
+            #expect(page.count(of: "chooseScenario") == 1 && page.count(of: "save") == 0)
+        }
     }
 
     @Test("A sign-in that runs out partway starts the report again, once")
