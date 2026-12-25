@@ -996,6 +996,8 @@ Ported from the pf2e system, with tests.
   event's list says (`lookInTheEventList`), which on an iPhone is a trip back and forth. An iPhone Duo (iOS 27.1)
   has a vertical bar along one side, a safe-area inset, which holds the status bar and the navigation bar's buttons;
   the tests find Back by its identifier, since it isn't in the navigation bar there.
+- Every UI test starts with the device upright: `UprightDevice`, the test bundle's principal class, turns it before
+  each test, whatever an earlier job left. A test that needs it on its side turns it after that.
 - `ScreenshotTour` (`make screenshots`, `scripts/screenshot-tour.sh`) walks the demo library and saves a picture
   of each screen, upright and on its side, to `tmp/screenshots/<simulator>`; it is skipped unless
   `SCREENSHOT_DIR` is set. tabletop-kit's `simulator-choice.sh` finds the simulator by name or kind.
