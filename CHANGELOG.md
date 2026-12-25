@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   four players reads Moderate instead of Severe. The bar's color shades from one threat to the next around that point.
 
 ### Fixed
+- What you type on a person's page on an iPhone is kept when you go back. Before, it was lost unless you pressed Return
+  or tapped another field first.
 - The ORC and OGL notices in About name every book the creatures, spells, feats and items come from.
 - 81 feats, items and class features have their full text, such as Spellstrike and Lantern Implement. The part that pf2e
   keeps in another entry was missing, and 16 of them were blank.
