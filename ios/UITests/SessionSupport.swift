@@ -54,7 +54,8 @@ extension XCUIApplication {
     }
 
     /// Checks something in the event's list while a session's page is open. On an iPhone that means going back to
-    /// the list, and then to the session again by its row.
+    /// the list, and then to the session again by its row: the first one in the list, so the session has to be the
+    /// newest there, as one just started is, also beside those `--demo-report` brings.
     nonisolated func lookInTheEventList(_ check: () -> Void) {
         showCampaignList()
         check()
