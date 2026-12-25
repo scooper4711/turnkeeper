@@ -25,6 +25,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - The ORC and OGL notices in About name every book the creatures, spells, feats and items come from.
+- 81 feats, items and class features have their full text, such as Spellstrike and Lantern Implement. The part that pf2e
+  keeps in another entry was missing, and 16 of them were blank.
+- When some of the photos or files you choose for a form can't be read, Turnkeeper says so and asks whether to keep the
+  other pages. Before, it left them out without a word.
+- A note after a creature's AC or HP stands in one pair of parentheses, no longer in two.
 - When a report to Paizo stops on the form, Turnkeeper no longer says that nothing was saved: paizo.com keeps the
   session it opened, and the message says how to finish or delete it.
 - A Paizo password that paizo.com refused isn't sent again, also after you restart Turnkeeper, until you sign in

@@ -75,7 +75,6 @@ private extension Skin {
 
 private struct PlannerPage: ViewModifier {
     @Environment(\.skin) private var skin
-    @Environment(\.colorScheme) private var colorScheme
 
     func body(content: Content) -> some View {
         if skin.id == .flat {
@@ -83,9 +82,6 @@ private struct PlannerPage: ViewModifier {
         } else {
             content
                 .skinnedPage(bar: .clear)
-                // The page's ground is dark in either appearance: the system's own text over it (the column's large
-                // title) must be light in light mode too (#277).
-                .environment(\.colorScheme, skin.face(.background)?.colorScheme ?? colorScheme)
                 #if os(iOS)
                 .listStyle(.plain)
                 #endif
