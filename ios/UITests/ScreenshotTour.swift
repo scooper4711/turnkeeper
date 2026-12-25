@@ -54,7 +54,7 @@ final class ScreenshotTour: XCTestCase {
     private func showAndCopyPlayerScreen() {
         tap(app.switches["Player Screen"])
         save("board-player-screen")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        tap(app.buttons["Close Player Screen"])
         tap(app.buttons["Fight"])
         tap(app.buttons["copyPlayerScreen"])
         save("board-copied")

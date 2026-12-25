@@ -127,8 +127,7 @@ final class SubsystemUITests: XCTestCase {
         let valeros = app.descendants(matching: .any)["playerScreen.player.Valeros"]
         XCTAssertTrue(valeros.appears(within: 5))
         XCTAssertEqual(valeros.value as? String, "Has acted")
-        // A tap on the screen held up to the table puts it away.
-        valeros.tap()
+        app.buttons["Close Player Screen"].tap()
         XCTAssertTrue(valeros.waitForNonExistence(timeout: 5))
     }
 

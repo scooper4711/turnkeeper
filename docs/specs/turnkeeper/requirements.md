@@ -339,7 +339,9 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
 - R4.12 The battle card follows the current turn. Tapping a tile pins that card (on an iPhone, in its sheet:
   R1.1a).
 - R4.13 A Player Screen toggle on the board's top bar shows the fight to the players: on the iPad on an
-  external display or AirPlay screen when one is connected, else covering the iPad's screen until tapped;
+  external display or AirPlay screen when one is connected, else covering the iPad's or iPhone's screen until the GM
+  taps the X in its corner. A tap anywhere else does nothing, so a player who touches the screen doesn't uncover
+  the board;
   on the Mac in the Players window, which the toggle opens and closes. At launch that window never
   comes back without the main window, and the Window menu's Turnkeeper opens a closed main window. Battle cards have no Show Players
   button; a card turned over and shown full screen (R3.5f) is the way to hold one creature's art up.

@@ -35,7 +35,7 @@ final class PlanningUITests: XCTestCase {
     }
 
     /// Without a second screen, the Player Screen toggle covers the whole screen, hiding the board behind it,
-    /// and a tap closes it.
+    /// and only its X closes it: a player's tap doesn't.
     func testPlayerScreenFillsTheScreen() {
         app.launchArguments = ["--demo", "board"]
         app.launch()
@@ -45,6 +45,8 @@ final class PlanningUITests: XCTestCase {
         let next = app.buttons["Next"]
         XCTAssertTrue(waitUntil { !next.isHittable })
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertFalse(waitUntil(timeout: 2) { next.isHittable }, "A tap closed the player screen.")
+        app.buttons["Close Player Screen"].tap()
         XCTAssertTrue(waitUntil { next.isHittable })
     }
 
