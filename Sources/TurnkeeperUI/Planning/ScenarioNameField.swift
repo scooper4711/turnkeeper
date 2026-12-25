@@ -42,8 +42,8 @@ struct ScenarioNameField: View {
                 } label: {
                     SuggestionRow(adventure: adventure)
                 }
-                    // A plate, so a match reads as a choice and not as a row of the form (#279).
-                    .skinButton(.plain) { $0.buttonStyle(.bordered) }
+                    // A plate, so a match reads as a choice (#279); in the page's ink, as a tinted caption is too pale.
+                    .skinButton(.plain) { $0.buttonStyle(.bordered).tint(.primary) }
                     .accessibilityIdentifier("scenarioSuggestion")
             }
             if let note {
