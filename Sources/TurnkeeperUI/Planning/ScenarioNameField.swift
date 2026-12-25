@@ -106,6 +106,7 @@ private struct SuggestionRow: View {
         }
         // A painted plate has no room of its own at its ends.
         .padding(.horizontal, 8)
+        .contentShape(Rectangle())
     }
 
     private var details: String {
