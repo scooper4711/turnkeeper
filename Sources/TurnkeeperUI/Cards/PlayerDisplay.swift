@@ -117,7 +117,7 @@ final class ExternalDisplaySceneDelegate: NSObject, UIWindowSceneDelegate {
 #endif
 
 /// A board's Player Screen toggle. On the Mac it opens and closes the Players window; on the iPad the board's player
-/// screen goes to an external display, or covers this screen, to be held up to the table, until tapped.
+/// screen goes to an external display, or covers this screen, to be held up to the table, until its X is tapped.
 struct PlayerScreenToggle: View {
     @State private var display = PlayerDisplay.shared
     #if os(macOS)
@@ -132,7 +132,7 @@ struct PlayerScreenToggle: View {
             #if os(iOS)
             .fullScreenCover(isPresented: isCoveringThisScreen) {
                 PlayerScreen()
-                    .onTapGesture { display.isPlayerScreenOn = false }
+                    .overlay(alignment: .topLeading) { closeButton }
                     .statusBarHidden()
                     .persistentSystemOverlays(.hidden)
             }
@@ -152,6 +152,23 @@ struct PlayerScreenToggle: View {
     private var isCoveringThisScreen: Binding<Bool> {
         Binding(get: { display.isPlayerScreenOn && !display.hasSecondScreen },
                 set: { if !$0 { display.isPlayerScreenOn = false } })
+    }
+
+    /// The only way to close it: a player who touches the screen would otherwise see the GM's board. In the corner of
+    /// the X that leaves a followed table, on a disc of its own, since the board under it is light or dark.
+    private var closeButton: some View {
+        Button { display.isPlayerScreenOn = false } label: {
+            Image(systemName: "xmark")
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(.white.opacity(0.85))
+                .frame(width: 28, height: 28)
+                .background(.black.opacity(0.45), in: Circle())
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Close Player Screen")
+        .padding(4)
     }
     #endif
 }
