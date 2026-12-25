@@ -152,6 +152,12 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   a new slot. Combatants of the same creature are numbered together across
   slots (Wolf 1, Wolf 2, even when one is weak), and on the board weak and elite strips have a colored border,
   a different color for each.
+- R3.5h A slot can have a name of its own (#73), such as Grisk for a Bandit: Name… on its row asks for it, and says that
+  the players see it. The stat block, level, HP, art and creature note stay the stat block's. The row says
+  "Grisk · Bandit". A fight started from the plan calls the creature Grisk, and numbers several from that name
+  (Grisk 1, Grisk 2). A blank name goes back to the stat block's. Copies of the difficulty or the scenario keep the
+  name, and adding the same creature again never joins a slot that has one. A version from before the names can't
+  open a file with one in it, and leaves such an encounter in iCloud alone until it is updated.
 - R3.5a Custom creatures and complex hazards are kept in the library the Tableside apps share (Tabletop Kit's shared
   libraries spec, R4), belong to no campaign, and work everywhere bestiary creatures do
   (cards, templates, conditions, budget, initiative). They are made or edited in a form with a live battle
@@ -314,6 +320,8 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   "Goblin 2") or fix a name. A blank name changes nothing. The new name shows wherever the strip does, the
   player screen included, for this fight only: the encounter's plan and the party keep theirs. Renaming can
   be undone.
+- R4.8d Above the battle card of a creature that isn't called what its stat block is, by its plan (R3.5h) or by
+  Rename…, the board says both names: "Grisk · Bandit".
 - R4.9 Durations and events count down and fire in rules order.
 - R4.10 Turn reminders are modal and must be dismissed: slowed, stunned, quickened and dying at the
   start of a turn; persistent damage and frightened at the end of a turn; custom notes at either. Next
@@ -329,7 +337,8 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   its plan doesn't ask. When its plan or party has changed since, or another party is chosen, and its creatures,
   characters or events would now be others, Run and Resume ask: Use New Plan, which drops what was set up on the
   board, Keep This Fight, or Cancel. It is never rebuilt without that answer. A fight changed only on its board
-  doesn't ask, nor does a changed name or note while the board is as it was set up. Only the dates tell a change of
+  doesn't ask, nor does a changed encounter or party name or a note while the board is as it was set up. A creature's
+  changed name (R3.5h) does ask. Only the dates tell a change of
   the plan from the GM's own on the board: the encounter's for creatures and events, the party's or session's for
   characters. So once the GM has changed a creature or event on the board, any later save of the encounter asks, a
   note included, and once the GM has benched, removed or renamed a character, any later save of the party or session.

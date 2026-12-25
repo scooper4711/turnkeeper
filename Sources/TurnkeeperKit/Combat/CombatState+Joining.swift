@@ -21,14 +21,21 @@ public extension CombatState {
     /// The name alone when nobody in the fight has it; otherwise the number after the highest in the fight,
     /// so a second "Goblin" is "Goblin 2" and nobody already on the board is renamed.
     private func nextName(for name: String) -> String {
-        let numbers = combatants.compactMap { number(of: $0.name, named: name) }
+        let numbers = combatants.compactMap { $0.number(among: name) }
         return numbers.max().map { "\(name) \($0 + 1)" } ?? name
     }
+}
 
+public extension Combatant {
     /// 1 for the bare name, 3 for "Goblin 3", nil for anyone else, "Goblin Warrior 3" included.
-    private func number(of combatantName: String, named name: String) -> Int? {
-        if combatantName == name { return 1 }
-        guard combatantName.hasPrefix(name + " ") else { return nil }
-        return Int(combatantName.dropFirst(name.count + 1))
+    internal func number(among kind: String) -> Int? {
+        if name == kind { return 1 }
+        guard name.hasPrefix(kind + " ") else { return nil }
+        return Int(name.dropFirst(kind.count + 1))
+    }
+
+    /// Both names, such as "Grisk · Bandit", of a creature called something else than its stat block; else nil.
+    func namedStatBlock(_ statBlock: String) -> String? {
+        kind == .playerCharacter || number(among: statBlock) != nil ? nil : "\(name) · \(statBlock)"
     }
 }

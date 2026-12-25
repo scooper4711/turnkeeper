@@ -37,7 +37,7 @@ public enum CombatSetup {
     }
 
     private static func baseName(_ slot: EncounterSlot, lookup: (String) -> BestiaryIndexEntry?) -> String {
-        lookup(slot.creatureKey)?.name ?? "Unknown creature"
+        slot.ownName ?? lookup(slot.creatureKey)?.name ?? "Unknown creature"
     }
 
     private static func combatant(

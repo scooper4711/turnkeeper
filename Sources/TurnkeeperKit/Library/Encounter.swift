@@ -31,6 +31,9 @@ public struct Encounter: LibraryRecord, Hashable {
     /// Whether the encounter is a subsystem or holds a plan of one, which versions from before them can't keep.
     public var hasSubsystem: Bool { subsystemKind != nil || variants.contains { $0.subsystem != nil } }
 
+    /// Whether a creature has a name of its own here, which versions from before them can't keep.
+    var namesCreatures: Bool { variants.contains { $0.slots.contains { $0.ownName != nil } } }
+
     /// The subsystem planned for a label, or a new plan of the encounter's kind; nil for a fight.
     public func plan(_ label: String) -> SubsystemPlan? {
         subsystemKind.map { variant(label).plan(of: $0) }
@@ -118,6 +121,9 @@ public struct EncounterSlot: Codable, Sendable, Hashable, Identifiable {
     public var id = UUID()
     /// A bestiary key, or a custom creature's `custom.<id>` key.
     public var creatureKey: String
+    /// What the creature is called in this encounter, such as "Grisk" for a Bandit; nil for the stat block's name.
+    /// Optional rather than blank: nil isn't written, so an encounter without names is stored as it always was.
+    public private(set) var ownName: String?
     public var count = 1
     /// How many creatures one stack can have.
     public static let counts = 1...20
@@ -134,7 +140,7 @@ public struct EncounterSlot: Codable, Sendable, Hashable, Identifiable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, creatureKey, count, template, side, startsOnBench
+        case id, creatureKey, ownName, count, template, side, startsOnBench
         case conditions, temporaryHitPoints
     }
 
@@ -143,6 +149,7 @@ public struct EncounterSlot: Codable, Sendable, Hashable, Identifiable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(UUID.self, forKey: .id)
         creatureKey = try container.decode(String.self, forKey: .creatureKey)
+        ownName = try container.decodeIfPresent(String.self, forKey: .ownName)
         count = try container.decodeIfPresent(Int.self, forKey: .count) ?? 1
         template = try container.decodeIfPresent(CreatureTemplate.self, forKey: .template) ?? .normal
         side = try container.decodeIfPresent(Side.self, forKey: .side) ?? .enemy
@@ -152,6 +159,12 @@ public struct EncounterSlot: Codable, Sendable, Hashable, Identifiable {
     }
 
     public var isCustom: Bool { CustomCreature.isCustomKey(creatureKey) }
+
+    /// Gives the creature a name of its own, trimmed; a blank one goes back to the stat block's name.
+    public mutating func rename(to name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        ownName = trimmed.isEmpty ? nil : trimmed
+    }
 
     /// Whether a newly added creature can join this stack: it has room, and differs only in its ID and its count.
     fileprivate func canTake(_ added: EncounterSlot) -> Bool {
