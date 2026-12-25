@@ -1,6 +1,7 @@
 import CreatureArt
 import Foundation
 import SharedLibraries
+import SwiftUI
 import TablesideShared
 import TurnkeeperKit
 
@@ -74,6 +75,17 @@ extension AppModel {
         if let librarySync { Task { await librarySync.close() } }
         sharedCreatures?.shared.close()
         if let creatureArt { Task { await creatureArt.close() } }
+    }
+
+    /// Saves when the Mac app quits (R14.13.6). Quitting changes no scene phase, so what was still being typed, and any
+    /// change made within `scheduleSave()`'s wait, was lost (#419).
+    func saveWhenQuitting(notices: NotificationCenter = .default) {
+        #if os(macOS)
+        let quitting = NSApplication.willTerminateNotification
+        _ = notices.addObserver(forName: quitting, object: nil, queue: nil) { [weak self] _ in
+            MainActor.assumeIsolated { self?.saveAndCloseSharedLibrary() }
+        }
+        #endif
     }
 
     private func followSharedLibrary() {
