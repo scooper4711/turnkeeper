@@ -13,13 +13,9 @@ public enum ThreatLevel: String, Codable, Sendable, CaseIterable, Comparable {
         allCases.firstIndex(of: left) ?? 0 < allCases.firstIndex(of: right) ?? 0
     }
 
-    /// XP budget for a party of four, and the change for each character more or fewer.
+    /// XP budget for a party of four. Each character more or fewer changes it by a quarter.
     fileprivate var budgetForFour: Int {
         [.trivial: 40, .low: 60, .moderate: 80, .severe: 120, .extreme: 160][self] ?? 0
-    }
-
-    fileprivate var characterAdjustment: Int {
-        [.trivial: 10, .low: 15, .moderate: 20, .severe: 30, .extreme: 40][self] ?? 0
     }
 }
 
@@ -58,12 +54,24 @@ public struct EncounterBudget: Sendable, Equatable {
 
     /// The XP budget for a threat level, adjusted for the party's size.
     public func budget(for threat: ThreatLevel) -> Int {
-        threat.budgetForFour + (partySize - 4) * threat.characterAdjustment
+        threat.budgetForFour / 4 * partySize
     }
 
-    /// The lowest threat level whose budget covers the XP total; anything above severe is extreme.
+    /// The threat level whose budget is nearest to the XP total; exactly halfway between two, the higher one.
     public func threat(forExperience experience: Int) -> ThreatLevel {
-        ThreatLevel.allCases.dropLast().first { experience <= budget(for: $0) } ?? .extreme
+        ThreatLevel.allCases[Int(shade(forExperience: experience).rounded())]
+    }
+
+    /// Where the XP total stands among the threat levels, from 0 for trivial to 4 for extreme: 2 is moderate, and 2.5
+    /// halfway from there to severe. It stays on a level within a quarter of the gap from its budget and rises evenly
+    /// over the half between two, so a color shaded by it changes where the threat does.
+    public func shade(forExperience experience: Int) -> Double {
+        let budgets = ThreatLevel.allCases.map(budget(for:))
+        // No creatures are no threat, also to a party with no one present, whose budgets are all 0.
+        guard experience > 0, let lower = budgets.lastIndex(where: { $0 <= experience }) else { return 0 }
+        guard lower + 1 < budgets.count else { return Double(lower) }
+        let position = Double(experience - budgets[lower]) / Double(budgets[lower + 1] - budgets[lower])
+        return Double(lower) + min(max(position * 2 - 0.5, 0), 1)
     }
 
     /// Whether the XP total goes past even the extreme budget.
