@@ -42,7 +42,8 @@ struct ScenarioNameField: View {
                 } label: {
                     SuggestionRow(adventure: adventure)
                 }
-                    .buttonStyle(.plain)
+                    // A plate, so a match reads as a choice (#279); in the page's ink, as tinted or gray it's too pale.
+                    .skinButton(.plain) { $0.buttonStyle(.bordered).tint(.primary) }
                     .accessibilityIdentifier("scenarioSuggestion")
             }
             if let note {
@@ -99,10 +100,12 @@ private struct SuggestionRow: View {
             CoverImage(url: adventure.coverArt, height: 40)
             VStack(alignment: .leading, spacing: 2) {
                 Text(adventure.title)
-                Text(details).font(.caption).quiet()
+                Text(details).font(.caption)
             }
             Spacer(minLength: 0)
         }
+        // A painted plate has no room of its own at its ends.
+        .padding(.horizontal, 8)
         .contentShape(Rectangle())
     }
 
