@@ -38,6 +38,22 @@ final class PersonPageUITests: XCTestCase {
         XCTAssertEqual(factionMenu("Kyra").value as? String, "Radiant Oath", "The faction wasn't saved")
     }
 
+    /// A name typed and the page left at once, with the keyboard still in the field, is in the list and on the page
+    /// when it is opened again (#419): on an iPhone by going back, on an iPad by picking another person.
+    func testANameIsKeptWhenThePageIsLeftWhileTyping() {
+        app.openPeopleFromTheEvent()
+        app.showPage(ofPersonContaining: "200002 · Kyra")
+        app.enter("C. Player", into: app.textFields["personName"].firstMatch)
+
+        if TestDevice.isPhone { app.goBack() } else { app.showPage(ofPersonContaining: "200003 · Merisiel") }
+        XCTAssertTrue(app.person(containing: "C. Player · 200002").appears(within: 5),
+                      "The list doesn't show the typed name: \(app.debugDescription)")
+        app.showPage(ofPersonContaining: "C. Player · 200002")
+        let name = app.textFields["personName"].firstMatch
+        XCTAssertTrue(waitUntil { name.value as? String == "C. Player" },
+                      "The page doesn't have the name: \(String(describing: name.value))")
+    }
+
     /// A new person's page takes an Org Play ID, which the list shows, a second character, which is theirs once it
     /// has a name, and loses the first one after the confirmation (R14.13.3). Delete Person… leaves the page.
     func testEditingAPersonsOrgPlayIDAndCharacters() {
