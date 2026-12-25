@@ -92,6 +92,8 @@ final class SessionTableBuddyUITests: XCTestCase {
         tap(app.buttons["whosHere"])
         for name in ["Kyra", "Valeros"] { app.seatInWhosHere(name) }
         let add = app.buttons["addTableBuddy"]
+        // Above the people just seated in an iPhone's one list.
+        if TestDevice.isPhone { add.bringIntoView { app.swipeDown() } }
         app.scroll(to: add)
         let note = app.staticTexts["tableBuddyNote"].firstMatch
         XCTAssertTrue(note.appears(within: 5) && note.label.contains("level 3 by the Guide"),

@@ -235,6 +235,7 @@ final class OrgPlaySessionUITests: XCTestCase {
         pressUntilClosed(submit)
         app.assertSessionRow(says: "Reported")
         let whosHere = app.buttons["whosHere"]
+        if TestDevice.isPhone { app.scrollSession(to: whosHere) }
         XCTAssertTrue(whosHere.appears(within: 5), "The reported session's page is gone")
         XCTAssertFalse(whosHere.isEnabled, "A reported session's Who's here? is on")
     }

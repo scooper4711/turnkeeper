@@ -62,7 +62,7 @@ extension XCUIApplication {
         let row = staticTexts["sessionRowStep"].firstMatch
         XCTAssertTrue(row.appears(within: 5), "The session isn't in the list: \(debugDescription)")
         row.tap()
-        XCTAssertTrue(buttons["whosHere"].appears(within: 5), "The session didn't open again: \(debugDescription)")
+        XCTAssertTrue(showsTheSession(within: 5), "The session didn't open again: \(debugDescription)")
     }
 
     /// Asserts what the session's row in the event's list says of it, such as "To report".
