@@ -12,7 +12,46 @@ final class RenameUITests: XCTestCase {
         app.launch()
     }
 
+    override func tearDownWithError() throws {
+        XCUIDevice.shared.orientation = .portrait
+    }
+
     func testRenamingAStripFromItsMenu() {
+        typeNewName("Sneaky Archer")
+        app.buttons["Rename"].tap()
+
+        let renamed = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Sneaky Archer'"))
+        XCTAssertTrue(renamed.firstMatch.waitForExistence(timeout: 5), "The strip kept its old name")
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = "Renamed"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    /// Turning a large iPhone keeps a name that isn't saved yet (#411). On its side its sheets change from a compact
+    /// width to a regular one, which once built them anew. A smaller iPhone's sheets stay compact, as an iPad's do.
+    func testTurningALargePhoneKeepsTheTypedName() throws {
+        let isLarge = TestDevice.isPhone && min(app.frame.width, app.frame.height) >= 428
+        try XCTSkipUnless(isLarge, "Only a large iPhone's sheet changes its width class: use an iPhone 18 Pro Max")
+        let field = typeNewName("Sneaky Archer")
+        // A tap can put the cursor before the old name, which then stays behind the new one.
+        let typed = try XCTUnwrap(field.value as? String)
+        XCTAssertTrue(typed.contains("Sneaky Archer"), "The field holds \(typed)")
+        for orientation in [UIDeviceOrientation.landscapeLeft, .portrait] {
+            XCUIDevice.shared.orientation = orientation
+            let isUpright = orientation == .portrait
+            XCTAssertTrue(waitUntil { (self.app.frame.height > self.app.frame.width) == isUpright },
+                          "The iPhone didn't turn")
+            XCTAssertTrue(field.appears(within: 5), "The sheet has no name: \(app.debugDescription)")
+            // The lost name was gone only a moment after the turn.
+            XCTAssertFalse(waitUntil(timeout: 2) { field.value as? String != typed },
+                           "Turning the iPhone changed the name to \(field.value ?? "nothing")")
+        }
+    }
+
+    /// Opens Rename from the current strip's menu, types the name without saving it, and returns its field.
+    @discardableResult
+    private func typeNewName(_ name: String) -> XCUIElement {
         XCTAssertTrue(app.buttons["Next"].waitForExistence(timeout: 10))
         let current = app.descendants(matching: .any).matching(NSPredicate(format: "selected == true")).firstMatch
         XCTAssertTrue(current.waitForExistence(timeout: 5))
@@ -24,15 +63,8 @@ final class RenameUITests: XCTestCase {
         let field = app.textFields["Name"]
         XCTAssertTrue(field.waitForExistence(timeout: 5), app.debugDescription)
         field.tap()
-        field.clearAndType("Sneaky Archer")
-        app.buttons["Rename"].tap()
-
-        let renamed = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Sneaky Archer'"))
-        XCTAssertTrue(renamed.firstMatch.waitForExistence(timeout: 5), "The strip kept its old name")
-        let attachment = XCTAttachment(screenshot: app.screenshot())
-        attachment.name = "Renamed"
-        attachment.lifetime = .keepAlways
-        add(attachment)
+        field.clearAndType(name)
+        return field
     }
 }
 

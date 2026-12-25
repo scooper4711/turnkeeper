@@ -45,11 +45,10 @@ private struct SheetFrame: ViewModifier {
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     func body(content: Content) -> some View {
-        if sizeClass == .compact {
-            content
-        } else {
-            content.frame(minWidth: minWidth, minHeight: minHeight)
-        }
+        // No `if`: a sheet can learn its size class just after it opens, and another branch would build its content a
+        // second time, with every `task` in it (#403).
+        content.frame(minWidth: sizeClass == .compact ? nil : minWidth,
+                      minHeight: sizeClass == .compact ? nil : minHeight)
     }
 }
 

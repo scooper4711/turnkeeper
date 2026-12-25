@@ -44,6 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The card of a creature without art no longer has a flip icon that turned to an empty back.
 - Share with Players and Follow a Table say what to check when the devices don't find each other within ten seconds,
   such as whether Turnkeeper may use the local network. Before, they just kept waiting.
+- On a large iPhone, what you've typed stays when you turn it. Before, renaming a combatant or editing a campaign went
+  back to the saved name.
 
 ## [2.5.0] - 2026-12-19
 
