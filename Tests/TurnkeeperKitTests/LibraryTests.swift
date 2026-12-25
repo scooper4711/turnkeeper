@@ -219,6 +219,26 @@ struct LibraryTests {
         #expect(encounter.variant("High").slots.map(\.creatureKey) == ["goblin"])
         #expect(encounter.variant("High").slots[0].id != low.slots[0].id)
     }
+
+    @Test("A copied variant's events name its own creatures, not the original's (#421)")
+    func copyVariantWithEvents() {
+        var encounter = Encounter(scenarioID: UUID(), name: "B")
+        var low = EncounterVariant(label: "Low")
+        low.slots = [EncounterSlot(creatureKey: "goblin"), EncounterSlot(creatureKey: "dog")]
+        let (goblin, dog, removed) = (low.slots[0].id, low.slots[1].id, UUID())
+        low.events = [EventTrigger.turnStart(slotID: goblin), .turnEnd(slotID: dog), .turnStart(slotID: removed),
+                      .initiative(15)].map { EncounterEvent(label: "Event", trigger: $0) }
+        low.events[3].bringsInSlotIDs = [dog, removed]
+        encounter.setVariant(low)
+        encounter.copyVariant(from: "Low", to: "High")
+
+        let high = encounter.variant("High")
+        #expect(high.events.map(\.trigger) == [.turnStart(slotID: high.slots[0].id), .turnEnd(slotID: high.slots[1].id),
+                                               .turnStart(slotID: removed), .initiative(15)])
+        #expect(high.events[3].bringsInSlotIDs == [high.slots[1].id, removed])
+        #expect(Set(high.events.map(\.id)).isDisjoint(with: low.events.map(\.id)))
+        #expect(encounter.variant("Low") == low)
+    }
 }
 
 @Suite("Change clock")

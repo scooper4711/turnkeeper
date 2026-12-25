@@ -33,7 +33,12 @@ final class AppModel {
         // Only the saved library's choice is kept; demos and tests leave it alone.
         didSet { if file != nil { LastCampaign.id = selectedCampaignID } }
     }
-    var selection: PlannerSelection?
+    var selection: PlannerSelection? {
+        didSet { if selection != oldValue { startPersonDraft() } }
+    }
+    /// What the GM types on the selected person's page until it is saved (R14.13.6). Kept here, not by the page: an
+    /// iPhone's Back takes the page away with what it holds (#419).
+    var personDraft: PersonDraft?
     /// True while the planner lists People in place of a campaign (R14.13), which stays selected under it.
     var isShowingPeople = false
     /// The fight on screen; the planner shows when nil.

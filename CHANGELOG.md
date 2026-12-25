@@ -18,14 +18,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add weak or elite creatures to an encounter: choose Weak, Normal or Elite above the bestiary's results.
 
 ### Changed
+- As you type a Society scenario's name, the scenarios that match stand on plates of their own, so you can see they are
+  there to pick.
 - In Parchment, the selected person in People has a gold and red edge, so it stands out from the names around it.
 - The player screen that covers your iPad or iPhone closes with the X in its corner, no longer with a tap anywhere, so a
   player who touches the screen doesn't uncover your board.
 - Persistent damage is quicker to handle: a fixed amount, such as 2 bleed, is taken with one tap, dice get the big
   number pad, and the flat check has a button for each result.
 - Adding the same creature to an encounter again raises its count, instead of adding another line for it.
+- An encounter's threat now switches halfway between two XP budgets, so it has the name of the nearest one: 81 XP for
+  four players reads Moderate instead of Severe. The bar's color shades from one threat to the next around that point.
 
 ### Fixed
+- When you copy an encounter from another difficulty, its events work with the copied creatures: they bring them in from
+  the bench and go off at their turns. In a difficulty you copied earlier, open such an event and choose its creature
+  again.
+- What you type on a person's page on an iPhone is kept when you go back. Before, it was lost unless you pressed Return
+  or tapped another field first.
 - The ORC and OGL notices in About name every book the creatures, spells, feats and items come from.
 - 81 feats, items and class features have their full text, such as Spellstrike and Lantern Implement. The part that pf2e
   keeps in another entry was missing, and 16 of them were blank.

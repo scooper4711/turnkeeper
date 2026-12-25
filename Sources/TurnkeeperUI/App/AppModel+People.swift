@@ -62,10 +62,26 @@ extension AppModel {
         if selection == .orgPlayPlayer(playerID) { selection = nil }
     }
 
+    /// The person whose page is selected. My Card has a page before there is a Me: it makes Me when something is
+    /// filled in (R14.13).
+    var selectedPerson: OrgPlayPlayer? {
+        guard case let .orgPlayPlayer(id) = selection else { return nil }
+        return orgPlayPlayer(id) ?? (id == library.myCard.id ? library.myCard : nil)
+    }
+
+    /// Another page is selected: saves what was typed for the person shown before, and starts from the person shown
+    /// now. No draft outlives its page, so an old one never overwrites what another device changed since (R14.12.4).
+    func startPersonDraft() {
+        savePersonDraft()
+        personDraft = selectedPerson.map(PersonDraft.init)
+    }
+
     /// Saves what the GM edited on a person's page (R14.13.6), leaving out the field still being typed in. The
     /// library is written only when something changed, so leaving a field untouched saves and syncs nothing.
-    func save(_ draft: inout PersonDraft, except typing: PersonField? = nil) {
+    func savePersonDraft(except typing: PersonField? = nil) {
+        guard var draft = personDraft else { return }
         var edited = library
         if edited.save(&draft, except: typing) { library = edited }
+        personDraft = draft
     }
 }

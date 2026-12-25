@@ -108,11 +108,4 @@ public extension Scenario {
 public extension Party {
     /// The levels of the players present: each one's own, or the party's.
     var presentLevels: [Int] { presentMembers.map { $0.level ?? level } }
-
-    /// The challenge points of the players present, for a scenario's level range. Nil when the range has no
-    /// lowest level to measure from.
-    func challengePoints(levelRange: String) -> Int? {
-        guard let lowest = ChallengePoints.lowestLevel(in: levelRange), !presentMembers.isEmpty else { return nil }
-        return ChallengePoints.total(levels: presentLevels, lowestAllowed: lowest)
-    }
 }
