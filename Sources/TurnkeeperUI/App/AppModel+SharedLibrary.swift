@@ -68,6 +68,7 @@ extension AppModel {
     /// Saves, and lets go of the shared database, which iOS would otherwise end the app for holding (R5.4).
     func saveAndCloseSharedLibrary() {
         keepBeforeBackground?()
+        savePersonDraft()
         saveNow()
         isInBackground = true
         if let librarySync { Task { await librarySync.close() } }

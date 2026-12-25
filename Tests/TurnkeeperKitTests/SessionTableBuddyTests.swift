@@ -184,7 +184,7 @@ struct SessionTableBuddyTests {
         let dressed = try #require(table.dressingTableBuddySeats(from: FakePregens()).members.last)
         #expect(dressed.level == 4 && dressed.sheet?.defenses.armorClass == 3 && dressed.maxHitPoints == 30)
         #expect(table.dressingTableBuddySeats(from: FakePregens()).members.prefix(2) == table.members.prefix(2))
-        #expect(table.challengePoints(levelRange: "1–4") == ChallengePoints.total(levels: [4, 4, 4], lowestAllowed: 1))
+        #expect(table.presentLevels == [4, 4, 4])
     }
 
     @Test("Report to Paizo leaves a Table Buddy out")

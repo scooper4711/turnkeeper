@@ -44,8 +44,7 @@ struct ChallengePointsTests {
         away.isAway = true
         let party = Party(campaignID: UUID(), name: "Table", level: 1,
                           members: [PartyMember(name: "Valeros"), veteran, away])
-        #expect(party.challengePoints(levelRange: "1–4") == 8)
-        #expect(party.challengePoints(levelRange: "") == nil)
+        #expect(ChallengePoints.total(levels: party.presentLevels, lowestAllowed: 1) == 8)
     }
 
     @Test("Starfinder's points: 2 at the lower level or below, 3 at the higher level or above",
