@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 import TurnkeeperKit
 @testable import TurnkeeperUI
@@ -56,6 +57,29 @@ import TurnkeeperKit
         #expect(model.orgPlayPlayer(anna.id)?.name == "Anna B.")
         #expect(model.personDraft?.playerID == anna.id)
     }
+
+    #if os(macOS)
+    /// Quitting changes no scene phase, and a finished change waits a moment for its save: both are on the disk by the
+    /// time the app is gone.
+    @Test func quittingTheMacAppSavesWhatIsTypedAndWhatWaits() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "quitting-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = LibraryFile(url: folder.appending(path: "library.json"))
+        var library = Library()
+        library.save(anna)
+        let model = AppModel(library: library, file: file)
+        let notices = NotificationCenter()
+        model.saveWhenQuitting(notices: notices)
+        model.selection = .orgPlayPlayer(anna.id)
+        model.library.save(ben)
+        model.personDraft?.details.name = "Anna B."
+        #expect(!FileManager.default.fileExists(atPath: file.url.path), "The save still waits")
+
+        notices.post(name: NSApplication.willTerminateNotification, object: nil)
+        #expect(try Set(file.load().orgPlayPlayers.map(\.name)) == ["Anna B.", "Ben"])
+    }
+    #endif
 
     @Test func theFieldBeingTypedInWaits() {
         let model = modelShowingAnna()

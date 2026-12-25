@@ -1132,9 +1132,9 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
     either game, as its footer says: a row to fill in, with the keyboard in its number. It is the person's
     once it has a name, and a character's name can't be emptied. A character is removed after the GM confirms (R14.13.3); one added and
     not named yet just goes. What is typed is saved when its field is left, on Return, when the page goes away
-    and when the app leaves the foreground, never with every key, since a value half typed or emptied in
-    passing would sync and could beat another device's (R14.12.4); a level or a faction is saved when it is
-    picked. Only what the GM edited is written, onto the person as stored then, so a change from another device
+    and when the app leaves the foreground or, on a Mac, quits, never with every key, since a value half typed or
+    emptied in passing would sync and could beat another device's (R14.12.4); a level or a faction is saved when it
+    is picked. Only what the GM edited is written, onto the person as stored then, so a change from another device
     to a field the GM didn't touch stays, and the page shows it. An emptied name makes the person unnamed
     (R14.13.5). Merge with… starts a merge from this person (R14.13.2) and Delete Person… deletes them
     (R14.13.3); Me as GM's page, titled "My Card", has no Delete Person…, and before there is a Me no Merge
