@@ -137,7 +137,9 @@ final class DelayUITests: XCTestCase {
     }
 
     private func dismissReminders() {
-        while app.buttons["Got It"].waitForExistence(timeout: 2) { app.buttons["Got It"].tap() }
+        while app.buttons["Got It"].waitForExistence(timeout: 2) || app.buttons["No Damage"].exists {
+            if app.buttons["Got It"].exists { app.buttons["Got It"].tap() } else { app.keepPersistentDamage() }
+        }
     }
 
     private func attachScreenshot(_ name: String) {

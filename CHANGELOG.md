@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - In Parchment, the selected person in People has a gold and red edge, so it stands out from the names around it.
+- Persistent damage is quicker to handle: a fixed amount, such as 2 bleed, is taken with one tap, dice get the big
+  number pad, and the flat check has a button for each result.
 
 ### Fixed
 - A Paizo password that paizo.com refused isn't sent again, also after you restart Turnkeeper, until you sign in

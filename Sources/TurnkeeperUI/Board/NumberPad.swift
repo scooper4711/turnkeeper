@@ -5,10 +5,13 @@ import SwiftUI
 /// pad the number is in the skin's well and the keys are its plates (R11.7).
 struct NumberPad: View {
     @Binding var digits: String
+    /// Shown faintly until a digit is typed, such as the dice to roll; without one the pad starts at 0.
+    var prompt: String?
 
     var body: some View {
         VStack(spacing: 8) {
-            Text(digits.isEmpty ? "0" : digits)
+            Text(digits.isEmpty ? prompt ?? "0" : digits)
+                .opacity(digits.isEmpty && prompt != nil ? 0.5 : 1)
                 .font(.system(size: 44, weight: .bold, design: .rounded).monospacedDigit())
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.horizontal)
