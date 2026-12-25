@@ -225,7 +225,8 @@ enum DemoLibrary {
         state.beginCombat()
         if let goblin = state.combatants.first(where: { $0.name == "Goblin Warrior 2" }) {
             state.addCondition(AppliedCondition(slug: "frightened", value: 2), to: goblin.id)
-            let bleed = DamagePart(formula: "1d6", type: "bleed", isPersistent: true)
+            let isFixed = ProcessInfo.processInfo.arguments.contains("--demo-fixed-damage")
+            let bleed = DamagePart(formula: isFixed ? "2" : "1d6", type: "bleed", isPersistent: true)
             state.addCondition(.persistent(bleed), to: goblin.id)
             state.applyDamage(4, to: goblin.id)
         }

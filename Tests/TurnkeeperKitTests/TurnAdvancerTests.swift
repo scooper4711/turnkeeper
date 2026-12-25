@@ -109,10 +109,25 @@ struct TurnAdvancerTests {
         var advance = TurnAdvancer.next(state)
         let reminder = try #require(advance.reminders.first)
         #expect(reminder.title == "Persistent 1d6 bleed")
+        #expect(reminder.persistentDamage?.formula == "1d6")
         advance.state.apply(reminder.actions[0], amount: 4)
         #expect(advance.state[ids[0]]?.damageTaken == 4)
         advance.state.apply(reminder.actions[1])
         #expect(advance.state[ids[0]]?.conditions.isEmpty == true)
+    }
+
+    @Test("Persistent damage without dice has a fixed amount; dice, and text that is no amount, have none",
+          arguments: [("2", 2), (" 10 ", 10), ("0", 0), ("1d6", nil), ("1d6+2", nil), ("?", nil), ("", nil),
+                      ("-3", nil)])
+    func fixedAmount(formula: String, amount: Int?) {
+        #expect(DamagePart(formula: formula, type: "bleed", isPersistent: true).fixedAmount == amount)
+    }
+
+    @Test("Only persistent damage carries damage to take")
+    func otherRemindersCarryNoDamage() {
+        var (state, ids) = fight()
+        state.addCondition(AppliedCondition(slug: "frightened", value: 2), to: ids[0])
+        #expect(TurnAdvancer.next(state).reminders.map(\.persistentDamage) == [nil])
     }
 
     @Test("Stunned 2 loses 2 actions and ends")
