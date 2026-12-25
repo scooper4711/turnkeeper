@@ -29,7 +29,8 @@ enum PlayerScreenPicture {
         guard let order = render(PlayerScreenOrder(lines: fight.lines).frame(width: orderWidth),
                                  model: model, proposed: ProposedViewSize(width: orderWidth, height: nil))
         else { return nil }
-        let page = PlayerScreenPage(caption: caption(of: controller), order: order, entry: entry, art: art)
+        let page = PlayerScreenPage(caption: caption(of: controller), order: order, entry: entry,
+                                    name: fight.activeName, art: art)
             .frame(width: size.width, height: size.height)
         return render(page, model: model, proposed: ProposedViewSize(size)).flatMap(encoded)
     }
@@ -72,6 +73,7 @@ private struct PlayerScreenPage: View {
     let caption: String
     let order: CGImage
     let entry: BestiaryIndexEntry?
+    let name: String
     let art: CGImage?
 
     var body: some View {
@@ -89,7 +91,7 @@ private struct PlayerScreenPage: View {
                         .scaledToFit()
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                     if let entry {
-                        CardBack(name: entry.name, game: entry.game, traits: entry.traits.traits) {
+                        CardBack(name: name, game: entry.game, traits: entry.traits.traits) {
                             if let art {
                                 Image(decorative: art, scale: 1).resizable().interpolation(.high).scaledToFit()
                             }

@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a file that has one.
 
 ### Changed
+- The card the players see beside the initiative order has the name on the creature's strip, also after you rename it on
+  the board. Before, it still showed the name of the stat block.
 - As you type a Society scenario's name, the scenarios that match stand on plates of their own, so you can see they are
   there to pick.
 - In Parchment, the selected person in People has a gold and red edge, so it stands out from the names around it.

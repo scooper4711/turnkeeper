@@ -366,7 +366,8 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   shifted right and dead strips grayed out as on the GM's ladder, benched combatants left out. Each enemy shows how hurt it looks:
   Unharmed (full HP), Healthy (over 75%), Injured (over 50%), Bloodied (over 25%), Near Death, or Down (0 HP,
   dying or dead). PCs and allies show no health. The other half shows the acting combatant's card back (R5.5)
-  around its portrait. It never shows a stat block or a number.
+  around its portrait, under the strip's name, so it never tells what a renamed creature is (#73). It never shows a
+  stat block or a number.
   - R4.16 For a table that plays by Discord (#211): the board's Fight menu has Copy Player Screen on every device,
     which puts a picture of the player screen on the clipboard and says so, and Share Player Screen… on iPad and
     iPhone, which hands the same picture to the share sheet (so to the Discord app). The picture is 1600 by 900
@@ -495,7 +496,7 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   is open on the sharing device's board, whether or not its own Player Screen is on; with neither and no handout
   they are told the GM hasn't started a fight. A follower from before the subsystems is told the same while one is
   open.
-- R9.5 Only that is sent: names, strip colors, health descriptions, and for a card back the creature's name, game,
+- R9.5 Only that is sent: names, strip colors, health descriptions, and for a card back the strip's name and the creature's game,
   traits (which pick its landscape) and art. Never a stat block, an HP number, an initiative count, a note or
   anything else of the GM's plan. Of a subsystem, only what its player screen shows is sent (R10.15): never a
   player's own name, a GM note, a threshold or anything the GM hasn't revealed. Art is sent when a follower asks for
