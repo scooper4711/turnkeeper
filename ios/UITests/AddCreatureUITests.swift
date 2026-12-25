@@ -36,7 +36,7 @@ final class AddCreatureUITests: XCTestCase {
 
 extension XCUIApplication {
     /// Opens the bestiary from the encounter on screen and finds a creature: its Add button.
-    @MainActor func addButtonInBestiary(for creature: String) -> XCUIElement {
+    func addButtonInBestiary(for creature: String) -> XCUIElement {
         let open = buttons["Add Creature…"]
         XCTAssertTrue(open.appears(within: 10))
         scroll(to: open)
