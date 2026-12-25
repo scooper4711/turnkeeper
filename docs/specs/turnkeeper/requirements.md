@@ -195,7 +195,10 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   privately (only when it has art to show); on the board it turns back when the card changes to another
   combatant. The bottom-right icon, or a pinch out, shows the face that's showing full screen (filling the
   window on the Mac); the same icons work there, and the bottom-right one, a pinch in or Escape exits.
-- R3.6 The encounter budget shows the XP total and threat for the party's level and size.
+- R3.6 The encounter budget shows the XP total and threat for the party's level and size. The threat is the one whose
+  budget is nearest, the higher one at exactly halfway: for four characters Low from 50 XP, Moderate from 70, Severe
+  from 100, Extreme from 140, and beyond extreme past 160. The bar has the threat's own color within a quarter of the
+  gap from its budget, and shades into the next one's between. A skin's gauge has two fills and warns from Severe on.
 - R3.7 The scenario page shows every encounter against every variant, with each cell's threat and, under it, its XP.
 - R3.8 Planned events trigger at an initiative count, at the start or end of a round, or at the start or
   end of a combatant's turn. An event can recur every round, happen only in round N, or every N rounds
