@@ -13,8 +13,7 @@ final class WhosHereUITests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = ["--demo", "planner", "--demo-report"]
         app.launch()
-        tap(app.staticTexts["#7-99: The Goblin Docks"].firstMatch)
-        tap(app.buttons["startSession"])
+        app.startDemoSession()
         tap(app.buttons["whosHere"])
     }
 
@@ -76,11 +75,11 @@ final class WhosHereUITests: XCTestCase {
         assertSeatsDifficulty("12 CP · 10–12 CP · assumed levels 1–4", in: table)
         app.closeWhosHere()
 
-        let page = app.collectionViews.containing(.button, identifier: "whosHere").firstMatch
+        let page = app.sessionPage
         assertSeatsDifficulty("12 CP · 10–12 CP · assumed levels 1–4", in: page)
         let fromPoints = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@",
                                                           "(from points)", "(from points)")).firstMatch
-        fromPoints.bringIntoView { page.swipeUp() }
+        app.scrollSession(to: fromPoints)
         XCTAssertTrue(fromPoints.appears(within: 5),
                       "No difficulty is marked from points: \(app.debugDescription)")
         let shown = "\(fromPoints.label) \(fromPoints.value as? String ?? "")"
@@ -98,8 +97,7 @@ final class WhosHereUITests: XCTestCase {
         app.closeWhosHere()
 
         let report = app.buttons["sessionReportToPaizo"]
-        let page = app.collectionViews.containing(.button, identifier: "whosHere").firstMatch
-        report.bringIntoView { page.swipeUp() }
+        app.scrollSession(to: report)
         tap(report)
         XCTAssertTrue(app.buttons["reportSubmit"].appears(within: 5),
                       "The report sheet didn't open: \(app.debugDescription)")

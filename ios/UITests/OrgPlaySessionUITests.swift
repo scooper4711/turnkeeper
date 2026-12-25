@@ -31,7 +31,7 @@ final class OrgPlaySessionUITests: XCTestCase {
         startSession()
         // Me as GM, whose demo self has no characters to pick: the number is typed.
         let credit = app.textFields["sessionGMCredit"]
-        scrollSession(to: credit)
+        app.scrollSession(to: credit)
         XCTAssertEqual(credit.placeholderValue, "Char #")
         type("2077", into: credit)
         openReportFromThePage()
@@ -45,7 +45,7 @@ final class OrgPlaySessionUITests: XCTestCase {
     func testAnotherGMChosenOnThePageReachesTheReport() {
         startSession()
         let pageChoice = app.choice("sessionGMChoice")
-        scrollSession(to: pageChoice)
+        app.scrollSession(to: pageChoice)
         tap(pageChoice.buttons["Another GM"])
         type("234567", into: app.textFields["sessionGMSocietyID"])
         type("2003", into: app.textFields["sessionGMCredit"])
@@ -69,10 +69,10 @@ final class OrgPlaySessionUITests: XCTestCase {
     func testAnotherGMPickedFromPeopleReachesTheReport() {
         startSession()
         let pageChoice = app.choice("sessionGMChoice")
-        scrollSession(to: pageChoice)
+        app.scrollSession(to: pageChoice)
         tap(pageChoice.buttons["Another GM"])
         let person = app.buttons["sessionGMPerson"]
-        scrollSession(to: person)
+        app.scrollSession(to: person)
         tap(person)
         tap(app.buttons.matching(NSPredicate(format: "label CONTAINS '200002'")).firstMatch)
         assertMenu(person, shows: "200002")
@@ -81,7 +81,7 @@ final class OrgPlaySessionUITests: XCTestCase {
         XCTAssertTrue(shownID.appears(within: 5),
                       "The page doesn't show the picked GM's Org Play ID: \(app.debugDescription)")
         let credit = app.buttons["sessionGMCredit"]
-        scrollSession(to: credit)
+        app.scrollSession(to: credit)
         tap(credit)
         tap(app.buttons["Kyra · 2003"].firstMatch)
         assertMenu(credit, shows: "Kyra · 2003")
@@ -111,7 +111,7 @@ final class OrgPlaySessionUITests: XCTestCase {
         type("234567", into: sheetID)
         pressUntilClosed(app.buttons["saveReport"])
         let pageAnother = app.choice("sessionGMChoice").buttons["Another GM"]
-        scrollSession(to: pageAnother)
+        app.scrollSession(to: pageAnother)
         XCTAssertTrue(pageAnother.isSelected, "The page doesn't read Another GM")
         XCTAssertEqual(app.textFields["sessionGMSocietyID"].value as? String, "234567", "The page lost the ID")
     }
@@ -121,7 +121,7 @@ final class OrgPlaySessionUITests: XCTestCase {
     /// screen, the first tap opens the sheet.
     private func openReportFromThePage() {
         let report = app.buttons["sessionReportToPaizo"]
-        scrollSession(to: report)
+        app.scrollSession(to: report)
         report.tap()
         let submit = app.buttons["reportSubmit"]
         if !submit.appears(within: 2) && report.exists { report.tap() }
@@ -130,11 +130,9 @@ final class OrgPlaySessionUITests: XCTestCase {
 
     /// A Society event's list has Sessions and People in place of its tables (R14).
     private func assertTheEventListsSessionsAndPeople() {
-        let scenario = app.staticTexts["#7-99: The Goblin Docks"].firstMatch
-        XCTAssertTrue(scenario.appears(within: 10), "No scenario in the list: \(app.debugDescription)")
-        // The event's list, not the encounter's page beside it.
-        let list = app.collectionViews.containing(NSPredicate(format: "label == 'All People…'")).firstMatch
-        XCTAssertTrue(list.exists, "No People section: \(app.debugDescription)")
+        app.showCampaignList()
+        let list = app.eventList
+        XCTAssertTrue(list.appears(within: 10), "No People section: \(app.debugDescription)")
         for title in ["Sessions", "People"] {
             XCTAssertTrue(list.staticTexts[title].exists, "No \(title) section: \(app.debugDescription)")
         }
@@ -147,13 +145,8 @@ final class OrgPlaySessionUITests: XCTestCase {
     }
 
     private func startSession() {
-        tap(app.staticTexts["#7-99: The Goblin Docks"].firstMatch)
-        let start = app.buttons["startSession"]
-        XCTAssertTrue(start.appears(within: 5), "No Start Session: \(app.debugDescription)")
-        start.tap()
-        XCTAssertTrue(app.buttons["whosHere"].appears(within: 5),
-                      "Start Session didn't open the session: \(app.debugDescription)")
-        XCTAssertEqual(app.staticTexts["sessionRowStep"].firstMatch.label, "Playing")
+        app.startDemoSession()
+        app.assertSessionRow(says: "Playing")
     }
 
     /// New player makes a person from a name, a character and a level picked from a menu (R14.12.2); a tap seats
@@ -183,7 +176,7 @@ final class OrgPlaySessionUITests: XCTestCase {
     /// A fight started from the session's grid is recorded on it, and is over once ended (R14.22).
     private func runAndEndAFight() {
         let cell = app.buttons["runFight.A: Ambush on the Docks.16–18 CP"]
-        scrollSession(to: cell)
+        app.scrollSession(to: cell)
         tap(cell)
         let begin = app.buttons["Begin Combat"]
         XCTAssertTrue(begin.appears(within: 15), "The fight didn't open: \(app.debugDescription)")
@@ -198,11 +191,11 @@ final class OrgPlaySessionUITests: XCTestCase {
         let notNow = app.alerts.buttons["Not Now"]
         if notNow.appears(within: 3) { notNow.tap() }
 
-        XCTAssertTrue(app.buttons["whosHere"].appears(within: 10),
+        XCTAssertTrue(app.showsTheSession(within: 10),
                       "End Combat didn't go back to the session: \(app.debugDescription)")
         // The row reads as one: "A: Ambush on the Docks · 16–18 CP, over".
         let over = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH ', over'")).firstMatch
-        scrollSession(to: over)
+        app.scrollSession(to: over)
         XCTAssertTrue(over.exists, "The session doesn't list its finished fight: \(app.debugDescription)")
     }
 
@@ -210,7 +203,7 @@ final class OrgPlaySessionUITests: XCTestCase {
     /// typed there, and makes the session To report.
     private func donePlayingAndSave() {
         let done = app.buttons["donePlaying"]
-        scrollSession(to: done)
+        app.scrollSession(to: done)
         tap(done)
         let save = app.buttons["saveReport"]
         XCTAssertTrue(save.appears(within: 5), "Done Playing didn't open the report: \(app.debugDescription)")
@@ -222,8 +215,8 @@ final class OrgPlaySessionUITests: XCTestCase {
         type("234567", into: societyID)
         type("2001", into: app.textFields["reportCharacterNumber.Amiri"])
         pressUntilClosed(save)
-        XCTAssertTrue(waitUntil { self.app.staticTexts["sessionRowStep"].firstMatch.label == "To report" },
-                      "The session isn't To report: \(app.debugDescription)")
+        app.assertSessionRow(says: "To report")
+        if TestDevice.isPhone { app.scrollSession(to: app.buttons["sessionReportToPaizo"]) }
         XCTAssertFalse(app.buttons["donePlaying"].exists, "A session To report still offers Done Playing")
     }
 
@@ -231,7 +224,7 @@ final class OrgPlaySessionUITests: XCTestCase {
     /// Who's here? is off.
     private func reportToPaizo() {
         let report = app.buttons["sessionReportToPaizo"]
-        scrollSession(to: report)
+        app.scrollSession(to: report)
         tap(report)
         let submit = app.buttons["reportSubmit"]
         XCTAssertTrue(submit.appears(within: 5), "The report sheet didn't open: \(app.debugDescription)")
@@ -240,20 +233,13 @@ final class OrgPlaySessionUITests: XCTestCase {
         app.scroll(to: societyID)
         XCTAssertEqual(societyID.value as? String, "234567", "The sheet lost the Org Play ID Save kept")
         pressUntilClosed(submit)
-        XCTAssertTrue(waitUntil { self.app.staticTexts["sessionRowStep"].firstMatch.label == "Reported" },
-                      "The session's row doesn't read Reported: \(app.debugDescription)")
+        app.assertSessionRow(says: "Reported")
         let whosHere = app.buttons["whosHere"]
         XCTAssertTrue(whosHere.appears(within: 5), "The reported session's page is gone")
         XCTAssertFalse(whosHere.isEnabled, "A reported session's Who's here? is on")
     }
 
     // MARK: Helpers
-
-    /// Swipes the session's page, not the event's list beside it, until the element is on screen.
-    private func scrollSession(to element: XCUIElement) {
-        let page = app.collectionViews.containing(.button, identifier: "whosHere").firstMatch
-        element.bringIntoView { page.swipeUp() }
-    }
 
     /// Presses one of the report sheet's buttons and waits for the sheet to close. With a hardware keyboard, as the
     /// CI Macs' simulators have, the number pad is a popover and the first tap only closes it; with the keyboard on

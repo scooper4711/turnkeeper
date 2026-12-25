@@ -991,7 +991,9 @@ Ported from the pf2e system, with tests.
 ## Testing on devices
 - `make ipad-uitest` runs the UI tests on an iPad and `make iphone-uitest` on an iPhone, with tabletop-kit's
   `run-ipad-uitests.sh`. `TestDevice.isPhone` and the `XCUIApplication` helpers in `ios/UITests/DeviceSupport.swift`
-  cover what differs: the card is opened from Card, and the planner's list is one page back. An iPhone Duo (iOS 27.1)
+  cover what differs: the card is opened from Card, and the planner's list is one page back. `SessionSupport.swift`
+  has the way to a session of the demo (`startDemoSession`), its page (`scrollSession(to:)`), and what its row in the
+  event's list says (`lookInTheEventList`), which on an iPhone is a trip back and forth. An iPhone Duo (iOS 27.1)
   has a vertical bar along one side, a safe-area inset, which holds the status bar and the navigation bar's buttons;
   the tests find Back by its identifier, since it isn't in the navigation bar there.
 - `ScreenshotTour` (`make screenshots`, `scripts/screenshot-tour.sh`) walks the demo library and saves a picture

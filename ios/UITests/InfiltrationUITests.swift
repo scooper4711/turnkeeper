@@ -19,7 +19,9 @@ final class InfiltrationUITests: XCTestCase {
         XCTAssertTrue(mark.appears(within: 5))
 
         // Ezren's critical failure raises Awareness by 2.
-        tap(app.buttons["outcome.Clerks at Work.criticalFailure"])
+        let critical = app.buttons["outcome.Clerks at Work.criticalFailure"]
+        app.scrollOnPhone(to: critical)
+        tap(critical)
         XCTAssertTrue(app.buttons["Awareness Points 2/20"].appears(within: 5))
 
         // The clerks need 3 of the party's points; Kyra and Merisiel get them, and Valeros moves on.

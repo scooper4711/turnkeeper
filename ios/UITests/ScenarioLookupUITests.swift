@@ -17,7 +17,9 @@ final class ScenarioLookupUITests: XCTestCase {
 
     /// With a cover, on a page wide enough, the fields stand beside it (R12.4.1) and work as they do in rows: found
     /// by the same names, with the matches listed under the Name.
-    func testTheFieldsBesideACoverLookUpTheSame() {
+    func testTheFieldsBesideACoverLookUpTheSame() throws {
+        try XCTSkipIf(TestDevice.isPhone, "An iPhone's page is too narrow for the cover beside the fields, on its side "
+                      + "too: the cover is above them.")
         // An iPad on its side has the room; upright, its page is too narrow and the cover is above the fields.
         XCUIDevice.shared.orientation = .landscapeLeft
         openScenario(["--demo-cover"])
@@ -32,9 +34,7 @@ final class ScenarioLookupUITests: XCTestCase {
     private func openScenario(_ arguments: [String] = []) {
         app.launchArguments = ["--demo", "planner"] + arguments
         app.launch()
-        let scenario = app.staticTexts["#7-99: The Goblin Docks"].firstMatch
-        XCTAssertTrue(scenario.appears(within: 10))
-        scenario.tap()
+        app.openDemoScenario()
     }
 
     /// Types part of a title into the Name, picks the match offered under it, and checks what the pick filled in.

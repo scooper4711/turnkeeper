@@ -53,8 +53,11 @@ final class ChaseUITests: XCTestCase {
         tap(app.buttons["Done"].firstMatch)
         addObstacle(named: "Locked Gate", overcome: "DC 15 Athletics to climb over, DC 17 Thievery")
         addObstacle(named: "Rooftops", overcome: "DC 15 Acrobatics to cross, DC 17 Thievery")
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'The quarry moves at'"))
-            .firstMatch.appears(within: 5))
+        // In the Chase section, above the obstacles.
+        let warning = app.staticTexts
+            .containing(NSPredicate(format: "label BEGINSWITH 'The quarry moves at'")).firstMatch
+        if TestDevice.isPhone { warning.bringIntoView { app.swipeDown() } }
+        XCTAssertTrue(warning.appears(within: 5))
         addObstacle(named: "Canal", overcome: "DC 15 Athletics to swim, DC 17 Thievery")
 
         tap(app.buttons["Run"])

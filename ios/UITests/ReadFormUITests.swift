@@ -5,8 +5,7 @@ import XCTest
 /// Reads a session's kept form for the numbers a seat lacks (R14.29): Read Form… in the kept form's menu shows what
 /// it read for the seat, and Fill In puts it on the seat. `--demo-form` adds Demo Form to Scan Form, a drawn page
 /// that says "A. Player     123456-2003     Kyra", and puts A. Player on Kyra into People without numbers, so a tap
-/// in Who's here? makes the seat the form's row names and nothing is typed. For an iPad, as the other session
-/// tests: the session's row and its page are side by side.
+/// in Who's here? makes the seat the form's row names and nothing is typed.
 final class ReadFormUITests: XCTestCase {
     private var app: XCUIApplication!
 
@@ -28,8 +27,7 @@ final class ReadFormUITests: XCTestCase {
     }
 
     private func startSessionAndSeatThePlayer() {
-        tap(app.staticTexts["#7-99: The Goblin Docks"].firstMatch)
-        tap(app.buttons["startSession"])
+        app.startDemoSession()
         tap(app.buttons["whosHere"])
         app.seatInWhosHere("A. Player")
         app.closeWhosHere()
@@ -39,7 +37,7 @@ final class ReadFormUITests: XCTestCase {
 
     private func keepTheDemoForm() {
         let scan = app.buttons["scanForm"]
-        scrollSession(to: scan)
+        app.scrollSession(to: scan)
         tap(scan)
         tap(app.buttons["Demo Form"])
         let kept = app.staticTexts["sessionFormPages"]
@@ -50,7 +48,7 @@ final class ReadFormUITests: XCTestCase {
     /// Read Form… reads the page and shows the seat with what would be filled in, on (R14.29.7).
     private func readTheForm() {
         let actions = app.buttons["formActions"]
-        scrollSession(to: actions)
+        app.scrollSession(to: actions)
         tap(actions)
         let read = app.buttons["readForm"]
         XCTAssertTrue(read.appears(within: 5), "The form's menu has no Read Form…: \(app.debugDescription)")
@@ -75,7 +73,7 @@ final class ReadFormUITests: XCTestCase {
         fillIn.tap()
         XCTAssertTrue(waitUntil { !fillIn.exists }, "Fill In left the sheet open: \(app.debugDescription)")
         let societyID = app.textFields["seatSocietyID.Kyra"]
-        scrollSession(to: societyID)
+        app.scrollSession(to: societyID)
         XCTAssertTrue(waitUntil { societyID.exists && societyID.value as? String == "123456" },
                       "Kyra's seat lacks the Org Play ID: \(String(describing: societyID.value))")
         XCTAssertEqual(app.textFields["seatCharacterNumber.Kyra"].value as? String, "2003",
@@ -102,12 +100,6 @@ final class ReadFormUITests: XCTestCase {
         guard (try? VNImageRequestHandler(cgImage: image).perform([request])) != nil else { return false }
         return (request.results ?? []).contains { $0.topCandidates(1).first?.string.contains("123456-2003") == true }
     }()
-
-    /// Swipes the session's page, not the event's list beside it, until the element is on screen.
-    private func scrollSession(to element: XCUIElement) {
-        let page = app.collectionViews.containing(.button, identifier: "whosHere").firstMatch
-        element.bringIntoView { page.swipeUp() }
-    }
 
     /// Kept with the run's result, to look at the layout after a run.
     private func attachScreenshot(_ name: String) {
