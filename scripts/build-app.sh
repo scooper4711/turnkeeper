@@ -42,7 +42,7 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # own, which never ship: their fixtures include pages saved from paizo.com. Nor does the catalog of source books, which
 # only BestiaryImport reads.
 for bundle in "$(dirname "$BINARY")"/*.bundle; do
-    case "$bundle" in *Tests.bundle | *_SourceAttribution.bundle) continue ;; esac
+    case "$bundle" in *Tests.bundle | *_SourceAttribution.bundle) continue ;; *) ;; esac
     [ -d "$bundle" ] && ditto "$bundle" "$APP/Contents/Resources/$(basename "$bundle")"
 done
 cp "$BINARY" "$APP/Contents/MacOS/$EXECUTABLE"
