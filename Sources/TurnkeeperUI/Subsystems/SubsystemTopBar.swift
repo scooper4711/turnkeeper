@@ -104,7 +104,7 @@ private struct AdvanceButton: View {
     private var symbol: String { controller.run.hasStarted ? "forward.end.fill" : "flag.checkered" }
 }
 
-/// Player names, sharing, and resetting or ending the whole run.
+/// Player names, sharing, and resetting, ending or deleting the whole run.
 private struct SubsystemMenu: View {
     let controller: SubsystemController
     @Environment(AppModel.self) private var model
@@ -126,6 +126,7 @@ private struct SubsystemMenu: View {
             }
             Button("Reset…", systemImage: "arrow.counterclockwise") { isConfirmingReset = true }
             Button("End", systemImage: "flag.checkered") { controller.end() }
+            Button("Delete…", systemImage: "trash", role: .destructive) { model.fightToDelete = controller.session }
         }
         .skinMenu(.plain) { $0 }
         // A Mac's menu would otherwise take all the room the bar has left.
