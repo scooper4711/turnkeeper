@@ -81,11 +81,23 @@ extension XCUIApplication {
 
     /// Swipes up where Who's here? has its people until the element is on screen: they are the trailing half on an
     /// iPad, beside the table, and come under the table on an iPhone. A swipe on the app's middle, as `scroll(to:)`
-    /// makes, would land between the two halves.
+    /// makes, would land between the two halves. On an iPhone it starts above the keyboard, which would take it.
     func scrollWhosHerePeople(to element: XCUIElement) {
-        let low = coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.7))
-        let high = coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.35))
-        element.bringIntoView { low.press(forDuration: 0.05, thenDragTo: high) }
+        let start = TestDevice.isPhone ? 0.6 : 0.7
+        let low = coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: start))
+        let high = coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: start - 0.35))
+        for _ in 0..<8 {
+            if element.exists && element.isHittable && isClearOfTheSearch(element) { return }
+            low.press(forDuration: 0.05, thenDragTo: high)
+        }
+    }
+
+    /// Whether a row is above the search field that floats over the end of an iPhone's list. A row under it counts
+    /// as hittable, but the field takes the tap.
+    private func isClearOfTheSearch(_ element: XCUIElement) -> Bool {
+        let search = searchFields["Player or character"].firstMatch
+        guard TestDevice.isPhone, search.exists else { return true }
+        return element.frame.maxY < search.frame.minY - 12
     }
 
     /// Seats a person from People with a tap on their row in Who's here?, which then says they are seated.
