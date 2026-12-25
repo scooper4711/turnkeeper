@@ -54,9 +54,8 @@ final class DeleteFightUITests: XCTestCase {
     private func answer(_ title: String) {
         let alert = app.alerts["Delete this fight?"]
         XCTAssertTrue(alert.appears(within: 5), "Nothing asks first: \(app.debugDescription)")
-        let running = NSPredicate(format: "label CONTAINS 'is still running'")
-        XCTAssertTrue(alert.staticTexts.matching(running).firstMatch.exists,
-                      "It doesn't say the fight is running: \(alert.debugDescription)")
+        let warning = alert.staticTexts.matching(NSPredicate(format: "label CONTAINS 'is still running'")).firstMatch
+        XCTAssertTrue(warning.exists, "It doesn't say the fight is running: \(alert.debugDescription)")
         attachScreenshot("question-\(title)")
         alert.buttons[title].tap()
         XCTAssertTrue(waitUntil { !alert.exists }, "The question stayed open")
