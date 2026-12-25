@@ -5,31 +5,25 @@ import SwiftUI
 /// A person's page in People (R14.13.6): their name, Org Play ID and notes, their own characters by game, the
 /// sessions they played or were the GM of, and Merge with… and Delete Person….
 ///
-/// What the GM types goes into a draft and is saved when the field is left, never with every key: a value half
-/// typed or emptied in passing would sync, and could beat another device's (R14.12.4). Only what was edited is
-/// written, onto the person as stored then, so a change from another device to a field left alone stays.
+/// What the GM types goes into the model's draft (`AppModel.personDraft`) and is saved when the field or the page is
+/// left, never with every key: a value half typed or emptied in passing would sync, and could beat another device's
+/// (R14.12.4). Only what was edited is written, onto the person as stored then, so a change from another device to a
+/// field left alone stays.
 ///
 /// The page is painted in the skin of the campaign selected before People (R11.7), and is the pattern for the other
 /// painted pages: see the guide in `Skins/PaintedDetail.swift`.
 struct OrgPlayPlayerView: View {
     let player: OrgPlayPlayer
     @Environment(AppModel.self) private var model
-    @Environment(\.scenePhase) private var scenePhase
-    @State private var draft: PersonDraft
     @FocusState private var focus: PersonField?
     @State private var removing: CharacterDraft?
     @State private var deleting: OrgPlayPlayer?
     @State private var isMerging = false
 
-    init(player: OrgPlayPlayer) {
-        self.player = player
-        _draft = State(initialValue: PersonDraft(player))
-    }
-
     var body: some View {
         Form {
-            PersonDetailsSection(draft: $draft, focus: $focus, isGM: player.isGM)
-            PersonCharactersSection(draft: $draft, focus: $focus, removing: $removing, save: saveEdited)
+            PersonDetailsSection(draft: draft, focus: $focus, isGM: player.isGM)
+            PersonCharactersSection(draft: draft, focus: $focus, removing: $removing, save: saveEdited)
             PersonSessionsSection(player: player)
             housekeepingSection
         }
@@ -37,11 +31,15 @@ struct OrgPlayPlayerView: View {
         // Before the dialogs and the sheet below, which stay the system's.
         .paintedPage()
         .navigationTitle(player.isGM ? "My Card" : player.distinctName)
-        .onSubmit(saveAll)
+        .onSubmit { model.savePersonDraft() }
         .onChange(of: focus) { saveEdited() }
-        .onChange(of: player) { _, now in follow(now) }
-        .onChange(of: scenePhase) { if scenePhase != .active { saveAll() } }
-        .onDisappear(perform: saveAll)
+        // A person selected before they were in the library, as one still to come from another device.
+        .onAppear { if model.personDraft == nil { model.startPersonDraft() } }
+        // As stored anew, after a save or a change from another device: all but the field the GM is typing in.
+        .onChange(of: player) { _, now in model.personDraft?.rebase(on: now, keeping: focus) }
+        // Leaving the page saves in the model. This is for a page that goes away while it stays selected, as when a
+        // fight opens over the planner.
+        .onDisappear { model.savePersonDraft() }
         // On the form, not on a section: a sheet or a dialog there closes itself on the iPad when the section is
         // made again.
         .asksBeforeRemovingCharacter($removing) { model.library.removeCharacter($0.id, from: player.id) }
@@ -54,7 +52,7 @@ struct OrgPlayPlayerView: View {
         PaintedSection {
             HStack {
                 Button("Merge with…", systemImage: "arrow.triangle.merge") {
-                    saveAll()
+                    model.savePersonDraft()
                     isMerging = true
                 }
                 // My Card before anything is filled in is no one yet, so nothing can merge into it.
@@ -87,24 +85,15 @@ struct OrgPlayPlayerView: View {
 
     /// Saves what was edited, but for the field the keyboard is in, which may be half typed.
     private func saveEdited() {
-        model.save(&draft, except: focus)
+        model.savePersonDraft(except: focus)
     }
 
-    /// Saves everything edited, as when the page goes away.
-    private func saveAll() {
-        model.save(&draft)
-    }
-
-    /// The page shows another person, or the same one as stored anew. Another person's page starts from them,
-    /// once what was typed for the one before is saved; the same person's keeps what the GM is typing and takes
-    /// the rest, as after a save or a change from another device. The draft knows whose it is, so a save that
-    /// runs before this, with the new person already showing, still goes to the one it was typed for.
-    private func follow(_ now: OrgPlayPlayer) {
-        if now.id == draft.playerID {
-            draft.rebase(on: now, keeping: focus)
-        } else {
-            model.save(&draft)
-            draft = PersonDraft(now)
+    /// The model's draft, while it is this person's: the page may still show for a moment after another is selected.
+    private var draft: Binding<PersonDraft> {
+        Binding {
+            model.personDraft.flatMap { $0.playerID == player.id ? $0 : nil } ?? PersonDraft(player)
+        } set: { edited in
+            if model.personDraft?.playerID == edited.playerID { model.personDraft = edited }
         }
     }
 }
