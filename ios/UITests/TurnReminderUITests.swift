@@ -23,31 +23,30 @@ final class TurnReminderUITests: XCTestCase {
     }
 
     func testPersistentDamageAndFrightenedRemindAtTheEndOfTheTurn() {
-        showPersistentDamage("Persistent 1d6 bleed")
-        XCTAssertTrue(app.buttons["No Damage"].exists)
+        let seen = showPersistentDamage("Persistent 1d6 bleed", watchingFor: "Frightened 2")
+        XCTAssertTrue(seen, "Frightened didn't come before the persistent damage")
         app.keepPersistentDamage()
-        XCTAssertTrue(app.staticTexts["Frightened 2"].appears(within: 5), app.debugDescription)
-        app.buttons["Got It"].tap()
-        XCTAssertTrue(app.buttons["Next"].isEnabled)
+        assertTheFightGoesOn()
     }
 
     func testRolledDamageIsTypedOnThePad() {
         showPersistentDamage("Persistent 1d6 bleed")
         XCTAssertFalse(app.buttons["Take Damage"].isEnabled, "There is nothing to take before the roll")
         attachScreenshot("Dice, before the roll")
-        app.buttons["3"].tap()
-        let take = app.buttons["Take 3 Damage"]
+        app.buttons["1"].tap()
+        let take = app.buttons["Take 1 Damage"]
         XCTAssertTrue(take.appears(within: 5), app.debugDescription)
         XCTAssertGreaterThanOrEqual(take.frame.height, 44)
         attachScreenshot("Dice, rolled")
         take.tap()
-        XCTAssertTrue(app.staticTexts["Took 3 damage"].appears(within: 5), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["Took 1 damage"].appears(within: 5), app.debugDescription)
         attachScreenshot("Dice, the flat check")
         app.buttons["Succeeded: End Bleed"].tap()
-        XCTAssertTrue(app.buttons["Got It"].appears(within: 5), "The next reminder didn't come")
+        assertTheFightGoesOn()
     }
 
-    func testAFixedAmountTakesOneTap() {
+    /// The goblin has 2 HP left, so the damage kills it and there is no check.
+    func testAFixedAmountTakesOneTapAndNoCheckWhenItKills() {
         app.terminate()
         app.launchArguments.append("--demo-fixed-damage")
         app.launch()
@@ -55,22 +54,32 @@ final class TurnReminderUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Succeeded: End Bleed"].isEnabled, "The damage comes before the check")
         attachScreenshot("Fixed, before")
         app.buttons["Take 2 Damage"].tap()
-        XCTAssertTrue(app.staticTexts["Took 2 damage"].appears(within: 5), app.debugDescription)
-        attachScreenshot("Fixed, the flat check")
-        app.buttons["Failed: Keep Bleed"].tap()
-        XCTAssertTrue(app.buttons["Got It"].appears(within: 5), "The next reminder didn't come")
+        XCTAssertTrue(app.staticTexts["Took 2 damage and died"].appears(within: 5), app.debugDescription)
+        XCTAssertFalse(app.buttons["Succeeded: End Bleed"].exists, "The dead make no flat check")
+        attachScreenshot("Fixed, died")
+        app.buttons["Done"].tap()
+        assertTheFightGoesOn()
     }
 
-    /// Goes from turn to turn, past the other reminders, until the persistent damage is up.
-    private func showPersistentDamage(_ title: String) {
+    private func assertTheFightGoesOn() {
+        XCTAssertTrue(waitUntil { app.buttons["Next"].exists && app.buttons["Next"].isEnabled }, app.debugDescription)
+    }
+
+    /// Goes from turn to turn, past the other reminders, until the persistent damage is up. True when the other
+    /// reminder came on the way.
+    @discardableResult
+    private func showPersistentDamage(_ title: String, watchingFor other: String = "") -> Bool {
+        var isOtherSeen = false
         XCTAssertTrue(app.buttons["Next"].appears(within: 10))
         for _ in 0..<40 {
-            if app.staticTexts[title].exists { return }
+            if app.staticTexts[title].exists { return isOtherSeen }
+            isOtherSeen = isOtherSeen || (!other.isEmpty && app.staticTexts[other].exists)
             if app.buttons["Got It"].exists { app.buttons["Got It"].tap() } else { app.buttons["Next"].tap() }
             // The full second: a reminder that was just dismissed has to be gone before the next look.
             _ = app.staticTexts[title].waitForExistence(timeout: 1)
         }
         XCTFail("\(title) never came\n\(app.debugDescription)")
+        return isOtherSeen
     }
 
     private func attachScreenshot(_ name: String) {

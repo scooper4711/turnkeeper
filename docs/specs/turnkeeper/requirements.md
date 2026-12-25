@@ -314,7 +314,7 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
 - R4.10a Persistent damage goes in the order of the rules: the damage, then the flat check. A fixed amount ("2 bleed")
   is one tap; dice ask for the roll on the number pad. No Damage skips it, such as for an immune creature. The check
   can't be answered before the damage is, and its answer, Failed or Succeeded, closes the card. A combatant without
-  tracked HP has the check alone, and one the damage kills has none.
+  tracked HP has the check alone, and one the damage kills has none: the card says it died.
 - R4.11 Every turn advance can be undone.
 - R4.11a Closing the board never loses a fight: Run resumes the unfinished fight for that encounter and
   difficulty (shown as Resume, with Start Over behind a confirmation).

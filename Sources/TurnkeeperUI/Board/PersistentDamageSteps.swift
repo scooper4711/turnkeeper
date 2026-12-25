@@ -20,7 +20,7 @@ struct PersistentDamageSteps: View {
 
     var body: some View {
         if let taken = entry.taken {
-            Label(taken > 0 ? "Took \(taken) damage" : "No damage taken", systemImage: "checkmark.circle.fill")
+            Label(outcome(of: taken), systemImage: "checkmark.circle.fill")
                 .font(.headline)
         } else if let takeDamage, !isDead {
             damageStep(takeDamage)
@@ -36,6 +36,11 @@ struct PersistentDamageSteps: View {
     }
 
     // MARK: The damage
+
+    private func outcome(of taken: Int) -> String {
+        guard taken > 0 else { return "No damage taken" }
+        return isDead ? "Took \(taken) damage and died" : "Took \(taken) damage"
+    }
 
     @ViewBuilder
     private func damageStep(_ action: ReminderAction) -> some View {
