@@ -47,6 +47,9 @@ final class ScenarioLookupUITests: XCTestCase {
         field.tap()
         let current = field.value as? String ?? ""
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count) + "Lantern")
+        // A slow simulator is still at the deletes when typeText is back, and the search starts after the last letter.
+        XCTAssertTrue(waitUntil(timeout: 30) { field.value as? String == "Lantern" },
+                      "The Name isn't what was typed: \(String(describing: field.value))")
         XCTAssertTrue(suggestion.appears(within: 5), "No match was offered")
         XCTAssertGreaterThan(suggestion.firstMatch.frame.minY, field.frame.minY, "The matches aren't under the Name")
         app.buttons.matching(NSPredicate(format: "label CONTAINS 'Ashes of the Lantern Fair'")).firstMatch.tap()
