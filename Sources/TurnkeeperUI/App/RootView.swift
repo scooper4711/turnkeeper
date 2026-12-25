@@ -82,6 +82,14 @@ struct RootView: View {
         } message: { session in
             Text("Done playing \(session.label())? You can also do it later from the session's page.")
         }
+        // Here, since a board, a session's page and the campaign's list all ask it.
+        .alert("Delete this fight?", isPresented: deletingFightBinding, presenting: model.fightToDelete) { fight in
+            Button("Delete Fight", role: .destructive) { model.deleteFight(fight.id) }
+            Button.cancel()
+        } message: { fight in
+            Text(fight.isInProgress ? "“\(fight.name)” is still running. You can't undo this."
+                 : "“\(fight.name)” will be gone. You can't undo this.")
+        }
         // Outermost, so the window and all it presents wear it (#229).
         .skinAppearance(for: model.game)
     }
@@ -104,6 +112,10 @@ struct RootView: View {
 
     private var donePlayingOfferBinding: Binding<Bool> {
         Binding(get: { model.donePlayingOffer != nil }, set: { if !$0 { model.donePlayingOffer = nil } })
+    }
+
+    private var deletingFightBinding: Binding<Bool> {
+        Binding(get: { model.fightToDelete != nil }, set: { if !$0 { model.fightToDelete = nil } })
     }
 
     private var errorBinding: Binding<Bool> {

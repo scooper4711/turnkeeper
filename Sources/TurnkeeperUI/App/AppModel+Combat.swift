@@ -67,6 +67,13 @@ extension AppModel {
         activeSessionID = nil
     }
 
+    /// Deletes a fight, which can't be undone; the next Run builds a fresh one. When the board shows it, the board is
+    /// closed first, as End Combat does.
+    func deleteFight(_ id: UUID) {
+        if activeSessionID == id { closeBoard() }
+        library.deleteSession(id)
+    }
+
     /// Marks a fight over. It leaves Saved fights, and the next Run builds a fresh one.
     func finishSession(_ id: UUID) {
         guard var session = library.sessions.first(where: { $0.id == id }) else { return }
