@@ -24,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   number pad, and the flat check has a button for each result.
 
 ### Fixed
+- When you copy an encounter from another difficulty, its events work with the copied creatures: they bring them in from
+  the bench and go off at their turns. In a difficulty you copied earlier, open such an event and choose its creature
+  again.
 - The ORC and OGL notices in About name every book the creatures, spells, feats and items come from.
 - 81 feats, items and class features have their full text, such as Spellstrike and Lantern Implement. The part that pf2e
   keeps in another entry was missing, and 16 of them were blank.
