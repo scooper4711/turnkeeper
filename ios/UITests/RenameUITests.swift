@@ -34,6 +34,9 @@ final class RenameUITests: XCTestCase {
         let isLarge = TestDevice.isPhone && min(app.frame.width, app.frame.height) >= 428
         try XCTSkipUnless(isLarge, "Only a large iPhone's sheet changes its width class: use an iPhone 18 Pro Max")
         let field = typeNewName("Sneaky Archer")
+        // A tap can put the cursor before the old name, which then stays behind the new one.
+        let typed = try XCTUnwrap(field.value as? String)
+        XCTAssertTrue(typed.contains("Sneaky Archer"), "The field holds \(typed)")
         for orientation in [UIDeviceOrientation.landscapeLeft, .portrait] {
             XCUIDevice.shared.orientation = orientation
             let isUpright = orientation == .portrait
@@ -41,7 +44,7 @@ final class RenameUITests: XCTestCase {
                           "The iPhone didn't turn")
             XCTAssertTrue(field.appears(within: 5), "The sheet has no name: \(app.debugDescription)")
             // The lost name was gone only a moment after the turn.
-            XCTAssertFalse(waitUntil(timeout: 2) { field.value as? String != "Sneaky Archer" },
+            XCTAssertFalse(waitUntil(timeout: 2) { field.value as? String != typed },
                            "Turning the iPhone changed the name to \(field.value ?? "nothing")")
         }
     }

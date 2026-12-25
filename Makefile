@@ -92,9 +92,8 @@ ipad-uitest:
 # The same tests on an iPhone, where the board shows the ladder alone and cards open in a sheet. On a large one, unless
 # IPAD_SIMULATOR names another: only its sheets change their width class when it is turned (#411). Where there is none,
 # the run stops and names it. To make one: xcrun simctl create "iPhone 18 Pro Max" "iPhone 18 Pro Max"
-iphone-uitest: IPAD_SIMULATOR ?= iPhone 18 Pro Max
 iphone-uitest:
-	SIMULATOR_FAMILY=iPhone IPAD_SIMULATOR="$(IPAD_SIMULATOR)" $(MAKE) ipad-uitest
+	SIMULATOR_FAMILY=iPhone IPAD_SIMULATOR="$${IPAD_SIMULATOR:-iPhone 18 Pro Max}" $(MAKE) ipad-uitest
 
 # Saves a picture of every screen of the demo library to tmp/screenshots, to check a device's layout by eye.
 # SIMULATOR names the simulator (default: an iPhone).
