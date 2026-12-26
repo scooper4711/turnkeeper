@@ -2,48 +2,8 @@ import PaintedSkins
 import SwiftUI
 
 // What the subsystem editors, their target sheets and the board's sheets add to the painted pages' helpers (#336,
-// R11.7): a switch with its label in the accent, a labeled row of chips, a menu's title with its
-// chevron. The guide is in `PaintedDetail.swift`. Flat, each shows what it was given.
-
-/// A switch in a form row, its label in the face's accent and the switch in its tint. VoiceOver and UI tests find
-/// it by its title, as before. Flat, `Toggle(title, isOn:)`.
-struct PaintedToggle: View {
-    let title: String
-    @Binding var isOn: Bool
-
-    init(_ title: String, isOn: Binding<Bool>) {
-        self.title = title
-        _isOn = isOn
-    }
-
-    var body: some View {
-        Toggle(isOn: $isOn) { Text(title).paintedLabel() }
-            .paintedAccent(font: .system)
-    }
-}
-
-/// A menu's label: its title, and painted, the chevron that says it opens, which VoiceOver doesn't read. Use it
-/// with `.paintedMenu()` on the `Menu`. Flat, the title alone, filling the row as before.
-struct PaintedMenuTitle: View {
-    let title: String
-    @PageSkin private var skin
-
-    init(_ title: String) {
-        self.title = title
-    }
-
-    var body: some View {
-        if skin == nil {
-            Text(title).fillingRow()
-        } else {
-            HStack(spacing: 4) {
-                Text(title)
-                MenuChevron().accessibilityHidden(true)
-            }
-            .fillingRow()
-        }
-    }
-}
+// R11.7): a labeled row of chips, a menu picker without a title, and buttons that Flat styles itself. The guide is in
+// `PaintedDetail.swift`. Flat, each shows what it was given.
 
 extension View {
     /// A segmented `Picker` in a form row as chips beside its title in the face's accent, as a labeled row:
@@ -52,7 +12,6 @@ extension View {
                                                options: [PaintedOption<Value>]) -> some View {
         PaintedLabeledChoice(title: title, selection: selection, options: options, flat: self)
     }
-
 }
 
 private struct PaintedLabeledChoice<Value: Hashable, Flat: View>: View {
@@ -142,54 +101,5 @@ private struct WideChipLabel: View {
             .brightness(configuration.isPressed ? -0.12 : 0)
             .opacity(isEnabled ? 1 : 0.5)
             .contentShape(Rectangle())
-    }
-}
-
-extension View {
-    /// A pad's action button, such as Temp HP, on the skin's plate while it can be used. Disabled, the kit's plate
-    /// fades to half, which leaves its ink unreadable on Starship's cyan; so a disabled one is drawn as an outline in
-    /// the ground's quiet ink, which reads at 4.5 to 1. Flat, as `flat` styles it.
-    func paintedActionButton<Flat: View>(_ kind: PaintedButtonKind, @ViewBuilder flat: (Self) -> Flat) -> some View {
-        PaintedActionButton(kind: kind, content: self, flat: flat(self))
-    }
-}
-
-private struct PaintedActionButton<Content: View, Flat: View>: View {
-    let kind: PaintedButtonKind
-    let content: Content
-    let flat: Flat
-    @PageSkin private var skin
-    @Environment(\.isEnabled) private var isEnabled
-
-    var body: some View {
-        if skin == nil {
-            flat
-        } else if isEnabled {
-            content.paintedButton(kind)
-        } else {
-            content.buttonStyle(UnavailablePlateStyle())
-        }
-    }
-}
-
-/// A button that can't be used now: its label in the ground's quiet ink inside an outline of the same ink, at full
-/// strength, where a plate would be.
-private struct UnavailablePlateStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        UnavailablePlate(label: configuration.label)
-    }
-}
-
-private struct UnavailablePlate<Label: View>: View {
-    let label: Label
-    @Environment(\.skinInk) private var ink
-
-    var body: some View {
-        let color = ink?.secondary.color ?? .secondary
-        label
-            .foregroundStyle(color)
-            .padding(.vertical, 6)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(color, lineWidth: 1.5) }
     }
 }

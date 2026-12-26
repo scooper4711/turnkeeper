@@ -1,4 +1,5 @@
 import DocumentCapture
+import PaintedSkins
 import SwiftUI
 import TurnkeeperKit
 import UniformTypeIdentifiers

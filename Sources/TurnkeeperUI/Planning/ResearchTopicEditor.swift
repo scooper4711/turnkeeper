@@ -1,5 +1,6 @@
-import TurnkeeperKit
+import PaintedSkins
 import SwiftUI
+import TurnkeeperKit
 
 /// Edits a research topic, a card the players study over sessions: where and what it is, the checks that study it,
 /// the most it can give, and what its Research Points uncover. Painted in the selected campaign's skin (R11.7).

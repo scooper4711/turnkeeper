@@ -1,5 +1,4 @@
 import ArtPieces
-import BattleCards
 import Bestiary
 import PaintedSkins
 import SwiftUI
@@ -21,12 +20,12 @@ import TurnkeeperKit
 //    faces by itself, whatever `ForEach` and `if` they come from. Only a `ForEach` with `onDelete` or `onMove` keeps
 //    its `Section` and numbers its rows by hand (`paintedRow(_:of:in:)`, `paintedSectionHeader()`), until swiping
 //    and dragging are seen to work through a `PaintedSection` on an iPad.
-// 3. Ink (`PaintedControls.swift`): a row's label `.paintedLabel()`, its value `.paintedValue()`, small print
-//    `.quiet()`, a heading among the rows `.skinInk(.accent) { … }`. Never `.foregroundStyle(.secondary)` on a face:
-//    half an ink isn't readable there. A header and a footer lie on the ground and have its ink already. A label
-//    with a value nobody types is `PaintedLabeledValue("Org Play ID", value: id)`, not a `LabeledContent` of the two
-//    inks: it reads for VoiceOver as one element, "Org Play ID, 123456", as Flat's row does, where the two inks
-//    would split it in two. Not in a button's label, which is one element already.
+// 3. Ink (the kit's PaintedSkins, as the controls of 4 are): a row's label `.paintedLabel()`, its value
+//    `.paintedValue()`, small print `.quiet()`, a heading among the rows `.skinInk(.accent) { … }`. Never
+//    `.foregroundStyle(.secondary)` on a face: half an ink isn't readable there. A header and a footer lie on the
+//    ground and have its ink already. A label with a value nobody types is `PaintedLabeledValue("Org Play ID", value:
+//    id)`, not a `LabeledContent` of the two inks: it reads for VoiceOver as one element, "Org Play ID, 123456", as
+//    Flat's row does, where the two inks would split it in two. Not in a button's label, which is one element already.
 // 4. Controls: a text field `.paintedField()` (through `fieldLabel` it has it already), a `Menu` with a text label
 //    `.paintedMenu()`, `LevelMenu` as it is, a button `.paintedButton(.plain / .primary / .destructive)`, a remove
 //    icon `.paintedDanger()`, a segmented `Picker` `.paintedChoice(_:options:)`, a `DatePicker` as `ChipDatePicker`,
@@ -72,13 +71,13 @@ extension View {
     /// on an iPad, its bar. People has no campaign, so its pages take the skin of the campaign selected before it
     /// (`AppModel.game`), Pathfinder's when there was none. Flat, the form as it is.
     func paintedPage() -> some View {
-        modifier(PaintedScope(game: nil, isSheet: false))
+        paintedPage(.form).modifier(PaintedGame(game: nil))
     }
 
     /// Paints a sheet's grouped `Form` as `paintedPage()` does, in `game`'s skin when the sheet belongs to another
     /// game than the selected campaign's. `systemLook()` and `unpaintedSheet()` stay for the system-styled ones.
     func paintedSheet(for game: Game? = nil) -> some View {
-        modifier(PaintedScope(game: game, isSheet: true))
+        paintedSheet(.form).modifier(PaintedGame(game: game))
     }
 
     /// A row's part of its section's face on an iPad, numbered by hand: for a `Section` whose `ForEach` has
@@ -99,164 +98,23 @@ extension View {
     }
 }
 
-extension EnvironmentValues {
-    /// Whether a view is on a page or a sheet that `paintedPage()` or `paintedSheet()` paints.
-    @Entry var isOnPaintedPage = false
-}
-
-/// The skin of the painted page or sheet a view is on; nil in Flat, and where the skin is only inherited, as in a
-/// sheet opened from a board that isn't painted itself. The helpers paint by it, so they change nothing there.
-@propertyWrapper
-struct PageSkin: DynamicProperty {
-    @Environment(\.skin) private var skin
-    @Environment(\.isOnPaintedPage) private var isOnPaintedPage
-
-    var wrappedValue: Skin? { isOnPaintedPage && skin.id != .flat ? skin : nil }
-}
-
-/// A painted sheet's Cancel, Add or Save in the bar:
-/// `PaintedBarItem(.cancellationAction) { Button(…).paintedButton() }`. Painted on iOS 26, the bar would put the
-/// plate in a glass capsule of its own, sized for an icon, and cut its words to "Ca…": here the plate is its own
-/// background and as wide as its words. Flat, a `ToolbarItem` as before.
-struct PaintedBarItem<Content: View>: ToolbarContent {
-    let placement: ToolbarItemPlacement
-    let content: Content
-    @PageSkin private var skin
-
-    init(_ placement: ToolbarItemPlacement, @ViewBuilder content: () -> Content) {
-        self.placement = placement
-        self.content = content()
-    }
-
-    var body: some ToolbarContent {
-        #if os(iOS)
-        if #available(iOS 26, *) {
-            item.sharedBackgroundVisibility(skin == nil ? .automatic : .hidden)
-        } else {
-            item
-        }
-        #else
-        item
-        #endif
-    }
-
-    private var item: some ToolbarContent {
-        ToolbarItem(placement: placement) {
-            if skin == nil {
-                content
-            } else {
-                content.fixedSize()
-            }
-        }
-    }
-}
-
-/// Hands its content the skin of the painted page it is on, as `@PageSkin` reads it, for a view written where there
-/// is no `@PageSkin` to read: a text field's prompt (`paintedPrompt(on:)`) in a view that is outside the painted
-/// form, such as the one that paints it, or a row in a closure. The one such reader: don't add another.
-struct PageSkinReader<Content: View>: View {
-    @ViewBuilder let content: (Skin?) -> Content
-    @PageSkin private var skin
-
-    var body: some View {
-        content(skin)
-    }
-}
-
-extension Skin {
-    /// The colors the painted pages add to the kit's; none in Flat.
-    var palette: PaintedPalette? {
-        switch id {
-        case .parchment: .parchment
-        case .starship: .starship
-        case .flat: nil
-        }
-    }
-}
-
-/// The type of what a painted page says about its rows: Roboto Condensed Bold, as the planner's painted rows.
-@MainActor
-enum PaintedType {
-    static let label = Font.custom(FontName.condensedBold, size: TerminalRow.bodySize, relativeTo: .body)
-    static let header = Font.custom(FontName.condensedBold, size: TerminalRow.bodySize + 2, relativeTo: .headline)
-    static let chip = Font.custom(FontName.condensedBold, size: TerminalRow.bodySize - 2, relativeTo: .subheadline)
-}
-
-/// Sets the skin of a page or a sheet, which the column and the sheets around it don't have, and paints its form.
-private struct PaintedScope: ViewModifier {
+/// Sets the skin of a page or a sheet, which the column and the sheets around it don't have.
+private struct PaintedGame: ViewModifier {
     let game: Game?
-    let isSheet: Bool
     @Environment(AppModel.self) private var model
 
     func body(content: Content) -> some View {
-        content
-            .modifier(PaintedForm(isSheet: isSheet))
-            .boardSkin(for: game ?? model.game)
-            // Above the faces, so that a sheet inside one can come back to the device's appearance (`systemLook()`).
-            .recordingDeviceColorScheme()
+        content.boardSkin(for: game ?? model.game)
     }
 }
 
-private struct PaintedForm: ViewModifier {
-    let isSheet: Bool
-    @Environment(\.skin) private var skin
-
-    func body(content: Content) -> some View {
-        if let ground = skin.face(.background), skin.face(.section) != nil {
-            content
-                .skinForm(.section)
-                .modifier(PaintedBar())
-                .modifier(SheetGround(color: isSheet ? ground.ground.color : nil))
-                .environment(\.isOnPaintedPage, true)
-        } else {
-            content
-        }
-    }
-}
-
-/// The skin's bar over a page or a sheet on iOS, with the title in it: a filled bar would cover a large title, which
-/// lies in the page. The Mac's one toolbar spans the neutral Campaigns column too, and its sheets have no bar.
-private struct PaintedBar: ViewModifier {
-    @Environment(\.skin) private var skin
-
-    func body(content: Content) -> some View {
-        #if os(iOS)
-        if let bar = skin.face(.bar) {
-            content
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbarBackground(bar.ground.color, for: .navigationBar)
-                .toolbarBackground(.visible, for: .navigationBar)
-                .toolbarColorScheme(bar.colorScheme, for: .navigationBar)
-                .overlay(alignment: .top) { BarLine() }
-        } else {
-            content
-        }
-        #else
-        content
-        #endif
-    }
-}
-
-/// Starship's cyan line along the bar's lower edge. It takes no room and no taps.
-private struct BarLine: View {
+/// Starship's cyan line along a bottom bar's upper edge and under a section's header. It takes no room and no taps.
+struct BarLine: View {
     @Environment(\.skin) private var skin
 
     var body: some View {
         if let line = skin.palette?.line {
-            HexColor(line).color.frame(height: 2).allowsHitTesting(false).accessibilityHidden(true)
-        }
-    }
-}
-
-/// What shows of a sheet around its form (a Mac sheet's buttons, an iPhone's edges): the ground's color.
-private struct SheetGround: ViewModifier {
-    let color: Color?
-
-    func body(content: Content) -> some View {
-        if let color {
-            content.presentationBackground(color)
-        } else {
-            content
+            line.color.frame(height: 2).allowsHitTesting(false).accessibilityHidden(true)
         }
     }
 }

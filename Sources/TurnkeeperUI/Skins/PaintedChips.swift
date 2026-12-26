@@ -115,7 +115,7 @@ private struct PaintedChip: ViewModifier {
                 .lineLimit(1)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 5)
-                .skinChip(isSelected ? .color(HexColor(palette.selectedChip)) : .standard) { $0 }
+                .skinChip(isSelected ? .color(palette.selectedChip) : .standard) { $0 }
         } else {
             content
         }

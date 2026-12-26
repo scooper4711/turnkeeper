@@ -243,7 +243,7 @@ private struct SeatWarning: ViewModifier {
 
     func body(content: Content) -> some View {
         if let palette = skin?.palette {
-            content.foregroundStyle(HexColor(palette.danger).color)
+            content.foregroundStyle(palette.danger.color)
         } else {
             content.foregroundStyle(.orange)
         }
