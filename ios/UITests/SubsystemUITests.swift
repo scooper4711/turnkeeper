@@ -173,7 +173,7 @@ final class SubsystemUITests: XCTestCase {
     /// What the players see changes in the run too, without a question.
     private func changeWhatPlayersSeeDuringTheRun() {
         let toggle = app.switches["The checks' DCs"]
-        scroll(to: toggle)
+        app.scrollEncounterForm(to: toggle)
         XCTAssertEqual(toggle.value as? String, "1")
         // The row's own center doesn't switch it; its control is at the end.
         toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
@@ -186,7 +186,7 @@ final class SubsystemUITests: XCTestCase {
     private func planVictoryPoints() {
         launch("planner")
         app.showCampaignList()
-        tap(app.buttons["Add Encounter"].firstMatch)
+        app.openAddEncounter()
         tap(app.buttons["Victory Points"])
         raiseGoal(to: 6)
     }
@@ -206,13 +206,13 @@ final class SubsystemUITests: XCTestCase {
 
     private func addObstacle(named name: String, overcome: String) {
         let add = app.buttons["Add Obstacle…"]
-        scroll(to: add)
+        app.scrollEncounterForm(to: add)
         tap(add)
         type(name, into: "Crowded Pier")
         type(overcome, into: "DC 15 Athletics to climb over, DC 17 Society")
         XCTAssertTrue(app.staticTexts["Thievery"].appears(within: 5))
         tap(app.buttons["Save"])
-        scroll(to: add)
+        app.scrollEncounterForm(to: add)
         XCTAssertTrue(add.appears(within: 5))
     }
 
