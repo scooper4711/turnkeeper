@@ -45,7 +45,7 @@ final class ChaseUITests: XCTestCase {
     func testPlanAndRunAChase() {
         launch("planner")
         app.showCampaignList()
-        tap(app.buttons["Add Encounter"].firstMatch)
+        app.openAddEncounter()
         tap(app.buttons["Chase"])
         XCTAssertTrue(app.navigationBars["Chase B"].appears(within: 5))
         tap(app.buttons["Rules"].firstMatch)
@@ -74,13 +74,13 @@ final class ChaseUITests: XCTestCase {
 
     private func addObstacle(named name: String, overcome: String) {
         let add = app.buttons["Add Obstacle…"]
-        app.scroll(to: add)
+        app.scrollEncounterForm(to: add)
         tap(add)
         type(name, into: "Crowded Pier")
         type(overcome, into: "DC 15 Athletics to climb over, DC 17 Society")
         XCTAssertTrue(app.staticTexts["Thievery"].appears(within: 5))
         tap(app.buttons["Save"])
-        app.scroll(to: add)
+        app.scrollEncounterForm(to: add)
         XCTAssertTrue(add.appears(within: 5))
     }
 
