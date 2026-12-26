@@ -34,9 +34,11 @@ final class RenameUITests: XCTestCase {
         let isLarge = TestDevice.isPhone && min(app.frame.width, app.frame.height) >= 428
         try XCTSkipUnless(isLarge, "Only a large iPhone's sheet changes its width class: use an iPhone 18 Pro Max")
         let field = typeNewName("Sneaky Archer")
-        // A tap can put the cursor before the old name, which then stays behind the new one.
+        // A slow simulator is still typing when typeText is back. A tap can put the cursor before the old name, which
+        // then stays behind the new one.
+        XCTAssertTrue(waitUntil(timeout: 120) { (field.value as? String)?.contains("Sneaky Archer") == true },
+                      "The field holds \(String(describing: field.value))")
         let typed = try XCTUnwrap(field.value as? String)
-        XCTAssertTrue(typed.contains("Sneaky Archer"), "The field holds \(typed)")
         for orientation in [UIDeviceOrientation.landscapeLeft, .portrait] {
             XCUIDevice.shared.orientation = orientation
             let isUpright = orientation == .portrait
