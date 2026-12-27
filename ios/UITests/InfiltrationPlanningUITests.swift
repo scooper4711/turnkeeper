@@ -13,14 +13,14 @@ final class InfiltrationPlanningUITests: XCTestCase {
 
     func testPlanAnInfiltration() {
         app.showCampaignList()
-        tap(app.buttons["Add Encounter"].firstMatch)
+        app.openAddEncounter()
         tap(app.buttons["Infiltration"])
         XCTAssertTrue(app.navigationBars["Infiltration B"].appears(within: 5))
         let addObjective = app.buttons["Add Objective"]
-        app.scroll(to: addObjective)
+        app.scrollEncounterForm(to: addObjective)
         tap(addObjective)
         let add = app.buttons["Add Obstacle…"]
-        app.scroll(to: add)
+        app.scrollEncounterForm(to: add)
         tap(add)
         type("Back Gate", into: "Crowded Pier")
         type("DC 17 Thievery", into: "DC 15 Athletics to climb over, DC 17 Society")

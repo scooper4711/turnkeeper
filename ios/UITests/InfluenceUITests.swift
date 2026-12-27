@@ -47,7 +47,7 @@ final class InfluenceUITests: XCTestCase {
     func testPlanAnInfluence() {
         launch("planner")
         app.showCampaignList()
-        tap(app.buttons["Add Encounter"].firstMatch)
+        app.openAddEncounter()
         tap(app.buttons["Influence"])
         XCTAssertTrue(app.navigationBars["Influence B"].appears(within: 5))
         let add = app.buttons["Add NPC…"]

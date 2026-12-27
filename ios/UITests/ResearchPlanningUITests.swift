@@ -13,7 +13,7 @@ final class ResearchPlanningUITests: XCTestCase {
 
     func testPlanResearch() {
         app.showCampaignList()
-        tap(app.buttons["Add Encounter"].firstMatch)
+        app.openAddEncounter()
         tap(app.buttons["Research"])
         XCTAssertTrue(app.navigationBars["Research B"].appears(within: 5))
         let add = app.buttons["Add Topic…"]

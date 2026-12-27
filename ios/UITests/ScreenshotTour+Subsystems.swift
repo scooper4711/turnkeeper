@@ -5,7 +5,7 @@ extension ScreenshotTour {
     func testSubsystemPlanner() {
         launch("planner")
         if TestDevice.isPhone { back() }
-        tap(app.buttons["Add Encounter"].firstMatch)
+        app.openAddEncounter()
         save("subsystem-add-menu")
         tap(app.buttons["Victory Points"])
         save("subsystem-editor")
@@ -15,7 +15,7 @@ extension ScreenshotTour {
         tap(app.buttons["Presets"])
         tap(app.buttons["Long encounter: 10"])
         let add = app.buttons["Add Obstacle…"]
-        scroll(to: add)
+        app.scrollEncounterForm(to: add)
         save("subsystem-editor-obstacles")
         tap(add)
         save("subsystem-target-editor")
