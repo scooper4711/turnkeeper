@@ -45,6 +45,7 @@ extension CampaignRecordKind {
         case .orgPlaySession: Shelf(\.orgPlaySessions)
         case .orgPlayPlayer: Shelf(\.orgPlayPlayers, MergeRules(combine: OrgPlayPlayer.merging(newer:older:)))
         case .orgPlayForm: Shelf(\.orgPlayForms)
+        case .campaignOrder: Shelf(\.campaignOrders)
         }
     }
 }

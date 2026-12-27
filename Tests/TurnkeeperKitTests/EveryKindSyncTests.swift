@@ -69,6 +69,7 @@ struct EveryKindSyncTests {
         library.orgPlayPlayers = [OrgPlayFixture.player()]
         library.orgPlayForms = [OrgPlayForm(
             sessionID: session.id, file: FormFile(fileName: "form.pdf", pageCount: 1, byteCount: 8))]
+        library.campaignOrders = [CampaignOrder(game: .pathfinder)]
         try #require(device.host.formFiles).write(Data("%PDF-1.4".utf8), as: "form.pdf")
         device.host.library = library
         return device
@@ -81,6 +82,6 @@ struct EveryKindSyncTests {
          .session: library.sessions.map(\.id), .handout: library.handouts.map(\.id),
          .creatureNote: library.creatureNotes.map(\.id), .sessionReport: library.reports.map(\.id),
          .orgPlaySession: library.orgPlaySessions.map(\.id), .orgPlayPlayer: library.orgPlayPlayers.map(\.id),
-         .orgPlayForm: library.orgPlayForms.map(\.id)]
+         .orgPlayForm: library.orgPlayForms.map(\.id), .campaignOrder: library.campaignOrders.map(\.id)]
     }
 }

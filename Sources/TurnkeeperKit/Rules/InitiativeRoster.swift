@@ -60,7 +60,7 @@ public struct InitiativeRoster: Sendable {
         var order = pcs.indices.filter { !source.contains($0) }
         order.insert(contentsOf: source.sorted(), at: order.filter { $0 < destination }.count)
         let reordered = order.compactMap { pcs[$0].linkedMemberID }
-        return Self.replacingSeats(of: reordered, in: seating)
+        return seating.replacingPlaces(of: reordered)
     }
 
     // MARK: Building the rows
@@ -82,16 +82,6 @@ public struct InitiativeRoster: Sendable {
             if first.0.template != second.0.template { return first.0.template.rawValue < second.0.template.rawValue }
             return first.2 < second.2
         }.map(\.0)
-    }
-
-    /// `seating` with the members in `reordered` put in that order in the seats they held; members not seated
-    /// before come after.
-    private static func replacingSeats(of reordered: [UUID], in seating: [UUID]) -> [UUID] {
-        let moving = Set(reordered)
-        var queue = reordered[...]
-        var result = seating.compactMap { id in moving.contains(id) ? queue.popFirst() : id }
-        result += queue
-        return result
     }
 }
 

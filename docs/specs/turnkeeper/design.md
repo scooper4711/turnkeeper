@@ -911,6 +911,13 @@ Ported from the pf2e system, with tests.
     deleted and has a session's `tableID` as its `partyID`, is deleted at `moveInTakenBackAt`. Only a session's
     own report qualifies: a table's report forgotten on a build from before sessions leaves its moved-in session
     as it was.
+- **The campaigns' order** (R3.2c, #35). `CampaignOrder` (`Library.campaignOrders`, written only when not empty) is a
+  record of its own, kind `campaignOrder`, CloudKit type `TurnkeeperCampaignOrder`: one per game, holding
+  `campaignIDs`. Its ID is `UUID(seed: "campaign-order <game>")`, so every device writes the same record. A field on
+  `Campaign` would need a `StoredFormat` of its own, and an older build would hold back every later change to such a
+  campaign. An older build skips the kind in iCloud. On the same device it writes `library.json` back without the
+  order; that asks for no format, since only the order is lost: the campaigns are by name there until the next move,
+  which then replaces the order on every device.
 - **The kept form** (R14.28, #245). `OrgPlayForm` (`Library.orgPlayForms`, written only when not empty) is a record
   of its own, kind `orgPlayForm`, CloudKit type `TurnkeeperOrgPlayForm`: `sessionID`, `fileName`, `pageCount`,
   `byteCount` and `keptAt`. Its PDF goes with the record as a handout's image does (`imageName`, `image`), into

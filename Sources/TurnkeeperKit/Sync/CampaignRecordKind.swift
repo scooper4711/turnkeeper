@@ -10,6 +10,8 @@ public enum CampaignRecordKind: String, CaseIterable, Sendable {
     case orgPlaySession, orgPlayPlayer
     /// A session's kept reporting form (R14.28), whose PDF goes with the record as a handout's image does.
     case orgPlayForm
+    /// The GM's order of one game's campaigns (R3.2c).
+    case campaignOrder
 
     /// The CloudKit record type.
     var recordType: String {
