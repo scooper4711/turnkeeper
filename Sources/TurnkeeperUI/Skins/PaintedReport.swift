@@ -100,18 +100,12 @@ private struct PaintedBottomBar<Content: View, Flat: View>: View {
     @PageSkin private var skin
 
     var body: some View {
-        if let skin, skin.face(.bar) != nil {
+        if skin?.face(.bar) != nil {
             content
                 .skinBar { $0 }
-                .overlay(alignment: .top) { line(of: skin) }
+                .overlay(alignment: .top) { BarLine() }
         } else {
             flat
-        }
-    }
-
-    @ViewBuilder private func line(of skin: Skin) -> some View {
-        if let line = skin.palette?.line {
-            HexColor(line).color.frame(height: 2).allowsHitTesting(false).accessibilityHidden(true)
         }
     }
 }

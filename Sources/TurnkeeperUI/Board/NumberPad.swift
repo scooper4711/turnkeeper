@@ -1,5 +1,6 @@
-import TurnkeeperKit
+import PaintedSkins
 import SwiftUI
+import TurnkeeperKit
 
 /// A big-key number pad for the table: digits, delete and clear. Keyboard digits work too on the Mac. On a painted
 /// pad the number is in the skin's well and the keys are its plates (R11.7).
@@ -121,7 +122,7 @@ struct HitPointsPad: View {
                 .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
-        .paintedActionButton(pad.kind) { $0.buttonStyle(.borderedProminent).tint(pad.color) }
+        .paintedButton(pad.kind) { $0.buttonStyle(.borderedProminent).tint(pad.color) }
         .disabled(digits.isEmpty)
     }
 }
@@ -149,7 +150,7 @@ struct InitiativePad: View {
                         .frame(maxWidth: .infinity)
                 }
                 Button("Set") { set(Double(Int(digits) ?? 0) + (addHalf ? 0.5 : 0)) }
-                    .paintedActionButton(.primary) { $0.buttonStyle(.borderedProminent) }
+                    .paintedButton(.primary) { $0.buttonStyle(.borderedProminent) }
                     .frame(maxWidth: .infinity)
                     .disabled(digits.isEmpty)
             }

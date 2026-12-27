@@ -1,5 +1,6 @@
-import TurnkeeperKit
+import PaintedSkins
 import SwiftUI
+import TurnkeeperKit
 
 /// Edits an obstacle: what it is, what the players are told, and the checks that get past it. Painted in the selected
 /// campaign's skin (R11.7).

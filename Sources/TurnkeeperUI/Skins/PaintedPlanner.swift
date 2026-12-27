@@ -47,7 +47,7 @@ private struct PaintedFrame: ViewModifier {
     func body(content: Content) -> some View {
         if let skin, let ground = skin.face(.background) {
             // Starship's frames are its line's cyan; Parchment's the gold of its headers.
-            let color = skin.palette?.line.map { HexColor($0).color } ?? ground.ink.accent.color
+            let color = (skin.palette?.line ?? ground.ink.accent).color
             content.padding(2).overlay { Rectangle().strokeBorder(color, lineWidth: 2) }.padding(-2)
         } else {
             content
@@ -72,7 +72,7 @@ private struct PaintedWarning: ViewModifier {
 
     func body(content: Content) -> some View {
         if let palette = skin?.palette {
-            content.foregroundStyle(HexColor(palette.danger).color)
+            content.foregroundStyle(palette.danger.color)
         } else {
             content
         }

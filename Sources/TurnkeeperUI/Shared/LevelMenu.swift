@@ -69,18 +69,3 @@ private struct LevelMenuLabel: View {
         }
     }
 }
-
-/// The chevron that marks a text label as a pop-up menu, on iPhone and iPad: up and down as the system's, and a
-/// single one on a painted page, where `paintedMenu()` draws the Mac's too.
-struct MenuChevron: View {
-    #if !os(macOS)
-    @PageSkin private var skin
-    #endif
-
-    var body: some View {
-        // The Mac draws its own indicator on a menu button, so the chevron would show twice there.
-        #if !os(macOS)
-        Image(systemName: skin == nil ? "chevron.up.chevron.down" : "chevron.down").imageScale(.small)
-        #endif
-    }
-}

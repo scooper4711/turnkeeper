@@ -1,5 +1,6 @@
-import TurnkeeperKit
+import PaintedSkins
 import SwiftUI
+import TurnkeeperKit
 
 /// Edits an influence NPC in the order of GM Core's influence stat block: who they are and their picture, Perception
 /// and Will, Discovery, the Influence skills, the thresholds, resistances, weaknesses and biases, and the GM's notes.
