@@ -62,6 +62,25 @@ extension XCUIApplication {
         row.bringIntoView(tries: 3) { goBack() }
     }
 
+    /// Opens a scenario's Add Encounter menu with a tap on its words, right of the middle: on a 13-inch iPad the row
+    /// reaches under the sidebar, and its middle is an empty indent that opens nothing (#384).
+    func openAddEncounter() {
+        let menu = buttons["Add Encounter"].firstMatch
+        XCTAssertTrue(menu.appears(within: 10), "No Add Encounter: \(debugDescription)")
+        menu.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.5)).tap()
+    }
+
+    /// Swipes up in the planner's encounter form until the element is on screen. The form is the trailing column on an
+    /// iPad; on a 13-inch one the app's middle, where `scroll(to:)` swipes, is the scenario list beside it (#384).
+    func scrollEncounterForm(to element: XCUIElement) {
+        guard !TestDevice.isPhone else { return scroll(to: element) }
+        let low = coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.7))
+        let high = coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.3))
+        element.bringIntoView {
+            low.press(forDuration: 0.05, thenDragTo: high, withVelocity: .fast, thenHoldForDuration: 0)
+        }
+    }
+
     /// A choice among a few, such as the GM's Me or Another GM, whose buttons are named by their titles: a segmented
     /// control in Flat, a group of chips under the same identifier on a painted page (`paintedChoice`).
     func choice(_ identifier: String) -> XCUIElement {
