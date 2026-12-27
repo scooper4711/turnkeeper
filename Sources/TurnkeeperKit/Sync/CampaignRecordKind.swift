@@ -38,6 +38,9 @@ public struct CampaignRecordReference: Hashable, Sendable {
     public var recordName: String { "\(kind.rawValue)-\(id.uuidString)" }
 }
 
+/// A record with the name it syncs under.
+typealias CampaignSyncRecord = (reference: CampaignRecordReference, record: any LibraryRecord)
+
 extension LibraryRecord {
     /// A digest of what the record says, leaving out when it was stamped and which versions it has shared, so two
     /// devices that made the same edit get the same digest.
@@ -54,44 +57,15 @@ extension LibraryRecord {
 
 extension Library {
     /// Every record Turnkeeper syncs in its own zone, deleted ones included.
-    var campaignSyncRecords: [(reference: CampaignRecordReference, record: any LibraryRecord)] {
-        Self.entries(campaigns, .campaign) + Self.entries(parties, .party) + Self.entries(scenarios, .scenario)
-            + Self.entries(encounters, .encounter) + Self.entries(sessions, .session)
-            + Self.entries(handouts, .handout) + Self.entries(creatureNotes, .creatureNote)
-            + Self.entries(reports, .sessionReport) + Self.entries(orgPlaySessions, .orgPlaySession)
-            + Self.entries(orgPlayPlayers, .orgPlayPlayer) + Self.entries(orgPlayForms, .orgPlayForm)
+    var campaignSyncRecords: [CampaignSyncRecord] { CampaignRecordKind.allCases.flatMap(campaignSyncRecords(of:)) }
+
+    /// Every record of one kind, deleted ones included.
+    func campaignSyncRecords(of kind: CampaignRecordKind) -> [CampaignSyncRecord] {
+        kind.shelf.records(in: self).map { (CampaignRecordReference(kind: kind, id: $0.id), $0) }
     }
 
     /// The record a reference names.
     func campaignSyncRecord(_ reference: CampaignRecordReference) -> (any LibraryRecord)? {
-        let id = reference.id
-        switch reference.kind {
-        case .campaign: return campaigns.first { $0.id == id }
-        case .party: return parties.first { $0.id == id }
-        case .scenario: return scenarios.first { $0.id == id }
-        case .encounter: return encounters.first { $0.id == id }
-        case .session: return sessions.first { $0.id == id }
-        case .handout: return handouts.first { $0.id == id }
-        case .creatureNote: return creatureNotes.first { $0.id == id }
-        case .sessionReport: return reports.first { $0.id == id }
-        case .orgPlaySession, .orgPlayPlayer, .orgPlayForm: return orgPlaySyncRecord(reference)
-        }
-    }
-
-    /// The Society session, person or kept form a reference names.
-    private func orgPlaySyncRecord(_ reference: CampaignRecordReference) -> (any LibraryRecord)? {
-        let id = reference.id
-        switch reference.kind {
-        case .orgPlaySession: return orgPlaySessions.first { $0.id == id }
-        case .orgPlayPlayer: return orgPlayPlayers.first { $0.id == id }
-        case .orgPlayForm: return orgPlayForms.first { $0.id == id }
-        default: return nil
-        }
-    }
-
-    static func entries<Record: LibraryRecord>(
-        _ records: [Record], _ kind: CampaignRecordKind
-    ) -> [(reference: CampaignRecordReference, record: any LibraryRecord)] {
-        records.map { (CampaignRecordReference(kind: kind, id: $0.id), $0) }
+        reference.kind.shelf.record(reference.id, in: self)
     }
 }

@@ -190,9 +190,8 @@ public final class CampaignSync: SyncZoneHandler {
                 continue
             }
             do {
-                let incoming = SyncedPayload(payload: record.payload, kind: record.reference.kind,
-                                             baseDigest: state.entries[name]?.digest)
-                let digest = try LibraryMerger.mergeSynced(incoming, into: &library, summary: &summary)
+                let incoming = SyncedPayload(payload: record.payload, baseDigest: state.entries[name]?.digest)
+                let digest = try record.reference.kind.shelf.merge(incoming, into: &library, summary: &summary)
                 state.entries[name] = CampaignSyncEntry(systemFields: record.systemFields, digest: digest)
                 state.held[name] = nil
                 digests[name] = nil
