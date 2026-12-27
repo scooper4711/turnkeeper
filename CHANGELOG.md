@@ -45,6 +45,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   again.
 - What you type on a person's page on an iPhone is kept when you go back. Before, it was lost unless you pressed Return
   or tapped another field first.
+- Turning an iPhone while you type a new complication or opportunity for an infiltration keeps the sheet open, with what
+  you typed. Before, it closed and the text was lost.
 - On a Mac, what you were typing on a person's page, and a change made just before you quit, are saved when you quit.
   Before, both could be lost.
 - The ORC and OGL notices in About name every book the creatures, spells, feats and items come from.

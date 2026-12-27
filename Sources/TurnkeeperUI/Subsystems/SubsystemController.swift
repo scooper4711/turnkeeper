@@ -17,6 +17,9 @@ final class SubsystemController {
     var selection = TurnSelection.next
     /// The GM is asked whether to end a round that someone hasn't acted in.
     var isAskingAboutUnacted = false
+    /// The complication or opportunity being made on the spot. Here, not in the tray that offers it: turning an iPhone
+    /// builds the tray anew, which would close the sheet over what was typed (#433).
+    var newEvent: SubsystemTarget?
     private var undoStack: [SubsystemRun] = []
     private var redoStack: [SubsystemRun] = []
 
@@ -61,6 +64,17 @@ final class SubsystemController {
         guard newRun != run else { return }
         newRun.isAdjusted = true
         replace(with: newRun)
+    }
+
+    /// A complication or opportunity made on the spot joins the run's plan, in play at once.
+    func bringUpNew(_ saved: SubsystemTarget) {
+        change { run in
+            run.plan.setTarget(saved)
+            guard let id = run.plan.targets.last?.id else { return }
+            run.bringUp(id)
+            // Like the planned ones, which are all shown from the start.
+            run.revealed.append(id)
+        }
     }
 
     private func replace(with newRun: SubsystemRun) {
