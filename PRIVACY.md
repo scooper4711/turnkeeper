@@ -1,6 +1,6 @@
 # Turnkeeper Privacy Policy
 
-Effective December 26, 2026. This policy covers Turnkeeper for iPad, iPhone and Mac.
+Effective December 29, 2026. This policy covers Turnkeeper for iPad, iPhone and Mac.
 
 **Turnkeeper collects no data.** It has no account of its own, no analytics, no advertising, no tracking and no
 third-party code that reports anything. Nothing you do in the app is sent to the developer. The scenario names you
@@ -89,8 +89,10 @@ notes, Society sessions with their reports and reporting forms, the people in Pe
 numbers, characters and your notes about them, custom creatures and artwork in step across your devices through your
 own private iCloud database. It is stored under your Apple Account, subject to Apple's privacy policy, and counts
 toward your iCloud storage. The developer can't see it. To stop, turn off iCloud for Turnkeeper in your device's
-settings. To remove what is stored, delete Turnkeeper's data under iCloud storage in your Apple Account settings. The
-custom creatures and artwork there are the ones Pawn Shop and Field Guide use too.
+settings. To remove what is stored, delete it under iCloud storage in your Apple Account settings. Turnkeeper may have
+no entry of its own there: it keeps this data in one place with Field Guide and Pawn Shop, the developer's other apps,
+and the entry may carry Field Guide's name. Deleting that entry removes all of it from iCloud: Turnkeeper's data, and
+the library of art, custom creatures and pawns that Pawn Shop and Field Guide use too.
 
 ## Sharing the player screen
 
