@@ -69,7 +69,7 @@ struct ReportSessionSheet: View {
                 PaintedBarItem(.cancellationAction) {
                     Button("Cancel") { dismiss() }.paintedButton().disabled(run?.isWorking == true)
                 }
-                PaintedBarItem(.primaryAction) {
+                PaintedBarItem(.besideSheetButtons) {
                     ReportFormMenu(sessionID: target.orgPlaySessionID, showsForm: $showsForm)
                 }
                 #if os(macOS)
@@ -79,7 +79,7 @@ struct ReportSessionSheet: View {
                 PaintedBarItem(.confirmationAction) {
                     actions.saveButton.paintedButton().keyboardShortcut(.defaultAction)
                 }
-                PaintedBarItem(.primaryAction) { actions.reportButton.paintedButton(.primary) }
+                PaintedBarItem(.besideSheetButtons) { actions.reportButton.paintedButton(.primary) }
                 #endif
             }
             #if os(iOS)

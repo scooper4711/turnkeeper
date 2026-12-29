@@ -38,6 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - On an iPhone, Turnkeeper no longer opens to an empty dark screen when you have no campaign yet: it says so, with an
   Add Campaign button. The iPad and the Mac have the button too.
+- On a Mac, the report sheet has its Report to Paizo button and its Form menu again, a kept reporting form can be
+  removed where you view it, and Voice Initiative has How It Works and Show All. macOS left these buttons out.
 - When you copy an encounter from another difficulty, its events work with the copied creatures: they bring them in from
   the bench and go off at their turns. In a difficulty you copied earlier, open such an event and choose its creature
   again.

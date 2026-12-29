@@ -65,8 +65,15 @@ struct KeptFormViewer: View {
                 }
                 .accessibilityIdentifier("shareForm")
             }
+        }
+        // On the Mac at the other end of the sheet, away from Done and Share.
+        ToolbarItem(placement: .besideSheetButtons) {
             Button("Remove Form…", systemImage: "trash", role: .destructive) { isRemoving = true }
+                #if os(macOS)
+                .paintedButton(.destructive)
+                #else
                 .paintedDanger()
+                #endif
                 .accessibilityIdentifier("removeFormFromViewer")
         }
     }
