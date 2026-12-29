@@ -5,12 +5,12 @@ A SwiftPM package with a thin Xcode project for the iPad and the iPhone, followi
 
 | Path | Contents |
 |---|---|
-| `Sources/TurnkeeperKit` | Models and rules, with no UI: Bestiary, Rules, Library, Combat, Sharing, Text. |
+| `Sources/TurnkeeperKit` | Models and rules, with no UI: Characters, Combat, Gestures, Library, OrgPlay, Paizo, Rules, Sharing, Subsystems, Sync. |
 | `Sources/TurnkeeperUI` | SwiftUI shared by iPad, iPhone and Mac: themes, board, battle cards, planning, bestiary browser. |
 | `Sources/Turnkeeper` | Mac app entry point. |
-| `Sources/FoundryImport` | Library that parses Foundry documents, converts rules text and matches art. |
-| `Sources/BestiaryImport` | CLI around FoundryImport that writes `Generated/`. |
+| `Sources/BestiaryImport` | CLI around Tabletop Kit's `CreatureImport` that writes `Generated/`. |
 | `Sources/CharacterImport` | Demiplane character import (links and QR codes, the sheet PDF reader, the client) and the Table Buddies' pregen catalog. |
+| `Sources/PaizoReporting` | Reports, sign-in and character lookups on paizo.com, with no UI but its web page. |
 | `ios/Turnkeeper.xcodeproj` | iPad and iPhone app (one target, device families 1 and 2; the target and scheme are still named `Turnkeeper-iPad`). It references the package as `..` and bundles `Generated/` as a folder reference. |
 | `scripts/extract_pdf_art.py`, `scripts/pdfart/` | PyMuPDF extractor for token, pawn and card art from the Paizo PDFs, run in the project `.venv`. |
 | `Generated/` | Import output, gitignored and bundled into both apps. |
@@ -220,7 +220,8 @@ Ported from the pf2e system, with tests.
   which syncs the shared library, in the suite's container `iCloud.io.github.scooper4711.tableside`, private database.
   - *Records.* One zone, `Turnkeeper`, with one CloudKit record per library record, named `<kind>-<UUID>`, of the
     types `TurnkeeperCampaign`, `TurnkeeperParty`, `TurnkeeperScenario`, `TurnkeeperEncounter`, `TurnkeeperSession`,
-    `TurnkeeperHandout` and `TurnkeeperCreatureNote`. Fields: `format` (Int64), `payload` (the record's JSON) or
+    `TurnkeeperHandout`, `TurnkeeperCreatureNote`, `TurnkeeperSessionReport`, `TurnkeeperOrgPlaySession`,
+    `TurnkeeperOrgPlayPlayer` and `TurnkeeperOrgPlayForm`. Fields: `format` (Int64), `payload` (the record's JSON) or
     `payloadAsset` past 512 KB, and for handouts `imageName` and `image`. Deletions are tombstones, saved like any
     change. These types must be deployed to Production in the CloudKit Console before a release.
   - *What to send.* `campaign-sync-state.json`, beside `library.json`, holds each record's system fields and the
@@ -603,7 +604,8 @@ Ported from the pf2e system, with tests.
   kit's `SocietyEmblem` (OrganizedPlay's resource bundle, which the Mac build copies into `Contents/Resources`);
   without the bundle the game's symbol stands in. The page's background is the kit's `skinnedPage(bar: .clear)`. The Mac's window toolbar spans all three columns and the
   Campaigns column is neutral, so it isn't painted; on iOS the content column's bar stays clear (a filled one hides
-  the large title) in the dark scheme. The detail column and the planner's sheets stay Flat until their phases of #223.
+  the large title) in the dark scheme. The detail column and the
+  planner's sheets are Flat until a page or sheet paints itself (`paintedPage()`, `paintedSheet()`, #336).
 
 ## Society scenario lookup (R12)
 - **Catalog.** Tabletop Kit's `OrganizedPlay` library (1.29.0): `WarhornCatalog` behind `AdventureSearching`, which
@@ -681,16 +683,9 @@ Ported from the pf2e system, with tests.
   without a sheet (R13.1.1): the Event ID and the players, in the same words, not the GM. `gmNote` says whether the
   GM's ID is the event's default (R13.2.1). `Library.reportDraft(scenario:party:date:)` is a fresh draft with the
   table's last report prefilled.
-- **What the sheet remembers (R13.14).** `ReportEntry` is what a GM enters in a draft (`ReportDraft.entry`, put back
-  with `restore(_:)`, players matched by member ID). `ReportDraftStore` keeps entries by scenario and table in
-  `report-drafts.json` beside `library.json`, written atomically on each change; in memory in the demo and in tests.
-  It is not part of the library, so it neither syncs nor exports, and an older build ignores the file. The sheet's
-  draft binding calls `remember(_:unless:)` on every change with the fresh draft's entry: an entry equal to the
-  fresh one is forgotten rather than kept, so a sheet that was only looked at leaves nothing, and a stale date can't
-  come back from it. `opening(from:)` is the draft the sheet shows for a table, at its start and when another
-  table is chosen: the fresh one with that table's entry put back, and nothing from the table shown before. A file
-  that can't be read counts as empty; one that can't be written is reported once per
-  sheet. Entries of scenarios and tables that are gone are dropped at launch (`prune(to:)`).
+- **What the sheet remembers (R13.14, superseded by R14.24).** The session keeps the sheet's edits (`keepEdits`, see
+  Org Play sessions). `ReportDraftStore`, which kept them in `report-drafts.json` beside `library.json`, is used only
+  to delete that file when the library opens (`deleteLeftover(beside:)`).
 - **Removing a line (R13.12.1).** `Library.reportedTables(of:)` gives each line with its table's ID
   (`ReportedTable`); `Library.deleteReports(scenarioID:partyID:)` marks all of that table's reports of the scenario
   deleted, as tombstones like any record's, so the removal syncs. All of them, since the line shows the newest and
@@ -700,7 +695,8 @@ Ported from the pf2e system, with tests.
   player with the reputation to send (`ReportDraft.reputation(table:slowTrack:)`; none for a death or for Starfinder).
   `report(unknownPlayers:)` makes the record. The date and the record's day are always Gregorian, in the device's time
   zone: paizo.com takes no other calendar.
-- **Engine.** A target of its own, `PaizoReporting` (like `CharacterImport`), so it has tests: TurnkeeperUI has none.
+- **Engine.** A target of its own, `PaizoReporting` (like `CharacterImport`), so it has tests: TurnkeeperUI has
+  only a few, for hosted views (`TurnkeeperViewTests`).
   `PaizoReporter` is the state machine; it talks to the site through `ReportPage` (load an address, run one function
   of the script, wait for a page to load), which `WebReportPage` implements on a `WKWebView` and tests on a fake. The
   JavaScript is one Swift string, `PaizoScript`, not a bundled file: the Mac app is assembled by
@@ -806,8 +802,9 @@ Ported from the pf2e system, with tests.
   opens again within a moment. It shows the sign-in (email and password, `.textContentType(.username)` and
   `.password`, so Passwords AutoFill offers the saved entry), the unknown characters with Submit Anyway, or a stop's
   lines; Open Browser pushes `PaizoWebView` (the run's own `WKWebView` in a representable), with Mark as Reported for
-  a report finished by hand. `AppModel.reportTarget` opens the sheet from `ScenarioView`'s toolbar and the scenario
-  row's menu, both shown by `AppModel.canReport(_:)`; `ScenarioView` lists the tables reported
+  a report finished by hand. `AppModel.report(_:)` sets `reportTarget`, which opens the sheet, from the session's
+  page and row, `ScenarioView` (`RunForReportRow`) and the scenario row's menu (`reportableSession(of:)`);
+  `ScenarioView` lists the tables reported
   (`Library.reportedTables(of:)`). `CampaignSheet` gains the Default GM Org Play ID with them, not before: setting one
   raises the event to format 5.
 - **Tests.** `ReportDraft`, the record's coding, merging and format, and the campaign's unchanged bytes in
