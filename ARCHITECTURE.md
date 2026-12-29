@@ -207,7 +207,7 @@ Where each one lives and runs. Most subsystems cross a module line: the rules ar
 A save has two destinations, the shared library and `library.json`, and each has its own sync.
 
 ```mermaid
-flowchart LR
+flowchart TB
     model["AppModel"] --> shared["SharedCreatureStore"]
     model --> file["LibraryFile"]
     model --> ls["LibrarySync (kit)"]
@@ -217,6 +217,8 @@ flowchart LR
     cs --> merge["LibraryMerger"]
     model --> merge
     shared --> sl["SharedLibrary (kit)"]
+    merge ~~~ room[" "]
+    style room fill:none,stroke:none
 ```
 
 - **Custom creatures and pasted art** go to the shared library. The kit's `LibrarySync` syncs them.
@@ -329,7 +331,7 @@ Details: [Org Play sessions](docs/specs/turnkeeper/design.md#org-play-sessions-r
 Three features need paizo.com, and all three go through `PaizoReporter`.
 
 ```mermaid
-flowchart LR
+flowchart TB
     sheet["ReportSessionSheet"] --> run["ReportRun"]
     run --> rep["PaizoReporter"]
     look["PaizoCharacterLookup"] --> rep
@@ -337,6 +339,8 @@ flowchart LR
     rep --> page["ReportPage"]
     rep --> queue["PaizoCalls"]
     rep --> pass["PaizoPassword"]
+    queue ~~~ room[" "]
+    style room fill:none,stroke:none
 ```
 
 - `ReportPage` is a protocol. In the app it is `WebReportPage`, a web view. In the demo and the tests it is a stand-in that reaches nothing.
@@ -379,7 +383,7 @@ Details: [Sharing the player screen](docs/specs/turnkeeper/design.md#sharing-the
 A view asks for a picture by its path, and `AppModel` finds out where it is.
 
 ```mermaid
-flowchart LR
+flowchart TB
     img["ArtImage"] --> model["AppModel"]
     page["CreatureArtView"] --> model
     page --> dl["ScrollkeeperDownloads"]
@@ -387,6 +391,8 @@ flowchart LR
     model --> store["CreatureArtStore (kit)"]
     model --> loader["ArtLoader"]
     model --> sync["LibrarySync (kit)"]
+    loader ~~~ room[" "]
+    style room fill:none,stroke:none
 ```
 
 - Pasted art wins. Next comes art that the creature already has, then art matched from the user's PDFs.
@@ -423,6 +429,7 @@ The library is saved **before** the sync state. The other way around, a crash in
 *An arrow is a call, and a dashed arrow is an answer.*
 
 ```mermaid
+%%{init: {"sequence": {"mirrorActors": false, "bottomMarginAdj": 70}}}%%
 sequenceDiagram
     participant K as LibrarySync (kit)
     participant C as CampaignSync
@@ -448,6 +455,7 @@ sequenceDiagram
 From the moment Save is pressed, nothing is tried again, because the session may already exist.
 
 ```mermaid
+%%{init: {"sequence": {"mirrorActors": false, "bottomMarginAdj": 70}}}%%
 sequenceDiagram
     participant S as ReportSessionSheet
     participant R as ReportRun
@@ -474,6 +482,7 @@ sequenceDiagram
 Each snapshot is complete, so a follower can join or come back at any time.
 
 ```mermaid
+%%{init: {"sequence": {"mirrorActors": false, "bottomMarginAdj": 70}}}%%
 sequenceDiagram
     participant B as BoardView
     participant D as PlayerDisplay
