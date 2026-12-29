@@ -49,6 +49,9 @@ private struct LevelChoices: View {
         Picker("Level", selection: $level) {
             ForEach(Array(min(level, 1)...max(level, 20)), id: \.self) { Text("Level \($0)").tag($0) }
         }
+        // On the Mac a menu otherwise puts the levels in a submenu of their own (#443).
+        .pickerStyle(.inline)
+        .labelsHidden()
     }
 }
 

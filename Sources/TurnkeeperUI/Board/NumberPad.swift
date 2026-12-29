@@ -7,6 +7,7 @@ struct NumberPad: View {
     @Binding var digits: String
     /// Shown faintly until a digit is typed, such as the dice to roll; without one the pad starts at 0.
     var prompt: String?
+    @FocusState private var takesKeys: Bool
 
     var body: some View {
         VStack(spacing: 8) {
@@ -29,12 +30,20 @@ struct NumberPad: View {
                 }
             }
         }
-        .onKeyPress(characters: .decimalDigits) { press in
-            digits = String((digits + press.characters).suffix(4))
+        #if os(macOS)
+        // Keys reach only a view with the focus, and nothing else on a pad takes it.
+        .focusable()
+        .focusEffectDisabled()
+        .focused($takesKeys)
+        .onAppear { takesKeys = true }
+        #endif
+        .onKeyPress(characters: .decimalDigits) { typed in
+            press(typed.characters)
             return .handled
         }
-        .onKeyPress(.delete) {
-            digits = String(digits.dropLast())
+        // A Mac's Delete key sends U+007F, not the character `.delete` stands for.
+        .onKeyPress(keys: [.delete, "\u{7F}"]) { _ in
+            press("⌫")
             return .handled
         }
     }
