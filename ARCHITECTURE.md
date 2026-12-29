@@ -207,7 +207,7 @@ Where each one lives and runs. Most subsystems cross a module line: the rules ar
 A save has two destinations, the shared library and `library.json`, and each has its own sync.
 
 ```mermaid
-flowchart TB
+flowchart LR
     model["AppModel"] --> shared["SharedCreatureStore"]
     model --> file["LibraryFile"]
     model --> ls["LibrarySync (kit)"]
@@ -329,7 +329,7 @@ Details: [Org Play sessions](docs/specs/turnkeeper/design.md#org-play-sessions-r
 Three features need paizo.com, and all three go through `PaizoReporter`.
 
 ```mermaid
-flowchart TB
+flowchart LR
     sheet["ReportSessionSheet"] --> run["ReportRun"]
     run --> rep["PaizoReporter"]
     look["PaizoCharacterLookup"] --> rep
@@ -379,7 +379,7 @@ Details: [Sharing the player screen](docs/specs/turnkeeper/design.md#sharing-the
 A view asks for a picture by its path, and `AppModel` finds out where it is.
 
 ```mermaid
-flowchart TB
+flowchart LR
     img["ArtImage"] --> model["AppModel"]
     page["CreatureArtView"] --> model
     page --> dl["ScrollkeeperDownloads"]
