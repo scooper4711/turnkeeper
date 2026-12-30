@@ -327,6 +327,8 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
 - R4.8d Above the battle card of a creature that isn't called what its stat block is, by its plan (R3.5h) or by
   Rename…, the board says both names: "Grisk · Bandit".
 - R4.9 Durations and events count down and fire in rules order.
+- R4.9a An arrow counted at the end of a turn, and added during that combatant's turn, doesn't count that turn: 1
+  round ends at the end of its next turn.
 - R4.10 Turn reminders are modal and must be dismissed: slowed, stunned, quickened and dying at the
   start of a turn; persistent damage and frightened at the end of a turn; custom notes at either. Next
   is blocked until every reminder has been dismissed.
