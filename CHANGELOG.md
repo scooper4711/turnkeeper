@@ -43,6 +43,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On a Mac, type a number on the hit point, initiative and persistent damage pads, and take back a digit with Delete.
   Before, only clicks on the pad's keys worked.
 - On a Mac, a level's menu shows the levels at once, no longer in a submenu.
+- The switch on the initiative pad is called Wins ties, which is what it does. Before, it said the opposite: Add ½ to go
+  after a tie.
 - When you copy an encounter from another difficulty, its events work with the copied creatures: they bring them in from
   the bench and go off at their turns. In a difficulty you copied earlier, open such an event and choose its creature
   again.

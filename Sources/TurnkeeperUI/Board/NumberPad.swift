@@ -135,7 +135,7 @@ struct HitPointsPad: View {
     }
 }
 
-/// Sets a combatant's initiative, with a half for breaking ties.
+/// Sets a combatant's initiative, with a half more for one that wins ties: the highest goes first.
 struct InitiativePad: View {
     let controller: BoardController
     let id: UUID
@@ -150,7 +150,7 @@ struct InitiativePad: View {
                 InitiativeSkillsView(skills: controller.initiativeSkills(for: combatant))
             }
             NumberPad(digits: $digits)
-            PaintedToggle("Add ½ to go after a tie", isOn: $addHalf)
+            PaintedToggle("Wins ties", isOn: $addHalf)
             HStack {
                 if controller.state[id]?.kind != .playerCharacter {
                     Button("Roll") { set(controller.rollInitiative(for: controller.state[id])) }
