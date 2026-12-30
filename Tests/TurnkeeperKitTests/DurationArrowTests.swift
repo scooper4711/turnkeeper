@@ -42,4 +42,24 @@ struct DurationArrowTests {
         #expect(state.durations.map(\.roundsRemaining) == [1])
         #expect(TurnAdvancer.next(state).reminders.isEmpty)
     }
+
+    @Test("An arrow added after its combatant delayed or died, on a turn that hasn't passed, doesn't count that turn",
+          arguments: [true, false])
+    func durationAddedBeforeTheTurnPasses(isDead: Bool) {
+        var (state, ids) = fight()
+        if isDead { state.markDead(ids[0]) } else { state.startDelay(ids[0]) }
+        state.addDuration(DurationMarker(label: "Bless", rounds: 1, anchor: ids[0], moment: .endOfTurn))
+        #expect(state.durations.map(\.roundsRemaining) == [2])
+        state = TurnAdvancer.next(state).state
+        #expect(state.durations.map(\.roundsRemaining) == [1])
+        var titles: [String] = []
+        while titles.isEmpty, state.round < 4 {
+            let advance = TurnAdvancer.next(state)
+            titles = advance.reminders.map(\.title)
+            state = advance.state
+        }
+        #expect(titles == ["Bless ends"])
+        // The dead goblin is still first, passed over as round 2 starts; the delayed one now ends each round.
+        #expect(state.round == (isDead ? 2 : 3))
+    }
 }
