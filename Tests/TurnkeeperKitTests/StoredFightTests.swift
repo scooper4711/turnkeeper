@@ -4,6 +4,8 @@ import Testing
 
 /// Fights, plans and runs as Turnkeeper 2.5.0 wrote them, byte for byte: each reads, and is written the same again.
 /// A difference would make every device send its records again, or lose what it can't read.
+/// The fixture was written by the release itself (tag v2.5.0), from made-up fights. Never write it again with newer
+/// code: then it would prove nothing.
 struct StoredFightTests {
     private struct Stored: Decodable, Sendable, CustomTestStringConvertible {
         var name: String
