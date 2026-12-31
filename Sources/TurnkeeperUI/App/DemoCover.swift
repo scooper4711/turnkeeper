@@ -5,8 +5,6 @@ import TurnkeeperKit
 /// A stand-in cover for the demo's scenario (`--demo-cover`), drawn here and put into the cover cache, so the demo
 /// and the UI tests show a scenario with a cover without downloading one.
 enum DemoCover {
-    static var isWanted: Bool { ProcessInfo.processInfo.arguments.contains("--demo-cover") }
-
     /// The address the cover is kept under: on a server covers may come from, and never asked of it.
     private static let address = URL(string: "https://paizo.com/turnkeeper-demo/cover.png")
 

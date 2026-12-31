@@ -6,8 +6,6 @@ import TurnkeeperKit
 /// for each creature, kept as pasted art. It lets the demo, the UI tests and screenshots show art, on strips,
 /// card backs and a shared player screen, without anyone's pawn PDFs.
 enum DemoArt {
-    static var isWanted: Bool { ProcessInfo.processInfo.arguments.contains("--demo-art") }
-
     /// Gives each of the model's planned creatures a figure.
     @MainActor
     static func add(to model: AppModel) {
