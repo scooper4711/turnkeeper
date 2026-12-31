@@ -23,9 +23,13 @@ public final class PaizoOrganizedPlayAccount: AccountProvider {
     /// The app's queue for paizo.com, which a check waits in like any call (R13.15).
     @ObservationIgnored private let calls: PaizoCalls
 
+    /// The demo's own words for `footnote`; nil in the app.
+    public let demoFootnote: String?
+
     public init(password: PaizoPassword, patience: PaizoReporter.Patience = .standard, calls: PaizoCalls = .shared,
-                makePage: @escaping @MainActor () -> any ReportPage) {
+                demoFootnote: String? = nil, makePage: @escaping @MainActor () -> any ReportPage) {
         self.password = password
+        self.demoFootnote = demoFootnote
         self.makePage = makePage
         self.patience = patience
         self.calls = calls
@@ -37,13 +41,25 @@ public final class PaizoOrganizedPlayAccount: AccountProvider {
         return ""
     }
 
+    /// The account of the demo a GM opens: signed in already, as nobody, on a page that reaches nothing.
+    public static func demo() -> PaizoOrganizedPlayAccount {
+        PaizoOrganizedPlayAccount(password: .demo(), calls: .immediate(), demoFootnote: demoSignInText) {
+            DemoReportPage(asksToSignIn: true)
+        }
+    }
+
+    /// Said wherever the demo asks for a password, so nobody types a real one.
+    public static let demoSignInText = "This is the demo. Its account is made up, any email and password will do, "
+        + "and nothing is sent. Please don't type your real password."
+
     public var footnote: String? {
-        "Turnkeeper signs in to paizo.com with this account when you report a session, and to look up a "
-            + "character whose numbers you type. The password is kept in your Keychain."
+        demoFootnote ?? "Turnkeeper signs in to paizo.com with this account when you report a session, and to look "
+            + "up a character whose numbers you type. The password is kept in your Keychain."
     }
 
     public var signOutMessage: String {
-        "Turnkeeper forgets your Paizo Organized Play email and password, kept in your Keychain, on this device "
+        guard demoFootnote == nil else { return "This signs the demo out. Report to Paizo then asks for an account." }
+        return "Turnkeeper forgets your Paizo Organized Play email and password, kept in your Keychain, on this device "
             + "and on your devices that share its iCloud Keychain. Report to Paizo asks for them again."
     }
 
