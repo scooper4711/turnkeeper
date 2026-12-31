@@ -7,6 +7,8 @@ import UniformTypeIdentifiers
 
 /// The list of campaigns, with adding, deleting, importing and exporting, and People under them (R14.13).
 struct CampaignSidebar: View {
+    /// Whether to say that there is no campaign, as on an iPhone, where the column that says it is out of sight.
+    let saysNoCampaign: Bool
     @Environment(AppModel.self) private var model
     @State private var renaming: Campaign?
 
@@ -26,6 +28,8 @@ struct CampaignSidebar: View {
                     Text(game.title).gameHeader().boardSkin(for: game)
                 }
             }
+            // A row, not an overlay: with large text an overlay covers People, and can't be scrolled.
+            if saysNoCampaign { NoCampaignView().listRowBackground(Color.clear).listRowSeparator(.hidden) }
             if model.offersPeople { peopleSection }
         }
         .neutralSidebar()

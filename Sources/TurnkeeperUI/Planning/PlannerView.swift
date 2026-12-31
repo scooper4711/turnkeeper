@@ -8,10 +8,12 @@ struct PlannerView: View {
     @Environment(AppModel.self) private var model
     /// Scan Form for the sessions' rows and pages: one for the planner, as their pickers come up over it.
     @State private var formScan = FormScan()
+    /// Read out here: inside the split view a narrow column is compact on an iPad too.
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
         NavigationSplitView {
-            CampaignSidebar()
+            CampaignSidebar(saysNoCampaign: sizeClass == .compact && model.library.activeCampaigns.isEmpty)
                 .navigationSplitViewColumnWidth(min: 200, ideal: 240)
         } content: {
             if model.isShowingPeople {
@@ -21,8 +23,7 @@ struct PlannerView: View {
                 CampaignContentView(campaign: campaign)
                     .navigationSplitViewColumnWidth(min: 260, ideal: 320)
             } else {
-                ContentUnavailableView("No campaign", systemImage: "book.closed",
-                                       description: Text("Add a campaign to start planning."))
+                NoCampaignView()
             }
         } detail: {
             // Flat until a page paints itself with `paintedPage()` (#336), so one not painted yet is as before.

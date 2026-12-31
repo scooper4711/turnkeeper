@@ -62,6 +62,9 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
 - R1.3a The campaign sidebar's toolbar holds Add Campaign and a More menu with Import…, a line saying how iCloud sync is doing,
   Creature Art…, Share with Players… and Follow a Table… (R9) and, on the iPad and the iPhone, About, so none of them is lost when the sidebar is too narrow for a row of
   buttons. When art PDFs are missing, the menu's button and its Creature Art item say how many.
+- R1.3a1 While there is no campaign, the planner says "No campaign. Add a campaign to start planning." with an Add
+  Campaign button: on an iPhone, and wherever the Campaigns column is alone on the screen, in that column, above
+  People; on a wider screen in the column beside it.
 - R1.3b The File menu has the same, whether or not the sidebar is showing: New Campaign… (⌘N, in place of New
   Window on the Mac, as every window shows the same library), Import Library…, Export… (R1.2a, for the selected
   campaign), the iCloud line, Creature Art…, Share with Players… and Follow a Table…. On the iPad they are in the menu bar a keyboard
