@@ -22,8 +22,6 @@ struct PlannerView: View {
             } else if let campaign = model.selectedCampaign {
                 CampaignContentView(campaign: campaign)
                     .navigationSplitViewColumnWidth(min: 260, ideal: 320)
-            } else if !model.library.activeCampaigns.isEmpty {
-                NoCampaignView()
             }
         } detail: {
             // Flat until a page paints itself with `paintedPage()` (#336), so one not painted yet is as before.
