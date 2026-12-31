@@ -78,6 +78,8 @@ final class TryDemoUITests: XCTestCase {
 
         openTheMenu(in: app)
         XCTAssertFalse(app.buttons["Try the Demo"].exists, "The demo offers itself")
+        XCTAssertTrue(app.buttons["iCloud: Not in the Demo"].exists, "What the menu says of iCloud isn't true")
+        keepPicture("8-demo-menu")
         app.buttons["Accounts…"].firstMatch.tap()
         let account = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'player@example.com'")).firstMatch
         XCTAssertTrue(account.appears(within: 10), "No made-up account: \(app.debugDescription)")

@@ -41,15 +41,16 @@ struct PaizoAccountsSheet: View {
 #if os(macOS)
 /// Accounts on the Mac, as a tab of Settings (⌘,).
 struct TurnkeeperSettings: View {
-    let model: AppModel
+    /// Read in the body, so an open Settings window follows when the demo opens or closes.
+    let shown: ShownLibrary
 
     var body: some View {
         TabView {
-            AccountsSettingsTab { AccountSection(provider: model.paizoAccount) }
+            AccountsSettingsTab { AccountSection(provider: shown.model.paizoAccount) }
         }
         .frame(width: 460)
         .frame(minHeight: 240)
-        .onAppear { model.paizoAccount.refresh() }
+        .onAppear { shown.model.paizoAccount.refresh() }
     }
 }
 #endif

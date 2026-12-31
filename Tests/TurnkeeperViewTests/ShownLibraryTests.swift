@@ -189,6 +189,7 @@ import TurnkeeperKit
         #expect(session.seats.count == 4 && draft.canSubmit, "\(draft.problems)")
         let numbers = Set(demo.library.orgPlayPlayers.map(\.societyID)).subtracting([""])
         #expect(numbers == ["123456", "200000", "200001", "200002", "200003"])
+        #expect(demo.cloudSyncStatusText == "iCloud: Not in the Demo")
         #expect(demo.library.orgPlayPlayers.allSatisfy { $0.isMe || !$0.name.isEmpty })
         let kinds = Set(demo.library.encounters(in: session.scenarioID).map(\.subsystemKind))
         #expect(kinds.count == 6, "a fight and all five kinds of encounter")

@@ -53,7 +53,7 @@ public struct TurnkeeperApp: App {
                 }
         }
         .defaultSize(width: 1280, height: 720)
-        Settings { TurnkeeperSettings(model: model) }
+        Settings { TurnkeeperSettings(shown: shown) }
         #endif
     }
 
