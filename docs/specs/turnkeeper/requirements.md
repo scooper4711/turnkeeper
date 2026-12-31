@@ -62,6 +62,10 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
 - R1.3a The campaign sidebar's toolbar holds Add Campaign and a More menu with Import…, a line saying how iCloud sync is doing,
   Creature Art…, Share with Players… and Follow a Table… (R9) and, on the iPad and the iPhone, About, so none of them is lost when the sidebar is too narrow for a row of
   buttons. When art PDFs are missing, the menu's button and its Creature Art item say how many.
+- R1.3a1 While there is no campaign, the planner says "No campaign. Add a campaign to start planning." with an Add
+  Campaign button, once and in sight on every device: on an iPhone in the Campaigns column, above People; where there is
+  room for more columns, in the right-hand one, the only one an iPad mini held upright shows. While People is open, that
+  column says "Choose a person." as always.
 - R1.3b The File menu has the same, whether or not the sidebar is showing: New Campaign… (⌘N, in place of New
   Window on the Mac, as every window shows the same library), Import Library…, Export… (R1.2a, for the selected
   campaign), the iCloud line, Creature Art…, Share with Players… and Follow a Table…. On the iPad they are in the menu bar a keyboard
@@ -323,6 +327,8 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
 - R4.8d Above the battle card of a creature that isn't called what its stat block is, by its plan (R3.5h) or by
   Rename…, the board says both names: "Grisk · Bandit".
 - R4.9 Durations and events count down and fire in rules order.
+- R4.9a An arrow counted at the end of a turn, and added during that combatant's turn, doesn't count that turn: 1
+  round ends at the end of its next turn.
 - R4.10 Turn reminders are modal and must be dismissed: slowed, stunned, quickened and dying at the
   start of a turn; persistent damage and frightened at the end of a turn; custom notes at either. Next
   is blocked until every reminder has been dismissed.
@@ -953,7 +959,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   nothing filled in, and saving again keeps the time of the first (R14.22). Report to Paizo sends the report
   (R13), which makes the session Reported. On the Mac and on an iPad with a keyboard Return saves, also from a field,
   and Report to Paizo takes a click: sending is a deliberate action. The screen's keyboard's Return only leaves
-  the field. Cancel closes the sheet and never changes the step. No form scan is
+  the field. On the Mac, Report to Paizo and the Form menu are at the sheet's lower left, away from Cancel and Save
+  (#441). Cancel closes the sheet and never changes the step. No form scan is
   ever required.
   - R14.7.1 When End Combat ends a session's fight of the scenario's last encounter (in the planner's order),
     while the session is still being played and none of its other fights is unfinished, Turnkeeper offers Done

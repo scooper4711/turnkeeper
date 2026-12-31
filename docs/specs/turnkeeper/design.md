@@ -330,6 +330,11 @@ Ported from the pf2e system, with tests.
   the rest. A row of toolbar buttons in a narrow sidebar is cut off without an overflow menu on the Mac, so
   only two items share the toolbar. The menu's label turns to `exclamationmark.circle` and carries a badge
   while art PDFs are missing.
+- **No campaign yet** (R1.3a1). `NoCampaignView` is `PlannerDetail`'s empty page while the library has no campaign, and
+  a row of the Campaigns list where the split view shows one column. The content column is blank while no campaign is
+  selected: an iPad mini held upright opens without it. `PlannerView` reads the size class for the row: inside the
+  split view, a narrow column is compact on an iPad too. A row rather than an overlay, so that large text scrolls and
+  never covers People.
 - **Library sheets and File menu** (R1.3b). The sheets for a new campaign, creature art and About
   (`LibrarySheet`), the import picker and the export picker are presented by `RootView`, from
   `AppModel.librarySheet`, `isImportingLibrary` and `exportSelection` (`beginExport(of:in:)`), so they open with

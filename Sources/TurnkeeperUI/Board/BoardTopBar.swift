@@ -89,7 +89,7 @@ struct DurationArrows: View {
                     Button {
                         controller.change { $0.durations.removeAll { $0.id == marker.id } }
                     } label: {
-                        Label("\(marker.label) \(marker.roundsRemaining)", systemImage: "arrowtriangle.right.fill")
+                        Label(controller.state.text(of: marker), systemImage: "arrowtriangle.right.fill")
                             .font(.caption.bold())
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
