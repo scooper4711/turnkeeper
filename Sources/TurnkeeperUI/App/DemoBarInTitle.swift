@@ -7,20 +7,24 @@ struct DemoBarInTitle: NSViewRepresentable {
     /// Room for two lines, which a narrow window needs.
     static let height: CGFloat = 36
     let shown: ShownLibrary
+    let isOn: Bool
 
     func makeNSView(context: Context) -> Anchor { Anchor(shown: shown) }
 
-    func updateNSView(_ anchor: Anchor, context: Context) { anchor.isBarShown = shown.demo != nil }
+    func updateNSView(_ anchor: Anchor, context: Context) { anchor.isBarShown = isOn }
 
     /// Finds the window. A window can open while the demo is on, so it looks again when it gets one.
     final class Anchor: NSView {
-        private let bar = NSTitlebarAccessoryViewController()
+        let bar = NSTitlebarAccessoryViewController()
         var isBarShown = false { didSet { place() } }
 
         init(shown: ShownLibrary) {
             super.init(frame: .zero)
             bar.layoutAttribute = .bottom
-            bar.view = NSHostingView(rootView: DemoBar(margin: 2).environment(shown))
+            // Full screen hides the title bar, and would hide this with it.
+            bar.fullScreenMinHeight = DemoBarInTitle.height
+            bar.view = NSHostingView(rootView: DemoBar(margin: 2).environment(shown)
+                .frame(maxWidth: .infinity, maxHeight: .infinity).background(DemoBar.color))
             bar.view.frame.size.height = DemoBarInTitle.height
         }
 

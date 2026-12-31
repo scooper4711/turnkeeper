@@ -78,7 +78,7 @@ public struct TurnkeeperApp: App {
             .onOpenURL(perform: shown.open)
             #if os(macOS)
             .background(MainWindowReporter())
-            .background(DemoBarInTitle(shown: shown))
+            .background(DemoBarInTitle(shown: shown, isOn: shown.demo != nil))
             // At launch and each time the app comes forward, so installing Pawn Shop shows its menu item (R3.9).
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
                 model.lookForPawnShop()

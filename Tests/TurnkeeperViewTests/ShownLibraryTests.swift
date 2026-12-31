@@ -226,6 +226,7 @@ import TurnkeeperKit
         anchor.isBarShown = true
         anchor.isBarShown = true
         #expect(window.titlebarAccessoryViewControllers.map(\.layoutAttribute) == [.bottom])
+        #expect(window.titlebarAccessoryViewControllers.first?.fullScreenMinHeight == DemoBarInTitle.height)
         anchor.isBarShown = false
         #expect(window.titlebarAccessoryViewControllers.isEmpty)
 
@@ -243,6 +244,17 @@ import TurnkeeperKit
         let bar = NSHostingController(rootView: DemoBar(margin: 2).environment(shown))
         let needed = bar.sizeThatFits(in: CGSize(width: width, height: 1_000)).height
         #expect(needed > 20 && needed <= DemoBarInTitle.height, "\(needed)")
+
+        let strip = DemoBarInTitle.Anchor(shown: shown).bar.view
+        strip.setFrameSize(NSSize(width: width, height: DemoBarInTitle.height))
+        strip.layoutSubtreeIfNeeded()
+        let picture = try #require(strip.bitmapImageRepForCachingDisplay(in: strip.bounds))
+        strip.cacheDisplay(in: strip.bounds, to: picture)
+        for row in [0, picture.pixelsHigh - 1] {
+            let color = try #require(picture.colorAt(x: 3, y: row)?.usingColorSpace(.sRGB))
+            #expect(color.alphaComponent > 0.99 && color.redComponent > 0.9 && color.blueComponent < 0.5,
+                    "The strip isn't yellow in row \(row): \(color)")
+        }
         shown.leaveDemo()
     }
 

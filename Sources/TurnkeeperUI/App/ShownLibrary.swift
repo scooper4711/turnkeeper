@@ -67,6 +67,7 @@ final class ShownLibrary {
 
 /// Over everything while the demo is open: what it is, and the way out.
 struct DemoBar: View {
+    static let color = Color(red: 0.95, green: 0.78, blue: 0.35)
     var margin: CGFloat = 6
     @Environment(ShownLibrary.self) private var shown
 
@@ -84,7 +85,7 @@ struct DemoBar: View {
             // With larger text the bar would leave no room for a single combatant on a small iPhone.
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
             // Not under the clock, whose light signs can't be read on it.
-            .background(Color(red: 0.95, green: 0.78, blue: 0.35), ignoresSafeAreaEdges: .horizontal)
+            .background(Self.color, ignoresSafeAreaEdges: .horizontal)
         }
     }
 }
