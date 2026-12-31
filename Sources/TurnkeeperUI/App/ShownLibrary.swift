@@ -80,6 +80,8 @@ struct DemoBar: View {
             .tint(.black)
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
+            // With larger text the bar would leave no room for a single combatant on a small iPhone.
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
             // Not under the clock, whose light signs can't be read on it.
             .background(Color(red: 0.95, green: 0.78, blue: 0.35), ignoresSafeAreaEdges: .horizontal)
         }

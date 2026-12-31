@@ -70,7 +70,8 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   in: a Pathfinder event with a fight, one encounter of every other kind and a session whose players are seated, ready
   to run and to report; a Starfinder event with a fight; and a home game with a party.
   - A bar over every page and board says "Demo: made-up campaigns. Nothing here is kept, and nothing goes to Paizo."
-    and has Leave the Demo, which shows the GM's own library again. Quitting leaves the demo too.
+    and has Leave the Demo, which shows the GM's own library again. Quitting leaves the demo too. The bar grows with
+    the text only so far that a small iPhone keeps room for the board.
   - It isn't offered while a table is shared or the player screen is on, as the players' screens would go dark.
   - The GM's own library is saved before the demo opens, is never changed by it, and goes on being saved and synced
     behind it. What is changed in the demo is gone when it is left.
