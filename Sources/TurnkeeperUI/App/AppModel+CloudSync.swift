@@ -79,6 +79,7 @@ extension AppModel: CampaignSyncHost {
 
     private var cloudSyncStateText: String {
         switch cloudSyncStatus {
+        case _ where demoOptions.isTour: "iCloud: Not in the Demo"
         case .unsupported: "iCloud: Not in This Build"
         case .unavailable: "iCloud: Signed Out"
         case .syncing: "iCloud: Syncing…"

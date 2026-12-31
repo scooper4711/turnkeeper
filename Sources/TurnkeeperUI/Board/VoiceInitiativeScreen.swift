@@ -41,7 +41,7 @@ struct VoiceInitiativeScreen: View {
             }
             .navigationTitle("Voice Initiative")
             .toolbar {
-                ToolbarItemGroup(placement: .primaryAction) {
+                ToolbarItemGroup(placement: .besideSheetButtons) {
                     Button("How It Works", systemImage: "questionmark.circle") { showsHelp = true }
                     Toggle("Show All", isOn: $showsAll)
                 }
