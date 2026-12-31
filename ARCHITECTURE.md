@@ -1,6 +1,6 @@
 # Turnkeeper: architecture
 
-Read from the code at commit `61edc20`. This page shows the parts and how they hang together. The details of each feature are in the [design document](docs/specs/turnkeeper/design.md), and what the app has to do is in the [requirements](docs/specs/turnkeeper/requirements.md).
+Read from the code at commit `61edc20`, and the demo at `41ad98c`. This page shows the parts and how they hang together. The details of each feature are in the [design document](docs/specs/turnkeeper/design.md), and what the app has to do is in the [requirements](docs/specs/turnkeeper/requirements.md).
 
 **Part 1** describes the code as it is. **Part 2** is a proposal for tidying it up.
 
@@ -10,6 +10,7 @@ Read from the code at commit `61edc20`. This page shows the parts and how they h
 - It is one Swift package with two thin entry points: an Xcode project for iPad and iPhone, and an executable for the Mac.
 - **TurnkeeperKit** holds the rules, the stored library and the sync. **TurnkeeperUI** holds every screen, and one object, `AppModel`, that they all go through.
 - Two small modules talk to the outside: **CharacterImport** (Demiplane) and **PaizoReporting** (paizo.com).
+- **DemoContent** holds what the demo shows, and its stand-in for the internet.
 - Everything shared with the other Tableside apps comes from **Tabletop Kit**.
 
 > **A word to watch.** In the code a *session* is a fight or a subsystem run (`CombatSession`). An evening of Organized Play is always an `OrgPlaySession`.
@@ -29,13 +30,17 @@ flowchart TB
     ui["TurnkeeperUI"]
     imp["CharacterImport"]
     paizo["PaizoReporting"]
+    demo["DemoContent"]
     core["TurnkeeperKit"]
     kit["Tabletop Kit"]
     ios --> ui
     mac --> ui
     ui --> imp
     ui --> paizo
+    ui --> demo
     ui --> core
+    demo --> imp
+    demo --> core
     imp --> core
     paizo --> core
     core --> kit
@@ -89,11 +94,15 @@ flowchart TB
     snap["CardSnapshots"] --> ui
     ui --> paizo["PaizoReporting"]
     ui --> imp["CharacterImport"]
+    ui --> demo["DemoContent"]
     ui --> core["TurnkeeperKit"]
     ui --> kit["Tabletop Kit"]
     paizo --> core
     paizo --> kit
     imp --> core
+    demo --> imp
+    demo --> core
+    demo --> kit
     core --> kit
     best["BestiaryImport"] --> kit
 ```
@@ -109,7 +118,7 @@ for target in json.load(sys.stdin)["targets"]:
 
 - The iPad and iPhone app isn't in `Package.swift`. `ios/Turnkeeper.xcodeproj` links the product `TurnkeeperUI`.
 - `BestiaryImport` is a tool that writes the bundled bestiary. `CardSnapshots` is a tool that draws cards to files. Neither is part of the app.
-- There are test targets for TurnkeeperKit, PaizoReporting, CharacterImport, BestiaryImport and TurnkeeperUI. The last one is small: most screens are covered only by the UI tests in `ios/UITests`.
+- There are test targets for TurnkeeperKit, PaizoReporting, CharacterImport, DemoContent, BestiaryImport and TurnkeeperUI. The last one is small: most screens are covered only by the UI tests in `ios/UITests`.
 
 ### Which kit products each target declares
 
@@ -118,6 +127,7 @@ for target in json.load(sys.stdin)["targets"]:
 | TurnkeeperKit | Bestiary, CreatureArt, OrganizedPlay, PictureText, SharedLibraries, TablesideShared, TablesideSync |
 | TurnkeeperUI | AppNotices, ArtExtraction, ArtPieces, BattleCards, CreatureArt, DocumentCapture, OrganizedPlay, PaintedSkins, SharedLibraries, TablesideAccounts, TablesideShared, TablesideSync |
 | PaizoReporting | OrganizedPlay, TablesideAccounts, TablesideShared |
+| DemoContent | Bestiary, OrganizedPlay |
 | BestiaryImport | CreatureImport, SourceAttribution |
 
 Some files import a module that their target doesn't declare. The manifest is incomplete there:
@@ -163,6 +173,7 @@ What this means in practice:
 - **It also carries screen state**: open sheets, questions waiting for the GM, progress texts and error messages.
 - **Planning leans on it most**, then Org Play. The two boards need far less.
 - **Three shared objects sit beside it.** `PlayerDisplay`, `TableSharing` and `TableFollowing` are singletons, and the first two hold a reference to `AppModel`.
+- **There can be two models at once.** `ShownLibrary` holds the GM's own, and the demo's while Try the Demo is open. It tells the player screen and table sharing which of the two they show.
 
 ## Subsystems
 
@@ -181,7 +192,7 @@ What this means in practice:
 | **Creature art** | Finding and drawing a creature's picture | Reading PDFs (the kit) | The match between creatures and art, in memory | Every view that shows a creature |
 | **Skins** | The Flat and painted looks | What a page contains | The style setting | Every screen |
 | **Character import** | Demiplane sheets and the iconic pregens | Saving them | Nothing | AppModel, the party's screens |
-| **Demo** | Sample data and stand-ins for the outside | Real data: it has no library file | Nothing stored | `AppModel.live()` |
+| **Demo** | Sample data and stand-ins for the outside | Real data: it has no library file | Nothing stored; its pictures are in a temporary folder until the GM leaves | `AppModel.live()`, `ShownLibrary` |
 
 Where each one lives and runs. Most subsystems cross a module line: the rules are in one module and the screens in another.
 
@@ -198,7 +209,7 @@ Where each one lives and runs. Most subsystems cross a module line: the rules ar
 | **Creature art** | Lookup and views: TurnkeeperUI. Pasted art and its files: TurnkeeperKit. | Main actor. `CreatureArtStore` and `ArtLoader` are actors. |
 | **Skins** | TurnkeeperUI | Main actor |
 | **Character import** | Reading sheets: CharacterImport. The character types: TurnkeeperKit. Sheet: TurnkeeperUI. | Anywhere |
-| **Demo** | TurnkeeperUI. The stand-in for paizo.com: PaizoReporting. | Main actor |
+| **Demo** | What it shows, and the stand-in for the internet: DemoContent. Building the library, and `ShownLibrary`: TurnkeeperUI. The stand-in for paizo.com: PaizoReporting. | Main actor |
 
 ### Library and sync
 
@@ -411,7 +422,14 @@ flowchart TB
     imp --> client["DemiplaneClient"]
     model --> pregens["PregenCatalog"]
     model --> demo["DemoLibrary"]
+    shown["ShownLibrary"] --> model
+    shown --> demo
+    demo --> content["DemoContent"]
 ```
+
+- **Try the Demo** opens a second model beside the GM's own, through `ShownLibrary`. The GM's own is saved first, and stays the only one that saves and syncs. The demo's requests end in `DemoNetwork`, which reaches nothing, and its report page is a stand-in.
+- That the demo is open is stored nowhere, so quitting leaves it. A file opened from outside the app leaves it too, because it is meant for the GM's own library.
+- The demo's bar says what is open and leads out. On a Mac it is in the title bar (`DemoBarInTitle`): in the window's content it would push the toolbar's shadow onto the first rows of every list.
 
 - `--demo` at launch gives a model without a library file. It saves no library, never syncs, and has stand-ins for paizo.com, Warhorn, the Keychain and the clipboard.
 - The UI tests and the store screenshots run on the demo. Its launch arguments are therefore a contract with the tests.
@@ -551,6 +569,7 @@ The other readers are Turnkeeper on the user's other devices, **including older 
 
 - TurnkeeperKit imports no SwiftUI, and nothing from the other Turnkeeper modules.
 - CharacterImport and PaizoReporting don't know each other, and neither knows TurnkeeperUI.
+- DemoContent knows no screens. What it needs from the app is told to it (`DemoOptions`).
 - Only PaizoReporting reports to, signs in to or looks characters up on paizo.com. TurnkeeperUI shows its web view, but doesn't drive it.
 - `Package.swift` keeps our own modules apart. The rest is habit, and **between the folders of one module nothing is enforced.**
 
