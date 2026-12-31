@@ -22,7 +22,7 @@ struct PlannerView: View {
             } else if let campaign = model.selectedCampaign {
                 CampaignContentView(campaign: campaign)
                     .navigationSplitViewColumnWidth(min: 260, ideal: 320)
-            } else {
+            } else if !model.library.activeCampaigns.isEmpty {
                 NoCampaignView()
             }
         } detail: {
@@ -101,9 +101,15 @@ private struct PlannerDetail: View {
         }
     }
 
+    /// Without a campaign this column says so: it is the only one on an iPad mini held upright.
+    @ViewBuilder
     private var empty: some View {
-        ContentUnavailableView("Nothing selected", systemImage: "list.bullet.rectangle",
-                               description: Text(model.isShowingPeople ? "Choose a person."
-                                                                       : "Choose a scenario, encounter or party."))
+        if model.library.activeCampaigns.isEmpty && !model.isShowingPeople {
+            NoCampaignView().boardSkin(for: model.game)
+        } else {
+            ContentUnavailableView("Nothing selected", systemImage: "list.bullet.rectangle",
+                                   description: Text(model.isShowingPeople ? "Choose a person."
+                                                         : "Choose a scenario, encounter or party."))
+        }
     }
 }
