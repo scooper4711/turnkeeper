@@ -196,6 +196,56 @@ import TurnkeeperKit
         shown.leaveDemo()
     }
 
+    @Test("Every fight in the demo has creatures at each difficulty the planner can open it on")
+    func everyDifficultyHasCreatures() throws {
+        let (shown, _) = try shownLibrary()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        shown.startDemo()
+        let library = try #require(shown.demo).library
+        let fights = library.encounters.filter { $0.subsystemKind == nil }
+        #expect(fights.count >= 3)
+        for fight in fights {
+            let scenario = try #require(library.scenarios.first { $0.id == fight.scenarioID })
+            for label in scenario.variantLabels {
+                #expect(!fight.variant(label).slots.isEmpty, "\(scenario.name), \(fight.name), \(label)")
+            }
+        }
+        shown.leaveDemo()
+    }
+
+    @Test("On the Mac the demo's bar is in the title bar while the demo is open, also in a window opened during it")
+    func barInTitle() throws {
+        let (shown, _) = try shownLibrary()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 700, height: 500), styleMask: [.titled],
+                              backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        let anchor = DemoBarInTitle.Anchor(shown: shown)
+        window.contentView?.addSubview(anchor)
+        #expect(window.titlebarAccessoryViewControllers.isEmpty)
+        anchor.isBarShown = true
+        anchor.isBarShown = true
+        #expect(window.titlebarAccessoryViewControllers.map(\.layoutAttribute) == [.bottom])
+        anchor.isBarShown = false
+        #expect(window.titlebarAccessoryViewControllers.isEmpty)
+
+        let late = DemoBarInTitle.Anchor(shown: shown)
+        late.isBarShown = true
+        window.contentView?.addSubview(late)
+        #expect(window.titlebarAccessoryViewControllers.count == 1)
+    }
+
+    @Test("The bar's whole sentence fits its strip in the title bar, also in a narrow window", arguments: [460, 960])
+    func barFitsItsStrip(width: CGFloat) throws {
+        let (shown, _) = try shownLibrary()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        shown.startDemo()
+        let bar = NSHostingController(rootView: DemoBar(margin: 2).environment(shown))
+        let needed = bar.sizeThatFits(in: CGSize(width: width, height: 1_000)).height
+        #expect(needed > 20 && needed <= DemoBarInTitle.height, "\(needed)")
+        shown.leaveDemo()
+    }
+
     @Test("Starting twice and leaving without a demo change nothing")
     func repeats() throws {
         let (shown, _) = try shownLibrary()

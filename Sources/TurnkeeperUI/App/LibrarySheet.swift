@@ -77,7 +77,6 @@ struct LibraryCommands: Commands {
             Divider()
             Button("Share with Players…") { model.librarySheet = .shareWithPlayers }
             Button("Follow a Table…") { model.librarySheet = .followTable }
-            TryDemoButton().environment(shown)
         }
     }
 

@@ -67,6 +67,7 @@ final class ShownLibrary {
 
 /// Over everything while the demo is open: what it is, and the way out.
 struct DemoBar: View {
+    var margin: CGFloat = 6
     @Environment(ShownLibrary.self) private var shown
 
     var body: some View {
@@ -79,7 +80,7 @@ struct DemoBar: View {
             .foregroundStyle(.black)
             .tint(.black)
             .padding(.horizontal, 12)
-            .padding(.vertical, 6)
+            .padding(.vertical, margin)
             // With larger text the bar would leave no room for a single combatant on a small iPhone.
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
             // Not under the clock, whose light signs can't be read on it.

@@ -67,7 +67,9 @@ public struct TurnkeeperApp: App {
 
     private var mainContent: some View {
         VStack(spacing: 0) {
+            #if os(iOS)
             DemoBar()
+            #endif
             // A view of its own for each library, so no selection or open sheet crosses over.
             RootView().id(ObjectIdentifier(model))
         }
@@ -76,6 +78,7 @@ public struct TurnkeeperApp: App {
             .onOpenURL(perform: shown.open)
             #if os(macOS)
             .background(MainWindowReporter())
+            .background(DemoBarInTitle(shown: shown))
             // At launch and each time the app comes forward, so installing Pawn Shop shows its menu item (R3.9).
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
                 model.lookForPawnShop()
