@@ -200,6 +200,9 @@ extension XCUIApplication {
         if !holds(within: 2, { !add.exists }), add.exists { add.tap() }
         XCTAssertTrue(navigationBars[person.name].appears(within: 5),
                       "\(person.name)'s page didn't show: \(debugDescription)")
+        // On an iPhone the list is still there behind the page for a moment, and `showPeopleList` would stay put.
+        guard TestDevice.isPhone else { return }
+        XCTAssertTrue(holds(within: 5) { !peopleSearch.exists }, "The list stayed behind the page: \(debugDescription)")
     }
 }
 
