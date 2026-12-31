@@ -119,12 +119,13 @@ struct ReportAttentionSheet: View {
 private struct PaizoSignInForm: View {
     let message: String
     let signIn: (Credentials) -> Void
+    @Environment(AppModel.self) private var model
     @State private var fields = SignInFormModel()
 
     var body: some View {
         Form {
-            SignInFields(model: fields, message: message.isEmpty ? nil : message, footnote: Self.footnote,
-                         onSubmit: send)
+            SignInFields(model: fields, message: message.isEmpty ? nil : message,
+                         footnote: model.paizoAccount.demoFootnote ?? Self.footnote, onSubmit: send)
             // The system's look, as the kit's fields above it: the sign-in is never painted.
             Section {
                 Button("Sign In and Submit", action: send).disabled(!fields.isComplete)

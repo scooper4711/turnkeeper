@@ -65,7 +65,12 @@ final class TurnReminderUITests: XCTestCase {
         assertTheFightGoesOn()
     }
 
+    /// The goblin acts last, so its turn ends the round, and the demo's event at the start of round 2 comes after its
+    /// own reminders. The event is told by its text, which only the card shows: its name is also in the turn order.
     private func assertTheFightGoesOn() {
+        let event = app.staticTexts["DC 18 Reflex or take 2d6 bludgeoning."]
+        XCTAssertTrue(event.appears(within: 5), "Crates topple didn't come: \(app.debugDescription)")
+        app.buttons["Got It"].tap()
         XCTAssertTrue(waitUntil { app.buttons["Next"].exists && app.buttons["Next"].isEnabled }, app.debugDescription)
     }
 

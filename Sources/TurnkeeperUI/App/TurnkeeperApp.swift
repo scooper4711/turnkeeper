@@ -10,17 +10,17 @@ public struct TurnkeeperApp: App {
     #if os(iOS)
     @UIApplicationDelegateAdaptor(TurnkeeperAppDelegate.self) private var appDelegate
     #endif
-    @State private var model: AppModel
+    @State private var shown: ShownLibrary
     @Environment(\.scenePhase) private var scenePhase
 
     public init() {
         let model = AppModel.live()
         Fonts.register(from: BestiaryStore.locateGeneratedDirectory())
-        PlayerDisplay.shared.model = model
-        TableSharing.shared.model = model
         model.saveWhenQuitting()
-        _model = State(initialValue: model)
+        _shown = State(initialValue: ShownLibrary(own: model))
     }
+
+    private var model: AppModel { shown.model }
 
     public var body: some Scene {
         mainWindow
@@ -33,7 +33,7 @@ public struct TurnkeeperApp: App {
                 // Style in the View menu; the iPad has it in the Campaigns ⋯ menu and the board's.
                 SkinStyleCommands(AppSkins.style, isOffered: model.offersStyle)
                 #endif
-                LibraryCommands(model: model)
+                LibraryCommands(shown: shown)
             }
         #if os(iOS)
         AboutWindow(info: .turnkeeper)
@@ -53,7 +53,7 @@ public struct TurnkeeperApp: App {
                 }
         }
         .defaultSize(width: 1280, height: 720)
-        Settings { TurnkeeperSettings(model: model) }
+        Settings { TurnkeeperSettings(shown: shown) }
         #endif
     }
 
@@ -66,11 +66,19 @@ public struct TurnkeeperApp: App {
     }
 
     private var mainContent: some View {
-        RootView()
+        VStack(spacing: 0) {
+            #if os(iOS)
+            DemoBar()
+            #endif
+            // A view of its own for each library, so no selection or open sheet crosses over.
+            RootView().id(ObjectIdentifier(model))
+        }
             .environment(model)
-            .onOpenURL { url in model.importLibraryFile(url) }
+            .environment(shown)
+            .onOpenURL(perform: shown.open)
             #if os(macOS)
             .background(MainWindowReporter())
+            .background(DemoBarInTitle(shown: shown, isOn: shown.demo != nil))
             // At launch and each time the app comes forward, so installing Pawn Shop shows its menu item (R3.9).
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
                 model.lookForPawnShop()
@@ -78,8 +86,7 @@ public struct TurnkeeperApp: App {
             #endif
             .pausesWhenCovered(TableSharing.shared.announcement)
             .onChange(of: scenePhase) { old, phase in
-                if phase != .active { model.saveAndCloseSharedLibrary() }
-                if phase == .active { model.resumeCloudSync() }
+                shown.follow(phase)
                 // iOS closes the listener in the background; the followers come back on their own.
                 if phase == .active, old == .background { Task { await TableSharing.shared.resume() } }
             }

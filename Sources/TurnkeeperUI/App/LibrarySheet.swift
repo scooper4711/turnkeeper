@@ -41,15 +41,16 @@ struct PaizoAccountsSheet: View {
 #if os(macOS)
 /// Accounts on the Mac, as a tab of Settings (⌘,).
 struct TurnkeeperSettings: View {
-    let model: AppModel
+    /// Read in the body, so an open Settings window follows when the demo opens or closes.
+    let shown: ShownLibrary
 
     var body: some View {
         TabView {
-            AccountsSettingsTab { AccountSection(provider: model.paizoAccount) }
+            AccountsSettingsTab { AccountSection(provider: shown.model.paizoAccount) }
         }
         .frame(width: 460)
         .frame(minHeight: 240)
-        .onAppear { model.paizoAccount.refresh() }
+        .onAppear { shown.model.paizoAccount.refresh() }
     }
 }
 #endif
@@ -57,7 +58,8 @@ struct TurnkeeperSettings: View {
 /// The campaign sidebar's buttons as File menu commands, so they're there however narrow or hidden the sidebar is.
 /// On the iPad they show in the menu bar a keyboard brings up.
 struct LibraryCommands: Commands {
-    let model: AppModel
+    let shown: ShownLibrary
+    private var model: AppModel { shown.model }
 
     var body: some Commands {
         // Every window shows the same library, so a new campaign takes the place of New Window, and its ⌘N.

@@ -24,7 +24,7 @@ let package = Package(
             .product(name: "TablesideSync", package: "tabletop-kit")
         ]),
         .target(name: "TurnkeeperUI", dependencies: [
-            "TurnkeeperKit", "CharacterImport", "PaizoReporting",
+            "TurnkeeperKit", "CharacterImport", "PaizoReporting", "DemoContent",
             .product(name: "ArtExtraction", package: "tabletop-kit"),
             .product(name: "BattleCards", package: "tabletop-kit"),
             .product(name: "ArtPieces", package: "tabletop-kit"),
@@ -40,6 +40,11 @@ let package = Package(
             // The apps bundle Resources/Rules themselves: scripts/build-app.sh and the Xcode project.
         ], exclude: ["Resources"]),
         .target(name: "CharacterImport", dependencies: ["TurnkeeperKit"]),
+        // What the demo shows and is told to show, and its stand-in for the internet: nothing of the app's own.
+        .target(name: "DemoContent", dependencies: [
+            "TurnkeeperKit", "CharacterImport", .product(name: "Bestiary", package: "tabletop-kit"),
+            .product(name: "OrganizedPlay", package: "tabletop-kit")
+        ]),
         .target(name: "PaizoReporting", dependencies: [
             "TurnkeeperKit", .product(name: "OrganizedPlay", package: "tabletop-kit"),
             .product(name: "TablesideAccounts", package: "tabletop-kit"),
@@ -71,6 +76,10 @@ let package = Package(
                            .product(name: "TablesideShared", package: "tabletop-kit")],
             resources: [.copy("Fixtures")]
         ),
+        .testTarget(name: "DemoContentTests", dependencies: [
+            "DemoContent", "TurnkeeperKit", "CharacterImport", .product(name: "Bestiary", package: "tabletop-kit"),
+            .product(name: "OrganizedPlay", package: "tabletop-kit")
+        ]),
         .testTarget(
             name: "CharacterImportTests",
             dependencies: ["CharacterImport"],
@@ -81,6 +90,10 @@ let package = Package(
             .product(name: "SourceAttribution", package: "tabletop-kit")
         ]),
         // Views hosted in a window, for what only shows once SwiftUI runs them.
-        .testTarget(name: "TurnkeeperViewTests", dependencies: ["TurnkeeperUI"])
+        .testTarget(name: "TurnkeeperViewTests", dependencies: [
+            "TurnkeeperUI", "DemoContent", "PaizoReporting",
+            .product(name: "TablesideAccounts", package: "tabletop-kit"),
+            .product(name: "TablesideShared", package: "tabletop-kit")
+        ])
     ]
 )

@@ -26,6 +26,12 @@ public final class PaizoPassword {
         PaizoPassword(store: InMemoryCredentialStore(), settings: InMemorySettingsStorage())
     }
 
+    /// The demo's: made up, and kept as long as this object.
+    static func demo() -> PaizoPassword {
+        PaizoPassword(store: InMemoryCredentialStore(Credentials(email: "player@example.com", password: "demo")),
+                      settings: InMemorySettingsStorage())
+    }
+
     /// The kept account's email address; nil without an account.
     var email: String? { kept.email }
 

@@ -7,8 +7,6 @@ import TurnkeeperKit
 /// camera, and the UI tests can't drive the system's pickers. People gets the form's first player, A. Player on
 /// Kyra, without numbers: seated, theirs is the seat Read Form… fills in from the form (R14.29).
 enum DemoForm {
-    static var isWanted: Bool { ProcessInfo.processInfo.arguments.contains("--demo-form") }
-
     /// Adds the form's first player to People, with neither an Org Play ID nor a character number.
     @MainActor
     static func addPlayer(to model: AppModel) {

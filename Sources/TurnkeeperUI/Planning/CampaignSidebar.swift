@@ -59,8 +59,8 @@ struct CampaignSidebar: View {
     }
 
     /// Importing, creature art, Style and (on the iPad) Accounts and About, in one menu that always fits the
-    /// sidebar; the File menu has the same (`LibraryCommands`), and the View menu has Style. Missing art PDFs are
-    /// counted on the menu's button and its Creature Art item.
+    /// sidebar; the File menu has the same but the demo (`LibraryCommands`), and the View menu has Style. Missing
+    /// art PDFs are counted on the menu's button and its Creature Art item.
     private var moreMenu: some View {
         let missing = model.artSourcesNeeded.count
         return Menu {
@@ -73,6 +73,7 @@ struct CampaignSidebar: View {
                 model.librarySheet = .shareWithPlayers
             }
             Button("Follow a Table…", systemImage: "person.2.wave.2") { model.librarySheet = .followTable }
+            TryDemoButton()
             Divider()
             SkinStylePicker(AppSkins.style, isOffered: model.offersStyle)
             // The Mac has Accounts in Settings and About in the app menu.
