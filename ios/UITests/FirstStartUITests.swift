@@ -9,23 +9,30 @@ final class FirstStartUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["--demo", "planner"]
         app.launch()
-        let campaign = app.cells.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Demo:'")).firstMatch
-        XCTAssertTrue(app.navigationBars.firstMatch.appears(within: 20))
-        // An iPhone opens deeper in, and a smaller iPad held upright folds the Campaigns column away.
-        for _ in 0..<3 where !(campaign.appears(within: 2) && campaign.isHittable) { app.goBack() }
-        XCTAssertTrue(campaign.appears(within: 5))
         let addCampaign = app.buttons["addFirstCampaign"]
+        XCTAssertTrue(app.navigationBars.firstMatch.appears(within: 20))
         XCTAssertFalse(addCampaign.exists, "It shows beside a campaign")
-        campaign.press(forDuration: 1.2)
-        let delete = app.buttons["Delete"].firstMatch
-        XCTAssertTrue(delete.appears(within: 5))
-        delete.tap()
-
-        XCTAssertTrue(app.staticTexts["Add a campaign to start planning."].appears(within: 5))
-        // On that iPad the column now lies over the page, and the first tap beside it only closes it.
-        if !TestDevice.isPhone { app.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.2)).tap() }
+        app.deleteTheOnlyCampaign()
         XCTAssertTrue(addCampaign.isHittable)
         addCampaign.tap()
         XCTAssertTrue(app.navigationBars["New Campaign"].appears(within: 5))
+    }
+}
+
+extension XCUIApplication {
+    /// Deletes the launched demo's only campaign, which leaves the app as a new user finds it.
+    func deleteTheOnlyCampaign() {
+        let campaign = cells.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Demo:'")).firstMatch
+        XCTAssertTrue(navigationBars.firstMatch.appears(within: 20))
+        // An iPhone opens deeper in, and a smaller iPad held upright folds the Campaigns column away.
+        for _ in 0..<3 where !(campaign.appears(within: 2) && campaign.isHittable) { goBack() }
+        XCTAssertTrue(campaign.appears(within: 5))
+        campaign.press(forDuration: 1.2)
+        let delete = buttons["Delete"].firstMatch
+        XCTAssertTrue(delete.appears(within: 5))
+        delete.tap()
+        XCTAssertTrue(staticTexts["Add a campaign to start planning."].appears(within: 5))
+        // On that iPad the column now lies over the page, and the first tap beside it only closes it.
+        if !TestDevice.isPhone { coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.2)).tap() }
     }
 }

@@ -73,6 +73,7 @@ struct CampaignSidebar: View {
                 model.librarySheet = .shareWithPlayers
             }
             Button("Follow a Table…", systemImage: "person.2.wave.2") { model.librarySheet = .followTable }
+            TryDemoButton()
             Divider()
             SkinStylePicker(AppSkins.style, isOffered: model.offersStyle)
             // The Mac has Accounts in Settings and About in the app menu.

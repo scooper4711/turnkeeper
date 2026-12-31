@@ -57,7 +57,8 @@ struct TurnkeeperSettings: View {
 /// The campaign sidebar's buttons as File menu commands, so they're there however narrow or hidden the sidebar is.
 /// On the iPad they show in the menu bar a keyboard brings up.
 struct LibraryCommands: Commands {
-    let model: AppModel
+    let shown: ShownLibrary
+    private var model: AppModel { shown.model }
 
     var body: some Commands {
         // Every window shows the same library, so a new campaign takes the place of New Window, and its ⌘N.
@@ -75,6 +76,7 @@ struct LibraryCommands: Commands {
             Divider()
             Button("Share with Players…") { model.librarySheet = .shareWithPlayers }
             Button("Follow a Table…") { model.librarySheet = .followTable }
+            TryDemoButton().environment(shown)
         }
     }
 

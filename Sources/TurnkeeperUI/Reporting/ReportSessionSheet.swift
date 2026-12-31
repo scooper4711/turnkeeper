@@ -1,3 +1,4 @@
+import DemoContent
 #if os(iOS)
 import GameController
 #endif
@@ -223,6 +224,7 @@ struct ReportSessionSheet: View {
     private func keep(_ report: SessionReport) {
         keepSessionEdits()
         model.markReported(orgPlaySession: target.orgPlaySessionID, with: report)
+        if model.demoOptions.isTour { model.statusMessage = DemoOptions.reportedText }
         dismiss()
     }
 

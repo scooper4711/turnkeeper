@@ -11,9 +11,13 @@ struct NoCampaignView: View {
         } description: {
             Text("Add a campaign to start planning.")
         } actions: {
-            Button("Add Campaign") { model.librarySheet = .newCampaign }
-                .skinButton(.primary) { $0.buttonStyle(.borderedProminent) }
-                .accessibilityIdentifier("addFirstCampaign")
+            VStack(spacing: 14) {
+                Button("Add Campaign") { model.librarySheet = .newCampaign }
+                    .skinButton(.primary) { $0.buttonStyle(.borderedProminent) }
+                    .accessibilityIdentifier("addFirstCampaign")
+                TryDemoButton().labelStyle(.titleOnly).skinButton(.plain) { $0.buttonStyle(.bordered) }
+            }
+            .fixedSize()
         }
     }
 }

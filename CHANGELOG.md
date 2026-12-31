@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Try the Demo shows Turnkeeper with made-up campaigns: run a fight, play every kind of encounter and report a session,
+  without an account and without changing your own library. It is on the first screen while you have no campaign, and
+  in the ⋯ menu beside Add Campaign. Nothing in it is kept, and nothing goes to Paizo.
 - Copy a handout to another scenario, in the same campaign or another of the same game: a long press or right-click on
   it offers Copy To.
 - Copy a scenario with everything you prepared for it to another campaign or event of the same game, with Copy To in

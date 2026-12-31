@@ -424,6 +424,16 @@ Ported from the pf2e system, with tests.
   `SharingUITests` follow the app's own table on one device; `scripts/sharing-check.sh` runs an iPad sharing
   and an iPhone following in two simulators and saves pictures of both, through a turn and through a change
   made while the iPhone had another app in front.
+- **Try the Demo (R1.3a2).** `ShownLibrary` has the GM's own `AppModel` and, while it is open, the demo's; the root view
+  takes the one shown and has its identity, so no selection or open sheet crosses over. Scene phases, quitting and
+  files opened from outside always go to the own model, which stays alive. The demo's has no file, `sharedCreatures`,
+  `creatureArt` or `librarySync`, so nothing in the features asks "is this the demo?"; `DemoLibrary.tour` gives it
+  stand-ins: `DemoNetwork` for Demiplane and covers (always fails), `PaizoOrganizedPlayAccount.demo()` (signed in, in
+  memory) and `DemoReportPage`. Its pictures are in a temporary folder that goes when it is left.
+  - The made-up content and `DemoOptions` are in `DemoContent`, a package target with tests that knows nothing of
+    `AppModel`. The launch arguments fill the same options (`DemoOptions(arguments:)`), for the UI tests.
+  - Tests: `ShownLibraryTests` (the own library's files are byte for byte the same, the background reaches the own
+    model, the demo has nothing that saves or sends), `DemoContentTests`, `TryDemoUITests`.
 - **Store screenshots.** `--demo scenario` puts every kind of encounter in one scenario (`DemoSubsystems.addAll`),
   and `--store-art <folder>` (`DemoStoreArt`) gives the demo's creatures and four influence guests
   (`DemoSubsystems+Store`) pictures named after them, and makes the parties Table Buddy pregens with their
@@ -994,7 +1004,7 @@ Ported from the pf2e system, with tests.
   (`signedInAs`). `CharacterLookups` (`@Observable`, `AppModel.characterLookups`) holds a state per pair of numbers:
   `typed(_:in:)` restarts a row's 800 ms pause, a lookup under way runs to its end, an answer is never asked for
   again. Views: `looksUpCharacter(_:row:fill:)` and `CharacterLookupLine` (`PersonCharactersSection`,
-  `WhosHereNewPlayer`, `SeatRow`). The demo's client runs on `DemoReportPage`, whose `characterInfo` answers
+  `WhosHereNewPlayer`, `SeatRow`). The client of a `--demo` launch runs on `DemoReportPage`, whose `characterInfo` answers
   "network", so a demo shows "Not looked up: sign in to paizo.com in Accounts" and, once signed in there, "Not
   looked up: offline". Tests never reach paizo.com: the client's run on `ScriptedPage`, and `LookupScriptTests`
   replace the page's `fetch` and stop if the stand-in isn't in place.
