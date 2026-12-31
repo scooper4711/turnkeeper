@@ -29,6 +29,21 @@ struct DemoContentTests {
         }
     }
 
+    @Test("The Starfinder fight can run at each difficulty its adventure has, whichever the table's levels choose")
+    func hangarAtEveryDifficulty() {
+        let labels = VariantScheme.easierBaseHarder.labels
+        let fight = DemoFights.hangar(in: scenario(labels), bestiary: BestiaryStore())
+        #expect(Set(fight.variants.map(\.label)) == Set(labels))
+        #expect(labels.map { fight.variant($0).slots.first?.count } == [1, 2, 3])
+    }
+
+    @Test("The crates topple once, at the start of round 2, also when nobody has rolled initiative")
+    func cratesToppleOnce() {
+        let fight = DemoFights.goblins(in: scenario(["10–12 CP", "16–18 CP"]), bestiary: BestiaryStore())
+        let events = fight.variants.flatMap(\.events)
+        #expect(!events.isEmpty && events.allSatisfy { $0.trigger == .startOfRound && $0.occurrence == .onlyRound(2) })
+    }
+
     @Test("Every creature the demo names is in the bestiary",
           .enabled(if: bestiary != nil, "needs the imported bestiary"))
     func creaturesExist() throws {

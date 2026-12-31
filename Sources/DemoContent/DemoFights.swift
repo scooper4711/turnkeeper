@@ -16,7 +16,7 @@ public enum DemoFights {
         var dog = EncounterSlot(creatureKey: key("Goblin Dog", bestiary))
         dog.startsOnBench = true
         high.slots = [warriors, chanter, EncounterSlot(creatureKey: key("Drowning Pit", bestiary)), dog]
-        var collapse = EncounterEvent(label: "Crates topple", trigger: .initiative(15), occurrence: .onlyRound(2),
+        var collapse = EncounterEvent(label: "Crates topple", trigger: .startOfRound, occurrence: .onlyRound(2),
                                       text: "DC 18 Reflex or take 2d6 bludgeoning.")
         collapse.bringsInSlotIDs = [dog.id]
         high.events = [collapse]
@@ -25,7 +25,7 @@ public enum DemoFights {
         return encounter
     }
 
-    /// A Starfinder fight at its adventure's base difficulty.
+    /// A Starfinder fight, with a trooper fewer on Easier and one more on Harder.
     public static func hangar(in scenario: Scenario, bestiary: BestiaryStore) -> Encounter {
         var encounter = Encounter(scenarioID: scenario.id, name: "A: Hangar Bay")
         var base = EncounterVariant(label: "Base")
@@ -34,6 +34,12 @@ public enum DemoFights {
         base.slots = [troopers, EncounterSlot(creatureKey: key("Aeon Guard Commander", bestiary)),
                       EncounterSlot(creatureKey: key("Akata", bestiary))]
         encounter.setVariant(base)
+        for (label, count) in [("Easier", 1), ("Harder", 3)] {
+            encounter.copyVariant(from: "Base", to: label)
+            var variant = encounter.variant(label)
+            variant.slots[0].count = count
+            encounter.setVariant(variant)
+        }
         return encounter
     }
 
