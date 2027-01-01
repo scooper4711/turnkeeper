@@ -5,7 +5,8 @@ import TurnkeeperKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The list of campaigns, with adding, deleting, importing and exporting, and People under them (R14.13).
+/// The list of campaigns in the GM's own order (R3.2c), with adding, deleting, importing and exporting, and People
+/// under them (R14.13).
 struct CampaignSidebar: View {
     @Environment(AppModel.self) private var model
     @State private var renaming: Campaign?
@@ -21,7 +22,9 @@ struct CampaignSidebar: View {
                             .boardSkin(for: game)
                             .tag(SidebarItem.campaign(campaign.id))
                             .contextMenu { menu(for: campaign) }
+                            .accessibilityActions { moveButtons(for: campaign) }
                     }
+                    .onMove { move($0, to: $1, of: game) }
                 } header: {
                     Text(game.title).gameHeader().boardSkin(for: game)
                 }
@@ -88,9 +91,29 @@ struct CampaignSidebar: View {
     private func menu(for campaign: Campaign) -> some View {
         Button("Edit…", systemImage: "pencil") { renaming = campaign }
         Button("Export…", systemImage: "square.and.arrow.up") { model.beginExport(of: nil, in: campaign.id) }
+        moveButtons(for: campaign)
         Button("Delete", systemImage: "trash", role: .destructive) { model.deleteCampaign(campaign.id) }
     }
 
+    /// What a drag does, one place at a time, for a menu and for VoiceOver: only the ways the campaign can go.
+    @ViewBuilder
+    private func moveButtons(for campaign: Campaign) -> some View {
+        let (game, ids) = (campaign.game, campaigns(of: campaign.game).map(\.id))
+        let index = ids.firstIndex(of: campaign.id) ?? 0
+        if index > 0 {
+            Button("Move Up", systemImage: "arrow.up") { move([index], to: index - 1, of: game) }
+        }
+        // As in a list's own move, the place is counted before the campaign leaves its old one.
+        if index + 1 < ids.count {
+            Button("Move Down", systemImage: "arrow.down") { move([index], to: index + 2, of: game) }
+        }
+    }
+
+    private func move(_ source: IndexSet, to place: Int, of game: Game) {
+        var ids = campaigns(of: game).map(\.id)
+        ids.move(fromOffsets: source, toOffset: place)
+        model.library.reorderCampaigns(ids, of: game)
+    }
 }
 
 /// A campaign's name, with a Society event's ID under it.

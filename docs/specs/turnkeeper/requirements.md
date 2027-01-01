@@ -119,6 +119,11 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   - R3.2.1 On a party's page the player's name is shown right under the character's name, from the leading edge.
     A PC's level is picked from a menu of 1 to 20; a Table Buddy's level isn't picked (R6.8).
 - R3.2a Campaigns can be renamed and switched between Pathfinder and Starfinder; a new one needs a name.
+- R3.2c The GM puts the campaigns in their own order (#35): by dragging one within its game's group in the sidebar, or
+  with Move Up and Move Down in its menu, which VoiceOver offers too. Until then they are by name. A new campaign, or
+  one switched to the other game, comes last in its group. The order syncs; when two devices changed it before they
+  synced, the newer order of that game wins as a whole. The lists to copy to follow it. An exported file doesn't hold
+  it, and an import doesn't change it.
 - R3.2a1 Each PC can have their own level, used for challenge points: the lowest allowed level of the
   scenario's level range gives 2 points, then 3, 4 and 6. The present players' total picks the matching
   difficulty label (such as 16–18 CP), which becomes the encounter's default difficulty. Without a match, a

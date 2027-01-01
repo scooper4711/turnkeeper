@@ -20,12 +20,14 @@ public struct Library: Codable, Sendable, Hashable {
     public var orgPlayPlayers: [OrgPlayPlayer] = []
     /// The sessions' kept reporting forms (R14.28).
     public var orgPlayForms: [OrgPlayForm] = []
+    /// The GM's own order of the campaigns, one record per game. No exported file has it, and no import changes it.
+    public var campaignOrders: [CampaignOrder] = []
 
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
         case campaigns, parties, scenarios, encounters, sessions, customCreatures, customArt, handouts, creatureNotes
-        case reports, orgPlaySessions, orgPlayPlayers, orgPlayForms
+        case reports, orgPlaySessions, orgPlayPlayers, orgPlayForms, campaignOrders
     }
 
     /// Reads each kind of record leniently: a kind missing from an older library reads as empty, and a
@@ -45,10 +47,11 @@ public struct Library: Codable, Sendable, Hashable {
         orgPlaySessions = try container.lossyArray(forKey: .orgPlaySessions)
         orgPlayPlayers = try container.lossyArray(forKey: .orgPlayPlayers)
         orgPlayForms = try container.lossyArray(forKey: .orgPlayForms)
+        campaignOrders = try container.lossyArray(forKey: .campaignOrders)
     }
 
-    /// Sessions, people and kept forms are left out while there are none, so such a library is written as before
-    /// them.
+    /// Sessions, people, kept forms and orders are left out while there are none, so such a library is written as
+    /// before them.
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(campaigns, forKey: .campaigns)
@@ -64,11 +67,10 @@ public struct Library: Codable, Sendable, Hashable {
         if !orgPlaySessions.isEmpty { try container.encode(orgPlaySessions, forKey: .orgPlaySessions) }
         if !orgPlayPlayers.isEmpty { try container.encode(orgPlayPlayers, forKey: .orgPlayPlayers) }
         if !orgPlayForms.isEmpty { try container.encode(orgPlayForms, forKey: .orgPlayForms) }
+        if !campaignOrders.isEmpty { try container.encode(campaignOrders, forKey: .campaignOrders) }
     }
 
     // MARK: Queries (deleted records left out)
-
-    public var activeCampaigns: [Campaign] { campaigns.filter { !$0.isDeleted }.sorted { $0.name < $1.name } }
 
     /// The campaign with this ID while it is still active, else the first active one.
     public func activeCampaign(preferring id: UUID?) -> Campaign? {

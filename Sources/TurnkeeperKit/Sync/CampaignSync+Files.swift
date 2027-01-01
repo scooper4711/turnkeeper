@@ -31,7 +31,7 @@ extension CampaignSync {
     /// The files live records name and this device lacks, by record: a download that failed.
     var missingFiles: [CampaignRecordReference: String] {
         guard let library = host?.library else { return [:] }
-        let records = Library.entries(library.handouts, .handout) + Library.entries(library.orgPlayForms, .orgPlayForm)
+        let records = library.campaignSyncRecords(of: .handout) + library.campaignSyncRecords(of: .orgPlayForm)
         return records.reduce(into: [:]) { missing, entry in
             let (reference, record) = entry
             guard !record.isDeleted, let name = Self.fileName(of: record),

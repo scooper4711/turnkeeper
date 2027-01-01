@@ -42,7 +42,8 @@ public enum StoredFormat {
         }
     }
 
-    /// The oldest format that holds every record in the library.
+    /// The oldest format that holds every record in the library. The campaigns' order asks for none: an older build on
+    /// this device writes the file back without it, and the campaigns are by name until the next move (R3.2c).
     public static func required(for library: Library) -> Int64 {
         let records: [any LibraryRecord] = library.campaigns + library.reports + library.scenarios
             + library.encounters + library.sessions + library.orgPlaySessions + library.orgPlayPlayers

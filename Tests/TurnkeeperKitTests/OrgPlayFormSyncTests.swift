@@ -80,7 +80,8 @@ struct OrgPlayFormSyncTests {
         let sent = try #require(mac.upload().first)
         let kind = try #require(sent.recordID.recordName.split(separator: "-").first.map(String.init))
         #expect(kind == "orgPlayForm" && !Self.kindsBeforeForms.contains(kind))
-        #expect(Set(CampaignRecordKind.allCases.map(\.rawValue)) == Set(Self.kindsBeforeForms + [kind]))
+        #expect(Set(CampaignRecordKind.allCases.map(\.rawValue))
+            == Set(Self.kindsBeforeForms + [kind, "campaignOrder"]))
         // What such a build does with a record it can't name, with this build as the stand-in.
         let unknown = CKRecord(recordType: "TurnkeeperLaterThing", recordID: CKRecord.ID(
             recordName: "laterThing-\(UUID().uuidString)", zoneID: CampaignRecordCoder.zone))
