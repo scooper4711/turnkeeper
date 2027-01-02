@@ -70,6 +70,7 @@ struct DeathTests {
     func durationOnFinalTurn() {
         var (state, ids) = fight()
         state.addDuration(DurationMarker(label: "Shield", rounds: 1, anchor: ids[0], moment: .endOfTurn))
+        #expect(advance(&state, times: 3).isEmpty)
         state.markDead(ids[0])
         #expect(advance(&state) == ["Shield ends"])
     }

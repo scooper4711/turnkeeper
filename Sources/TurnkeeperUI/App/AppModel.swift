@@ -3,6 +3,7 @@ import CharacterImport
 import Bestiary
 import TurnkeeperKit
 import CreatureArt
+import DemoContent
 import Foundation
 import Observation
 import TablesideSync
@@ -125,7 +126,11 @@ final class AppModel {
     /// opens its own session. The demo's finds nothing, so it never reaches Warhorn.
     @ObservationIgnored var adventureSearch: any AdventureSearching = NoAdventureSearch()
     /// The scenarios' covers on this device.
-    @ObservationIgnored let covers = CoverCache.standard()
+    @ObservationIgnored var covers = CoverCache.standard()
+    /// Where Demiplane's sheets and portraits are asked for: the internet, and nothing in the demo a GM opens.
+    @ObservationIgnored var demiplane: any HTTPTransport = OutsideRequests.session
+    /// What the demo shows, when this is a demo's model.
+    @ObservationIgnored var demoOptions = DemoOptions()
 
     /// Where Copy Player Screen puts its picture: the system clipboard in the app, memory in the demo.
     @ObservationIgnored var pasteboard: any ImagePasteboard = InMemoryImagePasteboard()

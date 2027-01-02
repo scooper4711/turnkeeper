@@ -87,7 +87,10 @@ final class PersonPageUITests: XCTestCase {
         XCTAssertTrue(field.appears(within: 5), "No row for the new character: \(app.debugDescription)")
         app.scrollOnPhone(to: field)
         app.enter(name, into: field)
-        tap(app.textFields["personName"].firstMatch)
+        // An iPhone's page has scrolled down to the new row, and the name field above it is off screen.
+        let personName = app.textFields["personName"].firstMatch
+        if TestDevice.isPhone { personName.bringIntoView { app.swipeDown() } }
+        tap(personName)
         XCTAssertTrue(characterName(name).appears(within: 5),
                       "\(name) wasn't saved as a character: \(app.debugDescription)")
     }
