@@ -130,7 +130,7 @@ struct ScanFormItems: View {
     var body: some View {
         DocumentCaptureItems(request: scan.request(for: sessionID), sources: FormScan.sources,
                              titles: FormScan.titles)
-        if DemoForm.isWanted {
+        if model.demoOptions.hasForm {
             Button("Demo Form", systemImage: "doc.richtext") {
                 if let document = DemoForm.document() { scan.take(document, for: sessionID, in: model) }
             }
@@ -146,7 +146,7 @@ struct ScanFormMenu: View {
 
     var body: some View {
         #if os(macOS)
-        if DemoForm.isWanted { menu } else { ScanFormItems(sessionID: sessionID) }
+        if model.demoOptions.hasForm { menu } else { ScanFormItems(sessionID: sessionID) }
         #else
         menu
         #endif

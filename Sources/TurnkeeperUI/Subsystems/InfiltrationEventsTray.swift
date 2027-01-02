@@ -6,7 +6,6 @@ import SwiftUI
 struct InfiltrationEventsTray: View {
     let controller: SubsystemController
     @State private var isOpen = false
-    @State private var newEvent: SubsystemTarget?
     @Environment(\.boardTheme) private var theme
 
     var body: some View {
@@ -15,10 +14,10 @@ struct InfiltrationEventsTray: View {
                 ForEach(controller.run.waitingEvents) { row($0) }
                 HStack {
                     Button("New Complication…", systemImage: "exclamationmark.triangle") {
-                        newEvent = SubsystemPlan.newEvent(.complication)
+                        controller.newEvent = SubsystemPlan.newEvent(.complication)
                     }
                     Button("New Opportunity…", systemImage: "sparkles") {
-                        newEvent = SubsystemPlan.newEvent(.opportunity)
+                        controller.newEvent = SubsystemPlan.newEvent(.opportunity)
                     }
                 }
                 .buttonStyle(.bordered)
@@ -28,21 +27,6 @@ struct InfiltrationEventsTray: View {
             Text("Complications and Opportunities").font(.custom(theme.titleFont, size: 20, relativeTo: .title3))
                 .foregroundStyle(.white)
                 .accessibilityIdentifier("events")
-        }
-        .sheet(item: $newEvent) { event in
-            SubsystemTargetEditor(kind: .infiltration, target: event, objectives: controller.run.plan.objectives,
-                                  save: bringUpNew)
-        }
-    }
-
-    /// A complication or opportunity made on the spot joins the run's plan, in play at once.
-    private func bringUpNew(_ saved: SubsystemTarget) {
-        controller.change { run in
-            run.plan.setTarget(saved)
-            guard let id = run.plan.targets.last?.id else { return }
-            run.bringUp(id)
-            // Like the planned ones, which are all shown from the start.
-            run.revealed.append(id)
         }
     }
 

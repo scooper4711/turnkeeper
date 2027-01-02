@@ -69,8 +69,22 @@ public extension CombatState {
         self[id]?.template = template
     }
 
+    /// "The end of its next turn" is not the end of this one: a turn still going on is no round of the arrow's.
     mutating func addDuration(_ marker: DurationMarker) {
         durations.append(marker)
+        if countsThisTurn(marker) { durations[durations.count - 1].roundsRemaining += 1 }
+    }
+
+    /// "Bless 3": the arrow's label and the rounds it has left after this turn, 1 on the turn it ends.
+    func text(of marker: DurationMarker) -> String {
+        "\(marker.label) \(countsThisTurn(marker) ? max(marker.roundsRemaining - 1, 1) : marker.roundsRemaining)"
+    }
+
+    /// Whether the turn going on counts the arrow down when it ends. One that returned from a delay has no end of turn.
+    private func countsThisTurn(_ marker: DurationMarker) -> Bool {
+        guard phase == .active, marker.moment == .endOfTurn, marker.anchorCombatantID == currentID,
+              let anchor = self[marker.anchorCombatantID] else { return false }
+        return anchor.isDead || anchor.isDelaying || !anchor.delayedMidTurn
     }
 
     mutating func addEvent(_ event: EncounterEvent) {

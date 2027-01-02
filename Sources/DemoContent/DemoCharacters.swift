@@ -3,8 +3,8 @@ import TurnkeeperKit
 import Foundation
 
 /// A linked PC for the demos: Valeros at level 3, as if imported from Demiplane, linked to the glossary.
-enum DemoCharacters {
-    static func valeros(bestiary: BestiaryStore) -> PartyMember {
+public enum DemoCharacters {
+    public static func valeros(bestiary: BestiaryStore) -> PartyMember {
         var member = PartyMember(name: "Valeros")
         let linked = CharacterGlossaryLinker(glossary: bestiary).link(valerosSheet())
         member.sheet = linked.sheet
@@ -14,6 +14,16 @@ enum DemoCharacters {
         member.link = link
         member.maxHitPoints = 45
         return member
+    }
+
+    /// The members with made-up Org Play and character numbers, 200000-2001 and on.
+    public static func numbered(_ members: [PartyMember]) -> [PartyMember] {
+        var members = members
+        for index in members.indices {
+            members[index].societyID = "20000\(index)"
+            members[index].characterNumber = "200\(index + 1)"
+        }
+        return members
     }
 
     private static func valerosSheet() -> Creature {

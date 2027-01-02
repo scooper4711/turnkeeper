@@ -128,6 +128,9 @@ final class SharingUITests: XCTestCase {
         }
         XCTAssertTrue(more.appears(within: 5))
         more.tap()
+        // Right after Leave Table, More lights up and opens no menu, though the table's page is gone and More is
+        // hittable: 15 of 15 times on an iPhone 18 Pro Max. No wait shows when it works again, so tap once more.
+        if !app.buttons["Follow a Table…"].appears(within: 5) { more.tap() }
     }
 
     /// Opens Follow a Table from the campaign list's More menu and joins the only table nearby, this device's.

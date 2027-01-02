@@ -123,6 +123,31 @@ struct ReportRunTests {
         #expect(ReportRun(page: WebReportPage(), password: .inMemory()).webPage != nil)
     }
 
+    @Test("The demo a GM opens is signed in as nobody: it reports and looks up at once, and asks after signing out")
+    func openedDemo() async throws {
+        let account = PaizoOrganizedPlayAccount.demo()
+        #expect(account.state == .signedIn(email: "player@example.com"))
+        #expect(account.footnote == PaizoOrganizedPlayAccount.demoSignInText)
+        #expect(!account.signOutMessage.contains("Keychain"))
+        let run = ReportRun(page: DemoReportPage(asksToSignIn: true), password: account.password, patience: .none,
+                            calls: .immediate())
+        await run.submit(draft)
+        #expect(run.phase == .reported)
+        let lookup = PaizoCharacterLookup(password: account.password, calls: .immediate(), patience: .none) {
+            DemoReportPage(findsCharacters: true)
+        }
+        let numbers = try #require(CharacterNumbers(societyID: "123456", characterNumber: "2001"))
+        let found = PaizoCharacter(name: "Demo Character", factionCode: "VS", type: "PFS(2ed)")
+        #expect(await lookup.lookUp(numbers) { _ in } == .answered(.found(found)))
+
+        try await account.signOut()
+        #expect(account.state == .signedOut)
+        let again = ReportRun(page: DemoReportPage(asksToSignIn: true), password: account.password, patience: .none,
+                              calls: .immediate())
+        await again.submit(draft)
+        #expect(again.phase == .needsSignIn(message: ""))
+    }
+
     @Test("The report's web view names the app after the browser's own User-Agent")
     func namesTheApp() {
         let name = WebReportPage().webView.configuration.applicationNameForUserAgent

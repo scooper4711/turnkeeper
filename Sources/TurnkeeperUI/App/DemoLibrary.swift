@@ -1,4 +1,6 @@
 import Bestiary
+import DemoContent
+import PaizoReporting
 import TurnkeeperKit
 import Foundation
 
@@ -18,16 +20,63 @@ enum DemoLibrary {
 
     @MainActor
     static func model(mode: String, bestiary: BestiaryStore) -> AppModel {
-        let model = demo(mode: mode, bestiary: bestiary)
-        if ProcessInfo.processInfo.arguments.contains("--demo-campaigns") { addOtherCampaigns(to: model) }
+        // Demos (and the UI tests that drive them) start from the default card and notes split.
+        UserDefaults.standard.removeObject(forKey: "cardNotesSplit")
+        // And with the voice initiative help showing, as on a first run.
+        UserDefaults.standard.removeObject(forKey: VoiceInitiativeHelp.hiddenKey)
+        let model = emptyModel(bestiary: bestiary, options: DemoOptions(arguments: ProcessInfo.processInfo.arguments),
+                               folder: FileManager.default.temporaryDirectory)
+        fill(model, mode: mode)
+        if model.demoOptions.hasOtherCampaigns { addOtherCampaigns(to: model) }
+        fillPeople(of: model)
+        return model
+    }
+
+    /// The demo a GM opens with Try the Demo: a home game, a Starfinder event, and a Pathfinder event with every kind
+    /// of encounter and a session ready to run and to report. It keeps its files in `folder` and reaches nothing.
+    @MainActor
+    static func tour(bestiary: BestiaryStore, folder: URL) -> AppModel {
+        let model = emptyModel(bestiary: bestiary, options: .tour, folder: folder)
+        model.covers = CoverCache(folder: folder.appendingPathComponent("Covers"), http: DemoNetwork())
+        model.demiplane = DemoNetwork()
+        model.paizoAccount = .demo()
+        model.makeReportPage = { DemoReportPage(asksToSignIn: true) }
+        model.characterLookups = CharacterLookups(client: PaizoCharacterLookup(
+            password: model.paizoAccount.password, calls: .immediate()) { DemoReportPage(findsCharacters: true) })
+        addHomeGame(to: model)
+        fill(model, mode: starfinderPlannerMode)
+        fill(model, mode: "scenario")
+        fillPeople(of: model)
+        DemoSession.namePeople(in: &model.library)
+        if let scenario = model.selectedCampaign.flatMap({ model.library.scenarios(in: $0.id).first }) {
+            model.selection = .orgPlaySession(DemoSession.start(of: scenario, in: &model.library).id)
+        }
+        return model
+    }
+
+    @MainActor
+    private static func addHomeGame(to model: AppModel) {
+        let campaign = model.addCampaign(Campaign(name: "Demo: Home Game", game: .pathfinder, isSociety: false))
+        if var party = model.shownParties(in: campaign.id).first {
+            party.name = "Saturday table"
+            party.level = 3
+            party.members = pathfinderParty(campaignID: campaign.id, model: model).members
+            model.saveTable(party)
+        }
+        model.addScenario(to: campaign.id, name: "Trouble at the Mill", labels: [])
+        guard let scenario = model.library.scenarios(in: campaign.id).first else { return }
+        model.library.save(DemoFights.mill(in: scenario, bestiary: model.bestiary))
+    }
+
+    @MainActor
+    private static func fillPeople(of model: AppModel) {
         // My Card filled in, and as a library from before sessions does when it opens (R14.11): the table's players
         // go into People, so Who's here? has people to offer.
-        if isReportWanted {
+        if model.demoOptions.isReportable {
             model.library.save(OrgPlayPlayer.gm(societyID: "123456"))
             model.adoptOrgPlayRecords()
         }
-        if DemoForm.isWanted { DemoForm.addPlayer(to: model) }
-        return model
+        if model.demoOptions.hasForm { DemoForm.addPlayer(to: model) }
     }
 
     /// Campaigns of both games around the demo's own, saved without selecting them, and a second encounter in the
@@ -59,36 +108,38 @@ enum DemoLibrary {
     /// A model without a saved library, which keeps its art and kept forms in temporary folders and looks up no
     /// adventure on Warhorn.
     @MainActor
-    private static func emptyModel(bestiary: BestiaryStore) -> AppModel {
-        let folder = FileManager.default.temporaryDirectory
+    private static func emptyModel(bestiary: BestiaryStore, options: DemoOptions, folder: URL) -> AppModel {
         let model = AppModel(bestiary: bestiary,
                              artStore: ArtStore(directory: folder.appendingPathComponent("TurnkeeperDemoArt")))
         model.formStore = ArtStore(directory: folder.appendingPathComponent("TurnkeeperDemoForms"))
         model.adventureSearch = DemoAdventures()
+        model.demoOptions = options
         return model
     }
 
     @MainActor
-    private static func demo(mode: String, bestiary: BestiaryStore) -> AppModel {
-        // Demos (and the UI tests that drive them) start from the default card and notes split.
-        UserDefaults.standard.removeObject(forKey: "cardNotesSplit")
-        // And with the voice initiative help showing, as on a first run.
-        UserDefaults.standard.removeObject(forKey: VoiceInitiativeHelp.hiddenKey)
-        let model = emptyModel(bestiary: bestiary)
+    private static func fill(_ model: AppModel, mode: String) {
         if starfinderModes.contains(mode) {
-            return starfinder(model: model, bestiary: bestiary, mode: mode)
+            addStarfinder(to: model, mode: mode)
+        } else {
+            addPathfinder(to: model, mode: mode)
         }
-        let campaign = model.addCampaign(reportable(pathfinderCampaign))
-        let party = reportable(pathfinderParty(campaignID: campaign.id, bestiary: bestiary, model: model))
+    }
+
+    @MainActor
+    private static func addPathfinder(to model: AppModel, mode: String) {
+        let campaign = model.addCampaign(pathfinderCampaign(model.demoOptions))
+        var party = pathfinderParty(campaignID: campaign.id, model: model)
+        if model.demoOptions.isReportable { party.members = DemoCharacters.numbered(party.members) }
         model.saveTable(party)
         model.addScenario(to: campaign.id, name: "#7-99: The Goblin Docks", labels: ["10–12 CP", "16–18 CP"])
-        if DemoCover.isWanted { DemoCover.add(to: model) }
-        guard let scenario = model.library.scenarios(in: campaign.id).first else { return model }
-        let encounter = encounter(in: scenario, bestiary: bestiary)
+        if model.demoOptions.hasCover { DemoCover.add(to: model) }
+        guard let scenario = model.library.scenarios(in: campaign.id).first else { return }
+        let encounter = DemoFights.goblins(in: scenario, bestiary: model.bestiary)
         model.library.save(encounter)
-        if DemoArt.isWanted { DemoArt.add(to: model) }
+        if model.demoOptions.hasArt { DemoArt.add(to: model) }
         if DemoStoreArt.isWanted { DemoStoreArt.addCreatureArt(to: model) }
-        if DemoSubsystems.open(mode, in: scenario, party: party, model: model) { return model }
+        if DemoSubsystems.open(mode, in: scenario, party: party, model: model) { return }
         switch mode {
         case "planner":
             model.selection = .encounter(encounter.id)
@@ -99,7 +150,6 @@ enum DemoLibrary {
             model.startCombat(encounter: encounter, variantLabel: "16–18 CP", party: party)
             if mode == "board" { beginFight(in: model) }
         }
-        return model
     }
 
     /// Valeros, linked to a character sheet, and three quick PCs; the store's pictures use iconic pregens.
@@ -107,39 +157,20 @@ enum DemoLibrary {
     /// can be reported, and moves the table's players into People. The report runs on a stand-in for paizo.com and
     /// reaches nothing; `signin` after it makes the stand-in ask to sign in, and `unknown` not know the first player
     /// (`AppModel.makeReportPage`).
-    private static var isReportWanted: Bool { ProcessInfo.processInfo.arguments.contains("--demo-report") }
-
-    /// The Pathfinder demo's event, or with `--demo-home` a home game.
-    private static var pathfinderCampaign: Campaign {
-        let isHome = ProcessInfo.processInfo.arguments.contains("--demo-home")
-        return Campaign(name: "Demo: PFS Season 7", game: .pathfinder, isSociety: !isHome)
-    }
-
-    private static func reportable(_ campaign: Campaign) -> Campaign {
-        guard isReportWanted else { return campaign }
-        var event = campaign
-        event.eventID = "7654321"
+    private static func pathfinderCampaign(_ options: DemoOptions) -> Campaign {
+        var event = Campaign(name: "Demo: PFS Season 7", game: .pathfinder, isSociety: !options.isHome)
+        if options.isReportable { event.eventID = "7654321" }
         return event
     }
 
-    private static func reportable(_ party: Party) -> Party {
-        guard isReportWanted else { return party }
-        var table = party
-        for index in table.members.indices {
-            table.members[index].societyID = "20000\(index)"
-            table.members[index].characterNumber = "200\(index + 1)"
-        }
-        return table
-    }
-
     @MainActor
-    private static func pathfinderParty(campaignID: UUID, bestiary: BestiaryStore, model: AppModel) -> Party {
+    private static func pathfinderParty(campaignID: UUID, model: AppModel) -> Party {
         let party = Party(campaignID: campaignID, name: "Friday table", level: 3)
         guard !DemoStoreArt.isWanted else {
             return DemoStoreArt.party(party, pregens: ["valeros", "kyra", "ezren", "merisiel"], model: model)
         }
         var quick = party
-        quick.members = [DemoCharacters.valeros(bestiary: bestiary)]
+        quick.members = [DemoCharacters.valeros(bestiary: model.bestiary)]
             + ["Ezren", "Kyra", "Merisiel"].map(PartyMember.init)
         return quick
     }
@@ -147,12 +178,14 @@ enum DemoLibrary {
     @MainActor
     private static func beginFight(in model: AppModel) {
         guard var session = model.activeSession else { return }
-        session.state = startedFight(session.state)
+        var generator = SeededGenerator(seed: 3)
+        session.state = DemoFights.started(session.state, isDamageFixed: model.demoOptions.isDamageFixed,
+                                           using: &generator)
         model.library.save(session)
     }
 
     @MainActor
-    private static func starfinder(model: AppModel, bestiary: BestiaryStore, mode: String) -> AppModel {
+    private static func addStarfinder(to model: AppModel, mode: String) {
         let campaign = model.addCampaign(Campaign(name: "Demo: SFS Season 1", game: .starfinder))
         var party = Party(campaignID: campaign.id, name: "Crew", level: 7,
                           members: ["Navasi", "Obozaya", "Keskodai", "Iseph"].map(PartyMember.init))
@@ -162,18 +195,11 @@ enum DemoLibrary {
         }
         model.saveTable(party)
         model.addScenario(to: campaign.id, name: "#1-99: Aeon Ambush", labels: VariantScheme.easierBaseHarder.labels)
-        guard let scenario = model.library.scenarios(in: campaign.id).first else { return model }
-        var encounter = Encounter(scenarioID: scenario.id, name: "A: Hangar Bay")
-        var base = EncounterVariant(label: "Base")
-        var troopers = EncounterSlot(creatureKey: key("Aeon Guard Trooper", bestiary))
-        troopers.count = 2
-        base.slots = [troopers, EncounterSlot(creatureKey: key("Aeon Guard Commander", bestiary)),
-                      EncounterSlot(creatureKey: key("Akata", bestiary))]
-        encounter.setVariant(base)
+        guard let scenario = model.library.scenarios(in: campaign.id).first else { return }
+        let encounter = DemoFights.hangar(in: scenario, bestiary: model.bestiary)
         model.library.save(encounter)
         if DemoStoreArt.isWanted { DemoStoreArt.addCreatureArt(to: model) }
         open(mode, encounter: encounter, party: party, model: model)
-        return model
     }
 
     /// What a Starfinder demo opens: a subsystem, the planner, or else the fight in round 1.
@@ -196,53 +222,4 @@ enum DemoLibrary {
         }
     }
 
-    private static func encounter(in scenario: Scenario, bestiary: BestiaryStore) -> Encounter {
-        var encounter = Encounter(scenarioID: scenario.id, name: "A: Ambush on the Docks")
-        encounter.notes = "The goblins hide behind crates. The trapdoor by the pier is the drowning pit."
-        var high = EncounterVariant(label: "16–18 CP")
-        var warriors = EncounterSlot(creatureKey: key("Goblin Warrior", bestiary))
-        warriors.count = 3
-        var chanter = EncounterSlot(creatureKey: key("Goblin War Chanter", bestiary))
-        chanter.template = .elite
-        var dog = EncounterSlot(creatureKey: key("Goblin Dog", bestiary))
-        dog.startsOnBench = true
-        high.slots = [warriors, chanter, EncounterSlot(creatureKey: key("Drowning Pit", bestiary)), dog]
-        var collapse = EncounterEvent(label: "Crates topple", trigger: .initiative(15), occurrence: .onlyRound(2),
-                                      text: "DC 18 Reflex or take 2d6 bludgeoning.")
-        collapse.bringsInSlotIDs = [dog.id]
-        high.events = [collapse]
-        encounter.setVariant(high)
-        encounter.copyVariant(from: "16–18 CP", to: "10–12 CP")
-        return encounter
-    }
-
-    /// `--demo-fixed-damage`: persistent damage without dice, also on a character.
-    private static var isDamageFixed: Bool { ProcessInfo.processInfo.arguments.contains("--demo-fixed-damage") }
-
-    private static func startedFight(_ state: CombatState) -> CombatState {
-        var state = state
-        var generator = SeededGenerator(seed: 3)
-        for combatant in state.combatants where combatant.place == .ladder {
-            state.setInitiative(Double(Int.random(in: 5...24, using: &generator)), for: combatant.id)
-        }
-        state.beginCombat()
-        if let goblin = state.combatants.first(where: { $0.name == "Goblin Warrior 2" }) {
-            state.addCondition(AppliedCondition(slug: "frightened", value: 2), to: goblin.id)
-            let bleed = DamagePart(formula: isDamageFixed ? "2" : "1d6", type: "bleed", isPersistent: true)
-            state.addCondition(.persistent(bleed), to: goblin.id)
-            state.applyDamage(4, to: goblin.id)
-        }
-        if let kyra = state.combatants.first(where: { $0.name == "Kyra" }) {
-            state.addCondition(AppliedCondition(slug: "slowed", value: 1), to: kyra.id)
-            if isDamageFixed {
-                state.addCondition(.persistent(DamagePart(formula: "1", type: "fire", isPersistent: true)), to: kyra.id)
-            }
-        }
-        return state
-    }
-
-    private static func key(_ name: String, _ bestiary: BestiaryStore) -> String {
-        bestiary.index.entries.first { $0.name == name && $0.source.isRemastered }?.key
-            ?? bestiary.index.entries.first { $0.name == name }?.key ?? ""
-    }
 }

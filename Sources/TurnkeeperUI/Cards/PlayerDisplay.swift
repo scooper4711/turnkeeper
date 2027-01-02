@@ -38,6 +38,13 @@ final class PlayerDisplay {
 
     private init() {}
 
+    /// Shows the players nothing, as when no board or handout is open.
+    func clear() {
+        handout = nil
+        fight = nil
+        subsystem = nil
+    }
+
     func show(handout: Handout) {
         self.handout = (handout.name, handout.imagePath)
         TableSharing.shared.refresh()

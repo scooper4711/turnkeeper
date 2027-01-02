@@ -22,7 +22,7 @@ struct SubsystemBoardView: View {
 }
 
 private struct SubsystemBoardContent: View {
-    let controller: SubsystemController
+    @Bindable var controller: SubsystemController
 
     var body: some View {
         GeometryReader { geometry in
@@ -43,6 +43,10 @@ private struct SubsystemBoardContent: View {
         }
         .background(PadBackground())
         .sheet(isPresented: .readOnly { controller.isBlocked }) { SubsystemSheet(controller: controller) }
+        .sheet(item: $controller.newEvent) { event in
+            SubsystemTargetEditor(kind: .infiltration, target: event, objectives: controller.run.plan.objectives,
+                                  save: controller.bringUpNew)
+        }
         .unactedWarning(controller: controller)
         .subsystemKeyboardShortcuts(controller: controller)
         .onChange(of: controller.playerScreen, initial: true) { PlayerDisplay.shared.subsystem = $1 }

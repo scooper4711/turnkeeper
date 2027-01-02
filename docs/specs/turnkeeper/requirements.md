@@ -59,13 +59,37 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
   device's library into iCloud and never replaces it. Signed out of iCloud, or in a build without iCloud, the app
   works on the device alone. A change from another device to the fight on screen waits until the GM leaves it. There
   is no way to exchange a whole library with someone else's device.
-- R1.3a The campaign sidebar's toolbar holds Add Campaign and a More menu with Import…, a line saying how iCloud sync is doing,
-  Creature Art…, Share with Players… and Follow a Table… (R9) and, on the iPad and the iPhone, About, so none of them is lost when the sidebar is too narrow for a row of
-  buttons. When art PDFs are missing, the menu's button and its Creature Art item say how many.
+- R1.3a The campaign sidebar's toolbar holds Add Campaign and a More menu with Import…, a line saying how iCloud
+  sync is doing, Creature Art…, Share with Players… and Follow a Table… (R9), Try the Demo and, on the iPad and the
+  iPhone, About, so none of them is lost when the sidebar is too narrow for a row of buttons. When art PDFs are
+  missing, the menu's button and its Creature Art item say how many.
+- R1.3a1 While there is no campaign, the planner says "No campaign. Add a campaign to start planning." with an Add
+  Campaign button, once and in sight on every device: on an iPhone in the Campaigns column, above People; where there is
+  room for more columns, in the right-hand one, the only one an iPad mini held upright shows. While People is open, that
+  column says "Choose a person." as always.
+- R1.3a2 Try the Demo, under Add Campaign on that screen and in the More menu, opens made-up campaigns to look around
+  in: a Pathfinder event with a fight, one encounter of every other kind and a session whose players are seated, ready
+  to run and to report; a Starfinder event with a fight; and a home game with a party.
+  - A bar over every page and board says "Demo: made-up campaigns. Nothing here is kept, and nothing goes to Paizo."
+    and has Leave the Demo, which shows the GM's own library again. Quitting leaves the demo too. The bar grows with
+    the text only so far that a small iPhone keeps room for the board. On the Mac it is in the window's title bar,
+    below the toolbar.
+  - It isn't offered while a table is shared or the player screen is on, as the players' screens would go dark.
+  - The GM's own library is saved before the demo opens, is never changed by it, and goes on being saved and synced
+    behind it. What is changed in the demo is gone when it is left.
+  - The demo reaches no website: no paizo.com, Demiplane, Warhorn or covers, and not iCloud or the Keychain. Links the
+    GM taps open in the browser, and Share with Players uses the local network, as always.
+  - Report to Paizo and the character lookup work in it as with an account, on a stand-in. After a report it says
+    that nothing was sent. Where it asks for an account, it says that the account is made up, that any words will do
+    and not to type a real password.
+  - A `.turnkeeper` file opened from outside the app leaves the demo and goes into the GM's own library. Import… in the
+    demo's own menu goes into the demo.
+  - The players' devices and the second screen show nothing of the library that was left: sharing stops at both turns.
 - R1.3b The File menu has the same, whether or not the sidebar is showing: New Campaign… (⌘N, in place of New
   Window on the Mac, as every window shows the same library), Import Library…, Export… (R1.2a, for the selected
-  campaign), the iCloud line, Creature Art…, Share with Players… and Follow a Table…. On the iPad they are in the menu bar a keyboard
-  brings up.
+  campaign), the iCloud line, Creature Art…, Share with Players… and Follow a Table…. On the iPad they are in
+  the menu bar a keyboard brings up. Try the Demo isn't among them: chosen over a half-typed sheet, it would drop
+  what was typed.
 - R1.4 Merging never loses edits silently. When both sides changed the same record, the newer one wins
   and the other is kept as a conflict copy, once. A record changed on only one device, however many times and
   across however many syncs, never makes a conflict copy. Opening, viewing or running something doesn't count
@@ -323,6 +347,8 @@ iPhone the ladder fills the screen and the notes side opens in a sheet (R1.1a).
 - R4.8d Above the battle card of a creature that isn't called what its stat block is, by its plan (R3.5h) or by
   Rename…, the board says both names: "Grisk · Bandit".
 - R4.9 Durations and events count down and fire in rules order.
+- R4.9a An arrow counted at the end of a turn, and added during that combatant's turn, doesn't count that turn: 1
+  round ends at the end of its next turn.
 - R4.10 Turn reminders are modal and must be dismissed: slowed, stunned, quickened and dying at the
   start of a turn; persistent damage and frightened at the end of a turn; custom notes at either. Next
   is blocked until every reminder has been dismissed.
@@ -953,7 +979,8 @@ and the outcome. It replaces the event's tables. Home campaigns keep their table
   nothing filled in, and saving again keeps the time of the first (R14.22). Report to Paizo sends the report
   (R13), which makes the session Reported. On the Mac and on an iPad with a keyboard Return saves, also from a field,
   and Report to Paizo takes a click: sending is a deliberate action. The screen's keyboard's Return only leaves
-  the field. Cancel closes the sheet and never changes the step. No form scan is
+  the field. On the Mac, Report to Paizo and the Form menu are at the sheet's lower left, away from Cancel and Save
+  (#441). Cancel closes the sheet and never changes the step. No form scan is
   ever required.
   - R14.7.1 When End Combat ends a session's fight of the scenario's last encounter (in the planner's order),
     while the session is still being played and none of its other fights is unfinished, Turnkeeper offers Done

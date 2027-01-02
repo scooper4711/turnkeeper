@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Try the Demo shows Turnkeeper with made-up campaigns: run a fight, play every kind of encounter and report a session,
+  without an account and without changing your own library. It is on the first screen while you have no campaign, and
+  in the ⋯ menu beside Add Campaign. Nothing in it is kept, and nothing goes to Paizo.
 - Copy a handout to another scenario, in the same campaign or another of the same game: a long press or right-click on
   it offers Copy To.
 - Copy a scenario with everything you prepared for it to another campaign or event of the same game, with Copy To in
@@ -36,11 +39,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   four players reads Moderate instead of Severe. The bar's color shades from one threat to the next around that point.
 
 ### Fixed
+- On an iPhone, Turnkeeper no longer opens to an empty dark screen when you have no campaign yet: it says so, with an
+  Add Campaign button. The iPad and the Mac have the button too.
+- On a Mac, the report sheet has its Report to Paizo button and its Form menu again, a kept reporting form can be
+  removed where you view it, and Voice Initiative has How It Works and Show All. macOS left these buttons out.
+- On a Mac, type a number on the hit point, initiative and persistent damage pads, and take back a digit with Delete.
+  Before, only clicks on the pad's keys worked.
+- On a Mac, a level's menu shows the levels at once, no longer in a submenu.
+- The switch on the initiative pad is called Wins ties, which is what it does. Before, it said the opposite: Add ½ to go
+  after a tie.
+- A duration arrow that counts at the end of a turn, added during that combatant's own turn, lasts until the end of its
+  next turn. Before, it ended with the turn it was added in, one turn early.
 - When you copy an encounter from another difficulty, its events work with the copied creatures: they bring them in from
   the bench and go off at their turns. In a difficulty you copied earlier, open such an event and choose its creature
   again.
 - What you type on a person's page on an iPhone is kept when you go back. Before, it was lost unless you pressed Return
   or tapped another field first.
+- Turning an iPhone while you type a new complication or opportunity for an infiltration keeps the sheet open, with what
+  you typed. Before, it closed and the text was lost.
 - On a Mac, what you were typing on a person's page, and a change made just before you quit, are saved when you quit.
   Before, both could be lost.
 - The ORC and OGL notices in About name every book the creatures, spells, feats and items come from.
