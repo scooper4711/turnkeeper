@@ -1,3 +1,4 @@
+import FightRules
 import Foundation
 
 /// What two people about to be merged disagree on, and whose value the GM keeps for each (R14.13.2). Only a real

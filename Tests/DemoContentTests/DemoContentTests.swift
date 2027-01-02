@@ -1,6 +1,7 @@
 import Bestiary
 import CharacterImport
 import DemoContent
+import FightRules
 import Foundation
 import OrganizedPlay
 import Testing

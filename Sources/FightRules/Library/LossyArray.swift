@@ -11,7 +11,7 @@ private struct Lossy<Value: Decodable>: Decodable {
 
 extension KeyedDecodingContainer {
     /// An array that may be missing (read as empty) and whose unreadable elements are skipped.
-    func lossyArray<Element: Decodable>(forKey key: Key) throws -> [Element] {
+    package func lossyArray<Element: Decodable>(forKey key: Key) throws -> [Element] {
         (try decodeIfPresent([Lossy<Element>].self, forKey: key) ?? []).compactMap(\.value)
     }
 }

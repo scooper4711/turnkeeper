@@ -1,4 +1,5 @@
 import Bestiary
+import FightRules
 import PaintedSkins
 import TablesideShared
 import TurnkeeperKit

@@ -1,3 +1,4 @@
+import FightRules
 import Foundation
 
 /// Builds the opening state of a subsystem from a planned encounter variant and a party.

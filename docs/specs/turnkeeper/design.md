@@ -5,7 +5,8 @@ A SwiftPM package with a thin Xcode project for the iPad and the iPhone, followi
 
 | Path | Contents |
 |---|---|
-| `Sources/TurnkeeperKit` | Models and rules, with no UI: Characters, Combat, Gestures, Library, OrgPlay, Paizo, Rules, Sharing, Subsystems, Sync. |
+| `Sources/FightRules` | The rules of a fight and of a subsystem, with no UI and nothing about the library: Combat, Gestures, Subsystems, and from Rules the encounter budget, the board layouts and spoken names and numbers. |
+| `Sources/TurnkeeperKit` | The stored library and what joins it to the rules, with no UI: Characters, Library, OrgPlay, Paizo, Rules, Sharing, Sync. |
 | `Sources/TurnkeeperUI` | SwiftUI shared by iPad, iPhone and Mac: themes, board, battle cards, planning, bestiary browser. |
 | `Sources/Turnkeeper` | Mac app entry point. |
 | `Sources/BestiaryImport` | CLI around Tabletop Kit's `CreatureImport` that writes `Generated/`. |
@@ -246,13 +247,13 @@ Ported from the pf2e system, with tests.
   over a colored action and fires it past a threshold. On the Mac a drag gesture only follows a click and drag,
   and a two-finger trackpad swipe arrives as scroll events, so `TrackpadSwipeCatcher`, an `NSView` behind the
   strip that takes no clicks, reads the window's scroll events with a local monitor. `TrackpadSwipeTracker`
-  (TurnkeeperKit) decides: a gesture that begins over the strip and moves more sideways than up and down slides
+  (FightRules) decides: a gesture that begins over the strip and moves more sideways than up and down slides
   it the same way, and its events and the coasting after it are kept from the ladder; anything else scrolls.
 - **Adding a creature** (R4.8a). The Add menu's Creature opens `BestiaryBrowser` as `BoardSheet.creature`, the
   browser the planner uses, with a Joins as picker that only the board passes (`joiningSide`). `BoardController.addCreature` looks the key up and calls `CombatState.addCreature`
-  (TurnkeeperKit, tested), which names and numbers the combatant and appends it to the order. It goes through
+  (FightRules, tested), which names and numbers the combatant and appends it to the order. It goes through
   `change`, so it is saved, undoable and reaches the player screen like any other edit.
-- **The ladder alone** (R1.1a). `BoardArrangement` (TurnkeeperKit, tested) decides from the board's size:
+- **The ladder alone** (R1.1a). `BoardArrangement` (FightRules, tested) decides from the board's size:
   `sideBySide`, or `ladderOnly` below 760 pt of width or 480 pt of height, and whether the turn buttons get a
   bar of their own (`hasTurnBar`). `BoardContent` then shows `CompactTopBar`, the ladder and
   `CompactTurnButtons`, and sets the `isCompactBoard` environment value, which `MagnetTile` (a tap opens
@@ -443,7 +444,7 @@ Ported from the pf2e system, with tests.
   `scripts/store-screenshots-mac.sh` takes the Mac's ten, its player screen being the Players window.
 
 ## Victory Point subsystems (R10)
-- **Stored model** (`TurnkeeperKit/Subsystems`). `Encounter.subsystemKind` says which subsystem an encounter is (nil
+- **Stored model** (`FightRules/Subsystems`). `Encounter.subsystemKind` says which subsystem an encounter is (nil
   for a fight). `EncounterVariant.subsystem` is the `SubsystemPlan` at that difficulty: its targets (obstacles, NPCs
   or research checks, with their `CheckOption`s and goals), its `PointTrack`s (a party's, an opposition's or
   Awareness, each with an end point and thresholds), the round limit and length, the Victory Point `OutcomeTable`,
@@ -581,7 +582,7 @@ Ported from the pf2e system, with tests.
 - **New stored values.** A value an older build can't read, such as a new case of a stored enum, raises
   `StoredFormat.current`, and `required(for:)` asks for it only of the records that use it. An older build then
   holds those records in iCloud and asks for an update; a build with `library.json`'s format refuses a later file
-  without saving over it. `StoredFormatTests` lists the cases of every Codable enum in TurnkeeperKit and in the kit's
+  without saving over it. `StoredFormatTests` lists the cases of every Codable enum in FightRules, TurnkeeperKit and the kit's
   Bestiary in exhaustive switches, so a new case, or a kit bump that adds one, doesn't compile until it is added there, as a reminder (#189).
 - **Creatures' own names.** `EncounterSlot.ownName` is a new field on an existing record, so `StoredFormat` 8
   (`creatureNames`) is asked of an encounter that has one: an older build would otherwise save the encounter without

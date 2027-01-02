@@ -1,4 +1,5 @@
 import CloudKit
+import FightRules
 import Foundation
 import TablesideSync
 import Testing

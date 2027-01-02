@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import FightRules
 @testable import TurnkeeperKit
 
 /// An influence encounter of 3 rounds: a landlord with three Influence skills, a weakness and a threshold at 4, and a

@@ -1,5 +1,6 @@
 import BattleCards
 import Bestiary
+import FightRules
 import TurnkeeperKit
 import PaintedSkins
 import SwiftUI

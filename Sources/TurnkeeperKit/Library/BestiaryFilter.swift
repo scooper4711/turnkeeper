@@ -1,4 +1,5 @@
 import Bestiary
+import FightRules
 
 /// The browser's search and filters.
 public struct BestiaryFilter: Equatable, Sendable {

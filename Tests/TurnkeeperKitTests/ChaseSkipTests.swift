@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import FightRules
 @testable import TurnkeeperKit
 
 @Suite("Chases: obstacles the GM skips, such as the other of two ways around")

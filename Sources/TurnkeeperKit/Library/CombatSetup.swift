@@ -1,4 +1,5 @@
 import Bestiary
+import FightRules
 import Foundation
 
 /// Builds the opening state of a fight from a planned encounter variant and a party.

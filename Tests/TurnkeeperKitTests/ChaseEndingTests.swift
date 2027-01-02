@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import FightRules
 @testable import TurnkeeperKit
 
 @Suite("Chases: a lead that ends the chase, and what follows an ending")

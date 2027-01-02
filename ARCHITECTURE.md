@@ -8,7 +8,7 @@ Read from the code at commit `61edc20`, and the demo at `41ad98c`. This page sho
 
 - Turnkeeper helps a game master plan and run Pathfinder and Starfinder sessions on an iPad, an iPhone or a Mac.
 - It is one Swift package with two thin entry points: an Xcode project for iPad and iPhone, and an executable for the Mac.
-- **TurnkeeperKit** holds the rules, the stored library and the sync. **TurnkeeperUI** holds every screen, and one object, `AppModel`, that they all go through.
+- **FightRules** holds the rules of a fight and of a subsystem. **TurnkeeperKit** holds the stored library, the sync and Organized Play. **TurnkeeperUI** holds every screen, and one object, `AppModel`, that they all go through.
 - Two small modules talk to the outside: **CharacterImport** (Demiplane) and **PaizoReporting** (paizo.com).
 - **DemoContent** holds what the demo shows, and its stand-in for the internet.
 - Everything shared with the other Tableside apps comes from **Tabletop Kit**.
@@ -32,6 +32,7 @@ flowchart TB
     paizo["PaizoReporting"]
     demo["DemoContent"]
     core["TurnkeeperKit"]
+    fight["FightRules"]
     kit["Tabletop Kit"]
     ios --> ui
     mac --> ui
@@ -43,7 +44,10 @@ flowchart TB
     demo --> core
     imp --> core
     paizo --> core
+    ui --> fight
+    core --> fight
     core --> kit
+    fight --> kit
 ```
 
 ### Outside the app
@@ -96,6 +100,9 @@ flowchart TB
     ui --> imp["CharacterImport"]
     ui --> demo["DemoContent"]
     ui --> core["TurnkeeperKit"]
+    ui --> fight["FightRules"]
+    core --> fight
+    fight --> kit
     ui --> kit["Tabletop Kit"]
     paizo --> core
     paizo --> kit
@@ -118,12 +125,13 @@ for target in json.load(sys.stdin)["targets"]:
 
 - The iPad and iPhone app isn't in `Package.swift`. `ios/Turnkeeper.xcodeproj` links the product `TurnkeeperUI`.
 - `BestiaryImport` is a tool that writes the bundled bestiary. `CardSnapshots` is a tool that draws cards to files. Neither is part of the app.
-- There are test targets for TurnkeeperKit, PaizoReporting, CharacterImport, DemoContent, BestiaryImport and TurnkeeperUI. The last one is small: most screens are covered only by the UI tests in `ios/UITests`.
+- There are test targets for TurnkeeperKit (which tests FightRules too), PaizoReporting, CharacterImport, DemoContent, BestiaryImport and TurnkeeperUI. The last one is small: most screens are covered only by the UI tests in `ios/UITests`.
 
 ### Which kit products each target declares
 
 | Target | Tabletop Kit products |
 | --- | --- |
+| FightRules | Bestiary |
 | TurnkeeperKit | Bestiary, CreatureArt, OrganizedPlay, PictureText, SharedLibraries, TablesideShared, TablesideSync |
 | TurnkeeperUI | AppNotices, ArtExtraction, ArtPieces, BattleCards, CreatureArt, DocumentCapture, OrganizedPlay, PaintedSkins, SharedLibraries, TablesideAccounts, TablesideShared, TablesideSync |
 | PaizoReporting | OrganizedPlay, TablesideAccounts, TablesideShared |
@@ -199,10 +207,10 @@ Where each one lives and runs. Most subsystems cross a module line: the rules ar
 | Subsystem | Module | Runs on |
 | --- | --- | --- |
 | **Library and sync** | TurnkeeperKit. Opening the files and starting the sync: TurnkeeperUI. | Main actor. The kit's `LibrarySync` is an actor of its own. |
-| **Planning** | TurnkeeperUI. Its records and the encounter budget: TurnkeeperKit. | Main actor |
-| **Fights** | Rules: TurnkeeperKit. Board: TurnkeeperUI. | Rules: anywhere, they are values. Board: main actor. |
-| **Voice initiative** | Listening and its screen: TurnkeeperUI. Understanding: TurnkeeperKit. | Main actor. Sound arrives on an audio thread. |
-| **Subsystem boards** | Rules: TurnkeeperKit. Boards and editors: TurnkeeperUI. | Rules: anywhere. Board: main actor. |
+| **Planning** | TurnkeeperUI. Its records: TurnkeeperKit. The encounter budget: FightRules. | Main actor |
+| **Fights** | Rules: FightRules. Board: TurnkeeperUI. | Rules: anywhere, they are values. Board: main actor. |
+| **Voice initiative** | Listening and its screen: TurnkeeperUI. Understanding: FightRules. | Main actor. Sound arrives on an audio thread. |
+| **Subsystem boards** | Rules: FightRules. Boards and editors: TurnkeeperUI. | Rules: anywhere. Board: main actor. |
 | **Org Play** | Records and rules: TurnkeeperKit. Screens: TurnkeeperUI. | Main actor. Reading a form's text runs off it. |
 | **Reports to Paizo** | Talking to paizo.com: PaizoReporting. The draft, the record and the lookup's answers: TurnkeeperKit. Sheets: TurnkeeperUI. | Main actor. Calls wait in one queue. |
 | **Player screen and sharing** | What is sent, and the network: TurnkeeperKit. Views, `TableSharing`, `TableFollowing`: TurnkeeperUI. | Main actor. `TableHost` has a queue and an actor. |
@@ -567,7 +575,8 @@ The other readers are Turnkeeper on the user's other devices, **including older 
 
 **Between modules**
 
-- TurnkeeperKit imports no SwiftUI, and nothing from the other Turnkeeper modules.
+- FightRules imports no SwiftUI, and nothing from the other Turnkeeper modules.
+- TurnkeeperKit imports no SwiftUI, and only FightRules from the other Turnkeeper modules.
 - CharacterImport and PaizoReporting don't know each other, and neither knows TurnkeeperUI.
 - DemoContent knows no screens. What it needs from the app is told to it (`DemoOptions`).
 - Only PaizoReporting reports to, signs in to or looks characters up on paizo.com. TurnkeeperUI shows its web view, but doesn't drive it.
@@ -602,7 +611,7 @@ The other readers are Turnkeeper on the user's other devices, **including older 
 | `Cards` | `Sharing`: "something changed" | The player screen's layout |
 | `OrgPlay` | `Reporting`: the name reminders | The GM's rows, Scan Form |
 
-- **TurnkeeperKit has one too.** `Library` names types from `Combat`, `Subsystems`, `OrgPlay`, `Characters`, `Rules` and `Sync`, and all of those name types from the `Library` folder. `Sharing` stays out of it.
+- **TurnkeeperKit has one too.** `Library` names types from `OrgPlay`, `Characters`, `Rules` and `Sync`, and all of those name types from the `Library` folder. `Sharing` stays out of it.
 - **The sync knows Org Play.** `CampaignSync` calls the move-in itself.
 - **The manifest is incomplete**, as listed under the dependency graph.
 - **A leftover:** the app uses `ReportDraftStore` only to delete the file that an older version wrote. The rest of it is unused.
@@ -611,11 +620,11 @@ The other readers are Turnkeeper on the user's other devices, **including older 
 
 This is a proposal. Each step stands alone, and the app can ship after any of them.
 
-**Why:** the limit is 5,000 lines of code for a module. TurnkeeperKit has more than twice that, and TurnkeeperUI nearly four times. More important than the number: today nothing stops a new screen from reaching into everything.
+**Why:** the limit is 5,000 lines of code for a module. TurnkeeperKit has about one and a half times that, and TurnkeeperUI nearly four times. More important than the number: today nothing stops a new screen from reaching into everything.
 
 ## The logic: three cuts
 
-The fight rules move to the bottom, and Org Play moves on top of the stored library. *An arrow means "imports".*
+The first is done: the fight rules are at the bottom, in FightRules. Org Play moves on top of the stored library. *An arrow means "imports".*
 
 ```mermaid
 flowchart TB
@@ -623,7 +632,7 @@ flowchart TB
     paizo --> core["TurnkeeperKit"]
     imp["CharacterImport"] --> core
     org --> core
-    org --> fight["FightRules (new)"]
+    org --> fight["FightRules"]
     core --> fight
     share["TableLink (new)"] --> fight
 ```
@@ -637,7 +646,7 @@ flowchart TB
 
 What stands in the way:
 
-- **FightRules:** the few files that join a fight or a subsystem to the library stay behind. `InitiativeRoster` stays too, because it names a stored character. One helper, `lossyArray`, has to become visible to other modules.
+- **FightRules** (done): the few files that join a fight or a subsystem to the library stayed behind. `InitiativeRoster` stayed too, because it names a stored character.
 - **OrgPlayLogic:** the sync must stop calling the move-in. It asks its host instead, through `CampaignSyncHost`, at the same point and still before the save. This comes first, as a change of its own with a test for the order.
 - **OrgPlayLogic:** the library calls a few small Org Play functions when it deletes and cleans up. They have to move down to it.
 

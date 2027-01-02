@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import FightRules
 @testable import TurnkeeperKit
 
 @Suite("Victory Point subsystems: turns, rounds, thresholds and endings")
