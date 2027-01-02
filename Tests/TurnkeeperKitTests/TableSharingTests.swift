@@ -2,6 +2,7 @@ import Bestiary
 import Foundation
 import Network
 import Testing
+@testable import FightRules
 @testable import TurnkeeperKit
 
 @Suite("Sharing the player screen")

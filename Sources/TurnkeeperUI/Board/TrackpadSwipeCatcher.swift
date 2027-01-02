@@ -1,5 +1,6 @@
 #if os(macOS)
 import AppKit
+import FightRules
 import SwiftUI
 import TurnkeeperKit
 

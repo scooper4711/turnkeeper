@@ -1,4 +1,5 @@
 import Bestiary
+import FightRules
 import Foundation
 
 /// The Bonjour service type of a device sharing its player screen.

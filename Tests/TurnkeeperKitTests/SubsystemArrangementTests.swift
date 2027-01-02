@@ -1,3 +1,4 @@
+import FightRules
 import Testing
 @testable import TurnkeeperKit
 

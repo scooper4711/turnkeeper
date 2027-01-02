@@ -14,7 +14,10 @@ let package = Package(
         .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.67.0")
     ],
     targets: [
+        // The rules of a fight and of a subsystem: values only, nothing about the library.
+        .target(name: "FightRules", dependencies: [.product(name: "Bestiary", package: "tabletop-kit")]),
         .target(name: "TurnkeeperKit", dependencies: [
+            "FightRules",
             .product(name: "Bestiary", package: "tabletop-kit"),
             .product(name: "CreatureArt", package: "tabletop-kit"),
             .product(name: "OrganizedPlay", package: "tabletop-kit"),
@@ -24,7 +27,7 @@ let package = Package(
             .product(name: "TablesideSync", package: "tabletop-kit")
         ]),
         .target(name: "TurnkeeperUI", dependencies: [
-            "TurnkeeperKit", "CharacterImport", "PaizoReporting", "DemoContent",
+            "FightRules", "TurnkeeperKit", "CharacterImport", "PaizoReporting", "DemoContent",
             .product(name: "ArtExtraction", package: "tabletop-kit"),
             .product(name: "BattleCards", package: "tabletop-kit"),
             .product(name: "ArtPieces", package: "tabletop-kit"),
@@ -42,7 +45,8 @@ let package = Package(
         .target(name: "CharacterImport", dependencies: ["TurnkeeperKit"]),
         // What the demo shows and is told to show, and its stand-in for the internet: nothing of the app's own.
         .target(name: "DemoContent", dependencies: [
-            "TurnkeeperKit", "CharacterImport", .product(name: "Bestiary", package: "tabletop-kit"),
+            "FightRules", "TurnkeeperKit", "CharacterImport",
+            .product(name: "Bestiary", package: "tabletop-kit"),
             .product(name: "OrganizedPlay", package: "tabletop-kit")
         ]),
         .target(name: "PaizoReporting", dependencies: [
@@ -58,7 +62,7 @@ let package = Package(
         .executableTarget(name: "CardSnapshots", dependencies: ["TurnkeeperUI"]),
         .testTarget(
             name: "TurnkeeperKitTests",
-            dependencies: ["TurnkeeperKit", .product(name: "TablesideShared", package: "tabletop-kit"),
+            dependencies: ["FightRules", "TurnkeeperKit", .product(name: "TablesideShared", package: "tabletop-kit"),
                            .product(name: "OrganizedPlay", package: "tabletop-kit"),
                            .product(name: "PictureTextTestSupport", package: "tabletop-kit"),
                            .product(name: "SharedLibraries", package: "tabletop-kit"),
@@ -77,7 +81,8 @@ let package = Package(
             resources: [.copy("Fixtures")]
         ),
         .testTarget(name: "DemoContentTests", dependencies: [
-            "DemoContent", "TurnkeeperKit", "CharacterImport", .product(name: "Bestiary", package: "tabletop-kit"),
+            "DemoContent", "FightRules", "TurnkeeperKit", "CharacterImport",
+            .product(name: "Bestiary", package: "tabletop-kit"),
             .product(name: "OrganizedPlay", package: "tabletop-kit")
         ]),
         .testTarget(

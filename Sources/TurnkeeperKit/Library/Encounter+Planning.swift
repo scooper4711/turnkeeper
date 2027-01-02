@@ -1,3 +1,4 @@
+import FightRules
 import Foundation
 
 /// Planning changes to an encounter and its difficulties.

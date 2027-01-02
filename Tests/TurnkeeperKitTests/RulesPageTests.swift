@@ -1,6 +1,7 @@
 import Bestiary
 import Foundation
 import Testing
+@testable import FightRules
 @testable import TurnkeeperKit
 
 @Suite("Rules help")

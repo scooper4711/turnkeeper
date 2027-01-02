@@ -151,7 +151,8 @@ shares the player screen from one simulator to another and saves pictures of bot
 renders battle cards to `tmp/cards` for comparing with the printed decks.
 
 ## Layout
-- `Sources/TurnkeeperKit`: models and rules
+- `Sources/FightRules`: the rules of a fight and of a subsystem
+- `Sources/TurnkeeperKit`: the stored library, its sync, and Organized Play
 - `Sources/TurnkeeperUI`: SwiftUI shared by iPad, iPhone and Mac
 - `Sources/Turnkeeper`: Mac entry point; `ios/`: iPad and iPhone project
 - `Sources/BestiaryImport`, `scripts/extract_pdf_art.py`: the bestiary import

@@ -1,4 +1,5 @@
 import Bestiary
+import FightRules
 import Foundation
 @testable import TurnkeeperKit
 

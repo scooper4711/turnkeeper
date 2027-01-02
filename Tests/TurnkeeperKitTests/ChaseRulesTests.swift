@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import FightRules
 @testable import TurnkeeperKit
 
 @Suite("Chases: Chase Points, moving on, the other side's pace and the endings")

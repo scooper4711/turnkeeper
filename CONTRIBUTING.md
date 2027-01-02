@@ -57,8 +57,8 @@ Match the code around your change, and:
 
 - New behavior gets tests; a bug fix gets a test that would have caught it.
 - Test code meets the same standard, apart from length. Use the shared helpers and fixtures.
-- `make coverage` fails below 80% of the lines or regions of `TurnkeeperKit` and `CharacterImport`. Code you add or
-  change should be at 80% or more too. SwiftUI views aren't measured, so keep logic in types that are.
+- `make coverage` fails below 80% of the lines or regions of `FightRules`, `TurnkeeperKit` and `CharacterImport`. Code
+  you add or change should be at 80% or more too. SwiftUI views aren't measured, so keep logic in types that are.
 - **Never commit with a failing test.** A failing test is a signal that something another feature relies on has
   changed: find out why, rather than skipping or loosening it.
 

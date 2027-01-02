@@ -1,3 +1,4 @@
+import FightRules
 import Foundation
 
 // What becomes of a fight in setup when the GM goes back to the planner or the party and changes something.

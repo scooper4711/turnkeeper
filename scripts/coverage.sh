@@ -1,7 +1,7 @@
 #!/bin/sh
 # Runs the tests with coverage, writes coverage/sonar-coverage.xml for SonarCloud, and fails when
 # line or region coverage of
-# TurnkeeperKit and CharacterImport are below the threshold. Swift's coverage tooling does not
+# FightRules, TurnkeeperKit and CharacterImport are below the threshold. Swift's coverage tooling does not
 # report branch coverage; region coverage is the closest measure.
 set -eu
 
@@ -44,10 +44,11 @@ xcrun llvm-cov export -format=lcov -instr-profile "$PROFILE" "$@" | awk -v root=
 import json
 import sys
 
+MODULES = ("FightRules", "TurnkeeperKit", "CharacterImport")
 report_path, threshold, mode = sys.argv[1], float(sys.argv[2]), sys.argv[3]
 files = [
     entry for entry in json.load(open(report_path))["data"][0]["files"]
-    if "/Sources/TurnkeeperKit/" in entry["filename"] or "/Sources/CharacterImport/" in entry["filename"]
+    if any(f"/Sources/{module}/" in entry["filename"] for module in MODULES)
 ]
 
 

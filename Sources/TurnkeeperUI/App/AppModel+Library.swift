@@ -1,3 +1,4 @@
+import FightRules
 import OrganizedPlay
 import PaizoReporting
 import Bestiary
